@@ -21,3 +21,8 @@ result
 __pycache__/
 *.pyc
 *.pyo
+.venv/
+dist/
+*.egg-info/
+_skbuild/
+.mypy_cache/

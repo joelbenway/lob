@@ -1,0 +1,93 @@
+# Copyright (c) 2026  Joel Benway
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Please see end of file for extended copyright information
+
+[build-system]
+requires = ["scikit-build-core>=1.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "lob-ballistics"
+dynamic = ["version"]
+description = "Exterior ballistics calculation library"
+readme = "python/README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["COPYING.md"]
+authors = [{ name = "Joel Benway" }]
+keywords = [
+  "3dof",
+  "4dof",
+  "ballistics",
+  "ballistic-calculator",
+  "ballistic-solver",
+  "exterior-ballistics",
+  "firing-solution",
+  "point-mass",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: C++",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/joelbenway/lob"
+Repository = "https://github.com/joelbenway/lob"
+Documentation = "https://joelbenway.github.io/lob/docs/"
+
+[[tool.dynamic-metadata]]
+provider = "scikit_build_core.metadata.regex"
+field = "version"
+input = "CMakeLists.txt"
+regex = '''(?m)^\s*VERSION\s+(?P<value>\d+\.\d+\.\d+)\s*$'''
+
+[tool.scikit-build]
+minimum-version = "1.0"
+wheel.py-api = "py3"
+wheel.install-dir = "lob_ballistics"
+wheel.packages = { lob_ballistics = "python/src/lob_ballistics" }
+sdist.inclusion-mode = "explicit"
+sdist.include = [
+  "CMakeLists.txt",
+  "COPYING.md",
+  "pyproject.toml",
+  "cmake/",
+  "include/",
+  "source/",
+  "python/",
+]
+
+[tool.scikit-build.cmake.define]
+LOB_PYTHON = "ON"
+LOB_DEVELOPER_MODE = "OFF"
+BUILD_EXAMPLES = "OFF"
+BUILD_BENCHMARKS = "OFF"
+BUILD_TOOLS = "OFF"
+
+[tool.cibuildwheel]
+build = "cp312-*"
+manylinux-x86_64-image = "manylinux_2_28"
+test-command = 'python -m unittest discover -s {project}/python/test -p "test_*.py"'
+
+# This file is part of lob.
+#
+# lob is free software: you can redistribute it and/or modify it under the terms
+# of the GNU General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later
+# version.
+#
+# lob is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+# A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with
+# lob. If not, see <https://www.gnu.org/licenses/>.

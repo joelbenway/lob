@@ -19,6 +19,22 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/source/version.hpp.in"
                "${CMAKE_CURRENT_BINARY_DIR}/include/version.hpp")
 
 include(cmake/project-is-top-level.cmake)
+
+if(POLICY CMP0091)
+  cmake_policy(SET CMP0091 NEW)
+endif()
+option(LOB_PYTHON "Build shared library for Python bindings." OFF)
+if(DEFINED SKBUILD)
+  set(LOB_PYTHON
+      ON
+      CACHE BOOL "Build shared library for Python bindings." FORCE)
+endif()
+if(LOB_PYTHON)
+  set(BUILD_SHARED_LIBS
+      ON
+      CACHE BOOL "Build shared libs." FORCE)
+endif()
+
 include(cmake/variables.cmake)
 
 # ---- Declare library ----
@@ -50,10 +66,18 @@ set_target_properties(
   lob_lob
   PROPERTIES CXX_VISIBILITY_PRESET hidden
              VISIBILITY_INLINES_HIDDEN YES
-             VERSION "${PROJECT_VERSION}"
-             SOVERSION "${PROJECT_VERSION_MAJOR}"
              EXPORT_NAME lob
              OUTPUT_NAME lob)
+
+if(NOT LOB_PYTHON)
+  set_target_properties(
+    lob_lob PROPERTIES VERSION "${PROJECT_VERSION}"
+                       SOVERSION "${PROJECT_VERSION_MAJOR}")
+endif()
+
+if(LOB_PYTHON AND MSVC)
+  set_property(TARGET lob_lob PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+endif()
 
 target_include_directories(
   lob_lob ${warning_guard}
@@ -76,7 +100,12 @@ endif()
 
 # ---- Install rules ----
 
-if(NOT CMAKE_SKIP_INSTALL_RULES)
+if(LOB_PYTHON)
+  install(
+    TARGETS lob_lob
+    LIBRARY DESTINATION .
+    RUNTIME DESTINATION .)
+elseif(NOT CMAKE_SKIP_INSTALL_RULES)
   include(cmake/install-rules.cmake)
 endif()
 

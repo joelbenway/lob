@@ -19,8 +19,9 @@ if(FIX)
 endif()
 
 execute_process(
-  COMMAND "${SPELL_COMMAND}" ${flag}
-  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  COMMAND "${SPELL_COMMAND}" --config "${CMAKE_SOURCE_DIR}/.codespellrc"
+          ${flag} "${CMAKE_SOURCE_DIR}"
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/cmake"
   RESULT_VARIABLE result)
 
 if(result EQUAL "65")
