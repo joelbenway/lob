@@ -196,6 +196,18 @@ typedef struct {
 /** @brief Gets the library version in major.minor.patch format. */
 LOB_EXPORT extern const char* LobVersion(void);
 
+/**
+ * @brief Gets the byte size of an opaque LobBuilder struct.
+ * @return sizeof(LobBuilder) in bytes.
+ */
+LOB_EXPORT extern size_t LobBuilderSize(void);
+
+/**
+ * @brief Gets the byte size of a LobContext struct.
+ * @return sizeof(LobContext) in bytes.
+ */
+LOB_EXPORT extern size_t LobContextSize(void);
+
 /** @brief Initializes a builder to default state. No-op if pbuilder is null. */
 LOB_EXPORT extern void LobBuilderInit(LobBuilder* pbuilder);
 /** @brief Destroys a builder and releases resources. No-op if pbuilder is null.
@@ -667,6 +679,14 @@ LOB_EXPORT extern LobBuilder* LobBuilderStepSize(LobBuilder* pbuilder,
  */
 LOB_EXPORT extern void LobBuilderBuild(LobBuilder* pbuilder,
                                        LobContext* presult);
+
+/**
+ * @brief Gets the build error status stored in a LobContext.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return The context's LobErrorT status, or kLobErrorInternalError if pctx is
+ * null.
+ */
+LOB_EXPORT extern LobErrorT LobContextError(const LobContext* pctx);
 
 /**
  * @brief Solves the exterior ballistics problem for a given set of ranges.

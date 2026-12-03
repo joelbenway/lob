@@ -1117,6 +1117,10 @@ void CleanFailureState(LobContext* presult) noexcept {
 extern "C" {
 using namespace lob;  // NOLINT(google-build-using-namespace)
 
+size_t LobBuilderSize(void) { return sizeof(LobBuilder); }
+
+size_t LobContextSize(void) { return sizeof(LobContext); }
+
 void LobBuilderInit(LobBuilder* pbuilder) {
   static_assert(sizeof(Impl) <= LOB_BUILDER_BUFFER_SIZE,
                 "LOB_BUILDER_BUFFER_SIZE too small");
@@ -1618,6 +1622,13 @@ void LobBuilderBuild(LobBuilder* pbuilder, LobContext* presult) {
   }
 
   CleanFailureState(presult);
+}
+
+LobErrorT LobContextError(const LobContext* pctx) {
+  if (pctx == nullptr) {
+    return kLobErrorInternalError;
+  }
+  return pctx->error;
 }
 
 }  // extern "C"
