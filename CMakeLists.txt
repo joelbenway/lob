@@ -4,6 +4,10 @@
 
 cmake_minimum_required(VERSION 3.14)
 
+if(POLICY CMP0091)
+  cmake_policy(SET CMP0091 NEW)
+endif()
+
 include(cmake/prelude.cmake)
 
 project(
@@ -20,9 +24,6 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/source/version.hpp.in"
 
 include(cmake/project-is-top-level.cmake)
 
-if(POLICY CMP0091)
-  cmake_policy(SET CMP0091 NEW)
-endif()
 option(LOB_PYTHON "Build shared library for Python bindings." OFF)
 if(DEFINED SKBUILD)
   set(LOB_PYTHON
