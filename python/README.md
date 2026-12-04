@@ -1,6 +1,6 @@
 # lob-ballistics
 
-[![CI](https://github.com/joelbenway/lob/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/joelbenway/lob/actions/workflows/ci.yml) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/joelbenway/lob/blob/master/COPYING.md)
+[![PyPI](https://img.shields.io/pypi/v/lob-ballistics.svg)](https://pypi.org/project/lob-ballistics/) [![CI](https://github.com/joelbenway/lob/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/joelbenway/lob/actions/workflows/ci.yml) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/joelbenway/lob/blob/master/COPYING.md)
 
 Exterior ballistics calculation library providing Python bindings for the GPL-3.0-or-later [`lob`](https://github.com/joelbenway/lob) C++ library.
 
