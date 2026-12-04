@@ -218,6 +218,8 @@ jobs:
 
     - name: Publish to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        skip-existing: true
 
   publish-testpypi:
     needs: [check-version, build-python-sdist, build-python-wheels]
@@ -241,6 +243,7 @@ jobs:
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         repository-url: https://test.pypi.org/legacy/
+        skip-existing: true
 
   publish-npm:
     needs: [check-version]
@@ -294,8 +297,8 @@ jobs:
       github.event_name == 'workflow_run' &&
       needs.check-version.result == 'success' &&
       needs.check-version.outputs.create_release == 'true' &&
-      (needs.publish-pypi.result == 'success' || needs.publish-pypi.result == 'skipped') &&
-      (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped')
+      (needs.check-version.outputs.publish_pypi != 'true' || needs.publish-pypi.result == 'success') &&
+      (needs.check-version.outputs.publish_npm != 'true' || needs.publish-npm.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write
