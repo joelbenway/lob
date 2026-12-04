@@ -6,15 +6,22 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
+import ctypes
 from dataclasses import dataclass
 from enum import IntEnum
 import math
+from typing import Any, TypeVar
+import weakref
 
 from . import _ffi
 from ._convert import finite_float
 
 _UINT32_MAX = 0xFFFFFFFF
+_SPLINE_COEF_COUNT = 60
+_CONTEXT_TOKEN = object()
+
+_RowT = TypeVar("_RowT", "ForwardRow", "InverseRow")
 
 
 class DragFunction(IntEnum):
@@ -280,6 +287,548 @@ def _ranges_to_feet(values: object, yards: bool) -> list[int]:
         previous = range_ft
         feet.append(range_ft)
     return feet
+
+
+def _destroy_builder(buf: ctypes.Array[ctypes.c_uint64]) -> None:
+    _ffi.lib.LobBuilderDestroy(buf)
+
+
+class Builder:
+    """Fluent builder for configuring exterior ballistics solver parameters."""
+
+    def __init__(self) -> None:
+        size = int(_ffi.lib.LobBuilderSize())
+        buf = _ffi.alloc_aligned_buffer(size)
+        _ffi.lib.LobBuilderInit(buf)
+        self._buf: ctypes.Array[ctypes.c_uint64] | None = buf
+        self._drag_buffers: tuple[ctypes.Array[ctypes.c_float], ...] = ()
+        self._wind_buffer: ctypes.Array[_ffi.LobWindPointStruct] | None = None
+        self._finalizer = weakref.finalize(self, _destroy_builder, buf)
+
+    def _require_buf(self) -> ctypes.Array[ctypes.c_uint64]:
+        if self._buf is None:
+            raise RuntimeError("lob: Builder has been closed")
+        return self._buf
+
+    def _set_float(
+        self, c_fn: Callable[[Any, float], Any], value: float, name: str
+    ) -> "Builder":
+        buf = self._require_buf()
+        c_fn(buf, finite_float(value, name))
+        return self
+
+    def _set_uint16(
+        self, c_fn: Callable[[Any, int], Any], value: int, name: str
+    ) -> "Builder":
+        buf = self._require_buf()
+        c_fn(buf, _uint16(value, name))
+        return self
+
+    def _set_float_pair_table(
+        self,
+        xs: Iterable[float],
+        ys: Iterable[float],
+        x_name: str,
+        y_name: str,
+        c_fn: Callable[[Any, Any, Any, int], Any],
+    ) -> "Builder":
+        buf = self._require_buf()
+        x_vals = _float_sequence(xs, x_name)
+        y_vals = _float_sequence(ys, y_name)
+        if len(x_vals) != len(y_vals):
+            raise ValueError(
+                f"lob: {x_name} and {y_name} must have the same length"
+            )
+        count = len(x_vals)
+        c_xs = (ctypes.c_float * max(1, count))(*x_vals)
+        c_ys = (ctypes.c_float * max(1, count))(*y_vals)
+        self._drag_buffers = (c_xs, c_ys)
+        c_fn(buf, c_xs, c_ys, count)
+        return self
+
+    def ballistic_coefficient_psi(self, value: float) -> "Builder":
+        """Set the ballistic coefficient in lb/in^2."""
+        return self._set_float(
+            _ffi.lib.LobBuilderBallisticCoefficientPsi,
+            value,
+            "ballistic_coefficient_psi",
+        )
+
+    def bc_atmosphere(
+        self, value: Atmosphere | int | str
+    ) -> "Builder":
+        """Set the reference atmosphere associated with the ballistic coefficient."""
+        buf = self._require_buf()
+        code = _enum_value(
+            value, Atmosphere, _ATMOSPHERE_ALIASES, "bc_atmosphere"
+        )
+        _ffi.lib.LobBuilderBCAtmosphere(buf, code)
+        return self
+
+    def bc_drag_function(
+        self, value: DragFunction | int | str
+    ) -> "Builder":
+        """Set the reference drag function for the ballistic coefficient."""
+        buf = self._require_buf()
+        code = _enum_value(
+            value, DragFunction, _DRAG_FUNCTION_ALIASES, "bc_drag_function"
+        )
+        _ffi.lib.LobBuilderBCDragFunction(buf, code)
+        return self
+
+    def diameter_inch(self, value: float) -> "Builder":
+        """Set projectile diameter (caliber) in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderDiameterInch, value, "diameter_inch"
+        )
+
+    def meplat_diameter_inch(self, value: float) -> "Builder":
+        """Set projectile meplat diameter in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderMeplatDiameterInch, value, "meplat_diameter_inch"
+        )
+
+    def base_diameter_inch(self, value: float) -> "Builder":
+        """Set projectile base diameter in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderBaseDiameterInch, value, "base_diameter_inch"
+        )
+
+    def length_inch(self, value: float) -> "Builder":
+        """Set total projectile length in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderLengthInch, value, "length_inch"
+        )
+
+    def nose_length_inch(self, value: float) -> "Builder":
+        """Set projectile nose length in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderNoseLengthInch, value, "nose_length_inch"
+        )
+
+    def tail_length_inch(self, value: float) -> "Builder":
+        """Set projectile boat-tail length in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderTailLengthInch, value, "tail_length_inch"
+        )
+
+    def ogive_rt_r(self, value: float) -> "Builder":
+        """Set projectile ogive Rt/R ratio."""
+        return self._set_float(
+            _ffi.lib.LobBuilderOgiveRtR, value, "ogive_rt_r"
+        )
+
+    def mach_vs_drag_table(
+        self, machs: Iterable[float], drags: Iterable[float]
+    ) -> "Builder":
+        """Load a custom Mach vs drag coefficient table."""
+        return self._set_float_pair_table(
+            machs,
+            drags,
+            "machs",
+            "drags",
+            _ffi.lib.LobBuilderSplineFitTable,
+        )
+
+    def bc_velocity_bands(
+        self, fps: Iterable[float], bcs: Iterable[float]
+    ) -> "Builder":
+        """Load stepped ballistic coefficients across velocity thresholds (fps)."""
+        return self._set_float_pair_table(
+            fps,
+            bcs,
+            "fps",
+            "bcs",
+            _ffi.lib.LobBuilderBCVelocityBands,
+        )
+
+    def spline_coefficients(self, coefs: Iterable[float]) -> "Builder":
+        """Load 60 precomputed cubic Hermite spline drag coefficients."""
+        buf = self._require_buf()
+        vals = _float_sequence(coefs, "coefs")
+        if len(vals) != _SPLINE_COEF_COUNT:
+            raise ValueError(
+                f"lob: coefs must have {_SPLINE_COEF_COUNT} entries"
+            )
+        c_coefs = (ctypes.c_float * _SPLINE_COEF_COUNT)(*vals)
+        self._drag_buffers = (c_coefs,)
+        _ffi.lib.LobBuilderSplineCoefficients(buf, c_coefs)
+        return self
+
+    def mass_grains(self, value: float) -> "Builder":
+        """Set projectile mass in grains."""
+        return self._set_float(
+            _ffi.lib.LobBuilderMassGrains, value, "mass_grains"
+        )
+
+    def initial_velocity_fps(self, value: int) -> "Builder":
+        """Set projectile muzzle velocity in feet per second."""
+        return self._set_uint16(
+            _ffi.lib.LobBuilderInitialVelocityFps, value, "initial_velocity_fps"
+        )
+
+    def optic_height_inches(self, value: float) -> "Builder":
+        """Set sight height above bore centerline in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderOpticHeightInches, value, "optic_height_inches"
+        )
+
+    def optic_lateral_offset_inches(self, value: float) -> "Builder":
+        """Set sight lateral offset from bore centerline in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderOpticLateralOffsetInches,
+            value,
+            "optic_lateral_offset_inches",
+        )
+
+    def twist_inches_per_turn(self, value: float) -> "Builder":
+        """Set barrel rifling twist rate in inches per turn."""
+        return self._set_float(
+            _ffi.lib.LobBuilderTwistInchesPerTurn,
+            value,
+            "twist_inches_per_turn",
+        )
+
+    def zero_angle_moa(self, value: float) -> "Builder":
+        """Set bore elevation angle relative to sight line in MOA."""
+        return self._set_float(
+            _ffi.lib.LobBuilderZeroAngleMOA, value, "zero_angle_moa"
+        )
+
+    def zero_azimuth_moa(self, value: float) -> "Builder":
+        """Set bore azimuth angle relative to sight line in MOA."""
+        return self._set_float(
+            _ffi.lib.LobBuilderZeroAzimuthMOA, value, "zero_azimuth_moa"
+        )
+
+    def zero_distance_yds(self, value: float) -> "Builder":
+        """Set zero distance in yards."""
+        return self._set_float(
+            _ffi.lib.LobBuilderZeroDistanceYds, value, "zero_distance_yds"
+        )
+
+    def zero_impact_height_inches(self, value: float) -> "Builder":
+        """Set vertical impact offset at zero distance in inches."""
+        return self._set_float(
+            _ffi.lib.LobBuilderZeroImpactHeightInches,
+            value,
+            "zero_impact_height_inches",
+        )
+
+    def altitude_of_firing_site_ft(self, value: float) -> "Builder":
+        """Set firing site altitude above sea level in feet."""
+        return self._set_float(
+            _ffi.lib.LobBuilderAltitudeOfFiringSiteFt,
+            value,
+            "altitude_of_firing_site_ft",
+        )
+
+    def air_pressure_in_hg(self, value: float) -> "Builder":
+        """Set barometric air pressure in inches of mercury (inHg)."""
+        return self._set_float(
+            _ffi.lib.LobBuilderAirPressureInHg, value, "air_pressure_in_hg"
+        )
+
+    def altitude_of_barometer_ft(self, value: float) -> "Builder":
+        """Set barometer station altitude in feet."""
+        return self._set_float(
+            _ffi.lib.LobBuilderAltitudeOfBarometerFt,
+            value,
+            "altitude_of_barometer_ft",
+        )
+
+    def temperature_deg_f(self, value: float) -> "Builder":
+        """Set ambient air temperature in degrees Fahrenheit."""
+        return self._set_float(
+            _ffi.lib.LobBuilderTemperatureDegF, value, "temperature_deg_f"
+        )
+
+    def altitude_of_thermometer_ft(self, value: float) -> "Builder":
+        """Set thermometer station altitude in feet."""
+        return self._set_float(
+            _ffi.lib.LobBuilderAltitudeOfThermometerFt,
+            value,
+            "altitude_of_thermometer_ft",
+        )
+
+    def relative_humidity_percent(self, value: float) -> "Builder":
+        """Set ambient relative humidity in percent."""
+        return self._set_float(
+            _ffi.lib.LobBuilderRelativeHumidityPercent,
+            value,
+            "relative_humidity_percent",
+        )
+
+    def wind_heading(self, value: int) -> "Builder":
+        """Set wind direction as a clock angle integer in 1..12."""
+        buf = self._require_buf()
+        angle = _clock_angle(value, "wind_heading")
+        _ffi.lib.LobBuilderWindHeading(buf, angle)
+        return self
+
+    def wind_heading_deg(self, value: float) -> "Builder":
+        """Set wind direction in degrees."""
+        return self._set_float(
+            _ffi.lib.LobBuilderWindHeadingDeg, value, "wind_heading_deg"
+        )
+
+    def wind_speed_fps(self, value: float) -> "Builder":
+        """Set wind speed in feet per second."""
+        return self._set_float(
+            _ffi.lib.LobBuilderWindSpeedFps, value, "wind_speed_fps"
+        )
+
+    def wind_speed_mph(self, value: float) -> "Builder":
+        """Set wind speed in miles per hour."""
+        return self._set_float(
+            _ffi.lib.LobBuilderWindSpeedMph, value, "wind_speed_mph"
+        )
+
+    def wind_profile(
+        self, points: Iterable[WindPoint | Mapping[str, float | None]]
+    ) -> "Builder":
+        """Configure a downrange piecewise wind profile."""
+        buf = self._require_buf()
+        rows = _wind_points(points)
+        count = len(rows)
+        c_points = (_ffi.LobWindPointStruct * max(1, count))(
+            *(_ffi.LobWindPointStruct(*row) for row in rows)
+        )
+        self._wind_buffer = c_points
+        _ffi.lib.LobBuilderWindProfile(buf, c_points, count)
+        return self
+
+    def wind_shear_exponent(self, value: float) -> "Builder":
+        """Set Hellmann wind shear power-law exponent."""
+        return self._set_float(
+            _ffi.lib.LobBuilderWindShearExponent, value, "wind_shear_exponent"
+        )
+
+    def azimuth_deg(self, value: float) -> "Builder":
+        """Set firing azimuth in degrees clockwise from True North."""
+        return self._set_float(
+            _ffi.lib.LobBuilderAzimuthDeg, value, "azimuth_deg"
+        )
+
+    def latitude_deg(self, value: float) -> "Builder":
+        """Set firing site latitude in degrees."""
+        return self._set_float(
+            _ffi.lib.LobBuilderLatitudeDeg, value, "latitude_deg"
+        )
+
+    def range_angle_deg(self, value: float) -> "Builder":
+        """Set target inclination angle in degrees."""
+        return self._set_float(
+            _ffi.lib.LobBuilderRangeAngleDeg, value, "range_angle_deg"
+        )
+
+    def minimum_speed(self, value: int) -> "Builder":
+        """Set solver minimum velocity cutoff in feet per second."""
+        return self._set_uint16(
+            _ffi.lib.LobBuilderMinimumSpeed, value, "minimum_speed"
+        )
+
+    def minimum_energy(self, value: int) -> "Builder":
+        """Set solver minimum energy cutoff in foot-pounds."""
+        return self._set_uint16(
+            _ffi.lib.LobBuilderMinimumEnergy, value, "minimum_energy"
+        )
+
+    def maximum_time(self, value: float) -> "Builder":
+        """Set solver maximum time of flight in seconds."""
+        return self._set_float(
+            _ffi.lib.LobBuilderMaximumTime, value, "maximum_time"
+        )
+
+    def step_size(self, value: int) -> "Builder":
+        """Set numerical solver spatial step size in inches (0 = default)."""
+        return self._set_uint16(_ffi.lib.LobBuilderStepSize, value, "step_size")
+
+    def reset(self) -> "Builder":
+        """Reset all builder options to defaults and release retained arrays."""
+        buf = self._require_buf()
+        _ffi.lib.LobBuilderReset(buf)
+        self._drag_buffers = ()
+        self._wind_buffer = None
+        return self
+
+    def build(self) -> "Context":
+        """Validate configuration and build an immutable ``Context``."""
+        buf = self._require_buf()
+        ctx_buf = _ffi.alloc_aligned_buffer(int(_ffi.lib.LobContextSize()))
+        _ffi.lib.LobBuilderBuild(buf, ctx_buf)
+        err = int(_ffi.lib.LobContextError(ctx_buf))
+        if err != 0:
+            raise LobError(err)
+        return Context(ctx_buf, _CONTEXT_TOKEN)
+
+    def close(self) -> None:
+        """Release the underlying C builder and retained array buffers."""
+        buf = self._buf
+        if buf is None:
+            return
+        self._finalizer.detach()
+        self._buf = None
+        self._drag_buffers = ()
+        self._wind_buffer = None
+        _ffi.lib.LobBuilderDestroy(buf)
+
+    def dispose(self) -> None:
+        """Alias for ``close()``."""
+        self.close()
+
+    def __enter__(self) -> "Builder":
+        self._require_buf()
+        return self
+
+    def __exit__(
+        self, exc_type: object, exc_val: object, exc_tb: object
+    ) -> None:
+        self.close()
+
+
+class Context:
+    """Compiled ballistic solver context produced by ``Builder.build``."""
+
+    def __init__(
+        self, buf: ctypes.Array[ctypes.c_uint64], token: object
+    ) -> None:
+        if token is not _CONTEXT_TOKEN:
+            raise TypeError("lob: Context must be created by Builder.build")
+        self._buf: ctypes.Array[ctypes.c_uint64] | None = buf
+
+    def _require_buf(self) -> ctypes.Array[ctypes.c_uint64]:
+        if self._buf is None:
+            raise RuntimeError("lob: Context has been closed")
+        return self._buf
+
+    def _run(
+        self,
+        ranges: Iterable[int] | Iterable[float],
+        *,
+        yards: bool,
+        solver_fn: Callable[[Any, Any, Any, int], int],
+        row_factory: Callable[
+            [int, float, int, int, float, float, float], _RowT
+        ],
+    ) -> list[_RowT]:
+        buf = self._require_buf()
+        feet = _ranges_to_feet(ranges, yards=yards)
+        count = len(feet)
+        if count == 0:
+            return []
+        c_ranges = (ctypes.c_uint32 * count)(*feet)
+        c_outs = (_ffi.LobOutputStruct * count)()
+        solved = int(solver_fn(buf, c_ranges, c_outs, count))
+        ft_to_yd = _ffi.lib.LobFtToYd
+        rows: list[_RowT] = []
+        for idx in range(solved):
+            out = c_outs[idx]
+            rows.append(
+                row_factory(
+                    int(out.range),
+                    float(ft_to_yd(float(out.range))),
+                    int(out.velocity),
+                    int(out.energy),
+                    float(out.elevation),
+                    float(out.deflection),
+                    float(out.time_of_flight),
+                )
+            )
+        return rows
+
+    def solve_ft(self, ranges_ft: Iterable[int]) -> list[ForwardRow]:
+        """Solve forward trajectory at downrange distances in whole feet."""
+        return self._run(
+            ranges_ft,
+            yards=False,
+            solver_fn=_ffi.lib.LobSolve,
+            row_factory=ForwardRow,
+        )
+
+    def solve_yds(self, ranges_yd: Iterable[float]) -> list[ForwardRow]:
+        """Solve forward trajectory at downrange distances in yards."""
+        return self._run(
+            ranges_yd,
+            yards=True,
+            solver_fn=_ffi.lib.LobSolve,
+            row_factory=ForwardRow,
+        )
+
+    def solve_elr_ft(self, ranges_ft: Iterable[int]) -> list[ForwardRow]:
+        """Solve ELR forward trajectory with lapse-scaled air in whole feet."""
+        return self._run(
+            ranges_ft,
+            yards=False,
+            solver_fn=_ffi.lib.LobSolveELR,
+            row_factory=ForwardRow,
+        )
+
+    def solve_elr_yds(self, ranges_yd: Iterable[float]) -> list[ForwardRow]:
+        """Solve ELR forward trajectory with lapse-scaled air in yards."""
+        return self._run(
+            ranges_yd,
+            yards=True,
+            solver_fn=_ffi.lib.LobSolveELR,
+            row_factory=ForwardRow,
+        )
+
+    def solve_inverse_ft(self, ranges_ft: Iterable[int]) -> list[InverseRow]:
+        """Solve inverse trajectory (MOA adjustments) in whole feet."""
+        return self._run(
+            ranges_ft,
+            yards=False,
+            solver_fn=_ffi.lib.LobSolveInverse,
+            row_factory=InverseRow,
+        )
+
+    def solve_inverse_yds(self, ranges_yd: Iterable[float]) -> list[InverseRow]:
+        """Solve inverse trajectory (MOA adjustments) in yards."""
+        return self._run(
+            ranges_yd,
+            yards=True,
+            solver_fn=_ffi.lib.LobSolveInverse,
+            row_factory=InverseRow,
+        )
+
+    def solve_inverse_elr_ft(
+        self, ranges_ft: Iterable[int]
+    ) -> list[InverseRow]:
+        """Solve ELR inverse trajectory (MOA adjustments) in whole feet."""
+        return self._run(
+            ranges_ft,
+            yards=False,
+            solver_fn=_ffi.lib.LobSolveInverseELR,
+            row_factory=InverseRow,
+        )
+
+    def solve_inverse_elr_yds(
+        self, ranges_yd: Iterable[float]
+    ) -> list[InverseRow]:
+        """Solve ELR inverse trajectory (MOA adjustments) in yards."""
+        return self._run(
+            ranges_yd,
+            yards=True,
+            solver_fn=_ffi.lib.LobSolveInverseELR,
+            row_factory=InverseRow,
+        )
+
+    def close(self) -> None:
+        """Release the underlying context buffer."""
+        self._buf = None
+
+    def dispose(self) -> None:
+        """Alias for ``close()``."""
+        self.close()
+
+    def __enter__(self) -> "Context":
+        self._require_buf()
+        return self
+
+    def __exit__(
+        self, exc_type: object, exc_val: object, exc_tb: object
+    ) -> None:
+        self.close()
 
 
 # This file is part of lob.

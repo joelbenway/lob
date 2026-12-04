@@ -3,11 +3,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Please see end of file for extended copyright information
 
-"""Tests for the low-level ctypes FFI layer in ``lob_ballistics._ffi``."""
+"""Tests for FFI bindings, conversion helpers, and public ``lob_ballistics`` exports."""
 
 from __future__ import annotations
 
 import ctypes
+from importlib import metadata
 import inspect
 from pathlib import Path
 import re
@@ -366,6 +367,62 @@ class ConvertExportsTest(unittest.TestCase):
         for forward, inverse, val in unary_pairs:
             with self.subTest(forward=forward.__name__, inverse=inverse.__name__):
                 self.assertAlmostEqual(inverse(forward(val)), val, places=6)
+
+
+_EXPECTED_PUBLIC_EXPORTS = (
+    "Builder",
+    "Context",
+    "LobError",
+    "ForwardRow",
+    "InverseRow",
+    "WindPoint",
+    "DragFunction",
+    "Atmosphere",
+    "version",
+    *_EXPECTED_CONVERSIONS,
+)
+
+
+class PublicExportsTest(unittest.TestCase):
+    def test_public_all_and_imports(self) -> None:
+        import lob_ballistics
+
+        self.assertEqual(len(_EXPECTED_PUBLIC_EXPORTS), 52)
+        self.assertEqual(
+            sorted(lob_ballistics.__all__),
+            sorted(_EXPECTED_PUBLIC_EXPORTS),
+        )
+        for name in _EXPECTED_PUBLIC_EXPORTS:
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(lob_ballistics, name), name)
+
+    def test_version_matches_semver_and_package_metadata(self) -> None:
+        import lob_ballistics
+
+        ver = lob_ballistics.version()
+        self.assertRegex(ver, r"^\d+\.\d+\.\d+$")
+        try:
+            dist_ver = metadata.version("lob-ballistics")
+        except metadata.PackageNotFoundError:
+            pass
+        else:
+            self.assertEqual(ver, dist_ver)
+
+    def test_public_conversion_smoke(self) -> None:
+        import lob_ballistics
+
+        self.assertEqual(lob_ballistics.yd_to_ft(100), 300.0)
+        self.assertEqual(lob_ballistics.ft_to_yd(300), 100.0)
+        self.assertAlmostEqual(
+            lob_ballistics.inch_to_moa(1, 100), 2.8648, delta=1e-3
+        )
+        self.assertAlmostEqual(
+            lob_ballistics.moa_to_inch(
+                lob_ballistics.inch_to_moa(1, 100), 100
+            ),
+            1.0,
+            places=6,
+        )
 
 
 if __name__ == "__main__":
