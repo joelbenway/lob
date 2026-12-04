@@ -3,7 +3,6 @@
 // Please see end of file for extended copyright information
 
 #include <cstddef>
-#include <cstdint>
 
 #include "lob/lob.h"
 
@@ -17,18 +16,9 @@ static_assert(sizeof(LobWindPoint) == 4 * sizeof(double),
 extern "C" {
 
 // Sizes are exported so the JavaScript wrapper never hardcodes the wasm ABI.
-size_t LobWasmBuilderSize(void) { return sizeof(LobBuilder); }
-
-size_t LobWasmContextSize(void) { return sizeof(LobContext); }
-
 size_t LobWasmWindPointSize(void) { return sizeof(LobWindPoint); }
 
 size_t LobWasmOutputSize(void) { return sizeof(LobOutput); }
-
-uint8_t LobWasmContextError(const LobContext* pctx) {
-  return pctx == nullptr ? static_cast<uint8_t>(kLobErrorInternalError)
-                         : pctx->error;
-}
 
 // Flattens six fields per output row: range, velocity, energy, elevation,
 // deflection, and time of flight.

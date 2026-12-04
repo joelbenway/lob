@@ -48,6 +48,11 @@ jobs:
       run: nix develop --command bash -c
         "npm ci && npm run lint && npm run format:check"
 
+    - name: Python lint
+      if: always()
+      run: nix develop --command bash -c
+        "flake8 --max-line-length=88 python/src python/test"
+
   coverage:
     needs: [lint]
 
@@ -367,3 +372,85 @@ jobs:
         alert-threshold: '102%'
         comment-on-alert: true
         fail-on-alert: false
+
+  python-wheel:
+    needs: [lint]
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install build and typecheck tools
+      run: python -m pip install --upgrade pip && python -m pip install build mypy
+
+    - name: Build sdist and wheel
+      run: python -m build --outdir dist/
+
+    - name: Install wheel and test
+      run: |
+        python -m pip install dist/*.whl
+        python -m unittest discover -s python/test -p "test_*.py" -v
+        mypy --python-version 3.10 python/src/lob_ballistics
+
+    - name: Install sdist and test
+      run: |
+        python -m pip install --force-reinstall dist/*.tar.gz
+        python -m unittest discover -s python/test -p "test_*.py" -v
+
+  python-cibuildwheel:
+    needs: [lint]
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+
+    - name: Build and test wheel
+      uses: pypa/cibuildwheel@v4.3.5
+
+    - name: Upload manylinux wheel artifact
+      if: matrix.os == 'ubuntu-latest'
+      uses: actions/upload-artifact@v7
+      with:
+        name: python-wheel-manylinux
+        path: wheelhouse/*.whl
+
+  python-compat:
+    needs: [python-cibuildwheel]
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Download wheel artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: python-wheel-manylinux
+        path: dist
+
+    - name: Install wheel and test
+      run: |
+        python -m pip install dist/*.whl
+        python -m unittest discover -s python/test -p "test_*.py" -v

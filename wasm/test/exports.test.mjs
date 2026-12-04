@@ -19,7 +19,7 @@ test("raw module exports every function declared in lob.h", async () => {
     .filter((line) => line.startsWith("LOB_EXPORT"))
     .map((line) => /\b(Lob\w+)\(/.exec(line)?.[1])
     .filter(Boolean);
-  assert.equal(names.length, 94);
+  assert.equal(names.length, 97);
 
   const createModule = (await import(new URL("lob.mjs", build).href)).default;
   const raw = await createModule();
@@ -29,14 +29,18 @@ test("raw module exports every function declared in lob.h", async () => {
   for (const shim of [
     "_malloc",
     "_free",
-    "_LobWasmBuilderSize",
-    "_LobWasmContextSize",
     "_LobWasmWindPointSize",
     "_LobWasmOutputSize",
-    "_LobWasmContextError",
     "_LobWasmOutputsToDoubles",
   ]) {
     assert.equal(typeof raw[shim], "function", shim);
+  }
+  for (const removed of [
+    "_LobWasmBuilderSize",
+    "_LobWasmContextSize",
+    "_LobWasmContextError",
+  ]) {
+    assert.equal(raw[removed], undefined, removed);
   }
   assert.equal(raw.UTF8ToString(raw._LobVersion()), api.version());
 });

@@ -22,7 +22,7 @@
         lcov
         nlohmann_json
         nodejs
-        python3
+        (python3.withPackages (ps: [ps.flake8]))
         typescript
         valgrind
       ];

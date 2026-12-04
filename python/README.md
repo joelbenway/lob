@@ -1,0 +1,112 @@
+# lob-ballistics
+
+[![CI](https://github.com/joelbenway/lob/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/joelbenway/lob/actions/workflows/ci.yml) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/joelbenway/lob/blob/master/COPYING.md)
+
+Exterior ballistics calculation library providing Python bindings for the GPL-3.0-or-later [`lob`](https://github.com/joelbenway/lob) C++ library.
+
+> **Package identity:** Install this package as **`lob-ballistics`** (`import lob_ballistics`). It is unrelated to the `lob` package on PyPI.
+
+## Installation
+
+Requires Python 3.10 or newer:
+
+```sh
+pip install lob-ballistics
+```
+
+## Quick Start
+
+```python
+from lob_ballistics import Builder, DragFunction
+
+with (
+    Builder()
+    .ballistic_coefficient_psi(0.243)
+    .bc_drag_function(DragFunction.G7)
+    .diameter_inch(0.308)
+    .mass_grains(168)
+    .initial_velocity_fps(2700)
+    .zero_distance_yds(100.0)
+    .build()
+) as ctx:
+    # Forward trajectory in yards (drop and deflection in inches)
+    for row in ctx.solve_yds([0, 100, 200, 300]):
+        print(
+            f"{row.range_yds:.0f} yd: drop {row.elevation_inch:.2f} in, "
+            f"vel {row.velocity_fps} fps"
+        )
+
+    # Inverse sight adjustments in yards (elevation and windage in MOA)
+    for row in ctx.solve_inverse_yds([100, 200, 300]):
+        print(f"{row.range_yds:.0f} yd: dial {row.elevation_moa:.2f} MOA up")
+```
+
+## Forward, Inverse, and ELR Solvers
+
+`Context` provides eight solver methods covering distance units (`_ft` in whole feet, `_yds` in yards), solver direction, and atmospheric lapse modeling:
+
+- **Forward solvers** (`solve_ft`, `solve_yds`): Return a `list[ForwardRow]` with `range_ft`, `range_yds`, `velocity_fps`, `energy_ft_lbs`, `elevation_inch`, `deflection_inch`, and `time_of_flight_sec`.
+- **Inverse solvers** (`solve_inverse_ft`, `solve_inverse_yds`): Return a `list[InverseRow]` with `elevation_moa` and `deflection_moa` sight dial adjustments using a closed-form geometric correction on top of the forward solution.
+- **Extended Long Range (ELR) solvers** (`solve_elr_ft`, `solve_elr_yds`, `solve_inverse_elr_ft`, `solve_inverse_elr_yds`): Continuously recalculate ambient air density, pressure, and speed of sound along the flight path as altitude changes.
+
+Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without raising an error.
+
+## Wind Profiles
+
+Model multi-point downrange wind with `Builder.wind_profile(...)` using `WindPoint` instances (or mappings with the same keys) and optional power-law boundary layer shear via `Builder.wind_shear_exponent(...)`:
+
+```python
+from lob_ballistics import Builder, DragFunction, WindPoint
+
+with (
+    Builder()
+    .ballistic_coefficient_psi(0.243)
+    .bc_drag_function(DragFunction.G7)
+    .initial_velocity_fps(2700)
+    .zero_distance_yds(100.0)
+    .wind_profile(
+        [
+            WindPoint(range_ft=0.0, heading_deg=90.0, speed_mph=8.0, height_ft=5.0),
+            WindPoint(range_ft=1500.0, heading_deg=75.0, speed_mph=12.0),
+        ]
+    )
+    .wind_shear_exponent(0.143)
+    .build()
+) as ctx:
+    rows = ctx.solve_yds([300, 600, 900])
+```
+
+## Unit Conversions
+
+Native solver inputs and outputs use customary U.S. units, and the package exports conversion helpers backed by the C library:
+
+```python
+from lob_ballistics import (
+    deg_c_to_deg_f,
+    g_to_grain,
+    m_to_yd,
+    mbar_to_in_hg,
+    mil_to_moa,
+    moa_to_mil,
+    mps_to_fps,
+)
+
+fps = mps_to_fps(820.0)
+grains = g_to_grain(10.89)
+mils = moa_to_mil(12.5)
+```
+
+## Resource Management
+
+Both `Builder` and `Context` support Python context managers (`with ... as ...:`) as well as explicit `close()` and `dispose()` methods to release underlying native buffers deterministically. `Builder` also registers a `weakref.finalize` cleanup hook and `Context` buffers are reclaimed on garbage collection, though using a `with` block or calling `close()` is recommended.
+
+## Documentation
+
+Full class, method, and OKF conceptual documentation is available in the project's [Technical Reference](https://joelbenway.github.io/lob/docs/).
+
+## License
+
+`lob-ballistics` is offered under a dual-licensing model:
+
+- **Open Source:** Licensed under the GNU General Public License v3 or later ([`COPYING.md`](https://github.com/joelbenway/lob/blob/master/COPYING.md)).
+- **Commercial License:** Available from **4th Box LLC** for proprietary products or closed-source integrations—visit [joel.benway.me](https://joel.benway.me) for details.

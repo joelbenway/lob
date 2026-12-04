@@ -26,12 +26,18 @@ import createLobModule from "./lob.mjs";
 
 const wasm = await createLobModule();
 
-const BUILDER_SIZE = wasm._LobWasmBuilderSize();
-const CONTEXT_SIZE = wasm._LobWasmContextSize();
+const BUILDER_SIZE = wasm._LobBuilderSize();
+const CONTEXT_SIZE = wasm._LobContextSize();
 const OUTPUT_SIZE = wasm._LobWasmOutputSize();
 const WIND_POINT_SIZE = wasm._LobWasmWindPointSize();
 const OUTPUT_FIELDS = 6;
 const UINT32_MAX = 0xffffffff;
+const WIND_POINT_KEYS = new Set([
+  "rangeFt",
+  "headingDeg",
+  "speedMph",
+  "heightFt",
+]);
 
 const ERROR_NAMES = [
   "None",
@@ -75,15 +81,22 @@ const ERROR_NAMES = [
   "NumberOfErrors",
 ];
 
-const registry = new FinalizationRegistry(({ kind, ptr, buffers }) => {
-  if (kind === "builder" && ptr !== 0) {
-    wasm._LobBuilderDestroy(ptr);
-  }
-  for (const buffer of buffers) {
-    wasm._free(buffer);
-  }
-  wasm._free(ptr);
-});
+const registry = new FinalizationRegistry(
+  ({ kind, ptr, dragBuffers, windBuffer }) => {
+    if (kind === "builder") {
+      if (ptr !== 0) {
+        wasm._LobBuilderDestroy(ptr);
+      }
+      for (const buffer of dragBuffers) {
+        wasm._free(buffer);
+      }
+      if (windBuffer !== 0) {
+        wasm._free(windBuffer);
+      }
+    }
+    wasm._free(ptr);
+  },
+);
 
 /**
  * Standard drag functions accepted by {@link Builder.bcDragFunction}.
@@ -263,7 +276,7 @@ function readRows(count, pointer, inverse) {
  */
 export class Builder {
   #ptr;
-  #buffers;
+  #state;
 
   /**
    * Initializes a new Builder allocated in WebAssembly memory.
@@ -275,13 +288,14 @@ export class Builder {
     if (this.#ptr === 0) {
       throw new Error("lob: out of wasm memory");
     }
-    this.#buffers = [];
+    this.#state = {
+      kind: "builder",
+      ptr: this.#ptr,
+      dragBuffers: [],
+      windBuffer: 0,
+    };
     wasm._LobBuilderInit(this.#ptr);
-    registry.register(
-      this,
-      { kind: "builder", ptr: this.#ptr, buffers: this.#buffers },
-      this,
-    );
+    registry.register(this, this.#state, this);
   }
 
   #assert() {
@@ -299,14 +313,11 @@ export class Builder {
   /**
    * Allocate a 32-bit float buffer in WASM memory and copy values into it.
    *
-   * Allocated WASM buffers remain retained until reset() or dispose().
-   *
    * @param {number[]} values
    * @param {string} name
    * @returns {number} Pointer to allocated buffer in WASM memory.
    */
-  #floatBuffer(values, name) {
-    this.#assert();
+  #allocFloatBuffer(values, name) {
     const count = values.length;
     const pointer = wasm._malloc(
       Math.max(1, count) * Float32Array.BYTES_PER_ELEMENT,
@@ -314,18 +325,80 @@ export class Builder {
     if (pointer === 0) {
       throw new Error(`lob: out of wasm memory for ${name}`);
     }
-    this.#buffers.push(pointer);
     if (count > 0) {
       new Float32Array(wasm.HEAPF32.buffer, pointer, count).set(values);
     }
     return pointer;
   }
 
-  #freeBuffers() {
-    for (const pointer of this.#buffers) {
+  /**
+   * Atomically allocate and install replacement drag buffers, freeing prior
+   * drag buffers only after all new allocations succeed.
+   *
+   * @param {Array<[number[], string]>} arrays
+   * @returns {number[]} Pointers to the newly allocated buffers.
+   */
+  #replaceDragBuffers(arrays) {
+    this.#assert();
+    const pointers = [];
+    try {
+      for (const [values, name] of arrays) {
+        pointers.push(this.#allocFloatBuffer(values, name));
+      }
+    } catch (error) {
+      for (const pointer of pointers) {
+        wasm._free(pointer);
+      }
+      throw error;
+    }
+    for (const pointer of this.#state.dragBuffers) {
       wasm._free(pointer);
     }
-    this.#buffers.length = 0;
+    this.#state.dragBuffers = pointers;
+    return pointers;
+  }
+
+  /**
+   * Atomically allocate and install a replacement wind profile buffer, freeing
+   * the prior wind buffer only after the new allocation succeeds.
+   *
+   * @param {Array<[number, number, number, number]>} rows
+   * @returns {number} Pointer to the newly allocated buffer.
+   */
+  #replaceWindBuffer(rows) {
+    this.#assert();
+    const count = rows.length;
+    const pointer = wasm._malloc(Math.max(1, count) * WIND_POINT_SIZE);
+    if (pointer === 0) {
+      throw new Error("lob: out of wasm memory for wind profile");
+    }
+    try {
+      if (count > 0) {
+        const view = new Float64Array(wasm.HEAPF64.buffer, pointer, count * 4);
+        for (const [index, row] of rows.entries()) {
+          view.set(row, index * 4);
+        }
+      }
+    } catch (error) {
+      wasm._free(pointer);
+      throw error;
+    }
+    if (this.#state.windBuffer !== 0) {
+      wasm._free(this.#state.windBuffer);
+    }
+    this.#state.windBuffer = pointer;
+    return pointer;
+  }
+
+  #freeBuffers() {
+    for (const pointer of this.#state.dragBuffers) {
+      wasm._free(pointer);
+    }
+    this.#state.dragBuffers.length = 0;
+    if (this.#state.windBuffer !== 0) {
+      wasm._free(this.#state.windBuffer);
+      this.#state.windBuffer = 0;
+    }
   }
 
   /**
@@ -483,7 +556,7 @@ export class Builder {
    * Load custom Mach vs Drag coefficient ($C_d$) curve data.
    *
    * The mach values must be strictly ascending. Retains allocated WASM buffers
-   * until reset() or dispose().
+   * until replaced, reset(), or dispose().
    *
    * @param {NumberSequence} machs Array or numeric TypedArray of Mach numbers.
    * @param {NumberSequence} drags Array or numeric TypedArray of corresponding drag coefficients.
@@ -498,8 +571,10 @@ export class Builder {
     if (machValues.length !== dragValues.length) {
       throw new RangeError("lob: machs and drags must have the same length");
     }
-    const machPointer = this.#floatBuffer(machValues, "machs");
-    const dragPointer = this.#floatBuffer(dragValues, "drags");
+    const [machPointer, dragPointer] = this.#replaceDragBuffers([
+      [machValues, "machs"],
+      [dragValues, "drags"],
+    ]);
     return this.#call(
       "_LobBuilderSplineFitTable",
       machPointer,
@@ -524,8 +599,10 @@ export class Builder {
     if (fpsValues.length !== bcValues.length) {
       throw new RangeError("lob: fps and bcs must have the same length");
     }
-    const fpsPointer = this.#floatBuffer(fpsValues, "fps");
-    const bcPointer = this.#floatBuffer(bcValues, "bcs");
+    const [fpsPointer, bcPointer] = this.#replaceDragBuffers([
+      [fpsValues, "fps"],
+      [bcValues, "bcs"],
+    ]);
     return this.#call(
       "_LobBuilderBCVelocityBands",
       fpsPointer,
@@ -548,10 +625,8 @@ export class Builder {
     if (values.length !== 60) {
       throw new RangeError("lob: coefs must have 60 entries");
     }
-    return this.#call(
-      "_LobBuilderSplineCoefficients",
-      this.#floatBuffer(values, "coefs"),
-    );
+    const [pointer] = this.#replaceDragBuffers([[values, "coefs"]]);
+    return this.#call("_LobBuilderSplineCoefficients", pointer);
   }
 
   /**
@@ -803,8 +878,8 @@ export class Builder {
   /**
    * Set wind direction using clock angle convention (1..12).
    *
-   * 12 is a direct headwind (blowing toward shooter from target), 3 is a direct
-   * right-to-left crosswind, 6 is a tailwind, and 9 is a left-to-right crosswind.
+   * 12 is a direct tailwind (blowing downrange with the bullet), 3 is a direct
+   * right-to-left crosswind, 6 is a direct headwind, and 9 is a left-to-right crosswind.
    *
    * @param {number} value Clock angle integer in 1..12.
    * @returns {this}
@@ -822,8 +897,8 @@ export class Builder {
   /**
    * Set wind direction in degrees clockwise from line of fire (0..360°).
    *
-   * 0° is a direct headwind, 90° is a direct crosswind from the right,
-   * 180° is a tailwind, and 270° is a crosswind from the left.
+   * 0° is a direct tailwind, 90° is a direct crosswind from the right (right-to-left),
+   * 180° is a headwind, and 270° is a crosswind from the left (left-to-right).
    *
    * @param {number} value Direction in degrees (0..360).
    * @returns {this}
@@ -873,7 +948,7 @@ export class Builder {
    * Wind points define localized wind vectors at discrete distances from the
    * firing site. Range points must be strictly ascending.
    *
-   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number}>} points
+   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number | null}>} points
    *   Array of wind point objects.
    * @returns {this}
    * @throws {TypeError} If `points` is not an array or elements are not valid objects.
@@ -884,9 +959,18 @@ export class Builder {
     if (!Array.isArray(points)) {
       throw new TypeError("lob: points must be an array");
     }
-    const rows = points.map((point, index) => {
-      if (typeof point !== "object" || point === null) {
+    const rows = [];
+    for (let index = 0; index < points.length; index += 1) {
+      const point = points[index];
+      if (typeof point !== "object" || point === null || Array.isArray(point)) {
         throw new TypeError(`lob: points[${index}] must be an object`);
+      }
+      for (const key of Object.keys(point)) {
+        if (!WIND_POINT_KEYS.has(key)) {
+          throw new TypeError(
+            `lob: points[${index}] has unknown property "${key}"`,
+          );
+        }
       }
       const rangeFt = finiteNumber(point.rangeFt, `points[${index}].rangeFt`);
       const headingDeg = finiteNumber(
@@ -901,22 +985,10 @@ export class Builder {
       if (point.heightFt !== undefined && point.heightFt !== null) {
         height = finiteNumber(point.heightFt, `points[${index}].heightFt`);
       }
-      return [rangeFt, headingDeg, speedMph, height];
-    });
-    this.#assert();
-    const count = points.length;
-    const pointer = wasm._malloc(Math.max(1, count) * WIND_POINT_SIZE);
-    if (pointer === 0) {
-      throw new Error("lob: out of wasm memory for wind profile");
+      rows.push([rangeFt, headingDeg, speedMph, height]);
     }
-    this.#buffers.push(pointer);
-    if (count > 0) {
-      const view = new Float64Array(wasm.HEAPF64.buffer, pointer, count * 4);
-      for (const [index, row] of rows.entries()) {
-        view.set(row, index * 4);
-      }
-    }
-    return this.#call("_LobBuilderWindProfile", pointer, count);
+    const pointer = this.#replaceWindBuffer(rows);
+    return this.#call("_LobBuilderWindProfile", pointer, rows.length);
   }
 
   /**
@@ -1035,12 +1107,12 @@ export class Builder {
   }
 
   /**
-   * Set numerical integration time step size, in microseconds.
+   * Set spatial step size for the numerical solver, in inches.
    *
-   * Default is typically 1000 microseconds (1 millisecond). Smaller steps increase
-   * precision at the expense of calculation time.
+   * If set to zero (the default), the solver uses a 1-yard step. Smaller steps
+   * increase precision at the expense of calculation time.
    *
-   * @param {number} value Step size in microseconds (0..65535).
+   * @param {number} value Spatial step size in inches (0..65535). 0 = default.
    * @returns {this}
    * @throws {TypeError} If `value` is not a number.
    * @throws {RangeError} If `value` is not an integer in 0..65535.
@@ -1080,7 +1152,7 @@ export class Builder {
       throw new Error("lob: out of wasm memory");
     }
     wasm._LobBuilderBuild(this.#ptr, pointer);
-    const code = wasm._LobWasmContextError(pointer);
+    const code = wasm._LobContextError(pointer);
     if (code !== 0) {
       wasm._free(pointer);
       throw new LobError(code);
@@ -1102,6 +1174,7 @@ export class Builder {
     wasm._LobBuilderDestroy(this.#ptr);
     wasm._free(this.#ptr);
     this.#ptr = 0;
+    this.#state.ptr = 0;
     this.#freeBuffers();
   }
 }
@@ -1130,11 +1203,7 @@ export class Context {
       throw new Error("lob: invalid Context pointer");
     }
     this.#ptr = pointer;
-    registry.register(
-      this,
-      { kind: "context", ptr: pointer, buffers: [] },
-      this,
-    );
+    registry.register(this, { kind: "context", ptr: pointer }, this);
   }
 
   #assert() {
@@ -1336,6 +1405,11 @@ export class Context {
     wasm._free(this.#ptr);
     this.#ptr = 0;
   }
+}
+
+if (typeof Symbol.dispose === "symbol") {
+  Builder.prototype[Symbol.dispose] = Builder.prototype.dispose;
+  Context.prototype[Symbol.dispose] = Context.prototype.dispose;
 }
 
 /**

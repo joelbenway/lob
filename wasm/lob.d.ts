@@ -9,11 +9,11 @@ export interface LobRawModule {
   _malloc(bytes: number): number;
   _free(ptr: number): void;
   _LobVersion(): number;
-  _LobWasmBuilderSize(): number;
-  _LobWasmContextSize(): number;
+  _LobBuilderSize(): number;
+  _LobContextSize(): number;
   _LobWasmWindPointSize(): number;
   _LobWasmOutputSize(): number;
-  _LobWasmContextError(ptr: number): number;
+  _LobContextError(ptr: number): number;
   _LobWasmOutputsToDoubles(
     outputs: number,
     count: number,

@@ -1,0 +1,323 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: ["Continuous Integration"]
+    types: [completed]
+    branches: [master]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-version:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'master' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      version: ${{ steps.check.outputs.version }}
+      publish_pypi: ${{ steps.check.outputs.publish_pypi }}
+      publish_npm: ${{ steps.check.outputs.publish_npm }}
+      create_release: ${{ steps.check.outputs.create_release }}
+      testpypi: ${{ steps.check.outputs.testpypi }}
+
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+
+    - name: Check version against registries and releases
+      id: check
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      run: |
+        python3 - <<'EOF'
+        import json
+        import os
+        import pathlib
+        import re
+        import subprocess
+        import urllib.error
+        import urllib.request
+
+        head_sha = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True
+        ).strip()
+        cmake_text = pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")
+        match = re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", cmake_text)
+        if not match:
+            raise SystemExit("VERSION not found in CMakeLists.txt")
+        version = match.group(1)
+
+        def write_outputs(values):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                for key, val in values.items():
+                    fh.write(f"{key}={val}\n")
+                    print(f"{key}={val}")
+
+        if os.environ["EVENT_NAME"] == "workflow_dispatch":
+            write_outputs({
+                "sha": head_sha,
+                "version": version,
+                "publish_pypi": "false",
+                "publish_npm": "false",
+                "create_release": "false",
+                "testpypi": "true",
+            })
+            raise SystemExit(0)
+
+        workflow_sha = os.environ.get("WORKFLOW_HEAD_SHA", "")
+        if head_sha != workflow_sha:
+            print(
+                f"Skipping release: master HEAD ({head_sha}) moved past "
+                f"verified CI commit ({workflow_sha})"
+            )
+            write_outputs({
+                "sha": head_sha,
+                "version": version,
+                "publish_pypi": "false",
+                "publish_npm": "false",
+                "create_release": "false",
+                "testpypi": "false",
+            })
+            raise SystemExit(0)
+
+        def fetch_json(url, headers=None):
+            req = urllib.request.Request(url, headers=headers or {})
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    return resp.status, json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404:
+                    return 404, None
+                raise SystemExit(f"Unexpected HTTP {exc.code} from {url}") from exc
+
+        pypi_status, _ = fetch_json(
+            f"https://pypi.org/pypi/lob-ballistics/{version}/json",
+            headers={"User-Agent": "lob-release-workflow"},
+        )
+        publish_pypi = pypi_status == 404
+
+        npm_status, npm_data = fetch_json(
+            "https://registry.npmjs.org/%40joelbenway%2Flob",
+            headers={
+                "Accept": "application/vnd.npm.install-v1+json",
+                "User-Agent": "lob-release-workflow",
+            },
+        )
+        publish_npm = (
+            npm_status == 404
+            or version not in (npm_data or {}).get("versions", {})
+        )
+
+        gh_status, _ = fetch_json(
+            f"https://api.github.com/repos/{os.environ['REPO']}/releases/tags/v{version}",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                "User-Agent": "lob-release-workflow",
+            },
+        )
+        create_release = gh_status == 404
+
+        write_outputs({
+            "sha": head_sha,
+            "version": version,
+            "publish_pypi": str(publish_pypi).lower(),
+            "publish_npm": str(publish_npm).lower(),
+            "create_release": str(create_release).lower(),
+            "testpypi": "false",
+        })
+        EOF
+
+  build-python-sdist:
+    needs: [check-version]
+    if: >-
+      needs.check-version.outputs.publish_pypi == 'true' ||
+      needs.check-version.outputs.testpypi == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Build source distribution
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install build
+        python -m build --sdist --outdir dist/
+
+    - name: Upload sdist artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: python-sdist
+        path: dist/*.tar.gz
+
+  build-python-wheels:
+    needs: [check-version]
+    if: >-
+      needs.check-version.outputs.publish_pypi == 'true' ||
+      needs.check-version.outputs.testpypi == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+
+    - name: Build wheels
+      uses: pypa/cibuildwheel@v4.3.5
+
+    - name: Upload wheel artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: python-wheels-${{ matrix.os }}
+        path: wheelhouse/*.whl
+
+  publish-pypi:
+    needs: [check-version, build-python-sdist, build-python-wheels]
+    if: >-
+      github.event_name == 'workflow_run' &&
+      needs.check-version.outputs.publish_pypi == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+
+    steps:
+    - name: Download distribution artifacts
+      uses: actions/download-artifact@v8
+      with:
+        pattern: python-*
+        merge-multiple: true
+        path: dist
+
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        skip-existing: true
+
+  publish-testpypi:
+    needs: [check-version, build-python-sdist, build-python-wheels]
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      needs.check-version.outputs.testpypi == 'true'
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+
+    steps:
+    - name: Download distribution artifacts
+      uses: actions/download-artifact@v8
+      with:
+        pattern: python-*
+        merge-multiple: true
+        path: dist
+
+    - name: Publish to TestPyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        repository-url: https://test.pypi.org/legacy/
+        skip-existing: true
+
+  publish-npm:
+    needs: [check-version]
+    if: >-
+      github.event_name == 'workflow_run' &&
+      needs.check-version.outputs.publish_npm == 'true'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+
+    - uses: cachix/install-nix-action@v31
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build and test npm package
+      env:
+        EXPECTED_VERSION: ${{ needs.check-version.outputs.version }}
+      run: |
+        nix build .#lob-wasm --out-link build/lob-wasm
+        rm -rf dist-npm
+        cp -rL build/lob-wasm dist-npm
+        chmod -R u+w dist-npm
+        pkg_version="$(python3 -c 'import json; print(json.load(open("dist-npm/package.json"))["version"])')"
+        if [ "$pkg_version" != "$EXPECTED_VERSION" ]; then
+          echo "package.json version ($pkg_version) != CMakeLists.txt ($EXPECTED_VERSION)" >&2
+          exit 1
+        fi
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Upgrade npm for Trusted Publishing
+      run: npm install -g npm@latest && npm --version
+
+    - name: Publish to npm
+      working-directory: dist-npm
+      run: npm publish --provenance --access public
+
+  github-release:
+    needs: [check-version, publish-pypi, publish-npm]
+    if: >-
+      always() &&
+      github.event_name == 'workflow_run' &&
+      needs.check-version.result == 'success' &&
+      needs.check-version.outputs.create_release == 'true' &&
+      (needs.check-version.outputs.publish_pypi != 'true' || needs.publish-pypi.result == 'success') &&
+      (needs.check-version.outputs.publish_npm != 'true' || needs.publish-npm.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Create GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TARGET_SHA: ${{ needs.check-version.outputs.sha }}
+        VERSION: ${{ needs.check-version.outputs.version }}
+      run: |
+        notes=$(cat <<EOF
+        - **Python (PyPI):** \`pip install lob-ballistics==${VERSION}\` — https://pypi.org/project/lob-ballistics/${VERSION}/
+        - **WebAssembly / JS (npm):** \`npm install @joelbenway/lob@${VERSION}\` — https://www.npmjs.com/package/@joelbenway/lob/v/${VERSION}
+        EOF
+        )
+        gh release create "v${VERSION}" \
+          --repo "${GITHUB_REPOSITORY}" \
+          --target "${TARGET_SHA}" \
+          --title "v${VERSION}" \
+          --notes "${notes}" \
+          --generate-notes

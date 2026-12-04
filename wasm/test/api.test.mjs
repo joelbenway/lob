@@ -11,6 +11,7 @@ const api = await import(
 const {
   Atmosphere,
   Builder,
+  Context,
   DragFunction,
   degCToDegF,
   ftToYd,
@@ -272,6 +273,54 @@ test("reset clears configuration and releases retained arrays", () => {
   builder.dispose();
 });
 
+test("builder switching drag table modes keeps only the latest curve", () => {
+  const switched = makeBuilder()
+    .bcVelocityBands([2000, 3000], [0.24, 0.24])
+    .machVsDragTable([0, 1.5, 5], [0.2, 0.3, 0.25])
+    .splineCoefficients(new Array(60).fill(0.1))
+    .bcVelocityBands([2000, 3000], [0.26, 0.26]);
+  const switchedCtx = switched.build();
+  const switchedRow = switchedCtx.solveYds([300])[0];
+  switchedCtx.dispose();
+  switched.dispose();
+
+  const fresh = makeBuilder().bcVelocityBands([2000, 3000], [0.26, 0.26]);
+  const freshCtx = fresh.build();
+  const freshRow = freshCtx.solveYds([300])[0];
+  freshCtx.dispose();
+  fresh.dispose();
+
+  assert.equal(switchedRow.elevationInch, freshRow.elevationInch);
+});
+
+test("failed drag or wind replacement leaves prior valid configuration intact", () => {
+  const builder = makeBuilder()
+    .bcVelocityBands([2000, 3000], [0.24, 0.24])
+    .windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 10 }]);
+  const baselineCtx = builder.build();
+  const baseline = baselineCtx.solveYds([300])[0];
+  baselineCtx.dispose();
+
+  assert.throws(() => builder.machVsDragTable([1.5, 2.0], [0.2]), RangeError);
+  assert.throws(
+    () => builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: NaN }]),
+    RangeError,
+  );
+
+  const afterErrorCtx = builder.build();
+  const afterError = afterErrorCtx.solveYds([300])[0];
+  afterErrorCtx.dispose();
+  assert.deepEqual(afterError, baseline);
+
+  builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 20 }]);
+  const updatedCtx = builder.build();
+  const updated = updatedCtx.solveYds([300])[0];
+  updatedCtx.dispose();
+  builder.dispose();
+
+  assert.notEqual(updated.deflectionInch, baseline.deflectionInch);
+});
+
 test("Context cannot be constructed directly", () => {
   assert.throws(() => new api.Context(undefined), /Builder\.build/);
 });
@@ -286,6 +335,26 @@ test("dispose is idempotent and use after dispose throws", () => {
   context.dispose();
   context.dispose();
   assert.throws(() => context.solveYds([100]), /disposed/);
+});
+
+test("Builder and Context support Symbol.dispose when available", (t) => {
+  if (typeof Symbol.dispose !== "symbol") {
+    t.skip("Symbol.dispose is not available");
+    return;
+  }
+
+  assert.equal(typeof Builder.prototype[Symbol.dispose], "function");
+  assert.equal(typeof Context.prototype[Symbol.dispose], "function");
+
+  const builder = makeBuilder();
+  const context = builder.build();
+  context[Symbol.dispose]();
+  context[Symbol.dispose]();
+  assert.throws(() => context.solveYds([100]), /disposed/);
+
+  builder[Symbol.dispose]();
+  builder[Symbol.dispose]();
+  assert.throws(() => builder.build(), /disposed/);
 });
 
 // This file is part of lob.

@@ -276,6 +276,42 @@ TEST(CApiTest, LobBuilderBuildFullyInitializesPresultAndPreventsStaleReuse) {
   EXPECT_FLOAT_EQ(ctx.drags[0], 0.0F);
 }
 
+TEST(LobCAPITest, SizeErrorAndAlignmentQueries) {
+  static_assert(alignof(LobBuilder) <= alignof(double),
+                "LobBuilder alignment exceeds double");
+  static_assert(alignof(LobContext) <= alignof(double),
+                "LobContext alignment exceeds double");
+
+  EXPECT_EQ(LobBuilderSize(), sizeof(LobBuilder));
+  EXPECT_EQ(LobContextSize(), sizeof(LobContext));
+  EXPECT_EQ(LobContextError(nullptr), kLobErrorInternalError);
+
+  LobBuilder builder{};
+  LobContext ctx{};
+
+  constexpr double kBc = 0.505;
+  constexpr uint16_t kVelocity = 2600U;
+  constexpr double kZeroDistanceYds = 100.0;
+
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
+  LobBuilderBuild(&builder, &ctx);
+  EXPECT_EQ(ctx.error, kLobErrorInitialVelocityRequired);
+  EXPECT_EQ(LobContextError(&ctx), ctx.error);
+
+  LobBuilderInitialVelocityFps(&builder, kVelocity);
+  LobBuilderBuild(&builder, &ctx);
+  EXPECT_EQ(ctx.error, kLobErrorLaunchAngleRequired);
+  EXPECT_EQ(LobContextError(&ctx), ctx.error);
+
+  LobBuilderZeroDistanceYds(&builder, kZeroDistanceYds);
+  LobBuilderBuild(&builder, &ctx);
+  EXPECT_EQ(ctx.error, kLobErrorNone);
+  EXPECT_EQ(LobContextError(&ctx), ctx.error);
+
+  LobBuilderDestroy(&builder);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

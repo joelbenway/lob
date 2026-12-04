@@ -72,6 +72,7 @@ builder.splineCoefficients(new Float32Array(60).fill(0.1));
 const points: readonly WindPoint[] = [
   { rangeFt: 0, headingDeg: 90, speedMph: 10 },
   { rangeFt: 1000, headingDeg: 90, speedMph: 10, heightFt: 10 },
+  { rangeFt: 1500, headingDeg: 90, speedMph: 10, heightFt: null },
 ];
 builder.windProfile(points);
 
@@ -129,11 +130,18 @@ async function checkRaw(): Promise<void> {
   const vPtr: number = raw._LobVersion();
   const vString: string = raw.UTF8ToString(vPtr);
   const mem: number = raw._malloc(64);
+  const bSize: number = raw._LobBuilderSize();
+  const cSize: number = raw._LobContextSize();
+  const cErr: number = raw._LobContextError(mem);
   raw._free(mem);
   const u8: Uint8Array = raw.HEAPU8;
 }
 
 // 7. Lifecycle methods
+const disposableContext: Disposable = context;
+const disposableBuilder: Disposable = builder;
+disposableContext[Symbol.dispose]();
+disposableBuilder[Symbol.dispose]();
 context.dispose();
 builder.reset();
 builder.dispose();

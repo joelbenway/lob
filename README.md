@@ -42,6 +42,7 @@ In addition to ballistic solutions, lob provides calculated instrumental values 
 
 ### Ecosystem & Tooling
  * **C++ & C**: C++14 wrapper API ([`lob.hpp`](include/lob/lob.hpp)) implemented in the header atop compiled library functions (link with `lob::lob`), with a stable C ABI narrow waist ([`lob.h`](include/lob/lob.h)).
+ * **Python**: `lob-ballistics` (`import lob_ballistics`) provides typed, zero-dependency Python 3.10+ bindings over the C ABI—see the [Python README](python/README.md).
  * **WebAssembly & TypeScript**: Full npm package `@joelbenway/lob` for Node.js and modern browsers—see the [WebAssembly README](wasm/README.md).
  * **CLI Wizard**: Includes `lobber`, a command-line tool supporting both an interactive wizard and streaming JSON input/output over stdin/stdout.
  * **Interactive Web Explorer**: Try the in-browser ballistic calculator, `loblab`, live at <https://joelbenway.github.io/lob/>.
@@ -56,7 +57,7 @@ Lob's architecture follows an [hourglass pattern](https://www.youtube.com/watch?
 
 To use lob in your project, [the C++ header](include/lob/lob.hpp) has everything you need! Or use [the C header](include/lob/lob.h) directly. Lob does not dynamically allocate memory or throw exceptions. It is suitable for use in embedded systems provided they have a C++14 compiler and the capability to handle floating-point math. Lob is CMake FetchContent-friendly with no dependencies of its own.
 
-For JavaScript, TypeScript, and modern web environments, pre-compiled WebAssembly bindings are available—see the [WebAssembly README](wasm/README.md).
+For Python 3.10+ (`lob-ballistics`), see the [Python README](python/README.md). For JavaScript, TypeScript, and modern web environments, pre-compiled WebAssembly bindings are available—see the [WebAssembly README](wasm/README.md).
 
 Easy to use, easy to run, easy to integrate. :thumbsup:
 

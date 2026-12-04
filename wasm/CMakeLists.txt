@@ -28,11 +28,8 @@ if(EMSCRIPTEN)
     _lob_exports
     _malloc
     _free
-    _LobWasmBuilderSize
-    _LobWasmContextSize
     _LobWasmWindPointSize
     _LobWasmOutputSize
-    _LobWasmContextError
     _LobWasmOutputsToDoubles)
   list(JOIN _lob_exports "," _lob_exports_list)
   target_link_options(lob_wasm PRIVATE
