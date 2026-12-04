@@ -26,6 +26,7 @@ jobs:
        github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     outputs:
+      sha: ${{ steps.check.outputs.sha }}
       version: ${{ steps.check.outputs.version }}
       publish_pypi: ${{ steps.check.outputs.publish_pypi }}
       publish_npm: ${{ steps.check.outputs.publish_npm }}
@@ -35,7 +36,6 @@ jobs:
     steps:
     - uses: actions/checkout@v5
       with:
-        ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         persist-credentials: false
 
     - name: Check version against registries and releases
@@ -44,15 +44,20 @@ jobs:
         EVENT_NAME: ${{ github.event_name }}
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
+        WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
       run: |
         python3 - <<'EOF'
         import json
         import os
         import pathlib
         import re
+        import subprocess
         import urllib.error
         import urllib.request
 
+        head_sha = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True
+        ).strip()
         cmake_text = pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")
         match = re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", cmake_text)
         if not match:
@@ -67,11 +72,28 @@ jobs:
 
         if os.environ["EVENT_NAME"] == "workflow_dispatch":
             write_outputs({
+                "sha": head_sha,
                 "version": version,
                 "publish_pypi": "false",
                 "publish_npm": "false",
                 "create_release": "false",
                 "testpypi": "true",
+            })
+            raise SystemExit(0)
+
+        workflow_sha = os.environ.get("WORKFLOW_HEAD_SHA", "")
+        if head_sha != workflow_sha:
+            print(
+                f"Skipping release: master HEAD ({head_sha}) moved past "
+                f"verified CI commit ({workflow_sha})"
+            )
+            write_outputs({
+                "sha": head_sha,
+                "version": version,
+                "publish_pypi": "false",
+                "publish_npm": "false",
+                "create_release": "false",
+                "testpypi": "false",
             })
             raise SystemExit(0)
 
@@ -114,6 +136,7 @@ jobs:
         create_release = gh_status == 404
 
         write_outputs({
+            "sha": head_sha,
             "version": version,
             "publish_pypi": str(publish_pypi).lower(),
             "publish_npm": str(publish_npm).lower(),
@@ -132,7 +155,6 @@ jobs:
     steps:
     - uses: actions/checkout@v5
       with:
-        ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         persist-credentials: false
     - uses: actions/setup-python@v5
       with:
@@ -165,7 +187,6 @@ jobs:
     steps:
     - uses: actions/checkout@v5
       with:
-        ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
         persist-credentials: false
 
     - name: Build wheels
@@ -235,7 +256,6 @@ jobs:
     steps:
     - uses: actions/checkout@v5
       with:
-        ref: ${{ github.event.workflow_run.head_sha }}
         persist-credentials: false
 
     - uses: cachix/install-nix-action@v31
@@ -284,7 +304,7 @@ jobs:
     - name: Create GitHub Release
       env:
         GH_TOKEN: ${{ github.token }}
-        TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        TARGET_SHA: ${{ needs.check-version.outputs.sha }}
         VERSION: ${{ needs.check-version.outputs.version }}
       run: |
         notes=$(cat <<EOF
