@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.15.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -181,6 +181,8 @@ Functions</h2></td></tr>
 <tr class="separator:gad32764ae5fa904d44e802a8ecdd4d324"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaefe8cb8e3d0fa5a024f2da92f8262435" id="r_gaefe8cb8e3d0fa5a024f2da92f8262435"><td class="memItemLeft" align="right" valign="top">function&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaefe8cb8e3d0fa5a024f2da92f8262435">readRows</a> (count, pointer, inverse)</td></tr>
 <tr class="separator:gaefe8cb8e3d0fa5a024f2da92f8262435"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad4857f6d330c1801f398faf752f9f0fe" id="r_gad4857f6d330c1801f398faf752f9f0fe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad4857f6d330c1801f398faf752f9f0fe">if</a> (typeof Symbol.dispose===&quot;symbol&quot;)</td></tr>
+<tr class="separator:gad4857f6d330c1801f398faf752f9f0fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gae7b8ae1aaa1c36ae5833c8097bc48053" id="r_gae7b8ae1aaa1c36ae5833c8097bc48053"><td class="memItemLeft" align="right" valign="top">function export&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae7b8ae1aaa1c36ae5833c8097bc48053">version</a> ()</td></tr>
 <tr class="separator:gae7b8ae1aaa1c36ae5833c8097bc48053"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gafb2eba19c386e9a5d6e482126c746f7d" id="r_gafb2eba19c386e9a5d6e482126c746f7d"><td class="memItemLeft" align="right" valign="top">function export&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafb2eba19c386e9a5d6e482126c746f7d">moaToMil</a> (value)</td></tr>
@@ -274,9 +276,9 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:ga467b8772d91be4c6bf75a83f4ab4985a" id="r_ga467b8772d91be4c6bf75a83f4ab4985a"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a> = await createLobModule()</td></tr>
 <tr class="separator:ga467b8772d91be4c6bf75a83f4ab4985a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gad6b39618bb10035cc0c949d76e49899d" id="r_gad6b39618bb10035cc0c949d76e49899d"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad6b39618bb10035cc0c949d76e49899d">BUILDER_SIZE</a> = wasm._LobWasmBuilderSize()</td></tr>
+<tr class="memitem:gad6b39618bb10035cc0c949d76e49899d" id="r_gad6b39618bb10035cc0c949d76e49899d"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad6b39618bb10035cc0c949d76e49899d">BUILDER_SIZE</a> = wasm._LobBuilderSize()</td></tr>
 <tr class="separator:gad6b39618bb10035cc0c949d76e49899d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga144c01c6cf4d4d44a824450bd1241eee" id="r_ga144c01c6cf4d4d44a824450bd1241eee"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga144c01c6cf4d4d44a824450bd1241eee">CONTEXT_SIZE</a> = wasm._LobWasmContextSize()</td></tr>
+<tr class="memitem:ga144c01c6cf4d4d44a824450bd1241eee" id="r_ga144c01c6cf4d4d44a824450bd1241eee"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga144c01c6cf4d4d44a824450bd1241eee">CONTEXT_SIZE</a> = wasm._LobContextSize()</td></tr>
 <tr class="separator:ga144c01c6cf4d4d44a824450bd1241eee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gac6b0621a8bb45af9d16163a1249f72ae" id="r_gac6b0621a8bb45af9d16163a1249f72ae"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac6b0621a8bb45af9d16163a1249f72ae">OUTPUT_SIZE</a> = wasm._LobWasmOutputSize()</td></tr>
 <tr class="separator:gac6b0621a8bb45af9d16163a1249f72ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -286,6 +288,8 @@ Variables</h2></td></tr>
 <tr class="separator:ga5055a796c9b81c119a8d335e6df25259"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gacf2c9e5a596f9fd2731ab7f40caf7e8f" id="r_gacf2c9e5a596f9fd2731ab7f40caf7e8f"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacf2c9e5a596f9fd2731ab7f40caf7e8f">UINT32_MAX</a> = 0xffffffff</td></tr>
 <tr class="separator:gacf2c9e5a596f9fd2731ab7f40caf7e8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga47967c1c6e44454db6859f109f5ca31b" id="r_ga47967c1c6e44454db6859f109f5ca31b"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga47967c1c6e44454db6859f109f5ca31b">WIND_POINT_KEYS</a></td></tr>
+<tr class="separator:ga47967c1c6e44454db6859f109f5ca31b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga05e68cb4e04a19719d939527cf471fd1" id="r_ga05e68cb4e04a19719d939527cf471fd1"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga05e68cb4e04a19719d939527cf471fd1">ERROR_NAMES</a></td></tr>
 <tr class="separator:ga05e68cb4e04a19719d939527cf471fd1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga0a885438ede941bbd0cf8c82e775a164" id="r_ga0a885438ede941bbd0cf8c82e775a164"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0a885438ede941bbd0cf8c82e775a164">registry</a></td></tr>
@@ -605,6 +609,23 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>{number} Mass in grains. </dd></dl>
+
+</div>
+</div>
+<a id="gad4857f6d330c1801f398faf752f9f0fe" name="gad4857f6d330c1801f398faf752f9f0fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad4857f6d330c1801f398faf752f9f0fe">&#9670;&#160;</a></span>if()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">if </td>
+          <td>(</td>
+          <td class="paramtype">typeof Symbol.</td>          <td class="paramname"><span class="paramname"><em>dispose</em></span><span class="paramdefsep"> = </span><span class="paramdefval">==&#160;&quot;symbol&quot;</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1562,7 +1583,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const BUILDER_SIZE = wasm._LobWasmBuilderSize()</td>
+          <td class="memname">const BUILDER_SIZE = wasm._LobBuilderSize()</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1576,7 +1597,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const CONTEXT_SIZE = wasm._LobWasmContextSize()</td>
+          <td class="memname">const CONTEXT_SIZE = wasm._LobContextSize()</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1675,15 +1696,22 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">= <span class="keyword">new</span> FinalizationRegistry(({ kind, ptr, buffers }) =&gt; {</div>
-<div class="line">  <span class="keywordflow">if</span> (kind === <span class="stringliteral">&quot;builder&quot;</span> &amp;&amp; ptr !== 0) {</div>
-<div class="line">    <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._LobBuilderDestroy(ptr);</div>
-<div class="line">  }</div>
-<div class="line">  <span class="keywordflow">for</span> (<span class="keyword">const</span> buffer of buffers) {</div>
-<div class="line">    <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(buffer);</div>
-<div class="line">  }</div>
-<div class="line">  <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(ptr);</div>
-<div class="line">})</div>
+<b>Initial value:</b><div class="fragment"><div class="line">= <span class="keyword">new</span> FinalizationRegistry(</div>
+<div class="line">  ({ kind, ptr, dragBuffers, windBuffer }) =&gt; {</div>
+<div class="line">    <span class="keywordflow">if</span> (kind === <span class="stringliteral">&quot;builder&quot;</span>) {</div>
+<div class="line">      <span class="keywordflow">if</span> (ptr !== 0) {</div>
+<div class="line">        <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._LobBuilderDestroy(ptr);</div>
+<div class="line">      }</div>
+<div class="line">      <span class="keywordflow">for</span> (<span class="keyword">const</span> buffer of dragBuffers) {</div>
+<div class="line">        <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(buffer);</div>
+<div class="line">      }</div>
+<div class="line">      <span class="keywordflow">if</span> (windBuffer !== 0) {</div>
+<div class="line">        <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(windBuffer);</div>
+<div class="line">      }</div>
+<div class="line">    }</div>
+<div class="line">    <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(ptr);</div>
+<div class="line">  },</div>
+<div class="line">)</div>
 <div class="ttc" id="agroup__api__js_html_ga467b8772d91be4c6bf75a83f4ab4985a"><div class="ttname"><a href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a></div><div class="ttdeci">const wasm</div><div class="ttdef"><b>Definition</b> index.mjs:27</div></div>
 </div><!-- fragment -->
 </div>
@@ -1714,6 +1742,26 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+</div>
+</div>
+<a id="ga47967c1c6e44454db6859f109f5ca31b" name="ga47967c1c6e44454db6859f109f5ca31b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga47967c1c6e44454db6859f109f5ca31b">&#9670;&#160;</a></span>WIND_POINT_KEYS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const WIND_POINT_KEYS</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= <span class="keyword">new</span> Set([</div>
+<div class="line">  <span class="stringliteral">&quot;rangeFt&quot;</span>,</div>
+<div class="line">  <span class="stringliteral">&quot;headingDeg&quot;</span>,</div>
+<div class="line">  <span class="stringliteral">&quot;speedMph&quot;</span>,</div>
+<div class="line">  <span class="stringliteral">&quot;heightFt&quot;</span>,</div>
+<div class="line">])</div>
+</div><!-- fragment -->
 </div>
 </div>
 <a id="ga9c6bb98f745de50cc206ed596f96bda4" name="ga9c6bb98f745de50cc206ed596f96bda4"></a>

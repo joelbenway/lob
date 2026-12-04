@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.15.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -161,8 +161,12 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:ae88dca795b9ef6f39695217e8ce1feb0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab1465e7fb17a236b95188f938bc9b71b" id="r_ab1465e7fb17a236b95188f938bc9b71b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1465e7fb17a236b95188f938bc9b71b">_call</a> (name,...args)</td></tr>
 <tr class="separator:ab1465e7fb17a236b95188f938bc9b71b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a079aca3d708df6868a0344fabdf4d949" id="r_a079aca3d708df6868a0344fabdf4d949"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a079aca3d708df6868a0344fabdf4d949">_floatBuffer</a> (values, name)</td></tr>
-<tr class="separator:a079aca3d708df6868a0344fabdf4d949"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6f009a05335e3713b678d251dff0cb5c" id="r_a6f009a05335e3713b678d251dff0cb5c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f009a05335e3713b678d251dff0cb5c">_allocFloatBuffer</a> (values, name)</td></tr>
+<tr class="separator:a6f009a05335e3713b678d251dff0cb5c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aec75a552c3f3c37e66bac6ee6175b8bf" id="r_aec75a552c3f3c37e66bac6ee6175b8bf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec75a552c3f3c37e66bac6ee6175b8bf">_replaceDragBuffers</a> (arrays)</td></tr>
+<tr class="separator:aec75a552c3f3c37e66bac6ee6175b8bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a73a5562beed1f974dc807d9921c2f38a" id="r_a73a5562beed1f974dc807d9921c2f38a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73a5562beed1f974dc807d9921c2f38a">_replaceWindBuffer</a> (rows)</td></tr>
+<tr class="separator:a73a5562beed1f974dc807d9921c2f38a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a18e3a70b1983a7ac5e2fa28bd9d64b17" id="r_a18e3a70b1983a7ac5e2fa28bd9d64b17"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18e3a70b1983a7ac5e2fa28bd9d64b17">_freeBuffers</a> ()</td></tr>
 <tr class="separator:a18e3a70b1983a7ac5e2fa28bd9d64b17"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaade20a747936aa3d28a83dbc0569826" id="r_aaade20a747936aa3d28a83dbc0569826"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaade20a747936aa3d28a83dbc0569826">ballisticCoefficientPsi</a> (value)</td></tr>
@@ -260,14 +264,52 @@ Public Member Functions</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:abf28a7abf10ee61044611283c26237bb" id="r_abf28a7abf10ee61044611283c26237bb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf28a7abf10ee61044611283c26237bb">_ptr</a></td></tr>
 <tr class="separator:abf28a7abf10ee61044611283c26237bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af56f479082facc56cf4d75066b1738f1" id="r_af56f479082facc56cf4d75066b1738f1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af56f479082facc56cf4d75066b1738f1">_buffers</a></td></tr>
-<tr class="separator:af56f479082facc56cf4d75066b1738f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad5bc3dbb94a830f60a80a0f412691d61" id="r_ad5bc3dbb94a830f60a80a0f412691d61"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5bc3dbb94a830f60a80a0f412691d61">_state</a></td></tr>
+<tr class="separator:ad5bc3dbb94a830f60a80a0f412691d61"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Fluent builder for configuring external ballistics simulation parameters.</p>
 <p>All physical and aerodynamic setters are chainable and return <code>this</code>.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="okf_builder_pattern.html">Builder Pattern</a> </dd></dl>
 </div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a6f009a05335e3713b678d251dff0cb5c" name="a6f009a05335e3713b678d251dff0cb5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f009a05335e3713b678d251dff0cb5c">&#9670;&#160;</a></span>_allocFloatBuffer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Builder::_allocFloatBuffer </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>values</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>name</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Allocate a 32-bit float buffer in WASM memory and copy values into it.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">{number[]}</td><td>values </td></tr>
+    <tr><td class="paramname">{string}</td><td>name </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>{number} Pointer to allocated buffer in WASM memory. </dd></dl>
+
+</div>
+</div>
 <a id="ae88dca795b9ef6f39695217e8ce1feb0" name="ae88dca795b9ef6f39695217e8ce1feb0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae88dca795b9ef6f39695217e8ce1feb0">&#9670;&#160;</a></span>_assert()</h2>
 
@@ -322,45 +364,6 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a079aca3d708df6868a0344fabdf4d949" name="a079aca3d708df6868a0344fabdf4d949"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a079aca3d708df6868a0344fabdf4d949">&#9670;&#160;</a></span>_floatBuffer()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">Builder::_floatBuffer </td>
-          <td>(</td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>values</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>name</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<p>Allocate a 32-bit float buffer in WASM memory and copy values into it.</p>
-<p>Allocated WASM buffers remain retained until <a class="el" href="#aa0a77377c21a43d84dd1842baf780453">reset()</a> or <a class="el" href="#ae56dbfbdc1bca6d3e92a3d1bee27fb53">dispose()</a>.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">{number[]}</td><td>values </td></tr>
-    <tr><td class="paramname">{string}</td><td>name </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>{number} Pointer to allocated buffer in WASM memory. </dd></dl>
-
-</div>
-</div>
 <a id="a18e3a70b1983a7ac5e2fa28bd9d64b17" name="a18e3a70b1983a7ac5e2fa28bd9d64b17"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a18e3a70b1983a7ac5e2fa28bd9d64b17">&#9670;&#160;</a></span>_freeBuffers()</h2>
 
@@ -383,6 +386,72 @@ Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aec75a552c3f3c37e66bac6ee6175b8bf" name="aec75a552c3f3c37e66bac6ee6175b8bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec75a552c3f3c37e66bac6ee6175b8bf">&#9670;&#160;</a></span>_replaceDragBuffers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Builder::_replaceDragBuffers </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>arrays</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Atomically allocate and install replacement drag buffers, freeing prior drag buffers only after all new allocations succeed.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">{Array&lt;[number[],string]&gt;}</td><td>arrays </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>{number[]} Pointers to the newly allocated buffers. </dd></dl>
+
+</div>
+</div>
+<a id="a73a5562beed1f974dc807d9921c2f38a" name="a73a5562beed1f974dc807d9921c2f38a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73a5562beed1f974dc807d9921c2f38a">&#9670;&#160;</a></span>_replaceWindBuffer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Builder::_replaceWindBuffer </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rows</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Atomically allocate and install a replacement wind profile buffer, freeing the prior wind buffer only after the new allocation succeeds.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">{Array&lt;[number,number,number,number]&gt;}</td><td>rows </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>{number} Pointer to the newly allocated buffer. </dd></dl>
 
 </div>
 </div>
@@ -1082,7 +1151,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Load custom Mach vs Drag coefficient ($C_d$) curve data.</p>
-<p>The mach values must be strictly ascending. Retains allocated WASM buffers until <a class="el" href="#aa0a77377c21a43d84dd1842baf780453">reset()</a> or <a class="el" href="#ae56dbfbdc1bca6d3e92a3d1bee27fb53">dispose()</a>.</p>
+<p>The mach values must be strictly ascending. Retains allocated WASM buffers until replaced, <a class="el" href="#aa0a77377c21a43d84dd1842baf780453">reset()</a>, or <a class="el" href="#ae56dbfbdc1bca6d3e92a3d1bee27fb53">dispose()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{NumberSequence}</td><td>machs Array or numeric TypedArray of Mach numbers. </td></tr>
@@ -1641,11 +1710,11 @@ Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Set numerical integration time step size, in microseconds.</p>
-<p>Default is typically 1000 microseconds (1 millisecond). Smaller steps increase precision at the expense of calculation time.</p>
+<p>Set spatial step size for the numerical solver, in inches.</p>
+<p>If set to zero (the default), the solver uses a 1-yard step. Smaller steps increase precision at the expense of calculation time.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">{number}</td><td>value Step size in microseconds (0..65535). </td></tr>
+    <tr><td class="paramname">{number}</td><td>value Spatial step size in inches (0..65535). 0 = default. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1806,7 +1875,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Set wind direction using clock angle convention (1..12).</p>
-<p>12 is a direct headwind (blowing toward shooter from target), 3 is a direct right-to-left crosswind, 6 is a tailwind, and 9 is a left-to-right crosswind.</p>
+<p>12 is a direct tailwind (blowing downrange with the bullet), 3 is a direct right-to-left crosswind, 6 is a direct headwind, and 9 is a left-to-right crosswind.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{number}</td><td>value Clock angle integer in 1..12. </td></tr>
@@ -1848,7 +1917,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Set wind direction in degrees clockwise from line of fire (0..360°).</p>
-<p>0° is a direct headwind, 90° is a direct crosswind from the right, 180° is a tailwind, and 270° is a crosswind from the left.</p>
+<p>0° is a direct tailwind, 90° is a direct crosswind from the right (right-to-left), 180° is a headwind, and 270° is a crosswind from the left (left-to-right).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{number}</td><td>value Direction in degrees (0..360). </td></tr>
@@ -1892,7 +1961,7 @@ Public Attributes</h2></td></tr>
 <p>Wind points define localized wind vectors at discrete distances from the firing site. Range points must be strictly ascending.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">{Array&lt;{rangeFt</td><td>number, headingDeg: number, speedMph: number, heightFt?: number}&gt;} points Array of wind point objects. </td></tr>
+    <tr><td class="paramname">{Array&lt;{rangeFt</td><td>number, headingDeg: number, speedMph: number, heightFt?: number | null}&gt;} points Array of wind point objects. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2225,20 +2294,6 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
-<a id="af56f479082facc56cf4d75066b1738f1" name="af56f479082facc56cf4d75066b1738f1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af56f479082facc56cf4d75066b1738f1">&#9670;&#160;</a></span>_buffers</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">Builder::_buffers</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="abf28a7abf10ee61044611283c26237bb" name="abf28a7abf10ee61044611283c26237bb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abf28a7abf10ee61044611283c26237bb">&#9670;&#160;</a></span>_ptr</h2>
 
@@ -2247,6 +2302,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">Builder::_ptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad5bc3dbb94a830f60a80a0f412691d61" name="ad5bc3dbb94a830f60a80a0f412691d61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5bc3dbb94a830f60a80a0f412691d61">&#9670;&#160;</a></span>_state</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Builder::_state</td>
         </tr>
       </table>
 </div><div class="memdoc">

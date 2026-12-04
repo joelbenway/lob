@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.15.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -314,6 +314,12 @@ Functions</h2></td></tr>
 <tr class="memitem:ga4de2c894aa5da4342749edbbf89b7f20" id="r_ga4de2c894aa5da4342749edbbf89b7f20"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__c.html#ga4de2c894aa5da4342749edbbf89b7f20">LobVersion</a> (void)</td></tr>
 <tr class="memdesc:ga4de2c894aa5da4342749edbbf89b7f20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the library version in major.minor.patch format.  <br /></td></tr>
 <tr class="separator:ga4de2c894aa5da4342749edbbf89b7f20"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga3c06b0217a1309df854722b4278f2a15" id="r_ga3c06b0217a1309df854722b4278f2a15"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__c.html#ga3c06b0217a1309df854722b4278f2a15">LobBuilderSize</a> (void)</td></tr>
+<tr class="memdesc:ga3c06b0217a1309df854722b4278f2a15"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the byte size of an opaque <a class="el" href="structLobBuilder.html" title="Opaque builder type for constructing LobContext objects.">LobBuilder</a> struct.  <br /></td></tr>
+<tr class="separator:ga3c06b0217a1309df854722b4278f2a15"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad63514bb60d9ac83cad106cf0e9b69b6" id="r_gad63514bb60d9ac83cad106cf0e9b69b6"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__c.html#gad63514bb60d9ac83cad106cf0e9b69b6">LobContextSize</a> (void)</td></tr>
+<tr class="memdesc:gad63514bb60d9ac83cad106cf0e9b69b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the byte size of a <a class="el" href="structLobContext.html" title="Structure of parameters consumed by the solver.">LobContext</a> struct.  <br /></td></tr>
+<tr class="separator:gad63514bb60d9ac83cad106cf0e9b69b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga05e4f0a81fb98d056680a8f53fd8ad4b" id="r_ga05e4f0a81fb98d056680a8f53fd8ad4b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__c.html#ga05e4f0a81fb98d056680a8f53fd8ad4b">LobBuilderInit</a> (<a class="el" href="structLobBuilder.html">LobBuilder</a> *pbuilder)</td></tr>
 <tr class="memdesc:ga05e4f0a81fb98d056680a8f53fd8ad4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a builder to default state. No-op if pbuilder is null.  <br /></td></tr>
 <tr class="separator:ga05e4f0a81fb98d056680a8f53fd8ad4b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -452,6 +458,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ga9ccaff20a55f50344ac94892cafb2ae9" id="r_ga9ccaff20a55f50344ac94892cafb2ae9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__c.html#ga9ccaff20a55f50344ac94892cafb2ae9">LobBuilderBuild</a> (<a class="el" href="structLobBuilder.html">LobBuilder</a> *pbuilder, <a class="el" href="structLobContext.html">LobContext</a> *presult)</td></tr>
 <tr class="memdesc:ga9ccaff20a55f50344ac94892cafb2ae9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds the <a class="el" href="structLobContext.html" title="Structure of parameters consumed by the solver.">LobContext</a> object with the configured parameters.  <br /></td></tr>
 <tr class="separator:ga9ccaff20a55f50344ac94892cafb2ae9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac56e7119705397a52490ce3c3684c377" id="r_gac56e7119705397a52490ce3c3684c377"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__api__c.html#gaa69b9c6df9e548a70d321783e8ed4c7b">LobErrorT</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__c.html#gac56e7119705397a52490ce3c3684c377">LobContextError</a> (const <a class="el" href="structLobContext.html">LobContext</a> *pctx)</td></tr>
+<tr class="memdesc:gac56e7119705397a52490ce3c3684c377"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the build error status stored in a <a class="el" href="structLobContext.html" title="Structure of parameters consumed by the solver.">LobContext</a>.  <br /></td></tr>
+<tr class="separator:gac56e7119705397a52490ce3c3684c377"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga0d291cea1a7fa38208d37eacebd5adb2" id="r_ga0d291cea1a7fa38208d37eacebd5adb2"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__c.html#ga0d291cea1a7fa38208d37eacebd5adb2">LobSolve</a> (const <a class="el" href="structLobContext.html">LobContext</a> *pctx, const uint32_t *pranges, <a class="el" href="structLobOutput.html">LobOutput</a> *pouts, size_t size)</td></tr>
 <tr class="memdesc:ga0d291cea1a7fa38208d37eacebd5adb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solves the exterior ballistics problem for a given set of ranges. Results contain a forward-solution.  <br /></td></tr>
 <tr class="separator:ga0d291cea1a7fa38208d37eacebd5adb2"><td class="memSeparator" colspan="2">&#160;</td></tr>

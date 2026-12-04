@@ -4,10 +4,12 @@ var group__api__js =
       [ "constructor", "classLobError.html#af4e8c0352da7e69d5790bd2835d8ca0e", null ]
     ] ],
     [ "Builder", "classBuilder.html", [
+      [ "_allocFloatBuffer", "classBuilder.html#a6f009a05335e3713b678d251dff0cb5c", null ],
       [ "_assert", "classBuilder.html#ae88dca795b9ef6f39695217e8ce1feb0", null ],
       [ "_call", "classBuilder.html#ab1465e7fb17a236b95188f938bc9b71b", null ],
-      [ "_floatBuffer", "classBuilder.html#a079aca3d708df6868a0344fabdf4d949", null ],
       [ "_freeBuffers", "classBuilder.html#a18e3a70b1983a7ac5e2fa28bd9d64b17", null ],
+      [ "_replaceDragBuffers", "classBuilder.html#aec75a552c3f3c37e66bac6ee6175b8bf", null ],
+      [ "_replaceWindBuffer", "classBuilder.html#a73a5562beed1f974dc807d9921c2f38a", null ],
       [ "airPressureInHg", "classBuilder.html#a37d2ca26aa2f1082d694d0be4a7d8cad", null ],
       [ "altitudeOfBarometerFt", "classBuilder.html#a4c4eb1cf74121307988cbbefdd63707c", null ],
       [ "altitudeOfFiringSiteFt", "classBuilder.html#a639f7b352a24c46d60c358fa0a0a3454", null ],
@@ -54,8 +56,8 @@ var group__api__js =
       [ "zeroAzimuthMoa", "classBuilder.html#ac4c77d0afb0581770fb2ecf40422f35d", null ],
       [ "zeroDistanceYds", "classBuilder.html#aea84ccd1432418fe043189013e4ef9a3", null ],
       [ "zeroImpactHeightInches", "classBuilder.html#ac07455b835b803bfeeef83968e86acc4", null ],
-      [ "_buffers", "classBuilder.html#af56f479082facc56cf4d75066b1738f1", null ],
-      [ "_ptr", "classBuilder.html#abf28a7abf10ee61044611283c26237bb", null ]
+      [ "_ptr", "classBuilder.html#abf28a7abf10ee61044611283c26237bb", null ],
+      [ "_state", "classBuilder.html#ad5bc3dbb94a830f60a80a0f412691d61", null ]
     ] ],
     [ "Context", "classContext.html", [
       [ "_assert", "classContext.html#a1e7b34a3642aafcebec268108b66c7fe", null ],
@@ -84,6 +86,7 @@ var group__api__js =
     [ "ftToM", "group__api__js.html#ga3f9bce31fcf11328b7fcb969884d33f7", null ],
     [ "ftToYd", "group__api__js.html#gae895c997b5e955c619e7a317dc7e45dc", null ],
     [ "gToGrain", "group__api__js.html#gaee3a5b4a0e5ccbc7bc2356c7ffa12f40", null ],
+    [ "if", "group__api__js.html#gad4857f6d330c1801f398faf752f9f0fe", null ],
     [ "inchToDeg", "group__api__js.html#ga9579d4f1daf5199342a660cc78a704d9", null ],
     [ "inchToMil", "group__api__js.html#ga716149948145018f09ea264edd3185b1", null ],
     [ "inchToMoa", "group__api__js.html#ga584da9e6cdb50fceee50ccc09e2c1fd0", null ],
@@ -133,5 +136,6 @@ var group__api__js =
     [ "registry", "group__api__js.html#ga0a885438ede941bbd0cf8c82e775a164", null ],
     [ "UINT32_MAX", "group__api__js.html#gacf2c9e5a596f9fd2731ab7f40caf7e8f", null ],
     [ "wasm", "group__api__js.html#ga467b8772d91be4c6bf75a83f4ab4985a", null ],
+    [ "WIND_POINT_KEYS", "group__api__js.html#ga47967c1c6e44454db6859f109f5ca31b", null ],
     [ "WIND_POINT_SIZE", "group__api__js.html#ga9c6bb98f745de50cc206ed596f96bda4", null ]
 ];
