@@ -14,10 +14,11 @@ PROJECT_NUMBER = "@PROJECT_VERSION@"
 # they stand alone on GitHub. The technical reference lives as an OKF bundle in
 # docs/okf/ and is translated into Doxygen pages at build time; the API reference
 # comes from the headers.
-INPUT = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_BINARY_DIR@/generated/okf_pages" "@PROJECT_SOURCE_DIR@/wasm/index.mjs"
-FILE_PATTERNS = *.h *.hpp *.c *.cpp *.md *.dox *.mjs
+INPUT = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_BINARY_DIR@/generated/okf_pages" "@PROJECT_SOURCE_DIR@/wasm/index.mjs" "@PROJECT_SOURCE_DIR@/python/src/lob_ballistics/_api.py" "@PROJECT_SOURCE_DIR@/python/src/lob_ballistics/_convert.py"
+FILE_PATTERNS = *.h *.hpp *.c *.cpp *.md *.dox *.mjs *.py
 EXTENSION_MAPPING = mjs=Javascript
-FILTER_PATTERNS = *.mjs="@OKF_PYTHON@ @PROJECT_SOURCE_DIR@/docs/filter_js.py"
+FILTER_PATTERNS = *.mjs="@OKF_PYTHON@ @PROJECT_SOURCE_DIR@/docs/filter_js.py" \
+                  *.py="@OKF_PYTHON@ @PROJECT_SOURCE_DIR@/docs/filter_py.py"
 EXTRACT_ALL = YES
 EXTRACT_PRIVATE = NO
 EXTRACT_STATIC = YES
@@ -25,6 +26,8 @@ RECURSIVE = YES
 OUTPUT_DIRECTORY = "@DOXYGEN_OUTPUT_DIRECTORY@"
 IMAGE_PATH = "@PROJECT_SOURCE_DIR@/docs/figures"
 MARKDOWN_SUPPORT = YES
+JAVADOC_AUTOBRIEF = YES
+PYTHON_DOCSTRING = NO
 AUTOLINK_SUPPORT = YES
 ENABLE_PREPROCESSING = YES
 MACRO_EXPANSION = YES
@@ -36,7 +39,7 @@ PROJECT_BRIEF = "Exterior ballistics library — API + technical reference"
 
 # set relative include paths
 FULL_PATH_NAMES = YES
-STRIP_FROM_PATH = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_SOURCE_DIR@"
+STRIP_FROM_PATH = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_SOURCE_DIR@/python/src" "@PROJECT_SOURCE_DIR@"
 STRIP_FROM_INC_PATH =
 
 # HTML presentation

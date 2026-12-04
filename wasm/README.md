@@ -1,6 +1,6 @@
 # @joelbenway/lob
 
-[![npm](https://img.shields.io/npm/v/@joelbenway/lob.svg)](https://www.npmjs.com/package/@joelbenway/lob)
+[![npm](https://img.shields.io/npm/v/@joelbenway/lob.svg)](https://www.npmjs.com/package/@joelbenway/lob) [![CI](https://github.com/joelbenway/lob/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/joelbenway/lob/actions/workflows/ci.yml) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/joelbenway/lob/blob/master/COPYING.md)
 
 Exterior ballistics calculation library, compiled from GPL-3.0-or-later C++ to WebAssembly.
 Provides fluent JavaScript and TypeScript APIs for Node 20+ and modern standard browsers.
