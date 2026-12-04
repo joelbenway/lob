@@ -107,6 +107,20 @@ source `emsdk_env.sh`, and run `cmake --preset=wasm &&
 cmake --build --preset=wasm`. See
 [wasm/README.md](wasm/README.md).
 
+### Python
+
+The `lob-ballistics` Python package builds with `scikit-build-core` and a C++14
+toolchain. From a Python 3.10+ environment with `scikit-build-core` and `build`
+installed:
+
+```sh
+pip install --no-build-isolation .
+python3 -m unittest discover -s python/test -p "test_*.py"
+python -m build
+```
+
+See [python/README.md](python/README.md) for package usage documentation.
+
 ### Developer mode targets
 
 These are targets you may invoke using the build command from above, with an additional `-t <target>` flag:
