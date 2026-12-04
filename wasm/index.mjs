@@ -75,15 +75,22 @@ const ERROR_NAMES = [
   "NumberOfErrors",
 ];
 
-const registry = new FinalizationRegistry(({ kind, ptr, buffers }) => {
-  if (kind === "builder" && ptr !== 0) {
-    wasm._LobBuilderDestroy(ptr);
-  }
-  for (const buffer of buffers) {
-    wasm._free(buffer);
-  }
-  wasm._free(ptr);
-});
+const registry = new FinalizationRegistry(
+  ({ kind, ptr, dragBuffers, windBuffer }) => {
+    if (kind === "builder") {
+      if (ptr !== 0) {
+        wasm._LobBuilderDestroy(ptr);
+      }
+      for (const buffer of dragBuffers) {
+        wasm._free(buffer);
+      }
+      if (windBuffer !== 0) {
+        wasm._free(windBuffer);
+      }
+    }
+    wasm._free(ptr);
+  },
+);
 
 /**
  * Standard drag functions accepted by {@link Builder.bcDragFunction}.
@@ -263,7 +270,7 @@ function readRows(count, pointer, inverse) {
  */
 export class Builder {
   #ptr;
-  #buffers;
+  #state;
 
   /**
    * Initializes a new Builder allocated in WebAssembly memory.
@@ -275,13 +282,14 @@ export class Builder {
     if (this.#ptr === 0) {
       throw new Error("lob: out of wasm memory");
     }
-    this.#buffers = [];
+    this.#state = {
+      kind: "builder",
+      ptr: this.#ptr,
+      dragBuffers: [],
+      windBuffer: 0,
+    };
     wasm._LobBuilderInit(this.#ptr);
-    registry.register(
-      this,
-      { kind: "builder", ptr: this.#ptr, buffers: this.#buffers },
-      this,
-    );
+    registry.register(this, this.#state, this);
   }
 
   #assert() {
@@ -299,14 +307,11 @@ export class Builder {
   /**
    * Allocate a 32-bit float buffer in WASM memory and copy values into it.
    *
-   * Allocated WASM buffers remain retained until reset() or dispose().
-   *
    * @param {number[]} values
    * @param {string} name
    * @returns {number} Pointer to allocated buffer in WASM memory.
    */
-  #floatBuffer(values, name) {
-    this.#assert();
+  #allocFloatBuffer(values, name) {
     const count = values.length;
     const pointer = wasm._malloc(
       Math.max(1, count) * Float32Array.BYTES_PER_ELEMENT,
@@ -314,18 +319,75 @@ export class Builder {
     if (pointer === 0) {
       throw new Error(`lob: out of wasm memory for ${name}`);
     }
-    this.#buffers.push(pointer);
     if (count > 0) {
       new Float32Array(wasm.HEAPF32.buffer, pointer, count).set(values);
     }
     return pointer;
   }
 
-  #freeBuffers() {
-    for (const pointer of this.#buffers) {
+  /**
+   * Atomically allocate and install replacement drag buffers, freeing prior
+   * drag buffers only after all new allocations succeed.
+   *
+   * @param {Array<[number[], string]>} arrays
+   * @returns {number[]} Pointers to the newly allocated buffers.
+   */
+  #replaceDragBuffers(arrays) {
+    this.#assert();
+    const pointers = [];
+    try {
+      for (const [values, name] of arrays) {
+        pointers.push(this.#allocFloatBuffer(values, name));
+      }
+    } catch (error) {
+      for (const pointer of pointers) {
+        wasm._free(pointer);
+      }
+      throw error;
+    }
+    for (const pointer of this.#state.dragBuffers) {
       wasm._free(pointer);
     }
-    this.#buffers.length = 0;
+    this.#state.dragBuffers = pointers;
+    return pointers;
+  }
+
+  /**
+   * Atomically allocate and install a replacement wind profile buffer, freeing
+   * the prior wind buffer only after the new allocation succeeds.
+   *
+   * @param {Array<[number, number, number, number]>} rows
+   * @returns {number} Pointer to the newly allocated buffer.
+   */
+  #replaceWindBuffer(rows) {
+    this.#assert();
+    const count = rows.length;
+    const pointer = wasm._malloc(Math.max(1, count) * WIND_POINT_SIZE);
+    if (pointer === 0) {
+      throw new Error("lob: out of wasm memory for wind profile");
+    }
+    if (count > 0) {
+      const view = new Float64Array(wasm.HEAPF64.buffer, pointer, count * 4);
+      for (const [index, row] of rows.entries()) {
+        view.set(row, index * 4);
+      }
+    }
+    if (this.#state.windBuffer !== 0) {
+      wasm._free(this.#state.windBuffer);
+    }
+    this.#state.windBuffer = pointer;
+    return pointer;
+  }
+
+  #freeBuffers() {
+    for (const pointer of this.#state.dragBuffers) {
+      wasm._free(pointer);
+    }
+    this.#state.dragBuffers.length = 0;
+    if (this.#state.windBuffer !== 0) {
+      wasm._free(this.#state.windBuffer);
+      this.#state.windBuffer = 0;
+    }
   }
 
   /**
@@ -483,7 +545,7 @@ export class Builder {
    * Load custom Mach vs Drag coefficient ($C_d$) curve data.
    *
    * The mach values must be strictly ascending. Retains allocated WASM buffers
-   * until reset() or dispose().
+   * until replaced, reset(), or dispose().
    *
    * @param {NumberSequence} machs Array or numeric TypedArray of Mach numbers.
    * @param {NumberSequence} drags Array or numeric TypedArray of corresponding drag coefficients.
@@ -498,8 +560,10 @@ export class Builder {
     if (machValues.length !== dragValues.length) {
       throw new RangeError("lob: machs and drags must have the same length");
     }
-    const machPointer = this.#floatBuffer(machValues, "machs");
-    const dragPointer = this.#floatBuffer(dragValues, "drags");
+    const [machPointer, dragPointer] = this.#replaceDragBuffers([
+      [machValues, "machs"],
+      [dragValues, "drags"],
+    ]);
     return this.#call(
       "_LobBuilderSplineFitTable",
       machPointer,
@@ -524,8 +588,10 @@ export class Builder {
     if (fpsValues.length !== bcValues.length) {
       throw new RangeError("lob: fps and bcs must have the same length");
     }
-    const fpsPointer = this.#floatBuffer(fpsValues, "fps");
-    const bcPointer = this.#floatBuffer(bcValues, "bcs");
+    const [fpsPointer, bcPointer] = this.#replaceDragBuffers([
+      [fpsValues, "fps"],
+      [bcValues, "bcs"],
+    ]);
     return this.#call(
       "_LobBuilderBCVelocityBands",
       fpsPointer,
@@ -548,10 +614,8 @@ export class Builder {
     if (values.length !== 60) {
       throw new RangeError("lob: coefs must have 60 entries");
     }
-    return this.#call(
-      "_LobBuilderSplineCoefficients",
-      this.#floatBuffer(values, "coefs"),
-    );
+    const [pointer] = this.#replaceDragBuffers([[values, "coefs"]]);
+    return this.#call("_LobBuilderSplineCoefficients", pointer);
   }
 
   /**
@@ -903,20 +967,8 @@ export class Builder {
       }
       return [rangeFt, headingDeg, speedMph, height];
     });
-    this.#assert();
-    const count = points.length;
-    const pointer = wasm._malloc(Math.max(1, count) * WIND_POINT_SIZE);
-    if (pointer === 0) {
-      throw new Error("lob: out of wasm memory for wind profile");
-    }
-    this.#buffers.push(pointer);
-    if (count > 0) {
-      const view = new Float64Array(wasm.HEAPF64.buffer, pointer, count * 4);
-      for (const [index, row] of rows.entries()) {
-        view.set(row, index * 4);
-      }
-    }
-    return this.#call("_LobBuilderWindProfile", pointer, count);
+    const pointer = this.#replaceWindBuffer(rows);
+    return this.#call("_LobBuilderWindProfile", pointer, rows.length);
   }
 
   /**
@@ -1102,6 +1154,7 @@ export class Builder {
     wasm._LobBuilderDestroy(this.#ptr);
     wasm._free(this.#ptr);
     this.#ptr = 0;
+    this.#state.ptr = 0;
     this.#freeBuffers();
   }
 }
@@ -1130,11 +1183,7 @@ export class Context {
       throw new Error("lob: invalid Context pointer");
     }
     this.#ptr = pointer;
-    registry.register(
-      this,
-      { kind: "context", ptr: pointer, buffers: [] },
-      this,
-    );
+    registry.register(this, { kind: "context", ptr: pointer }, this);
   }
 
   #assert() {
