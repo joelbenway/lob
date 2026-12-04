@@ -11,6 +11,7 @@ const api = await import(
 const {
   Atmosphere,
   Builder,
+  Context,
   DragFunction,
   degCToDegF,
   ftToYd,
@@ -334,6 +335,26 @@ test("dispose is idempotent and use after dispose throws", () => {
   context.dispose();
   context.dispose();
   assert.throws(() => context.solveYds([100]), /disposed/);
+});
+
+test("Builder and Context support Symbol.dispose when available", (t) => {
+  if (typeof Symbol.dispose !== "symbol") {
+    t.skip("Symbol.dispose is not available");
+    return;
+  }
+
+  assert.equal(typeof Builder.prototype[Symbol.dispose], "function");
+  assert.equal(typeof Context.prototype[Symbol.dispose], "function");
+
+  const builder = makeBuilder();
+  const context = builder.build();
+  context[Symbol.dispose]();
+  context[Symbol.dispose]();
+  assert.throws(() => context.solveYds([100]), /disposed/);
+
+  builder[Symbol.dispose]();
+  builder[Symbol.dispose]();
+  assert.throws(() => builder.build(), /disposed/);
 });
 
 // This file is part of lob.

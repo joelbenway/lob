@@ -873,8 +873,8 @@ export class Builder {
   /**
    * Set wind direction using clock angle convention (1..12).
    *
-   * 12 is a direct headwind (blowing toward shooter from target), 3 is a direct
-   * right-to-left crosswind, 6 is a tailwind, and 9 is a left-to-right crosswind.
+   * 12 is a direct tailwind (blowing downrange with the bullet), 3 is a direct
+   * right-to-left crosswind, 6 is a direct headwind, and 9 is a left-to-right crosswind.
    *
    * @param {number} value Clock angle integer in 1..12.
    * @returns {this}
@@ -892,8 +892,8 @@ export class Builder {
   /**
    * Set wind direction in degrees clockwise from line of fire (0..360°).
    *
-   * 0° is a direct headwind, 90° is a direct crosswind from the right,
-   * 180° is a tailwind, and 270° is a crosswind from the left.
+   * 0° is a direct tailwind, 90° is a direct crosswind from the right (right-to-left),
+   * 180° is a headwind, and 270° is a crosswind from the left (left-to-right).
    *
    * @param {number} value Direction in degrees (0..360).
    * @returns {this}
@@ -1100,12 +1100,12 @@ export class Builder {
   }
 
   /**
-   * Set numerical integration time step size, in microseconds.
+   * Set spatial step size for the numerical solver, in inches.
    *
-   * Default is typically 1000 microseconds (1 millisecond). Smaller steps increase
-   * precision at the expense of calculation time.
+   * If set to zero (the default), the solver uses a 1-yard step. Smaller steps
+   * increase precision at the expense of calculation time.
    *
-   * @param {number} value Step size in microseconds (0..65535).
+   * @param {number} value Spatial step size in inches (0..65535). 0 = default.
    * @returns {this}
    * @throws {TypeError} If `value` is not a number.
    * @throws {RangeError} If `value` is not an integer in 0..65535.
@@ -1398,6 +1398,11 @@ export class Context {
     wasm._free(this.#ptr);
     this.#ptr = 0;
   }
+}
+
+if (typeof Symbol.dispose === "symbol") {
+  Builder.prototype[Symbol.dispose] = Builder.prototype.dispose;
+  Context.prototype[Symbol.dispose] = Context.prototype.dispose;
 }
 
 /**

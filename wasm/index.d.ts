@@ -194,10 +194,10 @@ export class Builder {
   /** Set ambient relative humidity percentage (0..100). */
   relativeHumidityPercent(value: number): this;
 
-  /** Set wind direction by clock angle (1..12). 12 is headwind, 3 is right-to-left. */
+  /** Set wind direction by clock angle (1..12). 12 is tailwind, 3 is right-to-left, 6 is headwind, 9 is left-to-right. */
   windHeading(value: number): this;
 
-  /** Set wind direction, in degrees clockwise from line of fire (0..360). */
+  /** Set wind direction, in degrees clockwise from line of fire (0 = tailwind, 90 = right-to-left, 180 = headwind, 270 = left-to-right). */
   windHeadingDeg(value: number): this;
 
   /** Set wind speed, in feet per second. */
@@ -230,7 +230,7 @@ export class Builder {
   /** Set maximum flight time before trajectory halts, in seconds. */
   maximumTime(value: number): this;
 
-  /** Set integration step size, in microseconds (0..65535). */
+  /** Set spatial integration step size, in inches (0..65535; 0 = default 1-yard step). */
   stepSize(value: number): this;
 
   /** Reset all configuration values to defaults and release retained array buffers. */
