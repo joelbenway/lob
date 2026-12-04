@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import ctypes
+import inspect
 from pathlib import Path
 import re
 import tempfile
@@ -227,6 +228,144 @@ class FfiExportsTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             _ffi.alloc_aligned_buffer(-1)
+
+
+_EXPECTED_CONVERSIONS = (
+    "moa_to_mil",
+    "moa_to_deg",
+    "moa_to_iphy",
+    "moa_to_inch",
+    "mil_to_moa",
+    "mil_to_deg",
+    "mil_to_iphy",
+    "mil_to_inch",
+    "deg_to_moa",
+    "deg_to_mil",
+    "inch_to_moa",
+    "inch_to_mil",
+    "inch_to_deg",
+    "j_to_ft_lbs",
+    "ft_lbs_to_j",
+    "m_to_yd",
+    "yd_to_ft",
+    "m_to_ft",
+    "ft_to_in",
+    "mm_to_in",
+    "cm_to_in",
+    "yd_to_m",
+    "ft_to_m",
+    "ft_to_yd",
+    "in_to_mm",
+    "in_to_cm",
+    "in_to_ft",
+    "pa_to_in_hg",
+    "mbar_to_in_hg",
+    "psi_to_in_hg",
+    "lbs_to_grain",
+    "g_to_grain",
+    "kg_to_grain",
+    "kg_sq_m_to_pmsi",
+    "fps_to_mps",
+    "mps_to_fps",
+    "kph_to_mph",
+    "kn_to_mph",
+    "ms_to_s",
+    "us_to_s",
+    "s_to_ms",
+    "s_to_us",
+    "deg_c_to_deg_f",
+)
+
+
+_BINARY_CONVERSIONS = frozenset(
+    {
+        "moa_to_inch",
+        "mil_to_inch",
+        "inch_to_moa",
+        "inch_to_mil",
+        "inch_to_deg",
+    }
+)
+
+
+class ConvertExportsTest(unittest.TestCase):
+    def test_all_43_conversions_exported(self) -> None:
+        from lob_ballistics import _convert
+
+        self.assertEqual(len(_EXPECTED_CONVERSIONS), 43)
+        for name in _EXPECTED_CONVERSIONS:
+            with self.subTest(name=name):
+                fn = getattr(_convert, name)
+                self.assertTrue(callable(fn))
+                params = list(inspect.signature(fn).parameters)
+                if name in _BINARY_CONVERSIONS:
+                    self.assertEqual(params, ["value", "range_ft"])
+                else:
+                    self.assertEqual(params, ["value"])
+
+    def test_known_identities(self) -> None:
+        from lob_ballistics import _convert
+
+        self.assertEqual(_convert.yd_to_ft(100), 300.0)
+        self.assertEqual(_convert.ft_to_yd(300), 100.0)
+        self.assertEqual(_convert.ft_to_in(1), 12.0)
+        self.assertEqual(_convert.in_to_ft(12), 1.0)
+        self.assertEqual(_convert.deg_c_to_deg_f(100), 212.0)
+        self.assertEqual(_convert.deg_c_to_deg_f(0), 32.0)
+        self.assertAlmostEqual(_convert.inch_to_moa(1, 100), 2.8648, delta=1e-3)
+        self.assertAlmostEqual(
+            _convert.inch_to_deg(1, 100),
+            _convert.moa_to_deg(_convert.inch_to_moa(1, 100)),
+            places=9,
+        )
+        self.assertEqual(_convert.moa_to_iphy(1.0), 1.047)
+        self.assertAlmostEqual(
+            _convert.mil_to_iphy(1.0),
+            _convert.mil_to_moa(1.0) * 1.047,
+            places=9,
+        )
+        self.assertEqual(_convert.lbs_to_grain(1), 7000.0)
+        self.assertAlmostEqual(_convert.g_to_grain(1), 15.432358, delta=1e-4)
+        self.assertAlmostEqual(_convert.kg_to_grain(1), 15432.358, delta=1e-2)
+        self.assertAlmostEqual(_convert.pa_to_in_hg(101325), 29.9213, delta=1e-3)
+        self.assertAlmostEqual(_convert.mbar_to_in_hg(1013.25), 29.9213, delta=1e-3)
+        self.assertAlmostEqual(_convert.psi_to_in_hg(14.6959), 29.9213, delta=1e-3)
+        self.assertAlmostEqual(_convert.kg_sq_m_to_pmsi(1.0), 703.069579639, places=9)
+        self.assertAlmostEqual(_convert.kph_to_mph(100), 62.1371, delta=1e-3)
+        self.assertAlmostEqual(_convert.kn_to_mph(100), 115.078, delta=1e-2)
+
+    def test_conversion_round_trips(self) -> None:
+        from lob_ballistics import _convert
+
+        self.assertAlmostEqual(
+            _convert.moa_to_inch(_convert.inch_to_moa(1, 100), 100),
+            1.0,
+            places=6,
+        )
+        self.assertAlmostEqual(
+            _convert.mil_to_inch(_convert.inch_to_mil(2.5, 300), 300),
+            2.5,
+            places=6,
+        )
+
+        unary_pairs = (
+            (_convert.moa_to_mil, _convert.mil_to_moa, 3.5),
+            (_convert.moa_to_deg, _convert.deg_to_moa, 15.0),
+            (_convert.mil_to_deg, _convert.deg_to_mil, 10.0),
+            (_convert.j_to_ft_lbs, _convert.ft_lbs_to_j, 1500.0),
+            (_convert.m_to_yd, _convert.yd_to_m, 100.0),
+            (_convert.m_to_ft, _convert.ft_to_m, 100.0),
+            (_convert.yd_to_ft, _convert.ft_to_yd, 100.0),
+            (_convert.ft_to_in, _convert.in_to_ft, 10.0),
+            (_convert.mm_to_in, _convert.in_to_mm, 25.4),
+            (_convert.cm_to_in, _convert.in_to_cm, 10.0),
+            (_convert.fps_to_mps, _convert.mps_to_fps, 2700.0),
+            (_convert.ms_to_s, _convert.s_to_ms, 250.0),
+            (_convert.us_to_s, _convert.s_to_us, 5000.0),
+        )
+        for forward, inverse, val in unary_pairs:
+            with self.subTest(forward=forward.__name__, inverse=inverse.__name__):
+                self.assertAlmostEqual(inverse(forward(val)), val, places=6)
 
 
 if __name__ == "__main__":
