@@ -12,15 +12,16 @@ permissions:
 
 jobs:
   check-version:
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
 
     steps:
     - uses: actions/checkout@v5
+      if: startsWith(github.ref, 'refs/tags/v')
       with:
         persist-credentials: false
 
     - name: Verify tag matches CMakeLists.txt version
+      if: startsWith(github.ref, 'refs/tags/v')
       run: |
         tag_version="${GITHUB_REF_NAME#v}"
         cmake_version="$(python3 -c 'import pathlib, re; m = re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")); assert m, "VERSION not found in CMakeLists.txt"; print(m.group(1))')"
@@ -31,6 +32,7 @@ jobs:
         echo "Verified version: $cmake_version"
 
   build-sdist:
+    needs: [check-version]
     runs-on: ubuntu-latest
 
     steps:
@@ -54,6 +56,7 @@ jobs:
         path: dist/*.tar.gz
 
   build-wheels:
+    needs: [check-version]
     strategy:
       fail-fast: false
       matrix:

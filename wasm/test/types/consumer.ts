@@ -138,6 +138,10 @@ async function checkRaw(): Promise<void> {
 }
 
 // 7. Lifecycle methods
+const disposableContext: Disposable = context;
+const disposableBuilder: Disposable = builder;
+disposableContext[Symbol.dispose]();
+disposableBuilder[Symbol.dispose]();
 context.dispose();
 builder.reset();
 builder.dispose();

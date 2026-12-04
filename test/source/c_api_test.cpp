@@ -289,18 +289,22 @@ TEST(LobCAPITest, SizeErrorAndAlignmentQueries) {
   LobBuilder builder{};
   LobContext ctx{};
 
+  constexpr double kBc = 0.505;
+  constexpr uint16_t kVelocity = 2600U;
+  constexpr double kZeroDistanceYds = 100.0;
+
   LobBuilderInit(&builder);
-  LobBuilderBallisticCoefficientPsi(&builder, 0.505);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
   LobBuilderBuild(&builder, &ctx);
   EXPECT_EQ(ctx.error, kLobErrorInitialVelocityRequired);
   EXPECT_EQ(LobContextError(&ctx), ctx.error);
 
-  LobBuilderInitialVelocityFps(&builder, 2600U);
+  LobBuilderInitialVelocityFps(&builder, kVelocity);
   LobBuilderBuild(&builder, &ctx);
   EXPECT_EQ(ctx.error, kLobErrorLaunchAngleRequired);
   EXPECT_EQ(LobContextError(&ctx), ctx.error);
 
-  LobBuilderZeroDistanceYds(&builder, 100.0);
+  LobBuilderZeroDistanceYds(&builder, kZeroDistanceYds);
   LobBuilderBuild(&builder, &ctx);
   EXPECT_EQ(ctx.error, kLobErrorNone);
   EXPECT_EQ(LobContextError(&ctx), ctx.error);

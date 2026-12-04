@@ -114,9 +114,9 @@ toolchain. From a Python 3.10+ environment with `scikit-build-core` and `build`
 installed:
 
 ```sh
-pip install --no-build-isolation .
+python3 -m pip install --no-build-isolation .
 python3 -m unittest discover -s python/test -p "test_*.py"
-python -m build
+python3 -m build
 ```
 
 See [python/README.md](python/README.md) for package usage documentation.

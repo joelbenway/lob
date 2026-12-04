@@ -52,6 +52,7 @@ regex = '''(?m)^\s*VERSION\s+(?P<value>\d+\.\d+\.\d+)\s*$'''
 
 [tool.scikit-build]
 minimum-version = "1.0"
+cmake.version = ">=3.15"
 wheel.py-api = "py3"
 wheel.install-dir = "lob_ballistics"
 wheel.packages = { lob_ballistics = "python/src/lob_ballistics" }
@@ -64,6 +65,14 @@ sdist.include = [
   "include/",
   "source/",
   "python/",
+]
+sdist.exclude = [
+  "**/__pycache__",
+  "**/*.pyc",
+  "**/*.pyo",
+  "**/*.so",
+  "**/*.dylib",
+  "**/*.dll",
 ]
 
 [tool.scikit-build.cmake.define]

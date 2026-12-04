@@ -239,6 +239,10 @@ test("windProfile validates array shape, point objects, and optional height", ()
   assert.throws(() => builder.windProfile(["not-an-object"]), TypeError);
   assert.throws(() => builder.windProfile([[0, 90, 10]]), TypeError);
   assert.throws(
+    () => builder.windProfile(new Array(1)),
+    /points\[0\] must be an object/,
+  );
+  assert.throws(
     () =>
       builder.windProfile([
         { rangeFt: 0, headingDeg: 90, speedMph: 10, height: 5 },

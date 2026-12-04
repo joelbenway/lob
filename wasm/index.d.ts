@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+/// <reference lib="esnext.disposable" />
+
 /**
  * Trajectory output row returned by forward solve methods (elevation and
  * deflection in inches).
@@ -241,6 +243,9 @@ export class Builder {
 
   /** Explicitly release WebAssembly resources. Idempotent. */
   dispose(): void;
+
+  /** Alias for {@link dispose} supporting `using` declarations. */
+  [Symbol.dispose](): void;
 }
 
 /**
@@ -275,6 +280,9 @@ export class Context {
 
   /** Explicitly release WebAssembly resources. Idempotent. */
   dispose(): void;
+
+  /** Alias for {@link dispose} supporting `using` declarations. */
+  [Symbol.dispose](): void;
 }
 
 /** Returns the library semantic version string. */

@@ -372,11 +372,16 @@ export class Builder {
     if (pointer === 0) {
       throw new Error("lob: out of wasm memory for wind profile");
     }
-    if (count > 0) {
-      const view = new Float64Array(wasm.HEAPF64.buffer, pointer, count * 4);
-      for (const [index, row] of rows.entries()) {
-        view.set(row, index * 4);
+    try {
+      if (count > 0) {
+        const view = new Float64Array(wasm.HEAPF64.buffer, pointer, count * 4);
+        for (const [index, row] of rows.entries()) {
+          view.set(row, index * 4);
+        }
       }
+    } catch (error) {
+      wasm._free(pointer);
+      throw error;
     }
     if (this.#state.windBuffer !== 0) {
       wasm._free(this.#state.windBuffer);
@@ -954,7 +959,9 @@ export class Builder {
     if (!Array.isArray(points)) {
       throw new TypeError("lob: points must be an array");
     }
-    const rows = points.map((point, index) => {
+    const rows = [];
+    for (let index = 0; index < points.length; index += 1) {
+      const point = points[index];
       if (typeof point !== "object" || point === null || Array.isArray(point)) {
         throw new TypeError(`lob: points[${index}] must be an object`);
       }
@@ -978,8 +985,8 @@ export class Builder {
       if (point.heightFt !== undefined && point.heightFt !== null) {
         height = finiteNumber(point.heightFt, `points[${index}].heightFt`);
       }
-      return [rangeFt, headingDeg, speedMph, height];
-    });
+      rows.push([rangeFt, headingDeg, speedMph, height]);
+    }
     const pointer = this.#replaceWindBuffer(rows);
     return this.#call("_LobBuilderWindProfile", pointer, rows.length);
   }

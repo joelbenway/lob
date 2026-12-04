@@ -560,14 +560,20 @@ class Builder:
         )
 
     def wind_heading(self, value: int) -> "Builder":
-        """Set wind direction as a clock angle integer in 1..12."""
+        """Set wind direction as a clock angle integer in 1..12.
+
+        12 is tailwind, 3 is right-to-left, 6 is headwind, and 9 is left-to-right.
+        """
         buf = self._require_buf()
         angle = _clock_angle(value, "wind_heading")
         _ffi.lib.LobBuilderWindHeading(buf, angle)
         return self
 
     def wind_heading_deg(self, value: float) -> "Builder":
-        """Set wind direction in degrees."""
+        """Set wind direction in degrees clockwise from line of fire.
+
+        0 is tailwind, 90 is right-to-left, 180 is headwind, and 270 is left-to-right.
+        """
         return self._set_float(
             _ffi.lib.LobBuilderWindHeadingDeg, value, "wind_heading_deg"
         )
@@ -669,9 +675,11 @@ class Builder:
             return
         self._finalizer.detach()
         self._buf = None
-        self._drag_buffers = ()
-        self._wind_buffer = None
-        _ffi.lib.LobBuilderDestroy(buf)
+        try:
+            _ffi.lib.LobBuilderDestroy(buf)
+        finally:
+            self._drag_buffers = ()
+            self._wind_buffer = None
 
     def dispose(self) -> None:
         """Alias for ``close()``."""
