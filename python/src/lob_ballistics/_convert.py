@@ -16,7 +16,10 @@ def finite_float(value: object, name: str) -> float:
     """Validate that ``value`` is a finite real number and return a ``float``."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"lob: {name} must be a number")
-    f = float(value)
+    try:
+        f = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"lob: {name} must be a finite number") from exc
     if not math.isfinite(f):
         raise ValueError(f"lob: {name} must be a finite number")
     return f

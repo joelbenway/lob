@@ -74,7 +74,12 @@ BUILD_BENCHMARKS = "OFF"
 BUILD_TOOLS = "OFF"
 
 [tool.cibuildwheel]
-build = "cp312-*"
+build = [
+  "cp312-manylinux_x86_64",
+  "cp312-macosx_x86_64",
+  "cp312-macosx_arm64",
+  "cp312-win_amd64",
+]
 manylinux-x86_64-image = "manylinux_2_28"
 test-command = 'python -m unittest discover -s {project}/python/test -p "test_*.py"'
 

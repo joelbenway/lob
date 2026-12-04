@@ -91,7 +91,7 @@ class ScalarValidationTest(unittest.TestCase):
     def test_finite_float_rejects_non_finite_values(self) -> None:
         from lob_ballistics._convert import finite_float
 
-        for bad in (math.nan, math.inf, -math.inf):
+        for bad in (math.nan, math.inf, -math.inf, 10**400):
             with self.subTest(value=bad):
                 with self.assertRaises(ValueError):
                     finite_float(bad, "value")
@@ -104,7 +104,7 @@ class ScalarValidationTest(unittest.TestCase):
                 with self.assertRaises(TypeError):
                     yd_to_ft(bad)  # type: ignore[arg-type]
 
-        for bad in (math.nan, math.inf, -math.inf):
+        for bad in (math.nan, math.inf, -math.inf, 10**400):
             with self.subTest(value=bad):
                 with self.assertRaises(ValueError):
                     yd_to_ft(bad)
@@ -258,15 +258,23 @@ class ApiValidatorTest(unittest.TestCase):
         }
         drag_aliases: dict[str, int] = {}
 
-        self.assertEqual(_enum_value(DragFunction.G7, DragFunction, drag_aliases, "df"), 7)
+        self.assertEqual(
+            _enum_value(DragFunction.G7, DragFunction, drag_aliases, "df"), 7
+        )
         self.assertEqual(_enum_value(1, DragFunction, drag_aliases, "df"), 1)
         self.assertEqual(_enum_value("G1", DragFunction, drag_aliases, "df"), 1)
         self.assertEqual(_enum_value("G8", DragFunction, drag_aliases, "df"), 8)
 
-        self.assertEqual(_enum_value(Atmosphere.ICAO, Atmosphere, atmo_aliases, "atmo"), 1)
+        self.assertEqual(
+            _enum_value(Atmosphere.ICAO, Atmosphere, atmo_aliases, "atmo"), 1
+        )
         self.assertEqual(_enum_value(0, Atmosphere, atmo_aliases, "atmo"), 0)
-        self.assertEqual(_enum_value("ArmyStandardMetro", Atmosphere, atmo_aliases, "atmo"), 0)
-        self.assertEqual(_enum_value("ARMY_STANDARD_METRO", Atmosphere, atmo_aliases, "atmo"), 0)
+        self.assertEqual(
+            _enum_value("ArmyStandardMetro", Atmosphere, atmo_aliases, "atmo"), 0
+        )
+        self.assertEqual(
+            _enum_value("ARMY_STANDARD_METRO", Atmosphere, atmo_aliases, "atmo"), 0
+        )
         self.assertEqual(_enum_value("ICAO", Atmosphere, atmo_aliases, "atmo"), 1)
 
         for bad in (True, False, 1.0, None, [], {}):
@@ -735,6 +743,7 @@ class BuilderAndContextValidationTest(unittest.TestCase):
                         [100, 100],
                         [200, 100],
                         [0x1_0000_0000],
+                        [10**400],
                     ):
                         with self.subTest(method=method_name, bad_val=bad_val):
                             with self.assertRaises(ValueError):

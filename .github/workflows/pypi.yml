@@ -6,15 +6,6 @@ on:
     - "v*"
 
   workflow_dispatch:
-    inputs:
-      target:
-        description: "Target package index"
-        required: true
-        default: "testpypi"
-        type: choice
-        options:
-        - "testpypi"
-        - "pypi"
 
 permissions:
   contents: read
@@ -105,7 +96,7 @@ jobs:
 
   publish-testpypi:
     needs: [build-sdist, build-wheels]
-    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: testpypi
     permissions:
