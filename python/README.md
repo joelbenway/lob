@@ -102,7 +102,12 @@ Both `Builder` and `Context` support Python context managers (`with ... as ...:`
 
 ## Documentation
 
-Full class, method, and OKF conceptual documentation is available in the project's [Technical Reference](https://joelbenway.github.io/lob/docs/).
+Full class, method, and OKF conceptual documentation is available in the project's [Technical Reference](https://joelbenway.github.io/lob/docs/):
+
+- [Python API Reference](https://joelbenway.github.io/lob/docs/group__api__python.html)
+- [Builder Reference](https://joelbenway.github.io/lob/docs/classlob__ballistics_1_1__api_1_1Builder.html)
+- [Context Reference](https://joelbenway.github.io/lob/docs/classlob__ballistics_1_1__api_1_1Context.html)
+- [LobError Reference](https://joelbenway.github.io/lob/docs/classlob__ballistics_1_1__api_1_1LobError.html)
 
 ## License
 

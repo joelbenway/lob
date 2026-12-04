@@ -11,6 +11,11 @@ import math
 
 from . import _ffi
 
+# @addtogroup api_python
+# @{
+
+# @cond INTERNAL
+
 
 def finite_float(value: object, name: str) -> float:
     """Validate that ``value`` is a finite real number and return a ``float``."""
@@ -35,6 +40,7 @@ def _binary_range(
     return float(
         c_fn(finite_float(value, "value"), finite_float(range_ft, "range_ft"))
     )
+# @endcond
 
 
 def moa_to_mil(value: float) -> float:
@@ -53,7 +59,7 @@ def moa_to_iphy(value: float) -> float:
 
 
 def moa_to_inch(value: float, range_ft: float) -> float:
-    """Convert minutes of angle (MOA) to projected inches at ``range_ft``."""
+    """Convert minutes of angle (MOA) to projected inches at `range_ft`."""
     return _binary_range(_ffi.lib.LobMoaToInch, value, range_ft)
 
 
@@ -73,7 +79,7 @@ def mil_to_iphy(value: float) -> float:
 
 
 def mil_to_inch(value: float, range_ft: float) -> float:
-    """Convert milliradians (MIL) to projected inches at ``range_ft``."""
+    """Convert milliradians (MIL) to projected inches at `range_ft`."""
     return _binary_range(_ffi.lib.LobMilToInch, value, range_ft)
 
 
@@ -88,17 +94,17 @@ def deg_to_mil(value: float) -> float:
 
 
 def inch_to_moa(value: float, range_ft: float) -> float:
-    """Convert projected inches at ``range_ft`` to minutes of angle (MOA)."""
+    """Convert projected inches at `range_ft` to minutes of angle (MOA)."""
     return _binary_range(_ffi.lib.LobInchToMoa, value, range_ft)
 
 
 def inch_to_mil(value: float, range_ft: float) -> float:
-    """Convert projected inches at ``range_ft`` to milliradians (MIL)."""
+    """Convert projected inches at `range_ft` to milliradians (MIL)."""
     return _binary_range(_ffi.lib.LobInchToMil, value, range_ft)
 
 
 def inch_to_deg(value: float, range_ft: float) -> float:
-    """Convert projected inches at ``range_ft`` to degrees."""
+    """Convert projected inches at `range_ft` to degrees."""
     return _binary_range(_ffi.lib.LobInchToDeg, value, range_ft)
 
 
@@ -250,6 +256,9 @@ def s_to_us(value: float) -> float:
 def deg_c_to_deg_f(value: float) -> float:
     """Convert degrees Celsius to degrees Fahrenheit."""
     return _unary(_ffi.lib.LobDegCToDegF, value)
+
+
+# @}
 
 
 # This file is part of lob.

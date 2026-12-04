@@ -1407,10 +1407,12 @@ export class Context {
   }
 }
 
+/// @cond INTERNAL
 if (typeof Symbol.dispose === "symbol") {
   Builder.prototype[Symbol.dispose] = Builder.prototype.dispose;
   Context.prototype[Symbol.dispose] = Context.prototype.dispose;
 }
+/// @endcond
 
 /**
  * Returns the library semantic version string.
