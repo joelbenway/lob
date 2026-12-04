@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Please see end of file for extended copyright information
 
+get_filename_component(FIXTURE_STEM "${FIXTURE}" NAME_WE)
+set(NO_WIND_TEMP "no_wind_${FIXTURE_STEM}_temp.json")
+set(LATERAL_OFFSET_TEMP "lateral_offset_${FIXTURE_STEM}_temp.json")
+
 # --version
 execute_process(
   COMMAND "${LOBBER}" --version
@@ -63,14 +67,14 @@ file(READ "${FIXTURE}" FIXTURE_CONTENT)
 string(FIND "${FIXTURE_CONTENT}" "WindProfile" HAS_WIND)
 if(NOT HAS_WIND EQUAL -1)
   string(REPLACE "\"WindProfile\"" "\"DisabledWindProfile\"" NO_WIND_JSON "${FIXTURE_CONTENT}")
-  file(WRITE "no_wind_temp.json" "${NO_WIND_JSON}")
+  file(WRITE "${NO_WIND_TEMP}" "${NO_WIND_JSON}")
   execute_process(
     COMMAND "${LOBBER}" --json
-    INPUT_FILE "no_wind_temp.json"
+    INPUT_FILE "${NO_WIND_TEMP}"
     RESULT_VARIABLE NO_WIND_RES
     OUTPUT_VARIABLE NO_WIND_OUT
     ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
-  file(REMOVE "no_wind_temp.json")
+  file(REMOVE "${NO_WIND_TEMP}")
   if(NOT NO_WIND_RES EQUAL 0)
     message(FATAL_ERROR "no-wind solve exited ${NO_WIND_RES}")
   endif()
@@ -81,14 +85,14 @@ endif()
 message(STATUS "PASS: --json")
 
 # --json with optic lateral offset
-file(WRITE "lateral_offset_temp.json" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
+file(WRITE "${LATERAL_OFFSET_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
 execute_process(
   COMMAND "${LOBBER}" --json
-  INPUT_FILE "lateral_offset_temp.json"
+  INPUT_FILE "${LATERAL_OFFSET_TEMP}"
   RESULT_VARIABLE LAT_RES
   OUTPUT_VARIABLE LAT_OUT
   ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
-file(REMOVE "lateral_offset_temp.json")
+file(REMOVE "${LATERAL_OFFSET_TEMP}")
 if(NOT LAT_RES EQUAL 0)
   message(FATAL_ERROR "lateral offset solve exited ${LAT_RES}")
 endif()
