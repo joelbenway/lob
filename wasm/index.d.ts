@@ -55,7 +55,7 @@ export interface WindPoint {
   /** Wind velocity, in miles per hour. */
   readonly speedMph: number;
   /** Optional altitude of measurement above ground, in feet. */
-  readonly heightFt?: number;
+  readonly heightFt?: number | null;
 }
 
 /** Standard drag functions. */

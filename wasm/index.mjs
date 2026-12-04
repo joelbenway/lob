@@ -32,6 +32,12 @@ const OUTPUT_SIZE = wasm._LobWasmOutputSize();
 const WIND_POINT_SIZE = wasm._LobWasmWindPointSize();
 const OUTPUT_FIELDS = 6;
 const UINT32_MAX = 0xffffffff;
+const WIND_POINT_KEYS = new Set([
+  "rangeFt",
+  "headingDeg",
+  "speedMph",
+  "heightFt",
+]);
 
 const ERROR_NAMES = [
   "None",
@@ -937,7 +943,7 @@ export class Builder {
    * Wind points define localized wind vectors at discrete distances from the
    * firing site. Range points must be strictly ascending.
    *
-   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number}>} points
+   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number | null}>} points
    *   Array of wind point objects.
    * @returns {this}
    * @throws {TypeError} If `points` is not an array or elements are not valid objects.
@@ -949,8 +955,15 @@ export class Builder {
       throw new TypeError("lob: points must be an array");
     }
     const rows = points.map((point, index) => {
-      if (typeof point !== "object" || point === null) {
+      if (typeof point !== "object" || point === null || Array.isArray(point)) {
         throw new TypeError(`lob: points[${index}] must be an object`);
+      }
+      for (const key of Object.keys(point)) {
+        if (!WIND_POINT_KEYS.has(key)) {
+          throw new TypeError(
+            `lob: points[${index}] has unknown property "${key}"`,
+          );
+        }
       }
       const rangeFt = finiteNumber(point.rangeFt, `points[${index}].rangeFt`);
       const headingDeg = finiteNumber(

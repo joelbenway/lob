@@ -237,6 +237,21 @@ test("windProfile validates array shape, point objects, and optional height", ()
   assert.throws(() => builder.windProfile("not-an-array"), TypeError);
   assert.throws(() => builder.windProfile([null]), TypeError);
   assert.throws(() => builder.windProfile(["not-an-object"]), TypeError);
+  assert.throws(() => builder.windProfile([[0, 90, 10]]), TypeError);
+  assert.throws(
+    () =>
+      builder.windProfile([
+        { rangeFt: 0, headingDeg: 90, speedMph: 10, height: 5 },
+      ]),
+    TypeError,
+  );
+  assert.throws(
+    () =>
+      builder.windProfile([
+        { rangeFt: 0, headingDeg: 90, speedMph: 10, extra: 1 },
+      ]),
+    TypeError,
+  );
   assert.throws(
     () => builder.windProfile([{ rangeFt: "0", headingDeg: 90, speedMph: 10 }]),
     TypeError,
@@ -269,6 +284,13 @@ test("windProfile validates array shape, point objects, and optional height", ()
   assert.equal(
     builder.windProfile([
       { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 5 },
+    ]),
+    builder,
+  );
+  // Valid point with null heightFt
+  assert.equal(
+    builder.windProfile([
+      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: null },
     ]),
     builder,
   );

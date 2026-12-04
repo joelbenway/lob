@@ -72,6 +72,7 @@ builder.splineCoefficients(new Float32Array(60).fill(0.1));
 const points: readonly WindPoint[] = [
   { rangeFt: 0, headingDeg: 90, speedMph: 10 },
   { rangeFt: 1000, headingDeg: 90, speedMph: 10, heightFt: 10 },
+  { rangeFt: 1500, headingDeg: 90, speedMph: 10, heightFt: null },
 ];
 builder.windProfile(points);
 
