@@ -129,6 +129,9 @@ async function checkRaw(): Promise<void> {
   const vPtr: number = raw._LobVersion();
   const vString: string = raw.UTF8ToString(vPtr);
   const mem: number = raw._malloc(64);
+  const bSize: number = raw._LobBuilderSize();
+  const cSize: number = raw._LobContextSize();
+  const cErr: number = raw._LobContextError(mem);
   raw._free(mem);
   const u8: Uint8Array = raw.HEAPU8;
 }

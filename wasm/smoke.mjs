@@ -16,8 +16,8 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) {
   throw new Error(`unexpected version: ${version}`);
 }
 
-const builderSize = wasm._LobWasmBuilderSize();
-const contextSize = wasm._LobWasmContextSize();
+const builderSize = wasm._LobBuilderSize();
+const contextSize = wasm._LobContextSize();
 if (!(builderSize > 0) || !(contextSize > 0)) {
   throw new Error(
     `unexpected sizes: builder=${builderSize} context=${contextSize}`,

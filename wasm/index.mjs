@@ -26,8 +26,8 @@ import createLobModule from "./lob.mjs";
 
 const wasm = await createLobModule();
 
-const BUILDER_SIZE = wasm._LobWasmBuilderSize();
-const CONTEXT_SIZE = wasm._LobWasmContextSize();
+const BUILDER_SIZE = wasm._LobBuilderSize();
+const CONTEXT_SIZE = wasm._LobContextSize();
 const OUTPUT_SIZE = wasm._LobWasmOutputSize();
 const WIND_POINT_SIZE = wasm._LobWasmWindPointSize();
 const OUTPUT_FIELDS = 6;
@@ -1080,7 +1080,7 @@ export class Builder {
       throw new Error("lob: out of wasm memory");
     }
     wasm._LobBuilderBuild(this.#ptr, pointer);
-    const code = wasm._LobWasmContextError(pointer);
+    const code = wasm._LobContextError(pointer);
     if (code !== 0) {
       wasm._free(pointer);
       throw new LobError(code);
