@@ -13,7 +13,6 @@ var index_8mjs =
     [ "ftToM", "group__api__js.html#ga3f9bce31fcf11328b7fcb969884d33f7", null ],
     [ "ftToYd", "group__api__js.html#gae895c997b5e955c619e7a317dc7e45dc", null ],
     [ "gToGrain", "group__api__js.html#gaee3a5b4a0e5ccbc7bc2356c7ffa12f40", null ],
-    [ "if", "group__api__js.html#gad4857f6d330c1801f398faf752f9f0fe", null ],
     [ "inchToDeg", "group__api__js.html#ga9579d4f1daf5199342a660cc78a704d9", null ],
     [ "inchToMil", "group__api__js.html#ga716149948145018f09ea264edd3185b1", null ],
     [ "inchToMoa", "group__api__js.html#ga584da9e6cdb50fceee50ccc09e2c1fd0", null ],

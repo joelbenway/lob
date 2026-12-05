@@ -214,7 +214,7 @@ What backs it up</h2>
 <p>The solver tests pin the properties the design depends on:</p>
 <ul>
 <li><b>Round-trip.</b> Firing at a solved angle reproduces the height that angle was solved for, so the residual means what the formula says it means.</li>
-<li><b><a class="el" href="classBuilder.html">Builder</a> and solver agree.</b> The zero the builder computes is identical to calling the shared routine directly, so the builder adds no drift of its own on the way in.</li>
+<li><b><a class="el" href="classBuilder.html" title="Fluent builder for configuring external ballistics simulation parameters.">Builder</a> and solver agree.</b> The zero the builder computes is identical to calling the shared routine directly, so the builder adds no drift of its own on the way in.</li>
 <li><b>Iteration earns its keep.</b> The ELR refined answer starts from the single geometric step and agrees with it where the lapse correction is small, including when aerodynamic jump is nonzero. Where lapse scaling matters — long, high shots — the iteration is allowed to depart from the closed-form answer, because that departure is the whole point of the ELR path.</li>
 <li><b>The two density variants agree</b> where both are valid, so for ordinary trajectories the fast and ELR operations stay close. Where they do not agree, the caller chose which physics to pay for by choosing which operation to call.</li>
 </ul>

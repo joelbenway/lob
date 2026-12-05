@@ -6,7 +6,8 @@ var searchData=
   ['units_3',['Units',['../okf_getting_started.html#autotoc_md58',1,'']]],
   ['unproven_4',['What is still unproven',['../okf_validation.html#autotoc_md134',1,'']]],
   ['up_5',['What backs it up',['../okf_angle_solver.html#autotoc_md7',1,'']]],
-  ['uses_20the_20curve_6',['How the solver uses the curve',['../okf_drag_model.html#autotoc_md51',1,'']]],
-  ['ustos_7',['UsToS',['../group__api__cpp.html#gae64beb2c613ce1c58e297457fcab7ff1',1,'lob']]],
-  ['ustos_8',['usToS',['../group__api__js.html#ga67c80ebd5ba7334db996235da21b4b0d',1,'index.mjs']]]
+  ['us_5fto_5fs_6',['us_to_s',['../group__api__python.html#ga4e6358edd43e24f59e9405afe5d23089',1,'lob_ballistics::_convert']]],
+  ['uses_20the_20curve_7',['How the solver uses the curve',['../okf_drag_model.html#autotoc_md51',1,'']]],
+  ['ustos_8',['UsToS',['../group__api__cpp.html#gae64beb2c613ce1c58e297457fcab7ff1',1,'lob']]],
+  ['ustos_9',['usToS',['../group__api__js.html#ga67c80ebd5ba7334db996235da21b4b0d',1,'index.mjs']]]
 ];

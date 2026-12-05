@@ -1,12 +1,21 @@
 var searchData=
 [
-  ['_5fallocfloatbuffer_0',['_allocFloatBuffer',['../classBuilder.html#a6f009a05335e3713b678d251dff0cb5c',1,'Builder']]],
-  ['_5fassert_1',['_assert',['../classBuilder.html#ae88dca795b9ef6f39695217e8ce1feb0',1,'Builder::_assert()'],['../classContext.html#a1e7b34a3642aafcebec268108b66c7fe',1,'Context::_assert()']]],
-  ['_5fcall_2',['_call',['../classBuilder.html#ab1465e7fb17a236b95188f938bc9b71b',1,'Builder']]],
-  ['_5ffreebuffers_3',['_freeBuffers',['../classBuilder.html#a18e3a70b1983a7ac5e2fa28bd9d64b17',1,'Builder']]],
-  ['_5fptr_4',['_ptr',['../classBuilder.html#abf28a7abf10ee61044611283c26237bb',1,'Builder::_ptr'],['../classContext.html#a87770a6f752c87523e7fbe59985a1333',1,'Context::_ptr']]],
-  ['_5freplacedragbuffers_5',['_replaceDragBuffers',['../classBuilder.html#aec75a552c3f3c37e66bac6ee6175b8bf',1,'Builder']]],
-  ['_5freplacewindbuffer_6',['_replaceWindBuffer',['../classBuilder.html#a73a5562beed1f974dc807d9921c2f38a',1,'Builder']]],
-  ['_5frun_7',['_run',['../classContext.html#afedcfbaebfd29f726d8c5de27011db89',1,'Context']]],
-  ['_5fstate_8',['_state',['../classBuilder.html#ad5bc3dbb94a830f60a80a0f412691d61',1,'Builder']]]
+  ['_5f_5fenter_5f_5f_0',['__enter__',['../classlob__ballistics_1_1__api_1_1Builder.html#af8775738063b70945bdfa56cb383302c',1,'lob_ballistics._api.Builder.__enter__()'],['../classlob__ballistics_1_1__api_1_1Context.html#a418fdd6a9e9013332ca007797dfc1a32',1,'lob_ballistics._api.Context.__enter__()']]],
+  ['_5f_5fexit_5f_5f_1',['__exit__',['../classlob__ballistics_1_1__api_1_1Builder.html#acd9afe4c0d775a464b0f7d5afd501b07',1,'lob_ballistics._api.Builder.__exit__()'],['../classlob__ballistics_1_1__api_1_1Context.html#ac51b01064eb43cd621ddddaf413e128d',1,'lob_ballistics._api.Context.__exit__()']]],
+  ['_5f_5finit_5f_5f_2',['__init__',['../classlob__ballistics_1_1__api_1_1LobError.html#ab6459feb23e86b7e78fbc3eac1265d75',1,'lob_ballistics._api.LobError.__init__()'],['../classlob__ballistics_1_1__api_1_1Builder.html#a48005f1289478cdf14b072139454f24c',1,'lob_ballistics._api.Builder.__init__()']]],
+  ['_5fallocfloatbuffer_3',['_allocFloatBuffer',['../classBuilder.html#a6f009a05335e3713b678d251dff0cb5c',1,'Builder']]],
+  ['_5fapi_2epy_4',['_api.py',['../__api_8py.html',1,'']]],
+  ['_5fassert_5',['_assert',['../classBuilder.html#ae88dca795b9ef6f39695217e8ce1feb0',1,'Builder::_assert()'],['../classContext.html#a1e7b34a3642aafcebec268108b66c7fe',1,'Context::_assert()']]],
+  ['_5fbuf_6',['_buf',['../classlob__ballistics_1_1__api_1_1Builder.html#aeecc35dc47850d4751f1ff0da9d90e15',1,'lob_ballistics._api.Builder._buf'],['../classlob__ballistics_1_1__api_1_1Context.html#a4492cde29400d0dfeb6e1b5b03c5b17f',1,'lob_ballistics._api.Context._buf']]],
+  ['_5fcall_7',['_call',['../classBuilder.html#ab1465e7fb17a236b95188f938bc9b71b',1,'Builder']]],
+  ['_5fconvert_2epy_8',['_convert.py',['../__convert_8py.html',1,'']]],
+  ['_5fdrag_5fbuffers_9',['_drag_buffers',['../classlob__ballistics_1_1__api_1_1Builder.html#a30131aa579d4a79c636b0ef748d0fdad',1,'lob_ballistics::_api::Builder']]],
+  ['_5ffinalizer_10',['_finalizer',['../classlob__ballistics_1_1__api_1_1Builder.html#a6228405e81aeae67eab141cfdb8e40d0',1,'lob_ballistics::_api::Builder']]],
+  ['_5ffreebuffers_11',['_freeBuffers',['../classBuilder.html#a18e3a70b1983a7ac5e2fa28bd9d64b17',1,'Builder']]],
+  ['_5fptr_12',['_ptr',['../classBuilder.html#abf28a7abf10ee61044611283c26237bb',1,'Builder::_ptr'],['../classContext.html#a87770a6f752c87523e7fbe59985a1333',1,'Context::_ptr']]],
+  ['_5freplacedragbuffers_13',['_replaceDragBuffers',['../classBuilder.html#aec75a552c3f3c37e66bac6ee6175b8bf',1,'Builder']]],
+  ['_5freplacewindbuffer_14',['_replaceWindBuffer',['../classBuilder.html#a73a5562beed1f974dc807d9921c2f38a',1,'Builder']]],
+  ['_5frun_15',['_run',['../classContext.html#afedcfbaebfd29f726d8c5de27011db89',1,'Context']]],
+  ['_5fstate_16',['_state',['../classBuilder.html#ad5bc3dbb94a830f60a80a0f412691d61',1,'Builder']]],
+  ['_5fwind_5fbuffer_17',['_wind_buffer',['../classlob__ballistics_1_1__api_1_1Builder.html#a12b542d6c5c31e31f0a0cc8e28e469cc',1,'lob_ballistics::_api::Builder']]]
 ];

@@ -1,14 +1,19 @@
 var searchData=
 [
   ['finitenumber_0',['finiteNumber',['../group__api__js.html#gac09c666889d1eec3e5bdfd93331a2374',1,'index.mjs']]],
-  ['fpstomps_1',['FpsToMps',['../group__api__cpp.html#gaf7946470db4cd7de5e3384110125f98d',1,'lob']]],
-  ['fpstomps_2',['fpsToMps',['../group__api__js.html#gadf98f64eb5bd37ec8a3084a2087bf43b',1,'index.mjs']]],
-  ['ftlbstoj_3',['FtLbsToJ',['../group__api__cpp.html#gaab19a9c9cffc5a10842ead8f1c57c894',1,'lob']]],
-  ['ftlbstoj_4',['ftLbsToJ',['../group__api__js.html#gac4e3f819801deb3fae1a4bce6462afaf',1,'index.mjs']]],
-  ['fttoin_5',['FtToIn',['../group__api__cpp.html#gaa032a6263695c4b781920672ffabe9d1',1,'lob']]],
-  ['fttoin_6',['ftToIn',['../group__api__js.html#gab7632d93b047c379e077dd64f2e6e521',1,'index.mjs']]],
-  ['fttom_7',['FtToM',['../group__api__cpp.html#ga870050c52d29b68437adb6bba1f92960',1,'lob']]],
-  ['fttom_8',['ftToM',['../group__api__js.html#ga3f9bce31fcf11328b7fcb969884d33f7',1,'index.mjs']]],
-  ['fttoyd_9',['FtToYd',['../group__api__cpp.html#ga68951d2188c613f4ea89f97987c092ec',1,'lob']]],
-  ['fttoyd_10',['ftToYd',['../group__api__js.html#gae895c997b5e955c619e7a317dc7e45dc',1,'index.mjs']]]
+  ['fps_5fto_5fmps_1',['fps_to_mps',['../group__api__python.html#gaf0e6c06472f1468946e232b01b15e31d',1,'lob_ballistics::_convert']]],
+  ['fpstomps_2',['FpsToMps',['../group__api__cpp.html#gaf7946470db4cd7de5e3384110125f98d',1,'lob']]],
+  ['fpstomps_3',['fpsToMps',['../group__api__js.html#gadf98f64eb5bd37ec8a3084a2087bf43b',1,'index.mjs']]],
+  ['ft_5flbs_5fto_5fj_4',['ft_lbs_to_j',['../group__api__python.html#gaf403f2c0b4a260da8acf835841b9b9b2',1,'lob_ballistics::_convert']]],
+  ['ft_5fto_5fin_5',['ft_to_in',['../group__api__python.html#ga7e3e30b7e58156be8f9af84c2a5ee18d',1,'lob_ballistics::_convert']]],
+  ['ft_5fto_5fm_6',['ft_to_m',['../group__api__python.html#ga0612787f63e7d383f0422ddad07e1749',1,'lob_ballistics::_convert']]],
+  ['ft_5fto_5fyd_7',['ft_to_yd',['../group__api__python.html#gaf316212ce79a137bcd632fbfe9cab995',1,'lob_ballistics::_convert']]],
+  ['ftlbstoj_8',['FtLbsToJ',['../group__api__cpp.html#gaab19a9c9cffc5a10842ead8f1c57c894',1,'lob']]],
+  ['ftlbstoj_9',['ftLbsToJ',['../group__api__js.html#gac4e3f819801deb3fae1a4bce6462afaf',1,'index.mjs']]],
+  ['fttoin_10',['FtToIn',['../group__api__cpp.html#gaa032a6263695c4b781920672ffabe9d1',1,'lob']]],
+  ['fttoin_11',['ftToIn',['../group__api__js.html#gab7632d93b047c379e077dd64f2e6e521',1,'index.mjs']]],
+  ['fttom_12',['FtToM',['../group__api__cpp.html#ga870050c52d29b68437adb6bba1f92960',1,'lob']]],
+  ['fttom_13',['ftToM',['../group__api__js.html#ga3f9bce31fcf11328b7fcb969884d33f7',1,'index.mjs']]],
+  ['fttoyd_14',['FtToYd',['../group__api__cpp.html#ga68951d2188c613f4ea89f97987c092ec',1,'lob']]],
+  ['fttoyd_15',['ftToYd',['../group__api__js.html#gae895c997b5e955c619e7a317dc7e45dc',1,'index.mjs']]]
 ];

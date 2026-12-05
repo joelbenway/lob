@@ -1,0 +1,305 @@
+<!-- HTML header for doxygen 1.13.2-->
+<!--
+Copyright (c) 2026  Joel Benway
+SPDX-License-Identifier: GPL-3.0-or-later
+This file is part of lob.
+lob is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+lob is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with
+lob. If not, see <https://www.gnu.org/licenses/>.
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.13.2"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>lob: lob_ballistics/_convert.py File Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+  $(function() { init_search(); });
+/* @license-end */
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-lob.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeDarkModeToggle.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeInteractiveToc.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeParagraphLink.init()
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+  <div class="lob-header-bar">
+    <div class="lob-header-brand">
+      <div id="projectalign">
+        <div id="projectname">
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.0</span>
+        </div>
+        <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
+      </div>
+    </div>
+    <div class="lob-header-controls">
+      <nav class="lob-top-nav" aria-label="Project resources">
+        <div class="lob-nav-links">
+          <a href="https://joelbenway.github.io/lob/" class="lob-nav-item">loblab</a>
+          <a href="index.html" class="lob-nav-item active" aria-current="page">Documentation</a>
+          <a href="https://joelbenway.github.io/lob/bench/" class="lob-nav-item">Benchmarks</a>
+          <a href="https://github.com/joelbenway/lob" class="lob-nav-item">GitHub</a>
+        </div>
+      </nav>
+        <div class="lob-search-row">
+                  <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect"                onmouseover="return searchBox.OnSearchSelectShow()"                onmouseout="return searchBox.OnSearchSelectHide()">&#160;</span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+        </div>
+    </div>
+  </div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.13.2 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() { codefold.init(0); });
+/* @license-end */
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function(){initNavTree('__convert_8py.html',''); initResizable(true); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#func-members">Functions</a>  </div>
+  <div class="headertitle"><div class="title">_convert.py File Reference</div></div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelob__ballistics.html">lob_ballistics</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacelob__ballistics_1_1__convert.html">lob_ballistics._convert</a></td></tr>
+<tr class="memdesc:namespacelob__ballistics_1_1__convert"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scalar validation and unit conversion helpers. <br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ga1a50b070e29ce4be91e0fa62539f7095" id="r_ga1a50b070e29ce4be91e0fa62539f7095"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga1a50b070e29ce4be91e0fa62539f7095">lob_ballistics._convert.moa_to_mil</a> (float value)</td></tr>
+<tr class="memdesc:ga1a50b070e29ce4be91e0fa62539f7095"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert minutes of angle (MOA) to milliradians (MIL).  <br /></td></tr>
+<tr class="separator:ga1a50b070e29ce4be91e0fa62539f7095"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga90bcaac80565a4fd00cb43fee95ecbff" id="r_ga90bcaac80565a4fd00cb43fee95ecbff"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga90bcaac80565a4fd00cb43fee95ecbff">lob_ballistics._convert.moa_to_deg</a> (float value)</td></tr>
+<tr class="memdesc:ga90bcaac80565a4fd00cb43fee95ecbff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert minutes of angle (MOA) to degrees.  <br /></td></tr>
+<tr class="separator:ga90bcaac80565a4fd00cb43fee95ecbff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga29317e881549ef7867a5e3ff0fd68f26" id="r_ga29317e881549ef7867a5e3ff0fd68f26"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga29317e881549ef7867a5e3ff0fd68f26">lob_ballistics._convert.moa_to_iphy</a> (float value)</td></tr>
+<tr class="memdesc:ga29317e881549ef7867a5e3ff0fd68f26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert minutes of angle (MOA) to inches per hundred yards (IPHY).  <br /></td></tr>
+<tr class="separator:ga29317e881549ef7867a5e3ff0fd68f26"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac0a4d22bbe8149a1264f9b3bd14c7059" id="r_gac0a4d22bbe8149a1264f9b3bd14c7059"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gac0a4d22bbe8149a1264f9b3bd14c7059">lob_ballistics._convert.moa_to_inch</a> (float value, float range_ft)</td></tr>
+<tr class="memdesc:gac0a4d22bbe8149a1264f9b3bd14c7059"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert minutes of angle (MOA) to projected inches at <code>range_ft</code>.  <br /></td></tr>
+<tr class="separator:gac0a4d22bbe8149a1264f9b3bd14c7059"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac041787e92f4767dbd9eb7b94c269c26" id="r_gac041787e92f4767dbd9eb7b94c269c26"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gac041787e92f4767dbd9eb7b94c269c26">lob_ballistics._convert.mil_to_moa</a> (float value)</td></tr>
+<tr class="memdesc:gac041787e92f4767dbd9eb7b94c269c26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert milliradians (MIL) to minutes of angle (MOA).  <br /></td></tr>
+<tr class="separator:gac041787e92f4767dbd9eb7b94c269c26"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabbf44d4bc96fda14110bc8fa480acc33" id="r_gabbf44d4bc96fda14110bc8fa480acc33"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gabbf44d4bc96fda14110bc8fa480acc33">lob_ballistics._convert.mil_to_deg</a> (float value)</td></tr>
+<tr class="memdesc:gabbf44d4bc96fda14110bc8fa480acc33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert milliradians (MIL) to degrees.  <br /></td></tr>
+<tr class="separator:gabbf44d4bc96fda14110bc8fa480acc33"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad50ab9b9e7a6e7ca80ed700a69635529" id="r_gad50ab9b9e7a6e7ca80ed700a69635529"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gad50ab9b9e7a6e7ca80ed700a69635529">lob_ballistics._convert.mil_to_iphy</a> (float value)</td></tr>
+<tr class="memdesc:gad50ab9b9e7a6e7ca80ed700a69635529"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert milliradians (MIL) to inches per hundred yards (IPHY).  <br /></td></tr>
+<tr class="separator:gad50ab9b9e7a6e7ca80ed700a69635529"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga3117fa151c974f9345af633795ce7604" id="r_ga3117fa151c974f9345af633795ce7604"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga3117fa151c974f9345af633795ce7604">lob_ballistics._convert.mil_to_inch</a> (float value, float range_ft)</td></tr>
+<tr class="memdesc:ga3117fa151c974f9345af633795ce7604"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert milliradians (MIL) to projected inches at <code>range_ft</code>.  <br /></td></tr>
+<tr class="separator:ga3117fa151c974f9345af633795ce7604"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5855ade90c679ded1a0c82c29dee3662" id="r_ga5855ade90c679ded1a0c82c29dee3662"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga5855ade90c679ded1a0c82c29dee3662">lob_ballistics._convert.deg_to_moa</a> (float value)</td></tr>
+<tr class="memdesc:ga5855ade90c679ded1a0c82c29dee3662"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert degrees to minutes of angle (MOA).  <br /></td></tr>
+<tr class="separator:ga5855ade90c679ded1a0c82c29dee3662"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga60194be139e9b6a2f8010ac645867ac3" id="r_ga60194be139e9b6a2f8010ac645867ac3"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga60194be139e9b6a2f8010ac645867ac3">lob_ballistics._convert.deg_to_mil</a> (float value)</td></tr>
+<tr class="memdesc:ga60194be139e9b6a2f8010ac645867ac3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert degrees to milliradians (MIL).  <br /></td></tr>
+<tr class="separator:ga60194be139e9b6a2f8010ac645867ac3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaac300deb472ef7a98ed6a8b88233c4b6" id="r_gaac300deb472ef7a98ed6a8b88233c4b6"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaac300deb472ef7a98ed6a8b88233c4b6">lob_ballistics._convert.inch_to_moa</a> (float value, float range_ft)</td></tr>
+<tr class="memdesc:gaac300deb472ef7a98ed6a8b88233c4b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert projected inches at <code>range_ft</code> to minutes of angle (MOA).  <br /></td></tr>
+<tr class="separator:gaac300deb472ef7a98ed6a8b88233c4b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga915543b778e5e8b490a28df365ee10ee" id="r_ga915543b778e5e8b490a28df365ee10ee"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga915543b778e5e8b490a28df365ee10ee">lob_ballistics._convert.inch_to_mil</a> (float value, float range_ft)</td></tr>
+<tr class="memdesc:ga915543b778e5e8b490a28df365ee10ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert projected inches at <code>range_ft</code> to milliradians (MIL).  <br /></td></tr>
+<tr class="separator:ga915543b778e5e8b490a28df365ee10ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga82a94233151bc42530a990b10edb343a" id="r_ga82a94233151bc42530a990b10edb343a"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga82a94233151bc42530a990b10edb343a">lob_ballistics._convert.inch_to_deg</a> (float value, float range_ft)</td></tr>
+<tr class="memdesc:ga82a94233151bc42530a990b10edb343a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert projected inches at <code>range_ft</code> to degrees.  <br /></td></tr>
+<tr class="separator:ga82a94233151bc42530a990b10edb343a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac0f717933efd30b398145dc25fb25820" id="r_gac0f717933efd30b398145dc25fb25820"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gac0f717933efd30b398145dc25fb25820">lob_ballistics._convert.j_to_ft_lbs</a> (float value)</td></tr>
+<tr class="memdesc:gac0f717933efd30b398145dc25fb25820"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert joules to foot-pounds.  <br /></td></tr>
+<tr class="separator:gac0f717933efd30b398145dc25fb25820"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf403f2c0b4a260da8acf835841b9b9b2" id="r_gaf403f2c0b4a260da8acf835841b9b9b2"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaf403f2c0b4a260da8acf835841b9b9b2">lob_ballistics._convert.ft_lbs_to_j</a> (float value)</td></tr>
+<tr class="memdesc:gaf403f2c0b4a260da8acf835841b9b9b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert foot-pounds to joules.  <br /></td></tr>
+<tr class="separator:gaf403f2c0b4a260da8acf835841b9b9b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab763ae767c1b352e3c7893b6a9c90dfa" id="r_gab763ae767c1b352e3c7893b6a9c90dfa"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gab763ae767c1b352e3c7893b6a9c90dfa">lob_ballistics._convert.m_to_yd</a> (float value)</td></tr>
+<tr class="memdesc:gab763ae767c1b352e3c7893b6a9c90dfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert meters to yards.  <br /></td></tr>
+<tr class="separator:gab763ae767c1b352e3c7893b6a9c90dfa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5141d34709f589d7c8a9c829bed300af" id="r_ga5141d34709f589d7c8a9c829bed300af"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga5141d34709f589d7c8a9c829bed300af">lob_ballistics._convert.yd_to_ft</a> (float value)</td></tr>
+<tr class="memdesc:ga5141d34709f589d7c8a9c829bed300af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert yards to feet.  <br /></td></tr>
+<tr class="separator:ga5141d34709f589d7c8a9c829bed300af"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf7dca849163fa51f67bd5a2475476dd3" id="r_gaf7dca849163fa51f67bd5a2475476dd3"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaf7dca849163fa51f67bd5a2475476dd3">lob_ballistics._convert.m_to_ft</a> (float value)</td></tr>
+<tr class="memdesc:gaf7dca849163fa51f67bd5a2475476dd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert meters to feet.  <br /></td></tr>
+<tr class="separator:gaf7dca849163fa51f67bd5a2475476dd3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7e3e30b7e58156be8f9af84c2a5ee18d" id="r_ga7e3e30b7e58156be8f9af84c2a5ee18d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga7e3e30b7e58156be8f9af84c2a5ee18d">lob_ballistics._convert.ft_to_in</a> (float value)</td></tr>
+<tr class="memdesc:ga7e3e30b7e58156be8f9af84c2a5ee18d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert feet to inches.  <br /></td></tr>
+<tr class="separator:ga7e3e30b7e58156be8f9af84c2a5ee18d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gacdc757a433d095af8369c41a8f020dd4" id="r_gacdc757a433d095af8369c41a8f020dd4"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gacdc757a433d095af8369c41a8f020dd4">lob_ballistics._convert.mm_to_in</a> (float value)</td></tr>
+<tr class="memdesc:gacdc757a433d095af8369c41a8f020dd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert millimeters to inches.  <br /></td></tr>
+<tr class="separator:gacdc757a433d095af8369c41a8f020dd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga51d2e40e632aa8faee40baa97a978429" id="r_ga51d2e40e632aa8faee40baa97a978429"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga51d2e40e632aa8faee40baa97a978429">lob_ballistics._convert.cm_to_in</a> (float value)</td></tr>
+<tr class="memdesc:ga51d2e40e632aa8faee40baa97a978429"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert centimeters to inches.  <br /></td></tr>
+<tr class="separator:ga51d2e40e632aa8faee40baa97a978429"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga03087a958b56bfe64a092cac55ca5fbc" id="r_ga03087a958b56bfe64a092cac55ca5fbc"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga03087a958b56bfe64a092cac55ca5fbc">lob_ballistics._convert.yd_to_m</a> (float value)</td></tr>
+<tr class="memdesc:ga03087a958b56bfe64a092cac55ca5fbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert yards to meters.  <br /></td></tr>
+<tr class="separator:ga03087a958b56bfe64a092cac55ca5fbc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga0612787f63e7d383f0422ddad07e1749" id="r_ga0612787f63e7d383f0422ddad07e1749"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga0612787f63e7d383f0422ddad07e1749">lob_ballistics._convert.ft_to_m</a> (float value)</td></tr>
+<tr class="memdesc:ga0612787f63e7d383f0422ddad07e1749"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert feet to meters.  <br /></td></tr>
+<tr class="separator:ga0612787f63e7d383f0422ddad07e1749"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf316212ce79a137bcd632fbfe9cab995" id="r_gaf316212ce79a137bcd632fbfe9cab995"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaf316212ce79a137bcd632fbfe9cab995">lob_ballistics._convert.ft_to_yd</a> (float value)</td></tr>
+<tr class="memdesc:gaf316212ce79a137bcd632fbfe9cab995"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert feet to yards.  <br /></td></tr>
+<tr class="separator:gaf316212ce79a137bcd632fbfe9cab995"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa7c97f51a2526d13dff0680a4d46d97d" id="r_gaa7c97f51a2526d13dff0680a4d46d97d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaa7c97f51a2526d13dff0680a4d46d97d">lob_ballistics._convert.in_to_mm</a> (float value)</td></tr>
+<tr class="memdesc:gaa7c97f51a2526d13dff0680a4d46d97d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert inches to millimeters.  <br /></td></tr>
+<tr class="separator:gaa7c97f51a2526d13dff0680a4d46d97d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaab8856750422f82dd4fa0e89b974d362" id="r_gaab8856750422f82dd4fa0e89b974d362"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaab8856750422f82dd4fa0e89b974d362">lob_ballistics._convert.in_to_cm</a> (float value)</td></tr>
+<tr class="memdesc:gaab8856750422f82dd4fa0e89b974d362"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert inches to centimeters.  <br /></td></tr>
+<tr class="separator:gaab8856750422f82dd4fa0e89b974d362"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac4c5fd49e7d3e6fb5b96fefeaa659c3f" id="r_gac4c5fd49e7d3e6fb5b96fefeaa659c3f"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gac4c5fd49e7d3e6fb5b96fefeaa659c3f">lob_ballistics._convert.in_to_ft</a> (float value)</td></tr>
+<tr class="memdesc:gac4c5fd49e7d3e6fb5b96fefeaa659c3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert inches to feet.  <br /></td></tr>
+<tr class="separator:gac4c5fd49e7d3e6fb5b96fefeaa659c3f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1cfbb9cedfb606bafb58a8432445ce0e" id="r_ga1cfbb9cedfb606bafb58a8432445ce0e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga1cfbb9cedfb606bafb58a8432445ce0e">lob_ballistics._convert.pa_to_in_hg</a> (float value)</td></tr>
+<tr class="memdesc:ga1cfbb9cedfb606bafb58a8432445ce0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert pascals to inches of mercury.  <br /></td></tr>
+<tr class="separator:ga1cfbb9cedfb606bafb58a8432445ce0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7669b63dbd7ba6aa39d4f3cb453ad2b0" id="r_ga7669b63dbd7ba6aa39d4f3cb453ad2b0"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga7669b63dbd7ba6aa39d4f3cb453ad2b0">lob_ballistics._convert.mbar_to_in_hg</a> (float value)</td></tr>
+<tr class="memdesc:ga7669b63dbd7ba6aa39d4f3cb453ad2b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert millibars to inches of mercury.  <br /></td></tr>
+<tr class="separator:ga7669b63dbd7ba6aa39d4f3cb453ad2b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga83d745cfd56e2c1bf1a769729ad3442c" id="r_ga83d745cfd56e2c1bf1a769729ad3442c"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga83d745cfd56e2c1bf1a769729ad3442c">lob_ballistics._convert.psi_to_in_hg</a> (float value)</td></tr>
+<tr class="memdesc:ga83d745cfd56e2c1bf1a769729ad3442c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert pounds per square inch (PSI) to inches of mercury.  <br /></td></tr>
+<tr class="separator:ga83d745cfd56e2c1bf1a769729ad3442c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae54a794642fab8d854a5f0c8bb18db2f" id="r_gae54a794642fab8d854a5f0c8bb18db2f"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gae54a794642fab8d854a5f0c8bb18db2f">lob_ballistics._convert.lbs_to_grain</a> (float value)</td></tr>
+<tr class="memdesc:gae54a794642fab8d854a5f0c8bb18db2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert pounds to grains.  <br /></td></tr>
+<tr class="separator:gae54a794642fab8d854a5f0c8bb18db2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaaa03fd64dc2d1e9e7eb52b87dd271fd5" id="r_gaaa03fd64dc2d1e9e7eb52b87dd271fd5"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaaa03fd64dc2d1e9e7eb52b87dd271fd5">lob_ballistics._convert.g_to_grain</a> (float value)</td></tr>
+<tr class="memdesc:gaaa03fd64dc2d1e9e7eb52b87dd271fd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert grams to grains.  <br /></td></tr>
+<tr class="separator:gaaa03fd64dc2d1e9e7eb52b87dd271fd5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadfea547406ed97f783f75d0a8b17b79a" id="r_gadfea547406ed97f783f75d0a8b17b79a"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gadfea547406ed97f783f75d0a8b17b79a">lob_ballistics._convert.kg_to_grain</a> (float value)</td></tr>
+<tr class="memdesc:gadfea547406ed97f783f75d0a8b17b79a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert kilograms to grains.  <br /></td></tr>
+<tr class="separator:gadfea547406ed97f783f75d0a8b17b79a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga0a3dc5882f77bfca5e161ed6ba8f1d66" id="r_ga0a3dc5882f77bfca5e161ed6ba8f1d66"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga0a3dc5882f77bfca5e161ed6ba8f1d66">lob_ballistics._convert.kg_sq_m_to_pmsi</a> (float value)</td></tr>
+<tr class="memdesc:ga0a3dc5882f77bfca5e161ed6ba8f1d66"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert kilograms per square meter to pounds mass per square inch.  <br /></td></tr>
+<tr class="separator:ga0a3dc5882f77bfca5e161ed6ba8f1d66"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf0e6c06472f1468946e232b01b15e31d" id="r_gaf0e6c06472f1468946e232b01b15e31d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gaf0e6c06472f1468946e232b01b15e31d">lob_ballistics._convert.fps_to_mps</a> (float value)</td></tr>
+<tr class="memdesc:gaf0e6c06472f1468946e232b01b15e31d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert feet per second to meters per second.  <br /></td></tr>
+<tr class="separator:gaf0e6c06472f1468946e232b01b15e31d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6474c892e34ca394a148cfda9a60aac2" id="r_ga6474c892e34ca394a148cfda9a60aac2"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga6474c892e34ca394a148cfda9a60aac2">lob_ballistics._convert.mps_to_fps</a> (float value)</td></tr>
+<tr class="memdesc:ga6474c892e34ca394a148cfda9a60aac2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert meters per second to feet per second.  <br /></td></tr>
+<tr class="separator:ga6474c892e34ca394a148cfda9a60aac2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabe4298241c206b4aa96eff8fbf284299" id="r_gabe4298241c206b4aa96eff8fbf284299"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gabe4298241c206b4aa96eff8fbf284299">lob_ballistics._convert.kph_to_mph</a> (float value)</td></tr>
+<tr class="memdesc:gabe4298241c206b4aa96eff8fbf284299"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert kilometers per hour to miles per hour.  <br /></td></tr>
+<tr class="separator:gabe4298241c206b4aa96eff8fbf284299"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadb6aa726181cc16733e096fd2f085fbe" id="r_gadb6aa726181cc16733e096fd2f085fbe"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gadb6aa726181cc16733e096fd2f085fbe">lob_ballistics._convert.kn_to_mph</a> (float value)</td></tr>
+<tr class="memdesc:gadb6aa726181cc16733e096fd2f085fbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert knots to miles per hour.  <br /></td></tr>
+<tr class="separator:gadb6aa726181cc16733e096fd2f085fbe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad43a7299521b0ef49555e61bd9f46b4f" id="r_gad43a7299521b0ef49555e61bd9f46b4f"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#gad43a7299521b0ef49555e61bd9f46b4f">lob_ballistics._convert.ms_to_s</a> (float value)</td></tr>
+<tr class="memdesc:gad43a7299521b0ef49555e61bd9f46b4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert milliseconds to seconds.  <br /></td></tr>
+<tr class="separator:gad43a7299521b0ef49555e61bd9f46b4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4e6358edd43e24f59e9405afe5d23089" id="r_ga4e6358edd43e24f59e9405afe5d23089"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga4e6358edd43e24f59e9405afe5d23089">lob_ballistics._convert.us_to_s</a> (float value)</td></tr>
+<tr class="memdesc:ga4e6358edd43e24f59e9405afe5d23089"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert microseconds to seconds.  <br /></td></tr>
+<tr class="separator:ga4e6358edd43e24f59e9405afe5d23089"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga307f74cebcb8a1b03fb743d1f2701421" id="r_ga307f74cebcb8a1b03fb743d1f2701421"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga307f74cebcb8a1b03fb743d1f2701421">lob_ballistics._convert.s_to_ms</a> (float value)</td></tr>
+<tr class="memdesc:ga307f74cebcb8a1b03fb743d1f2701421"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert seconds to milliseconds.  <br /></td></tr>
+<tr class="separator:ga307f74cebcb8a1b03fb743d1f2701421"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2904d31d087c310971fa047368076eba" id="r_ga2904d31d087c310971fa047368076eba"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga2904d31d087c310971fa047368076eba">lob_ballistics._convert.s_to_us</a> (float value)</td></tr>
+<tr class="memdesc:ga2904d31d087c310971fa047368076eba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert seconds to microseconds.  <br /></td></tr>
+<tr class="separator:ga2904d31d087c310971fa047368076eba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2e130126dcb899164495d27ab3841476" id="r_ga2e130126dcb899164495d27ab3841476"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__api__python.html#ga2e130126dcb899164495d27ab3841476">lob_ballistics._convert.deg_c_to_deg_f</a> (float value)</td></tr>
+<tr class="memdesc:ga2e130126dcb899164495d27ab3841476"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert degrees Celsius to degrees Fahrenheit.  <br /></td></tr>
+<tr class="separator:ga2e130126dcb899164495d27ab3841476"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_da6336b198980f35cffdffd26d643b6c.html">lob_ballistics</a></li><li class="navelem"><a class="el" href="__convert_8py.html">_convert.py</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.13.2 </li>
+  </ul>
+</div>
+</body>
+</html>

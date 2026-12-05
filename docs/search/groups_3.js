@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['javascript_20typescript_20api_20joelbenway_20lob_0',['JavaScript &amp; TypeScript API (@joelbenway/lob)',['../group__api__js.html',1,'']]],
-  ['joelbenway_20lob_1',['JavaScript &amp; TypeScript API (@joelbenway/lob)',['../group__api__js.html',1,'']]]
+  ['h_0',['C ABI (lob.h)',['../group__api__c.html',1,'']]],
+  ['hpp_1',['C++ API (lob.hpp)',['../group__api__cpp.html',1,'']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['uint32_5fmax_0',['UINT32_MAX',['../group__api__js.html#gacf2c9e5a596f9fd2731ab7f40caf7e8f',1,'index.mjs']]]
+  ['time_5fof_5fflight_0',['time_of_flight',['../structLobOutput.html#ab1db52e747d8bbbad00f0b51dd83a77b',1,'LobOutput']]]
 ];

@@ -1,0 +1,5 @@
+<map id="lob_ballistics._api.Atmosphere" name="lob_ballistics._api.Atmosphere">
+<area shape="rect" id="Node000001" title="Reference atmospheric models accepted by Builder.bc_atmosphere." alt="" coords="5,81,226,109"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="78,5,153,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="118,49,118,81,113,81,113,49"/>
+</map>

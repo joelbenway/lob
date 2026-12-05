@@ -199,7 +199,7 @@ Your first forward solve</h2>
 <div class="line">              &lt;&lt; kResults[i].elevation &lt;&lt; <span class="stringliteral">&quot; inches\n&quot;</span>;</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__api__cpp_html_ga931309ce695a3cdf584ea5f04de2c613"><div class="ttname"><a href="group__api__cpp.html#ga931309ce695a3cdf584ea5f04de2c613">lob::Solve</a></div><div class="ttdeci">size_t Solve(const Context &amp;ctx, const uint32_t *pranges, Output *pouts, size_t size)</div><div class="ttdoc">Solves the exterior ballistics problem for a given set of ranges. Results contain a forward-solution.</div><div class="ttdef"><b>Definition</b> lob.hpp:938</div></div>
+<div class="ttc" id="agroup__api__cpp_html_ga931309ce695a3cdf584ea5f04de2c613"><div class="ttname"><a href="group__api__cpp.html#ga931309ce695a3cdf584ea5f04de2c613">lob::Solve</a></div><div class="ttdeci">size_t Solve(const Context &amp;ctx, const uint32_t *pranges, Output *pouts, size_t size)</div><div class="ttdoc">Solves the exterior ballistics problem for a given set of ranges.</div><div class="ttdef"><b>Definition</b> lob.hpp:938</div></div>
 <div class="ttc" id="agroup__api__cpp_html_gga7da6daf158000ec72c4f3099a205705fa35c3ace1970663a16e5c65baa5941b13"><div class="ttname"><a href="group__api__cpp.html#gga7da6daf158000ec72c4f3099a205705fa35c3ace1970663a16e5c65baa5941b13">lob::ErrorT::kNone</a></div><div class="ttdeci">@ kNone</div><div class="ttdef"><b>Definition</b> lob.hpp:70</div></div>
 <div class="ttc" id="astructlob_1_1Context_html_afa1af60aaa2a463c43ddf65be7d942e6"><div class="ttname"><a href="structlob_1_1Context.html#afa1af60aaa2a463c43ddf65be7d942e6">lob::Context::error</a></div><div class="ttdeci">ErrorT error</div><div class="ttdoc">Error status after build.</div><div class="ttdef"><b>Definition</b> lob.hpp:146</div></div>
 </div><!-- fragment --><p>The array overloads exist so that the sizes cannot disagree with each other. Raw pointer forms are available and take an explicit count.</p>
@@ -211,9 +211,9 @@ Now the inverse</h2>
 <div class="line">std::array&lt;lob::Output, 3&gt; kResults = {};</div>
 <div class="line"> </div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">size_t</span> solved = <a class="code hl_function" href="group__api__cpp.html#gae421dd3de679d130370106e2dae8bf8f">lob::SolveInverse</a>(kContext, kRanges, &amp;kResults);</div>
-<div class="ttc" id="agroup__api__cpp_html_gae421dd3de679d130370106e2dae8bf8f"><div class="ttname"><a href="group__api__cpp.html#gae421dd3de679d130370106e2dae8bf8f">lob::SolveInverse</a></div><div class="ttdeci">size_t SolveInverse(const Context &amp;ctx, const uint32_t *pranges, Output *pouts, size_t size)</div><div class="ttdoc">Solves the exterior ballistics problem for a given set of ranges. Results contain an inverse-solution...</div><div class="ttdef"><b>Definition</b> lob.hpp:1040</div></div>
+<div class="ttc" id="agroup__api__cpp_html_gae421dd3de679d130370106e2dae8bf8f"><div class="ttname"><a href="group__api__cpp.html#gae421dd3de679d130370106e2dae8bf8f">lob::SolveInverse</a></div><div class="ttdeci">size_t SolveInverse(const Context &amp;ctx, const uint32_t *pranges, Output *pouts, size_t size)</div><div class="ttdoc">Solves the exterior ballistics problem for a given set of ranges.</div><div class="ttdef"><b>Definition</b> lob.hpp:1040</div></div>
 </div><!-- fragment --><p>Same context, same ranges, different question. The elevation that came back in inches is now an adjustment in minutes of arc measured from the zero. This is the cheap answer: one forward solve plus the closed-form geometric correction, no iteration.</p>
-<p>For the authoritative answer — a lapse-scaled iterative refinement of every range, for extreme shots and published tables — call <code><a class="el" href="group__api__cpp.html#ga8bb9455feb64d05395e19ab9ec2bacf9" title="Solves the exterior ballistics problem with lapse-scaled air. Results contain an inverse-solution.">lob::SolveInverseELR</a></code> instead. It starts from the cheap answer above and iterates from there.</p>
+<p>For the authoritative answer — a lapse-scaled iterative refinement of every range, for extreme shots and published tables — call <code><a class="el" href="group__api__cpp.html#ga8bb9455feb64d05395e19ab9ec2bacf9" title="Solves the exterior ballistics problem with lapse-scaled air.">lob::SolveInverseELR</a></code> instead. It starts from the cheap answer above and iterates from there.</p>
 <p>Ranges must be in increasing order. A table that is not is rejected rather than quietly sorted, so that a mistake shows up as a mistake.</p>
 <h2><a class="anchor" id="autotoc_md57"></a>
 Adding real data</h2>
@@ -222,7 +222,7 @@ Adding real data</h2>
 <p>If you have a manufacturer's velocity-dependent coefficients, supply them as bands rather than picking one. That is the difference between a proportionally scaled standard curve and a curve shaped like your bullet.</p>
 <h2><a class="anchor" id="autotoc_md58"></a>
 Units</h2>
-<p><a class="el" href="classBuilder.html">Builder</a> setters name their unit. There is no setter that takes a bare double, so the compiler will stop you from passing feet where inches were meant, and from passing a mass where a length was meant.</p>
+<p><a class="el" href="classBuilder.html" title="Fluent builder for configuring external ballistics simulation parameters.">Builder</a> setters name their unit. There is no setter that takes a bare double, so the compiler will stop you from passing feet where inches were meant, and from passing a mass where a length was meant.</p>
 <p>Solutions come back in American customary units, the convention lob is built around. The C layer exposes unit conversions for callers who need to work in something else.</p>
 <h2><a class="anchor" id="autotoc_md59"></a>
 Where to go next</h2>

@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['gtograin_0',['GToGrain',['../group__api__cpp.html#ga1d8bdef94d55dafc1178beba1cfc90e3',1,'lob']]],
-  ['gtograin_1',['gToGrain',['../group__api__js.html#gaee3a5b4a0e5ccbc7bc2356c7ffa12f40',1,'index.mjs']]]
+  ['g_5fto_5fgrain_0',['g_to_grain',['../group__api__python.html#gaaa03fd64dc2d1e9e7eb52b87dd271fd5',1,'lob_ballistics::_convert']]],
+  ['gtograin_1',['GToGrain',['../group__api__cpp.html#ga1d8bdef94d55dafc1178beba1cfc90e3',1,'lob']]],
+  ['gtograin_2',['gToGrain',['../group__api__js.html#gaee3a5b4a0e5ccbc7bc2356c7ffa12f40',1,'index.mjs']]]
 ];

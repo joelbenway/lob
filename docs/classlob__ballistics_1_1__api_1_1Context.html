@@ -1,0 +1,519 @@
+<!-- HTML header for doxygen 1.13.2-->
+<!--
+Copyright (c) 2026  Joel Benway
+SPDX-License-Identifier: GPL-3.0-or-later
+This file is part of lob.
+lob is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+lob is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with
+lob. If not, see <https://www.gnu.org/licenses/>.
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.13.2"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>lob: lob_ballistics._api.Context Class Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+  $(function() { init_search(); });
+/* @license-end */
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-lob.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeDarkModeToggle.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeInteractiveToc.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeParagraphLink.init()
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+  <div class="lob-header-bar">
+    <div class="lob-header-brand">
+      <div id="projectalign">
+        <div id="projectname">
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.0</span>
+        </div>
+        <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
+      </div>
+    </div>
+    <div class="lob-header-controls">
+      <nav class="lob-top-nav" aria-label="Project resources">
+        <div class="lob-nav-links">
+          <a href="https://joelbenway.github.io/lob/" class="lob-nav-item">loblab</a>
+          <a href="index.html" class="lob-nav-item active" aria-current="page">Documentation</a>
+          <a href="https://joelbenway.github.io/lob/bench/" class="lob-nav-item">Benchmarks</a>
+          <a href="https://github.com/joelbenway/lob" class="lob-nav-item">GitHub</a>
+        </div>
+      </nav>
+        <div class="lob-search-row">
+                  <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect"                onmouseover="return searchBox.OnSearchSelectShow()"                onmouseout="return searchBox.OnSearchSelectHide()">&#160;</span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+        </div>
+    </div>
+  </div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.13.2 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() { codefold.init(0); });
+/* @license-end */
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function(){initNavTree('classlob__ballistics_1_1__api_1_1Context.html',''); initResizable(true); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pro-attribs">Protected Attributes</a> &#124;
+<a href="classlob__ballistics_1_1__api_1_1Context-members.html">List of all members</a>  </div>
+  <div class="headertitle"><div class="title">lob_ballistics._api.Context Class Reference<div class="ingroups"><a class="el" href="group__api__python.html">Python API (lob-ballistics)</a></div></div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Compiled ballistic solver context produced by <code><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html#a639f730a1548b84a8ed7215d189e96d7" title="Validate configuration and build an immutable Context.">Builder.build</a></code>.  
+ <a href="#details">More...</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a61e3ad98ede7eec3fb0f637f7845f983" id="r_a61e3ad98ede7eec3fb0f637f7845f983"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61e3ad98ede7eec3fb0f637f7845f983">solve_ft</a> (self, Iterable[int] ranges_ft)</td></tr>
+<tr class="memdesc:a61e3ad98ede7eec3fb0f637f7845f983"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve forward trajectory at downrange distances in whole feet.  <br /></td></tr>
+<tr class="separator:a61e3ad98ede7eec3fb0f637f7845f983"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d4c72057aaa715d954d5d333570d52a" id="r_a7d4c72057aaa715d954d5d333570d52a"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d4c72057aaa715d954d5d333570d52a">solve_yds</a> (self, Iterable[float] ranges_yd)</td></tr>
+<tr class="memdesc:a7d4c72057aaa715d954d5d333570d52a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve forward trajectory at downrange distances in yards.  <br /></td></tr>
+<tr class="separator:a7d4c72057aaa715d954d5d333570d52a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aabc38177d45a86bed4f1f2f109da2704" id="r_aabc38177d45a86bed4f1f2f109da2704"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabc38177d45a86bed4f1f2f109da2704">solve_elr_ft</a> (self, Iterable[int] ranges_ft)</td></tr>
+<tr class="memdesc:aabc38177d45a86bed4f1f2f109da2704"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve ELR forward trajectory with lapse-scaled air in whole feet.  <br /></td></tr>
+<tr class="separator:aabc38177d45a86bed4f1f2f109da2704"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a83a7086c800daea4642f075651a64bb1" id="r_a83a7086c800daea4642f075651a64bb1"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83a7086c800daea4642f075651a64bb1">solve_elr_yds</a> (self, Iterable[float] ranges_yd)</td></tr>
+<tr class="memdesc:a83a7086c800daea4642f075651a64bb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve ELR forward trajectory with lapse-scaled air in yards.  <br /></td></tr>
+<tr class="separator:a83a7086c800daea4642f075651a64bb1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a185957f93f71809eb5b4e3cd35edc7c9" id="r_a185957f93f71809eb5b4e3cd35edc7c9"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a185957f93f71809eb5b4e3cd35edc7c9">solve_inverse_ft</a> (self, Iterable[int] ranges_ft)</td></tr>
+<tr class="memdesc:a185957f93f71809eb5b4e3cd35edc7c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve inverse trajectory (MOA adjustments) in whole feet.  <br /></td></tr>
+<tr class="separator:a185957f93f71809eb5b4e3cd35edc7c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab220b9b6a59f2a58e04bf18a7c29b97d" id="r_ab220b9b6a59f2a58e04bf18a7c29b97d"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab220b9b6a59f2a58e04bf18a7c29b97d">solve_inverse_yds</a> (self, Iterable[float] ranges_yd)</td></tr>
+<tr class="memdesc:ab220b9b6a59f2a58e04bf18a7c29b97d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve inverse trajectory (MOA adjustments) in yards.  <br /></td></tr>
+<tr class="separator:ab220b9b6a59f2a58e04bf18a7c29b97d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa23f5c11b4bceca250049891fa96b790" id="r_aa23f5c11b4bceca250049891fa96b790"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa23f5c11b4bceca250049891fa96b790">solve_inverse_elr_ft</a> (self, Iterable[int] ranges_ft)</td></tr>
+<tr class="memdesc:aa23f5c11b4bceca250049891fa96b790"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve ELR inverse trajectory (MOA adjustments) in whole feet.  <br /></td></tr>
+<tr class="separator:aa23f5c11b4bceca250049891fa96b790"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a12c341c78b1d4df4de1ea671648e20df" id="r_a12c341c78b1d4df4de1ea671648e20df"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12c341c78b1d4df4de1ea671648e20df">solve_inverse_elr_yds</a> (self, Iterable[float] ranges_yd)</td></tr>
+<tr class="memdesc:a12c341c78b1d4df4de1ea671648e20df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve ELR inverse trajectory (MOA adjustments) in yards.  <br /></td></tr>
+<tr class="separator:a12c341c78b1d4df4de1ea671648e20df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa3b7c71432c19657a4e3adc7f903b4d8" id="r_aa3b7c71432c19657a4e3adc7f903b4d8"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3b7c71432c19657a4e3adc7f903b4d8">close</a> (self)</td></tr>
+<tr class="memdesc:aa3b7c71432c19657a4e3adc7f903b4d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the underlying context buffer.  <br /></td></tr>
+<tr class="separator:aa3b7c71432c19657a4e3adc7f903b4d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa85ea11484da7784468456f91e751ade" id="r_aa85ea11484da7784468456f91e751ade"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa85ea11484da7784468456f91e751ade">dispose</a> (self)</td></tr>
+<tr class="memdesc:aa85ea11484da7784468456f91e751ade"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alias for <code><a class="el" href="#aa3b7c71432c19657a4e3adc7f903b4d8" title="Release the underlying context buffer.">close()</a></code>.  <br /></td></tr>
+<tr class="separator:aa85ea11484da7784468456f91e751ade"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a418fdd6a9e9013332ca007797dfc1a32" id="r_a418fdd6a9e9013332ca007797dfc1a32"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html">Context</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a418fdd6a9e9013332ca007797dfc1a32">__enter__</a> (self)</td></tr>
+<tr class="memdesc:a418fdd6a9e9013332ca007797dfc1a32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter the context manager and return this context.  <br /></td></tr>
+<tr class="separator:a418fdd6a9e9013332ca007797dfc1a32"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac51b01064eb43cd621ddddaf413e128d" id="r_ac51b01064eb43cd621ddddaf413e128d"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac51b01064eb43cd621ddddaf413e128d">__exit__</a> (self, object exc_type, object exc_val, object exc_tb)</td></tr>
+<tr class="memdesc:ac51b01064eb43cd621ddddaf413e128d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Close the context on context manager exit.  <br /></td></tr>
+<tr class="separator:ac51b01064eb43cd621ddddaf413e128d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
+Protected Attributes</h2></td></tr>
+<tr class="memitem:a4492cde29400d0dfeb6e1b5b03c5b17f" id="r_a4492cde29400d0dfeb6e1b5b03c5b17f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4492cde29400d0dfeb6e1b5b03c5b17f">_buf</a> = None</td></tr>
+<tr class="separator:a4492cde29400d0dfeb6e1b5b03c5b17f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Compiled ballistic solver context produced by <code><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html#a639f730a1548b84a8ed7215d189e96d7" title="Validate configuration and build an immutable Context.">Builder.build</a></code>. </p>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="a418fdd6a9e9013332ca007797dfc1a32" name="a418fdd6a9e9013332ca007797dfc1a32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a418fdd6a9e9013332ca007797dfc1a32">&#9670;&#160;</a></span>__enter__()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Context.html">Context</a> lob_ballistics._api.Context.__enter__ </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enter the context manager and return this context. </p>
+
+</div>
+</div>
+<a id="ac51b01064eb43cd621ddddaf413e128d" name="ac51b01064eb43cd621ddddaf413e128d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac51b01064eb43cd621ddddaf413e128d">&#9670;&#160;</a></span>__exit__()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None lob_ballistics._api.Context.__exit__ </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">object</td>          <td class="paramname"><span class="paramname"><em>exc_type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">object</td>          <td class="paramname"><span class="paramname"><em>exc_val</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">object
+    </td>          <td class="paramname"><span class="paramname"><em>exc_tb</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Close the context on context manager exit. </p>
+
+</div>
+</div>
+<a id="aa3b7c71432c19657a4e3adc7f903b4d8" name="aa3b7c71432c19657a4e3adc7f903b4d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3b7c71432c19657a4e3adc7f903b4d8">&#9670;&#160;</a></span>close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None lob_ballistics._api.Context.close </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Release the underlying context buffer. </p>
+
+</div>
+</div>
+<a id="aa85ea11484da7784468456f91e751ade" name="aa85ea11484da7784468456f91e751ade"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa85ea11484da7784468456f91e751ade">&#9670;&#160;</a></span>dispose()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None lob_ballistics._api.Context.dispose </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Alias for <code><a class="el" href="#aa3b7c71432c19657a4e3adc7f903b4d8" title="Release the underlying context buffer.">close()</a></code>. </p>
+
+</div>
+</div>
+<a id="aabc38177d45a86bed4f1f2f109da2704" name="aabc38177d45a86bed4f1f2f109da2704"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabc38177d45a86bed4f1f2f109da2704">&#9670;&#160;</a></span>solve_elr_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>] lob_ballistics._api.Context.solve_elr_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[int]</td>          <td class="paramname"><span class="paramname"><em>ranges_ft</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve ELR forward trajectory with lapse-scaled air in whole feet. </p>
+
+</div>
+</div>
+<a id="a83a7086c800daea4642f075651a64bb1" name="a83a7086c800daea4642f075651a64bb1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83a7086c800daea4642f075651a64bb1">&#9670;&#160;</a></span>solve_elr_yds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>] lob_ballistics._api.Context.solve_elr_yds </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]</td>          <td class="paramname"><span class="paramname"><em>ranges_yd</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve ELR forward trajectory with lapse-scaled air in yards. </p>
+
+</div>
+</div>
+<a id="a61e3ad98ede7eec3fb0f637f7845f983" name="a61e3ad98ede7eec3fb0f637f7845f983"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61e3ad98ede7eec3fb0f637f7845f983">&#9670;&#160;</a></span>solve_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>] lob_ballistics._api.Context.solve_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[int]</td>          <td class="paramname"><span class="paramname"><em>ranges_ft</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve forward trajectory at downrange distances in whole feet. </p>
+
+</div>
+</div>
+<a id="aa23f5c11b4bceca250049891fa96b790" name="aa23f5c11b4bceca250049891fa96b790"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa23f5c11b4bceca250049891fa96b790">&#9670;&#160;</a></span>solve_inverse_elr_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>] lob_ballistics._api.Context.solve_inverse_elr_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[int]
+    </td>          <td class="paramname"><span class="paramname"><em>ranges_ft</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve ELR inverse trajectory (MOA adjustments) in whole feet. </p>
+
+</div>
+</div>
+<a id="a12c341c78b1d4df4de1ea671648e20df" name="a12c341c78b1d4df4de1ea671648e20df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12c341c78b1d4df4de1ea671648e20df">&#9670;&#160;</a></span>solve_inverse_elr_yds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>] lob_ballistics._api.Context.solve_inverse_elr_yds </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]
+    </td>          <td class="paramname"><span class="paramname"><em>ranges_yd</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve ELR inverse trajectory (MOA adjustments) in yards. </p>
+
+</div>
+</div>
+<a id="a185957f93f71809eb5b4e3cd35edc7c9" name="a185957f93f71809eb5b4e3cd35edc7c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a185957f93f71809eb5b4e3cd35edc7c9">&#9670;&#160;</a></span>solve_inverse_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>] lob_ballistics._api.Context.solve_inverse_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[int]</td>          <td class="paramname"><span class="paramname"><em>ranges_ft</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve inverse trajectory (MOA adjustments) in whole feet. </p>
+
+</div>
+</div>
+<a id="ab220b9b6a59f2a58e04bf18a7c29b97d" name="ab220b9b6a59f2a58e04bf18a7c29b97d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab220b9b6a59f2a58e04bf18a7c29b97d">&#9670;&#160;</a></span>solve_inverse_yds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>] lob_ballistics._api.Context.solve_inverse_yds </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]</td>          <td class="paramname"><span class="paramname"><em>ranges_yd</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve inverse trajectory (MOA adjustments) in yards. </p>
+
+</div>
+</div>
+<a id="a7d4c72057aaa715d954d5d333570d52a" name="a7d4c72057aaa715d954d5d333570d52a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d4c72057aaa715d954d5d333570d52a">&#9670;&#160;</a></span>solve_yds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[<a class="el" href="classlob__ballistics_1_1__api_1_1ForwardRow.html">ForwardRow</a>] lob_ballistics._api.Context.solve_yds </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]</td>          <td class="paramname"><span class="paramname"><em>ranges_yd</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Solve forward trajectory at downrange distances in yards. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Member Data Documentation</h2>
+<a id="a4492cde29400d0dfeb6e1b5b03c5b17f" name="a4492cde29400d0dfeb6e1b5b03c5b17f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4492cde29400d0dfeb6e1b5b03c5b17f">&#9670;&#160;</a></span>_buf</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">lob_ballistics._api.Context._buf = None</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
+<li>lob_ballistics/<a class="el" href="__api_8py.html">_api.py</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="namespacelob__ballistics.html">lob_ballistics</a></li><li class="navelem"><a class="el" href="namespacelob__ballistics_1_1__api.html">_api</a></li><li class="navelem"><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html">Context</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.13.2 </li>
+  </ul>
+</div>
+</body>
+</html>

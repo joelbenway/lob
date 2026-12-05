@@ -1,0 +1,5 @@
+<map id="lob_ballistics._api.LobError" name="lob_ballistics._api.LobError">
+<area shape="rect" id="Node000001" title="Error raised when the lob builder or solver rejects configuration." alt="" coords="5,81,201,109"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="60,5,146,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="106,49,106,81,100,81,100,49"/>
+</map>

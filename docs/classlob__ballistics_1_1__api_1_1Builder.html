@@ -1,0 +1,1531 @@
+<!-- HTML header for doxygen 1.13.2-->
+<!--
+Copyright (c) 2026  Joel Benway
+SPDX-License-Identifier: GPL-3.0-or-later
+This file is part of lob.
+lob is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+lob is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with
+lob. If not, see <https://www.gnu.org/licenses/>.
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.13.2"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>lob: lob_ballistics._api.Builder Class Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+  $(function() { init_search(); });
+/* @license-end */
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-lob.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeDarkModeToggle.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeInteractiveToc.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeParagraphLink.init()
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+  <div class="lob-header-bar">
+    <div class="lob-header-brand">
+      <div id="projectalign">
+        <div id="projectname">
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.0</span>
+        </div>
+        <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
+      </div>
+    </div>
+    <div class="lob-header-controls">
+      <nav class="lob-top-nav" aria-label="Project resources">
+        <div class="lob-nav-links">
+          <a href="https://joelbenway.github.io/lob/" class="lob-nav-item">loblab</a>
+          <a href="index.html" class="lob-nav-item active" aria-current="page">Documentation</a>
+          <a href="https://joelbenway.github.io/lob/bench/" class="lob-nav-item">Benchmarks</a>
+          <a href="https://github.com/joelbenway/lob" class="lob-nav-item">GitHub</a>
+        </div>
+      </nav>
+        <div class="lob-search-row">
+                  <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect"                onmouseover="return searchBox.OnSearchSelectShow()"                onmouseout="return searchBox.OnSearchSelectHide()">&#160;</span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+        </div>
+    </div>
+  </div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.13.2 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() { codefold.init(0); });
+/* @license-end */
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function(){initNavTree('classlob__ballistics_1_1__api_1_1Builder.html',''); initResizable(true); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pro-attribs">Protected Attributes</a> &#124;
+<a href="classlob__ballistics_1_1__api_1_1Builder-members.html">List of all members</a>  </div>
+  <div class="headertitle"><div class="title">lob_ballistics._api.Builder Class Reference<div class="ingroups"><a class="el" href="group__api__python.html">Python API (lob-ballistics)</a></div></div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Fluent builder for configuring exterior ballistics solver parameters.  
+ <a href="#details">More...</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a48005f1289478cdf14b072139454f24c" id="r_a48005f1289478cdf14b072139454f24c"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48005f1289478cdf14b072139454f24c">__init__</a> (self)</td></tr>
+<tr class="memdesc:a48005f1289478cdf14b072139454f24c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new builder initialized to default solver parameters.  <br /></td></tr>
+<tr class="separator:a48005f1289478cdf14b072139454f24c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66e108a992f3f8877df0d6c483ac8be7" id="r_a66e108a992f3f8877df0d6c483ac8be7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66e108a992f3f8877df0d6c483ac8be7">ballistic_coefficient_psi</a> (self, float value)</td></tr>
+<tr class="memdesc:a66e108a992f3f8877df0d6c483ac8be7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the ballistic coefficient in lb/in^2.  <br /></td></tr>
+<tr class="separator:a66e108a992f3f8877df0d6c483ac8be7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a09f87247b688d89c9534b5820090a500" id="r_a09f87247b688d89c9534b5820090a500"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09f87247b688d89c9534b5820090a500">bc_atmosphere</a> (self, <a class="el" href="classlob__ballistics_1_1__api_1_1Atmosphere.html">Atmosphere</a>|int|str value)</td></tr>
+<tr class="memdesc:a09f87247b688d89c9534b5820090a500"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the reference atmosphere associated with the ballistic coefficient.  <br /></td></tr>
+<tr class="separator:a09f87247b688d89c9534b5820090a500"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a617f8dfd0266433c00e7ad28ec1e631c" id="r_a617f8dfd0266433c00e7ad28ec1e631c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a617f8dfd0266433c00e7ad28ec1e631c">bc_drag_function</a> (self, <a class="el" href="classlob__ballistics_1_1__api_1_1DragFunction.html">DragFunction</a>|int|str value)</td></tr>
+<tr class="memdesc:a617f8dfd0266433c00e7ad28ec1e631c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the reference drag function for the ballistic coefficient.  <br /></td></tr>
+<tr class="separator:a617f8dfd0266433c00e7ad28ec1e631c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a17fbcf0cdba6cae178f068078391fcd2" id="r_a17fbcf0cdba6cae178f068078391fcd2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17fbcf0cdba6cae178f068078391fcd2">diameter_inch</a> (self, float value)</td></tr>
+<tr class="memdesc:a17fbcf0cdba6cae178f068078391fcd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile diameter (caliber) in inches.  <br /></td></tr>
+<tr class="separator:a17fbcf0cdba6cae178f068078391fcd2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af3b204341d8256b405ad15139d829b82" id="r_af3b204341d8256b405ad15139d829b82"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3b204341d8256b405ad15139d829b82">meplat_diameter_inch</a> (self, float value)</td></tr>
+<tr class="memdesc:af3b204341d8256b405ad15139d829b82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile meplat diameter in inches.  <br /></td></tr>
+<tr class="separator:af3b204341d8256b405ad15139d829b82"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab253fe31692f4f9309c528e8c57e2373" id="r_ab253fe31692f4f9309c528e8c57e2373"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab253fe31692f4f9309c528e8c57e2373">base_diameter_inch</a> (self, float value)</td></tr>
+<tr class="memdesc:ab253fe31692f4f9309c528e8c57e2373"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile base diameter in inches.  <br /></td></tr>
+<tr class="separator:ab253fe31692f4f9309c528e8c57e2373"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa4f1a5060865e3b7193d08faa90a9a49" id="r_aa4f1a5060865e3b7193d08faa90a9a49"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4f1a5060865e3b7193d08faa90a9a49">length_inch</a> (self, float value)</td></tr>
+<tr class="memdesc:aa4f1a5060865e3b7193d08faa90a9a49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set total projectile length in inches.  <br /></td></tr>
+<tr class="separator:aa4f1a5060865e3b7193d08faa90a9a49"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab85a37f9d52881f870d0cddc54e5928b" id="r_ab85a37f9d52881f870d0cddc54e5928b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab85a37f9d52881f870d0cddc54e5928b">nose_length_inch</a> (self, float value)</td></tr>
+<tr class="memdesc:ab85a37f9d52881f870d0cddc54e5928b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile nose length in inches.  <br /></td></tr>
+<tr class="separator:ab85a37f9d52881f870d0cddc54e5928b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ab41577f2ea731b491431f4c696337c" id="r_a0ab41577f2ea731b491431f4c696337c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ab41577f2ea731b491431f4c696337c">tail_length_inch</a> (self, float value)</td></tr>
+<tr class="memdesc:a0ab41577f2ea731b491431f4c696337c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile boat-tail length in inches.  <br /></td></tr>
+<tr class="separator:a0ab41577f2ea731b491431f4c696337c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a05aba9e0e8f7fee7eadf4ea5e939bd83" id="r_a05aba9e0e8f7fee7eadf4ea5e939bd83"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05aba9e0e8f7fee7eadf4ea5e939bd83">ogive_rt_r</a> (self, float value)</td></tr>
+<tr class="memdesc:a05aba9e0e8f7fee7eadf4ea5e939bd83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile ogive Rt/R ratio.  <br /></td></tr>
+<tr class="separator:a05aba9e0e8f7fee7eadf4ea5e939bd83"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae14d96b1651ed26f276075589c49a650" id="r_ae14d96b1651ed26f276075589c49a650"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae14d96b1651ed26f276075589c49a650">mach_vs_drag_table</a> (self, Iterable[float] machs, Iterable[float] drags)</td></tr>
+<tr class="memdesc:ae14d96b1651ed26f276075589c49a650"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a custom Mach vs drag coefficient table.  <br /></td></tr>
+<tr class="separator:ae14d96b1651ed26f276075589c49a650"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae90a91e034e183e0b32e5ba47cb05ca8" id="r_ae90a91e034e183e0b32e5ba47cb05ca8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae90a91e034e183e0b32e5ba47cb05ca8">bc_velocity_bands</a> (self, Iterable[float] fps, Iterable[float] bcs)</td></tr>
+<tr class="memdesc:ae90a91e034e183e0b32e5ba47cb05ca8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load stepped ballistic coefficients across velocity thresholds (fps).  <br /></td></tr>
+<tr class="separator:ae90a91e034e183e0b32e5ba47cb05ca8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac416526acda6a34f0ca284205101875d" id="r_ac416526acda6a34f0ca284205101875d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac416526acda6a34f0ca284205101875d">spline_coefficients</a> (self, Iterable[float] coefs)</td></tr>
+<tr class="memdesc:ac416526acda6a34f0ca284205101875d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load 60 precomputed cubic Hermite spline drag coefficients.  <br /></td></tr>
+<tr class="separator:ac416526acda6a34f0ca284205101875d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0ce32960e82b55a5a094fae43f8eb9d7" id="r_a0ce32960e82b55a5a094fae43f8eb9d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ce32960e82b55a5a094fae43f8eb9d7">mass_grains</a> (self, float value)</td></tr>
+<tr class="memdesc:a0ce32960e82b55a5a094fae43f8eb9d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile mass in grains.  <br /></td></tr>
+<tr class="separator:a0ce32960e82b55a5a094fae43f8eb9d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0596079907add1a369ea0901a9cdd3e0" id="r_a0596079907add1a369ea0901a9cdd3e0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0596079907add1a369ea0901a9cdd3e0">initial_velocity_fps</a> (self, int value)</td></tr>
+<tr class="memdesc:a0596079907add1a369ea0901a9cdd3e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set projectile muzzle velocity in feet per second.  <br /></td></tr>
+<tr class="separator:a0596079907add1a369ea0901a9cdd3e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a156043a62bb69ede6c12a4bedcefb6ee" id="r_a156043a62bb69ede6c12a4bedcefb6ee"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a156043a62bb69ede6c12a4bedcefb6ee">optic_height_inches</a> (self, float value)</td></tr>
+<tr class="memdesc:a156043a62bb69ede6c12a4bedcefb6ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set sight height above bore centerline in inches.  <br /></td></tr>
+<tr class="separator:a156043a62bb69ede6c12a4bedcefb6ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aed481c235d90a02e659af2b2dda03606" id="r_aed481c235d90a02e659af2b2dda03606"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed481c235d90a02e659af2b2dda03606">optic_lateral_offset_inches</a> (self, float value)</td></tr>
+<tr class="memdesc:aed481c235d90a02e659af2b2dda03606"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set sight lateral offset from bore centerline in inches.  <br /></td></tr>
+<tr class="separator:aed481c235d90a02e659af2b2dda03606"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f92d447ae629d53dc98afc29a512a02" id="r_a9f92d447ae629d53dc98afc29a512a02"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f92d447ae629d53dc98afc29a512a02">twist_inches_per_turn</a> (self, float value)</td></tr>
+<tr class="memdesc:a9f92d447ae629d53dc98afc29a512a02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set barrel rifling twist rate in inches per turn.  <br /></td></tr>
+<tr class="separator:a9f92d447ae629d53dc98afc29a512a02"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2fb05839503c2f5fd0d9911f372b09f8" id="r_a2fb05839503c2f5fd0d9911f372b09f8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2fb05839503c2f5fd0d9911f372b09f8">zero_angle_moa</a> (self, float value)</td></tr>
+<tr class="memdesc:a2fb05839503c2f5fd0d9911f372b09f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set bore elevation angle relative to sight line in MOA.  <br /></td></tr>
+<tr class="separator:a2fb05839503c2f5fd0d9911f372b09f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af8adc8970ff6a6159c2f20d614ac13fb" id="r_af8adc8970ff6a6159c2f20d614ac13fb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8adc8970ff6a6159c2f20d614ac13fb">zero_azimuth_moa</a> (self, float value)</td></tr>
+<tr class="memdesc:af8adc8970ff6a6159c2f20d614ac13fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set bore azimuth angle relative to sight line in MOA.  <br /></td></tr>
+<tr class="separator:af8adc8970ff6a6159c2f20d614ac13fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a296d1a828d50bca5c272dda290f2a3c8" id="r_a296d1a828d50bca5c272dda290f2a3c8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a296d1a828d50bca5c272dda290f2a3c8">zero_distance_yds</a> (self, float value)</td></tr>
+<tr class="memdesc:a296d1a828d50bca5c272dda290f2a3c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set zero distance in yards.  <br /></td></tr>
+<tr class="separator:a296d1a828d50bca5c272dda290f2a3c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a97356cbaec659597e6cc8a1b068915df" id="r_a97356cbaec659597e6cc8a1b068915df"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97356cbaec659597e6cc8a1b068915df">zero_impact_height_inches</a> (self, float value)</td></tr>
+<tr class="memdesc:a97356cbaec659597e6cc8a1b068915df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set vertical impact offset at zero distance in inches.  <br /></td></tr>
+<tr class="separator:a97356cbaec659597e6cc8a1b068915df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3cde59f6f9aec0b87ec6d2e6d7a567b5" id="r_a3cde59f6f9aec0b87ec6d2e6d7a567b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cde59f6f9aec0b87ec6d2e6d7a567b5">altitude_of_firing_site_ft</a> (self, float value)</td></tr>
+<tr class="memdesc:a3cde59f6f9aec0b87ec6d2e6d7a567b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set firing site altitude above sea level in feet.  <br /></td></tr>
+<tr class="separator:a3cde59f6f9aec0b87ec6d2e6d7a567b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a03591d26f72aabc9108eb13ba3d726ca" id="r_a03591d26f72aabc9108eb13ba3d726ca"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03591d26f72aabc9108eb13ba3d726ca">air_pressure_in_hg</a> (self, float value)</td></tr>
+<tr class="memdesc:a03591d26f72aabc9108eb13ba3d726ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set barometric air pressure in inches of mercury (inHg).  <br /></td></tr>
+<tr class="separator:a03591d26f72aabc9108eb13ba3d726ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6428a8a599230c7158fd4d040cf1831d" id="r_a6428a8a599230c7158fd4d040cf1831d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6428a8a599230c7158fd4d040cf1831d">altitude_of_barometer_ft</a> (self, float value)</td></tr>
+<tr class="memdesc:a6428a8a599230c7158fd4d040cf1831d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set barometer station altitude in feet.  <br /></td></tr>
+<tr class="separator:a6428a8a599230c7158fd4d040cf1831d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6e868472364dfdf0102aadf7cc7dec19" id="r_a6e868472364dfdf0102aadf7cc7dec19"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e868472364dfdf0102aadf7cc7dec19">temperature_deg_f</a> (self, float value)</td></tr>
+<tr class="memdesc:a6e868472364dfdf0102aadf7cc7dec19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ambient air temperature in degrees Fahrenheit.  <br /></td></tr>
+<tr class="separator:a6e868472364dfdf0102aadf7cc7dec19"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a05fb2e01358280453cee49143da545fc" id="r_a05fb2e01358280453cee49143da545fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05fb2e01358280453cee49143da545fc">altitude_of_thermometer_ft</a> (self, float value)</td></tr>
+<tr class="memdesc:a05fb2e01358280453cee49143da545fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set thermometer station altitude in feet.  <br /></td></tr>
+<tr class="separator:a05fb2e01358280453cee49143da545fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab5f69b5053aed649ef840fe521f1d181" id="r_ab5f69b5053aed649ef840fe521f1d181"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5f69b5053aed649ef840fe521f1d181">relative_humidity_percent</a> (self, float value)</td></tr>
+<tr class="memdesc:ab5f69b5053aed649ef840fe521f1d181"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ambient relative humidity in percent.  <br /></td></tr>
+<tr class="separator:ab5f69b5053aed649ef840fe521f1d181"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa8e015309c93547c8557cffc9ade8e78" id="r_aa8e015309c93547c8557cffc9ade8e78"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8e015309c93547c8557cffc9ade8e78">wind_heading</a> (self, int value)</td></tr>
+<tr class="memdesc:aa8e015309c93547c8557cffc9ade8e78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction as a clock angle integer in 1..12.  <br /></td></tr>
+<tr class="separator:aa8e015309c93547c8557cffc9ade8e78"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2401ca22eaea83253e2b12b671e5d07a" id="r_a2401ca22eaea83253e2b12b671e5d07a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2401ca22eaea83253e2b12b671e5d07a">wind_heading_deg</a> (self, float value)</td></tr>
+<tr class="memdesc:a2401ca22eaea83253e2b12b671e5d07a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction in degrees clockwise from line of fire.  <br /></td></tr>
+<tr class="separator:a2401ca22eaea83253e2b12b671e5d07a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5acf07e993add834bedd0853d2816860" id="r_a5acf07e993add834bedd0853d2816860"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5acf07e993add834bedd0853d2816860">wind_speed_fps</a> (self, float value)</td></tr>
+<tr class="memdesc:a5acf07e993add834bedd0853d2816860"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind speed in feet per second.  <br /></td></tr>
+<tr class="separator:a5acf07e993add834bedd0853d2816860"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a29cbda675c825a802a072dcf5bf7d1" id="r_a3a29cbda675c825a802a072dcf5bf7d1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a29cbda675c825a802a072dcf5bf7d1">wind_speed_mph</a> (self, float value)</td></tr>
+<tr class="memdesc:a3a29cbda675c825a802a072dcf5bf7d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind speed in miles per hour.  <br /></td></tr>
+<tr class="separator:a3a29cbda675c825a802a072dcf5bf7d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a39917fc1861fbf07316acaf0a7ec5f57" id="r_a39917fc1861fbf07316acaf0a7ec5f57"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39917fc1861fbf07316acaf0a7ec5f57">wind_profile</a> (self, Iterable[<a class="el" href="classlob__ballistics_1_1__api_1_1WindPoint.html">WindPoint</a>|Mapping[str, float|None]] points)</td></tr>
+<tr class="memdesc:a39917fc1861fbf07316acaf0a7ec5f57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure a downrange piecewise wind profile.  <br /></td></tr>
+<tr class="separator:a39917fc1861fbf07316acaf0a7ec5f57"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4eb094f5742b198eaa64b333297eb5dc" id="r_a4eb094f5742b198eaa64b333297eb5dc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4eb094f5742b198eaa64b333297eb5dc">wind_shear_exponent</a> (self, float value)</td></tr>
+<tr class="memdesc:a4eb094f5742b198eaa64b333297eb5dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set Hellmann wind shear power-law exponent.  <br /></td></tr>
+<tr class="separator:a4eb094f5742b198eaa64b333297eb5dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1af53cd84df6760ffbf32d3b8843ccd8" id="r_a1af53cd84df6760ffbf32d3b8843ccd8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1af53cd84df6760ffbf32d3b8843ccd8">azimuth_deg</a> (self, float value)</td></tr>
+<tr class="memdesc:a1af53cd84df6760ffbf32d3b8843ccd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set firing azimuth in degrees clockwise from True North.  <br /></td></tr>
+<tr class="separator:a1af53cd84df6760ffbf32d3b8843ccd8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6be9dad39a298ac00d644a371a26f183" id="r_a6be9dad39a298ac00d644a371a26f183"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6be9dad39a298ac00d644a371a26f183">latitude_deg</a> (self, float value)</td></tr>
+<tr class="memdesc:a6be9dad39a298ac00d644a371a26f183"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set firing site latitude in degrees.  <br /></td></tr>
+<tr class="separator:a6be9dad39a298ac00d644a371a26f183"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9084b5ab07b5afb0936d5c4e0365cf28" id="r_a9084b5ab07b5afb0936d5c4e0365cf28"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9084b5ab07b5afb0936d5c4e0365cf28">range_angle_deg</a> (self, float value)</td></tr>
+<tr class="memdesc:a9084b5ab07b5afb0936d5c4e0365cf28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set target inclination angle in degrees.  <br /></td></tr>
+<tr class="separator:a9084b5ab07b5afb0936d5c4e0365cf28"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a63491f8c48cd67861ef8a293d2b5a37f" id="r_a63491f8c48cd67861ef8a293d2b5a37f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63491f8c48cd67861ef8a293d2b5a37f">minimum_speed</a> (self, int value)</td></tr>
+<tr class="memdesc:a63491f8c48cd67861ef8a293d2b5a37f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set solver minimum velocity cutoff in feet per second.  <br /></td></tr>
+<tr class="separator:a63491f8c48cd67861ef8a293d2b5a37f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab773cbb4c5c03f668299b08efb70e2a3" id="r_ab773cbb4c5c03f668299b08efb70e2a3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab773cbb4c5c03f668299b08efb70e2a3">minimum_energy</a> (self, int value)</td></tr>
+<tr class="memdesc:ab773cbb4c5c03f668299b08efb70e2a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set solver minimum energy cutoff in foot-pounds.  <br /></td></tr>
+<tr class="separator:ab773cbb4c5c03f668299b08efb70e2a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66fe2940347618970327f79b162760cb" id="r_a66fe2940347618970327f79b162760cb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66fe2940347618970327f79b162760cb">maximum_time</a> (self, float value)</td></tr>
+<tr class="memdesc:a66fe2940347618970327f79b162760cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set solver maximum time of flight in seconds.  <br /></td></tr>
+<tr class="separator:a66fe2940347618970327f79b162760cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a31018f1575f9784dad9fa838e8e98d5b" id="r_a31018f1575f9784dad9fa838e8e98d5b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31018f1575f9784dad9fa838e8e98d5b">step_size</a> (self, int value)</td></tr>
+<tr class="memdesc:a31018f1575f9784dad9fa838e8e98d5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set numerical solver spatial step size in inches (0 = default).  <br /></td></tr>
+<tr class="separator:a31018f1575f9784dad9fa838e8e98d5b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adf77f9c5037a15d0617a02e807586be5" id="r_adf77f9c5037a15d0617a02e807586be5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf77f9c5037a15d0617a02e807586be5">reset</a> (self)</td></tr>
+<tr class="memdesc:adf77f9c5037a15d0617a02e807586be5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset all builder options to defaults and release retained arrays.  <br /></td></tr>
+<tr class="separator:adf77f9c5037a15d0617a02e807586be5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a639f730a1548b84a8ed7215d189e96d7" id="r_a639f730a1548b84a8ed7215d189e96d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html">Context</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a639f730a1548b84a8ed7215d189e96d7">build</a> (self)</td></tr>
+<tr class="memdesc:a639f730a1548b84a8ed7215d189e96d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate configuration and build an immutable <code><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html" title="Compiled ballistic solver context produced by Builder.build.">Context</a></code>.  <br /></td></tr>
+<tr class="separator:a639f730a1548b84a8ed7215d189e96d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6710bcc057b5faa8a2569486e72b2c07" id="r_a6710bcc057b5faa8a2569486e72b2c07"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6710bcc057b5faa8a2569486e72b2c07">close</a> (self)</td></tr>
+<tr class="memdesc:a6710bcc057b5faa8a2569486e72b2c07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the underlying C builder and retained array buffers.  <br /></td></tr>
+<tr class="separator:a6710bcc057b5faa8a2569486e72b2c07"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a44f3510580b70932ed6545de2392add3" id="r_a44f3510580b70932ed6545de2392add3"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44f3510580b70932ed6545de2392add3">dispose</a> (self)</td></tr>
+<tr class="memdesc:a44f3510580b70932ed6545de2392add3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Alias for <code><a class="el" href="#a6710bcc057b5faa8a2569486e72b2c07" title="Release the underlying C builder and retained array buffers.">close()</a></code>.  <br /></td></tr>
+<tr class="separator:a44f3510580b70932ed6545de2392add3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af8775738063b70945bdfa56cb383302c" id="r_af8775738063b70945bdfa56cb383302c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8775738063b70945bdfa56cb383302c">__enter__</a> (self)</td></tr>
+<tr class="memdesc:af8775738063b70945bdfa56cb383302c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter the context manager and return this builder.  <br /></td></tr>
+<tr class="separator:af8775738063b70945bdfa56cb383302c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd9afe4c0d775a464b0f7d5afd501b07" id="r_acd9afe4c0d775a464b0f7d5afd501b07"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd9afe4c0d775a464b0f7d5afd501b07">__exit__</a> (self, object exc_type, object exc_val, object exc_tb)</td></tr>
+<tr class="memdesc:acd9afe4c0d775a464b0f7d5afd501b07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Close the builder on context manager exit.  <br /></td></tr>
+<tr class="separator:acd9afe4c0d775a464b0f7d5afd501b07"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
+Protected Attributes</h2></td></tr>
+<tr class="memitem:aeecc35dc47850d4751f1ff0da9d90e15" id="r_aeecc35dc47850d4751f1ff0da9d90e15"><td class="memItemLeft" align="right" valign="top">ctypes.Array[ctypes.c_uint64]|None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeecc35dc47850d4751f1ff0da9d90e15">_buf</a> = buf</td></tr>
+<tr class="separator:aeecc35dc47850d4751f1ff0da9d90e15"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30131aa579d4a79c636b0ef748d0fdad" id="r_a30131aa579d4a79c636b0ef748d0fdad"><td class="memItemLeft" align="right" valign="top">tuple&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30131aa579d4a79c636b0ef748d0fdad">_drag_buffers</a> = ()</td></tr>
+<tr class="separator:a30131aa579d4a79c636b0ef748d0fdad"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a12b542d6c5c31e31f0a0cc8e28e469cc" id="r_a12b542d6c5c31e31f0a0cc8e28e469cc"><td class="memItemLeft" align="right" valign="top">ctypes.Array[_ffi.LobWindPointStruct]|None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12b542d6c5c31e31f0a0cc8e28e469cc">_wind_buffer</a> = None</td></tr>
+<tr class="separator:a12b542d6c5c31e31f0a0cc8e28e469cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6228405e81aeae67eab141cfdb8e40d0" id="r_a6228405e81aeae67eab141cfdb8e40d0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6228405e81aeae67eab141cfdb8e40d0">_finalizer</a> = weakref.finalize(self, _destroy_builder, buf)</td></tr>
+<tr class="separator:a6228405e81aeae67eab141cfdb8e40d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Fluent builder for configuring exterior ballistics solver parameters. </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a48005f1289478cdf14b072139454f24c" name="a48005f1289478cdf14b072139454f24c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48005f1289478cdf14b072139454f24c">&#9670;&#160;</a></span>__init__()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None lob_ballistics._api.Builder.__init__ </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Create a new builder initialized to default solver parameters. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="af8775738063b70945bdfa56cb383302c" name="af8775738063b70945bdfa56cb383302c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8775738063b70945bdfa56cb383302c">&#9670;&#160;</a></span>__enter__()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.__enter__ </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enter the context manager and return this builder. </p>
+
+</div>
+</div>
+<a id="acd9afe4c0d775a464b0f7d5afd501b07" name="acd9afe4c0d775a464b0f7d5afd501b07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd9afe4c0d775a464b0f7d5afd501b07">&#9670;&#160;</a></span>__exit__()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None lob_ballistics._api.Builder.__exit__ </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">object</td>          <td class="paramname"><span class="paramname"><em>exc_type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">object</td>          <td class="paramname"><span class="paramname"><em>exc_val</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">object
+    </td>          <td class="paramname"><span class="paramname"><em>exc_tb</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Close the builder on context manager exit. </p>
+
+</div>
+</div>
+<a id="a03591d26f72aabc9108eb13ba3d726ca" name="a03591d26f72aabc9108eb13ba3d726ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03591d26f72aabc9108eb13ba3d726ca">&#9670;&#160;</a></span>air_pressure_in_hg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.air_pressure_in_hg </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set barometric air pressure in inches of mercury (inHg). </p>
+
+</div>
+</div>
+<a id="a6428a8a599230c7158fd4d040cf1831d" name="a6428a8a599230c7158fd4d040cf1831d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6428a8a599230c7158fd4d040cf1831d">&#9670;&#160;</a></span>altitude_of_barometer_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.altitude_of_barometer_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set barometer station altitude in feet. </p>
+
+</div>
+</div>
+<a id="a3cde59f6f9aec0b87ec6d2e6d7a567b5" name="a3cde59f6f9aec0b87ec6d2e6d7a567b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cde59f6f9aec0b87ec6d2e6d7a567b5">&#9670;&#160;</a></span>altitude_of_firing_site_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.altitude_of_firing_site_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set firing site altitude above sea level in feet. </p>
+
+</div>
+</div>
+<a id="a05fb2e01358280453cee49143da545fc" name="a05fb2e01358280453cee49143da545fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05fb2e01358280453cee49143da545fc">&#9670;&#160;</a></span>altitude_of_thermometer_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.altitude_of_thermometer_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set thermometer station altitude in feet. </p>
+
+</div>
+</div>
+<a id="a1af53cd84df6760ffbf32d3b8843ccd8" name="a1af53cd84df6760ffbf32d3b8843ccd8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1af53cd84df6760ffbf32d3b8843ccd8">&#9670;&#160;</a></span>azimuth_deg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.azimuth_deg </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set firing azimuth in degrees clockwise from True North. </p>
+
+</div>
+</div>
+<a id="a66e108a992f3f8877df0d6c483ac8be7" name="a66e108a992f3f8877df0d6c483ac8be7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66e108a992f3f8877df0d6c483ac8be7">&#9670;&#160;</a></span>ballistic_coefficient_psi()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.ballistic_coefficient_psi </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the ballistic coefficient in lb/in^2. </p>
+
+</div>
+</div>
+<a id="ab253fe31692f4f9309c528e8c57e2373" name="ab253fe31692f4f9309c528e8c57e2373"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab253fe31692f4f9309c528e8c57e2373">&#9670;&#160;</a></span>base_diameter_inch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.base_diameter_inch </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile base diameter in inches. </p>
+
+</div>
+</div>
+<a id="a09f87247b688d89c9534b5820090a500" name="a09f87247b688d89c9534b5820090a500"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09f87247b688d89c9534b5820090a500">&#9670;&#160;</a></span>bc_atmosphere()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.bc_atmosphere </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classlob__ballistics_1_1__api_1_1Atmosphere.html">Atmosphere</a> | int | str
+    </td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the reference atmosphere associated with the ballistic coefficient. </p>
+
+</div>
+</div>
+<a id="a617f8dfd0266433c00e7ad28ec1e631c" name="a617f8dfd0266433c00e7ad28ec1e631c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a617f8dfd0266433c00e7ad28ec1e631c">&#9670;&#160;</a></span>bc_drag_function()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.bc_drag_function </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classlob__ballistics_1_1__api_1_1DragFunction.html">DragFunction</a> | int | str
+    </td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the reference drag function for the ballistic coefficient. </p>
+
+</div>
+</div>
+<a id="ae90a91e034e183e0b32e5ba47cb05ca8" name="ae90a91e034e183e0b32e5ba47cb05ca8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae90a91e034e183e0b32e5ba47cb05ca8">&#9670;&#160;</a></span>bc_velocity_bands()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.bc_velocity_bands </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]</td>          <td class="paramname"><span class="paramname"><em>fps</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]
+    </td>          <td class="paramname"><span class="paramname"><em>bcs</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Load stepped ballistic coefficients across velocity thresholds (fps). </p>
+
+</div>
+</div>
+<a id="a639f730a1548b84a8ed7215d189e96d7" name="a639f730a1548b84a8ed7215d189e96d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a639f730a1548b84a8ed7215d189e96d7">&#9670;&#160;</a></span>build()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Context.html">Context</a> lob_ballistics._api.Builder.build </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Validate configuration and build an immutable <code><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html" title="Compiled ballistic solver context produced by Builder.build.">Context</a></code>. </p>
+
+</div>
+</div>
+<a id="a6710bcc057b5faa8a2569486e72b2c07" name="a6710bcc057b5faa8a2569486e72b2c07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6710bcc057b5faa8a2569486e72b2c07">&#9670;&#160;</a></span>close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None lob_ballistics._api.Builder.close </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Release the underlying C builder and retained array buffers. </p>
+
+</div>
+</div>
+<a id="a17fbcf0cdba6cae178f068078391fcd2" name="a17fbcf0cdba6cae178f068078391fcd2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17fbcf0cdba6cae178f068078391fcd2">&#9670;&#160;</a></span>diameter_inch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.diameter_inch </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile diameter (caliber) in inches. </p>
+
+</div>
+</div>
+<a id="a44f3510580b70932ed6545de2392add3" name="a44f3510580b70932ed6545de2392add3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44f3510580b70932ed6545de2392add3">&#9670;&#160;</a></span>dispose()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None lob_ballistics._api.Builder.dispose </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Alias for <code><a class="el" href="#a6710bcc057b5faa8a2569486e72b2c07" title="Release the underlying C builder and retained array buffers.">close()</a></code>. </p>
+
+</div>
+</div>
+<a id="a0596079907add1a369ea0901a9cdd3e0" name="a0596079907add1a369ea0901a9cdd3e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0596079907add1a369ea0901a9cdd3e0">&#9670;&#160;</a></span>initial_velocity_fps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.initial_velocity_fps </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile muzzle velocity in feet per second. </p>
+
+</div>
+</div>
+<a id="a6be9dad39a298ac00d644a371a26f183" name="a6be9dad39a298ac00d644a371a26f183"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6be9dad39a298ac00d644a371a26f183">&#9670;&#160;</a></span>latitude_deg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.latitude_deg </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set firing site latitude in degrees. </p>
+
+</div>
+</div>
+<a id="aa4f1a5060865e3b7193d08faa90a9a49" name="aa4f1a5060865e3b7193d08faa90a9a49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4f1a5060865e3b7193d08faa90a9a49">&#9670;&#160;</a></span>length_inch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.length_inch </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set total projectile length in inches. </p>
+
+</div>
+</div>
+<a id="ae14d96b1651ed26f276075589c49a650" name="ae14d96b1651ed26f276075589c49a650"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae14d96b1651ed26f276075589c49a650">&#9670;&#160;</a></span>mach_vs_drag_table()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.mach_vs_drag_table </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]</td>          <td class="paramname"><span class="paramname"><em>machs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]
+    </td>          <td class="paramname"><span class="paramname"><em>drags</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Load a custom Mach vs drag coefficient table. </p>
+
+</div>
+</div>
+<a id="a0ce32960e82b55a5a094fae43f8eb9d7" name="a0ce32960e82b55a5a094fae43f8eb9d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ce32960e82b55a5a094fae43f8eb9d7">&#9670;&#160;</a></span>mass_grains()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.mass_grains </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile mass in grains. </p>
+
+</div>
+</div>
+<a id="a66fe2940347618970327f79b162760cb" name="a66fe2940347618970327f79b162760cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66fe2940347618970327f79b162760cb">&#9670;&#160;</a></span>maximum_time()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.maximum_time </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set solver maximum time of flight in seconds. </p>
+
+</div>
+</div>
+<a id="af3b204341d8256b405ad15139d829b82" name="af3b204341d8256b405ad15139d829b82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3b204341d8256b405ad15139d829b82">&#9670;&#160;</a></span>meplat_diameter_inch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.meplat_diameter_inch </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile meplat diameter in inches. </p>
+
+</div>
+</div>
+<a id="ab773cbb4c5c03f668299b08efb70e2a3" name="ab773cbb4c5c03f668299b08efb70e2a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab773cbb4c5c03f668299b08efb70e2a3">&#9670;&#160;</a></span>minimum_energy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.minimum_energy </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set solver minimum energy cutoff in foot-pounds. </p>
+
+</div>
+</div>
+<a id="a63491f8c48cd67861ef8a293d2b5a37f" name="a63491f8c48cd67861ef8a293d2b5a37f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63491f8c48cd67861ef8a293d2b5a37f">&#9670;&#160;</a></span>minimum_speed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.minimum_speed </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set solver minimum velocity cutoff in feet per second. </p>
+
+</div>
+</div>
+<a id="ab85a37f9d52881f870d0cddc54e5928b" name="ab85a37f9d52881f870d0cddc54e5928b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab85a37f9d52881f870d0cddc54e5928b">&#9670;&#160;</a></span>nose_length_inch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.nose_length_inch </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile nose length in inches. </p>
+
+</div>
+</div>
+<a id="a05aba9e0e8f7fee7eadf4ea5e939bd83" name="a05aba9e0e8f7fee7eadf4ea5e939bd83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05aba9e0e8f7fee7eadf4ea5e939bd83">&#9670;&#160;</a></span>ogive_rt_r()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.ogive_rt_r </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile ogive Rt/R ratio. </p>
+
+</div>
+</div>
+<a id="a156043a62bb69ede6c12a4bedcefb6ee" name="a156043a62bb69ede6c12a4bedcefb6ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a156043a62bb69ede6c12a4bedcefb6ee">&#9670;&#160;</a></span>optic_height_inches()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.optic_height_inches </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set sight height above bore centerline in inches. </p>
+
+</div>
+</div>
+<a id="aed481c235d90a02e659af2b2dda03606" name="aed481c235d90a02e659af2b2dda03606"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed481c235d90a02e659af2b2dda03606">&#9670;&#160;</a></span>optic_lateral_offset_inches()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.optic_lateral_offset_inches </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set sight lateral offset from bore centerline in inches. </p>
+
+</div>
+</div>
+<a id="a9084b5ab07b5afb0936d5c4e0365cf28" name="a9084b5ab07b5afb0936d5c4e0365cf28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9084b5ab07b5afb0936d5c4e0365cf28">&#9670;&#160;</a></span>range_angle_deg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.range_angle_deg </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set target inclination angle in degrees. </p>
+
+</div>
+</div>
+<a id="ab5f69b5053aed649ef840fe521f1d181" name="ab5f69b5053aed649ef840fe521f1d181"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5f69b5053aed649ef840fe521f1d181">&#9670;&#160;</a></span>relative_humidity_percent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.relative_humidity_percent </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set ambient relative humidity in percent. </p>
+
+</div>
+</div>
+<a id="adf77f9c5037a15d0617a02e807586be5" name="adf77f9c5037a15d0617a02e807586be5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf77f9c5037a15d0617a02e807586be5">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.reset </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reset all builder options to defaults and release retained arrays. </p>
+
+</div>
+</div>
+<a id="ac416526acda6a34f0ca284205101875d" name="ac416526acda6a34f0ca284205101875d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac416526acda6a34f0ca284205101875d">&#9670;&#160;</a></span>spline_coefficients()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.spline_coefficients </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[float]</td>          <td class="paramname"><span class="paramname"><em>coefs</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Load 60 precomputed cubic Hermite spline drag coefficients. </p>
+
+</div>
+</div>
+<a id="a31018f1575f9784dad9fa838e8e98d5b" name="a31018f1575f9784dad9fa838e8e98d5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a31018f1575f9784dad9fa838e8e98d5b">&#9670;&#160;</a></span>step_size()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.step_size </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set numerical solver spatial step size in inches (0 = default). </p>
+
+</div>
+</div>
+<a id="a0ab41577f2ea731b491431f4c696337c" name="a0ab41577f2ea731b491431f4c696337c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ab41577f2ea731b491431f4c696337c">&#9670;&#160;</a></span>tail_length_inch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.tail_length_inch </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set projectile boat-tail length in inches. </p>
+
+</div>
+</div>
+<a id="a6e868472364dfdf0102aadf7cc7dec19" name="a6e868472364dfdf0102aadf7cc7dec19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e868472364dfdf0102aadf7cc7dec19">&#9670;&#160;</a></span>temperature_deg_f()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.temperature_deg_f </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set ambient air temperature in degrees Fahrenheit. </p>
+
+</div>
+</div>
+<a id="a9f92d447ae629d53dc98afc29a512a02" name="a9f92d447ae629d53dc98afc29a512a02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f92d447ae629d53dc98afc29a512a02">&#9670;&#160;</a></span>twist_inches_per_turn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.twist_inches_per_turn </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set barrel rifling twist rate in inches per turn. </p>
+
+</div>
+</div>
+<a id="aa8e015309c93547c8557cffc9ade8e78" name="aa8e015309c93547c8557cffc9ade8e78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa8e015309c93547c8557cffc9ade8e78">&#9670;&#160;</a></span>wind_heading()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_heading </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set wind direction as a clock angle integer in 1..12. </p>
+<p>12 is tailwind, 3 is right-to-left, 6 is headwind, and 9 is left-to-right. </p>
+
+</div>
+</div>
+<a id="a2401ca22eaea83253e2b12b671e5d07a" name="a2401ca22eaea83253e2b12b671e5d07a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2401ca22eaea83253e2b12b671e5d07a">&#9670;&#160;</a></span>wind_heading_deg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_heading_deg </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set wind direction in degrees clockwise from line of fire. </p>
+<p>0 is tailwind, 90 is right-to-left, 180 is headwind, and 270 is left-to-right. </p>
+
+</div>
+</div>
+<a id="a39917fc1861fbf07316acaf0a7ec5f57" name="a39917fc1861fbf07316acaf0a7ec5f57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39917fc1861fbf07316acaf0a7ec5f57">&#9670;&#160;</a></span>wind_profile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_profile </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable[<a class="el" href="classlob__ballistics_1_1__api_1_1WindPoint.html">WindPoint</a> | Mapping[str, float | None]]
+    </td>          <td class="paramname"><span class="paramname"><em>points</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Configure a downrange piecewise wind profile. </p>
+
+</div>
+</div>
+<a id="a4eb094f5742b198eaa64b333297eb5dc" name="a4eb094f5742b198eaa64b333297eb5dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4eb094f5742b198eaa64b333297eb5dc">&#9670;&#160;</a></span>wind_shear_exponent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_shear_exponent </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set Hellmann wind shear power-law exponent. </p>
+
+</div>
+</div>
+<a id="a5acf07e993add834bedd0853d2816860" name="a5acf07e993add834bedd0853d2816860"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5acf07e993add834bedd0853d2816860">&#9670;&#160;</a></span>wind_speed_fps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_speed_fps </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set wind speed in feet per second. </p>
+
+</div>
+</div>
+<a id="a3a29cbda675c825a802a072dcf5bf7d1" name="a3a29cbda675c825a802a072dcf5bf7d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a29cbda675c825a802a072dcf5bf7d1">&#9670;&#160;</a></span>wind_speed_mph()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_speed_mph </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set wind speed in miles per hour. </p>
+
+</div>
+</div>
+<a id="a2fb05839503c2f5fd0d9911f372b09f8" name="a2fb05839503c2f5fd0d9911f372b09f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2fb05839503c2f5fd0d9911f372b09f8">&#9670;&#160;</a></span>zero_angle_moa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.zero_angle_moa </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set bore elevation angle relative to sight line in MOA. </p>
+
+</div>
+</div>
+<a id="af8adc8970ff6a6159c2f20d614ac13fb" name="af8adc8970ff6a6159c2f20d614ac13fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8adc8970ff6a6159c2f20d614ac13fb">&#9670;&#160;</a></span>zero_azimuth_moa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.zero_azimuth_moa </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set bore azimuth angle relative to sight line in MOA. </p>
+
+</div>
+</div>
+<a id="a296d1a828d50bca5c272dda290f2a3c8" name="a296d1a828d50bca5c272dda290f2a3c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a296d1a828d50bca5c272dda290f2a3c8">&#9670;&#160;</a></span>zero_distance_yds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.zero_distance_yds </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set zero distance in yards. </p>
+
+</div>
+</div>
+<a id="a97356cbaec659597e6cc8a1b068915df" name="a97356cbaec659597e6cc8a1b068915df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97356cbaec659597e6cc8a1b068915df">&#9670;&#160;</a></span>zero_impact_height_inches()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.zero_impact_height_inches </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set vertical impact offset at zero distance in inches. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Member Data Documentation</h2>
+<a id="aeecc35dc47850d4751f1ff0da9d90e15" name="aeecc35dc47850d4751f1ff0da9d90e15"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeecc35dc47850d4751f1ff0da9d90e15">&#9670;&#160;</a></span>_buf</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ctypes.Array[ctypes.c_uint64] | None lob_ballistics._api.Builder._buf = buf</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a30131aa579d4a79c636b0ef748d0fdad" name="a30131aa579d4a79c636b0ef748d0fdad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30131aa579d4a79c636b0ef748d0fdad">&#9670;&#160;</a></span>_drag_buffers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">tuple lob_ballistics._api.Builder._drag_buffers = ()</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6228405e81aeae67eab141cfdb8e40d0" name="a6228405e81aeae67eab141cfdb8e40d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6228405e81aeae67eab141cfdb8e40d0">&#9670;&#160;</a></span>_finalizer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">lob_ballistics._api.Builder._finalizer = weakref.finalize(self, _destroy_builder, buf)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a12b542d6c5c31e31f0a0cc8e28e469cc" name="a12b542d6c5c31e31f0a0cc8e28e469cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12b542d6c5c31e31f0a0cc8e28e469cc">&#9670;&#160;</a></span>_wind_buffer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ctypes.Array[_ffi.LobWindPointStruct] | None lob_ballistics._api.Builder._wind_buffer = None</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
+<li>lob_ballistics/<a class="el" href="__api_8py.html">_api.py</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="namespacelob__ballistics.html">lob_ballistics</a></li><li class="navelem"><a class="el" href="namespacelob__ballistics_1_1__api.html">_api</a></li><li class="navelem"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.13.2 </li>
+  </ul>
+</div>
+</body>
+</html>
