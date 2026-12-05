@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796420761812,
+  "lastUpdate": 1796429530723,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -1091,6 +1091,75 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/joelbenway/lob/commit/1d48d79dfb80758b335f1a6da4673dbe0965b1df"
         },
         "date": 1796420760881,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 717,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1960,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 5211.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2878.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 39305.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 248546.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 286945.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 249642.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 1178373.98,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0d92331bc48ab06aa1b5fb6b9ecd2233604fa3a5",
+          "message": "Merge pull request #56 from joelbenway/docs/python-api-reference\n\ndocs: add Python API reference to Technical Reference and sync docs-ci.cmake",
+          "timestamp": "2026-12-04T17:49:44-06:00",
+          "tree_id": "d3f6958b2be80f6a626be9543d4649d2dae3bfb7",
+          "url": "https://github.com/joelbenway/lob/commit/0d92331bc48ab06aa1b5fb6b9ecd2233604fa3a5"
+        },
+        "date": 1796429529816,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
