@@ -29,10 +29,14 @@ class FakeGitHubClient:
         comments: list[dict[str, Any]] | None = None,
         conflict_once: bool = False,
         pr_sequence: list[dict[str, Any]] | None = None,
+        commits_sequence: list[list[dict[str, Any]]] | None = None,
     ) -> None:
         self.pr = pr
         self.pr_sequence = list(pr_sequence) if pr_sequence else []
         self.commits = commits
+        self.commits_sequence = (
+            [list(c) for c in commits_sequence] if commits_sequence else []
+        )
         self.signatures = signatures
         self.sig_sha = "sha-initial" if signatures is not None else None
         self.comments = list(comments or [])
@@ -98,6 +102,8 @@ class FakeGitHubClient:
 
     def get_paginated(self, path: str) -> list[Any]:
         if "/commits" in path:
+            if self.commits_sequence:
+                return self.commits_sequence.pop(0)
             return list(self.commits)
         if "/comments" in path:
             return list(self.comments)
@@ -134,10 +140,11 @@ def _make_commit(
     login: str | None = "alice",
     user_id: int | None = 101,
     email: str = "alice@example.com",
+    sha: str = "deadbeef",
 ) -> dict[str, Any]:
     author = {"login": login, "id": user_id} if login and user_id else None
     return {
-        "sha": "abc123456789",
+        "sha": sha,
         "author": author,
         "commit": {"author": {"name": login or "Unknown", "email": email}},
     }
@@ -504,7 +511,7 @@ class RunCheckFlowTests(unittest.TestCase):
         client = FakeGitHubClient(
             pr=pr_new,
             pr_sequence=[pr_old, pr_new, pr_new, pr_new],
-            commits=[_make_commit(login="owner", user_id=1)],
+            commits=[_make_commit(login="owner", user_id=1, sha="sha-new")],
             signatures={"signedContributors": []},
         )
         rc = cla_check.run_check(
@@ -515,6 +522,28 @@ class RunCheckFlowTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(len(client.statuses), 1)
         self.assertEqual(client.statuses[0]["sha"], "sha-new")
+        self.assertEqual(client.statuses[0]["state"], "success")
+
+    def test_commit_list_mismatched_tip_sha_retries_until_bound(self) -> None:
+        pr = _make_pr(login="owner", user_id=1)
+        pr["head"]["sha"] = "sha-expected"
+        client = FakeGitHubClient(
+            pr=pr,
+            commits=[_make_commit(login="owner", user_id=1, sha="sha-expected")],
+            commits_sequence=[
+                [_make_commit(login="owner", user_id=1, sha="sha-other")],
+                [_make_commit(login="owner", user_id=1, sha="sha-expected")],
+            ],
+            signatures={"signedContributors": []},
+        )
+        rc = cla_check.run_check(
+            _make_config("pull_request_target"),
+            client,
+            {"pull_request": {"number": 42}},
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(client.statuses), 1)
+        self.assertEqual(client.statuses[0]["sha"], "sha-expected")
         self.assertEqual(client.statuses[0]["state"], "success")
 
     def test_head_sha_keeps_changing_skips_stale_status(self) -> None:

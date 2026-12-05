@@ -11,12 +11,11 @@ permissions:
   pull-requests: write
   statuses: write
 
-concurrency:
-  group: cla-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: false
-
 jobs:
   cla-assistant:
+    concurrency:
+      group: cla-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: false
     if: >-
       github.event_name == 'pull_request_target' ||
       (github.event_name == 'issue_comment' &&

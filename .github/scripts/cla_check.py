@@ -482,7 +482,12 @@ def _fetch_pr_and_commits(
         if pr_after.get("state") != "open":
             return pr_after, commits, True
         if str(pr_after["head"]["sha"]) == head_sha:
-            return pr_after, commits, True
+            if (
+                is_commit_list_truncated(pr_after, commits)
+                or not commits
+                or str(commits[-1].get("sha") or "") == head_sha
+            ):
+                return pr_after, commits, True
         pr = pr_after
     return pr, commits, False
 
