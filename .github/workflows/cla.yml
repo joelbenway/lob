@@ -11,6 +11,10 @@ permissions:
   pull-requests: write
   statuses: write
 
+concurrency:
+  group: cla-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   cla-assistant:
     if: >-

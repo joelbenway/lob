@@ -31,6 +31,8 @@ DEFAULT_BRANCH = "cla-signatures"
 DEFAULT_STATUS_CONTEXT = "CLA"
 DEFAULT_API_URL = "https://api.github.com"
 MAX_PUT_RETRIES = 3
+MAX_PR_COMMITS_REST = 250
+MAX_HEAD_FETCH_RETRIES = 3
 
 
 @dataclasses.dataclass(frozen=True)
@@ -381,18 +383,38 @@ def format_signed_comment(signed: list[Contributor], config: Config) -> str:
     )
 
 
+def format_truncated_commits_comment(
+    commit_count: int, config: Config
+) -> str:
+    return "\n".join(
+        [
+            COMMENT_MARKER,
+            "Unable to verify "
+            f"[Contributor License Agreement]({config.document_url}) "
+            f"signatures: this pull request has {commit_count} commits, "
+            f"exceeding GitHub's {MAX_PR_COMMITS_REST}-commit REST API limit.",
+            "",
+            f"Please squash or reduce this pull request to at most "
+            f"{MAX_PR_COMMITS_REST} commits (or split it into smaller pull "
+            "requests), then comment `recheck`.",
+        ]
+    )
+
+
 def upsert_cla_comment(
     client: GitHubClient,
     config: Config,
     pr_number: int,
     body: str,
     *,
+    comments: list[dict[str, Any]] | None = None,
     update_only: bool = False,
 ) -> None:
     """Create or update the single bot-owned marked CLA comment."""
-    comments = client.get_paginated(
-        f"/repos/{config.repository}/issues/{pr_number}/comments?per_page=100"
-    )
+    if comments is None:
+        comments = client.get_paginated(
+            f"/repos/{config.repository}/issues/{pr_number}/comments?per_page=100"
+        )
     existing_id: int | None = None
     existing_body = ""
     for comment in comments:
@@ -438,6 +460,78 @@ def set_commit_status(
     )
 
 
+def _fetch_pr_and_commits(
+    client: GitHubClient,
+    config: Config,
+    pr_number: int,
+) -> tuple[dict[str, Any], list[dict[str, Any]], bool]:
+    """Fetch PR metadata and commits, verifying head SHA did not change mid-fetch."""
+    pr: dict[str, Any] = {}
+    commits: list[dict[str, Any]] = []
+    for _ in range(MAX_HEAD_FETCH_RETRIES):
+        pr, _ = client.request("GET", f"/repos/{config.repository}/pulls/{pr_number}")
+        if pr.get("state") != "open":
+            return pr, [], True
+        head_sha = str(pr["head"]["sha"])
+        commits = client.get_paginated(
+            f"/repos/{config.repository}/pulls/{pr_number}/commits?per_page=100"
+        )
+        pr_after, _ = client.request(
+            "GET", f"/repos/{config.repository}/pulls/{pr_number}"
+        )
+        if pr_after.get("state") != "open":
+            return pr_after, commits, True
+        if str(pr_after["head"]["sha"]) == head_sha:
+            return pr_after, commits, True
+        pr = pr_after
+    return pr, commits, False
+
+
+def is_commit_list_truncated(
+    pr: dict[str, Any], commits: list[dict[str, Any]]
+) -> bool:
+    reported = pr.get("commits")
+    if reported is not None:
+        return int(reported) > len(commits)
+    return len(commits) >= MAX_PR_COMMITS_REST
+
+
+def _recover_signatures_from_comments(
+    client: GitHubClient,
+    config: Config,
+    pr_number: int,
+    repo_id: int,
+    contributors: list[Contributor],
+    signed_entries: list[dict[str, Any]],
+    candidate_comments: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Record signatures from eligible PR comments for any unsigned contributors."""
+    by_id = {c.user_id: c for c in contributors}
+    for item in candidate_comments:
+        body = str(item.get("body") or "")
+        if not comment_matches_sign_phrase(body, config.sign_phrase):
+            continue
+        cuser = item.get("user") or {}
+        if not (cuser.get("login") and cuser.get("id")):
+            continue
+        uid = int(cuser["id"])
+        signer = by_id.get(uid)
+        if signer is None or has_signed(signer, signed_entries):
+            continue
+        sig_doc = record_signature(
+            client=client,
+            config=config,
+            contributor=Contributor(login=str(cuser["login"]), user_id=uid),
+            comment_id=int(item["id"]),
+            repo_id=repo_id,
+            pr_number=pr_number,
+            now_iso=item.get("created_at"),
+        )
+        signed_entries = sig_doc["signedContributors"]
+        print(f"Recorded CLA signature for @{cuser['login']}.")
+    return signed_entries
+
+
 def run_check(config: Config, client: GitHubClient, event: dict[str, Any]) -> int:
     """Execute the CLA workflow check. Returns process exit code (0=pass, 1=fail)."""
     if config.event_name in ("pull_request", "pull_request_target"):
@@ -470,42 +564,64 @@ def run_check(config: Config, client: GitHubClient, event: dict[str, Any]) -> in
         print(f"Unsupported event: {config.event_name}", file=sys.stderr)
         return 1
 
-    pr, _ = client.request("GET", f"/repos/{config.repository}/pulls/{pr_number}")
+    pr, commits, head_stable = _fetch_pr_and_commits(client, config, pr_number)
     if pr.get("state") != "open":
         print(f"Ignoring PR #{pr_number} with state '{pr.get('state')}'.")
         return 0
-    commits = client.get_paginated(
-        f"/repos/{config.repository}/pulls/{pr_number}/commits?per_page=100"
-    )
+    if not head_stable:
+        print(
+            f"PR #{pr_number} head SHA changed repeatedly during fetch; "
+            "skipping stale status write."
+        )
+        return 0
+
     head_sha = str(pr["head"]["sha"])
     repo_id = int(pr["base"]["repo"]["id"])
+
+    if is_commit_list_truncated(pr, commits):
+        reported = int(pr.get("commits") or len(commits))
+        set_commit_status(
+            client,
+            config,
+            head_sha,
+            "failure",
+            f"PR exceeds {MAX_PR_COMMITS_REST}-commit REST API limit.",
+        )
+        upsert_cla_comment(
+            client,
+            config,
+            pr_number,
+            format_truncated_commits_comment(reported, config),
+        )
+        print(
+            f"CLA check failed: PR #{pr_number} has {reported} commits "
+            f"(>{MAX_PR_COMMITS_REST} REST API limit).",
+            file=sys.stderr,
+        )
+        return 1
 
     contributors, unlinked = collect_pr_contributors(pr, commits, config.allowlist)
     sig_doc, _ = load_signatures(client, config)
     signed_entries = sig_doc["signedContributors"]
 
-    if comment is not None:
-        comment_body = str(comment.get("body") or "")
-        if comment_matches_sign_phrase(comment_body, config.sign_phrase):
-            cuser = comment.get("user") or {}
-            if cuser.get("login") and cuser.get("id"):
-                signer = Contributor(
-                    login=str(cuser["login"]), user_id=int(cuser["id"])
-                )
-                contributor_ids = {c.user_id for c in contributors}
-                if signer.user_id in contributor_ids and not has_signed(
-                    signer, signed_entries
-                ):
-                    sig_doc = record_signature(
-                        client=client,
-                        config=config,
-                        contributor=signer,
-                        comment_id=int(comment["id"]),
-                        repo_id=repo_id,
-                        pr_number=pr_number,
-                    )
-                    signed_entries = sig_doc["signedContributors"]
-                    print(f"Recorded CLA signature for @{signer.login}.")
+    pr_comments = client.get_paginated(
+        f"/repos/{config.repository}/issues/{pr_number}/comments?per_page=100"
+    )
+    if any(not has_signed(c, signed_entries) for c in contributors):
+        candidate_comments = list(pr_comments)
+        if comment is not None:
+            existing_ids = {int(c["id"]) for c in candidate_comments if "id" in c}
+            if int(comment.get("id", -1)) not in existing_ids:
+                candidate_comments.append(comment)
+        signed_entries = _recover_signatures_from_comments(
+            client=client,
+            config=config,
+            pr_number=pr_number,
+            repo_id=repo_id,
+            contributors=contributors,
+            signed_entries=signed_entries,
+            candidate_comments=candidate_comments,
+        )
 
     signed = [c for c in contributors if has_signed(c, signed_entries)]
     unsigned = [c for c in contributors if not has_signed(c, signed_entries)]
@@ -523,6 +639,7 @@ def run_check(config: Config, client: GitHubClient, event: dict[str, Any]) -> in
             config,
             pr_number,
             format_signed_comment(signed, config),
+            comments=pr_comments,
             update_only=True,
         )
         print("CLA check passed.")
@@ -540,6 +657,7 @@ def run_check(config: Config, client: GitHubClient, event: dict[str, Any]) -> in
         config,
         pr_number,
         format_unsigned_comment(unsigned, signed, unlinked, config),
+        comments=pr_comments,
     )
     pending_names = [f"@{c.login}" for c in unsigned] + unlinked
     print(f"CLA check failed; pending: {', '.join(pending_names)}", file=sys.stderr)

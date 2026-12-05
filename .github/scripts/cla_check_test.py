@@ -28,8 +28,10 @@ class FakeGitHubClient:
         signatures: dict[str, Any] | None = None,
         comments: list[dict[str, Any]] | None = None,
         conflict_once: bool = False,
+        pr_sequence: list[dict[str, Any]] | None = None,
     ) -> None:
         self.pr = pr
+        self.pr_sequence = list(pr_sequence) if pr_sequence else []
         self.commits = commits
         self.signatures = signatures
         self.sig_sha = "sha-initial" if signatures is not None else None
@@ -47,6 +49,8 @@ class FakeGitHubClient:
         payload: dict[str, Any] | None = None,
     ) -> tuple[Any, dict[str, str]]:
         if method == "GET" and "/pulls/" in path and "/commits" not in path:
+            if self.pr_sequence:
+                return self.pr_sequence.pop(0), {}
             return self.pr, {}
         if method == "GET" and "/contents/" in path:
             if self.signatures is None:
@@ -70,7 +74,8 @@ class FakeGitHubClient:
             return {"content": {"sha": self.sig_sha}}, {}
         if method == "POST" and "/statuses/" in path:
             assert payload is not None
-            self.statuses.append(payload)
+            sha = path.rsplit("/", 1)[1]
+            self.statuses.append({**payload, "sha": sha})
             return {}, {}
         if method == "POST" and path.endswith("/comments"):
             assert payload is not None
@@ -461,6 +466,130 @@ class RunCheckFlowTests(unittest.TestCase):
         )
         self.assertEqual(rc, 0)
         self.assertEqual(client.statuses[-1]["state"], "success")
+
+    def test_truncated_commit_list_over_250_fails(self) -> None:
+        pr = _make_pr(login="owner", user_id=1)
+        pr["commits"] = 251
+        commits = [_make_commit(login="owner", user_id=1)] * 250
+        client = FakeGitHubClient(
+            pr=pr,
+            commits=commits,
+            signatures={"signedContributors": []},
+        )
+        rc = cla_check.run_check(
+            _make_config("pull_request_target"),
+            client,
+            {"pull_request": {"number": 42}},
+        )
+        self.assertEqual(rc, 1)
+        self.assertEqual(client.statuses[-1]["state"], "failure")
+        self.assertIn("251 commits", client.posted_comments[0])
+
+        # Exactly 250 commits reported and 250 returned is complete.
+        pr_exact = _make_pr(login="owner", user_id=1)
+        pr_exact["commits"] = 250
+        self.assertFalse(cla_check.is_commit_list_truncated(pr_exact, commits))
+        # Missing `commits` count falls back conservatively at 250.
+        self.assertTrue(
+            cla_check.is_commit_list_truncated(
+                _make_pr(login="owner", user_id=1), commits
+            )
+        )
+
+    def test_head_sha_change_mid_fetch_retries_and_binds_new_sha(self) -> None:
+        pr_old = _make_pr(login="owner", user_id=1)
+        pr_old["head"]["sha"] = "sha-old"
+        pr_new = _make_pr(login="owner", user_id=1)
+        pr_new["head"]["sha"] = "sha-new"
+        client = FakeGitHubClient(
+            pr=pr_new,
+            pr_sequence=[pr_old, pr_new, pr_new, pr_new],
+            commits=[_make_commit(login="owner", user_id=1)],
+            signatures={"signedContributors": []},
+        )
+        rc = cla_check.run_check(
+            _make_config("pull_request_target"),
+            client,
+            {"pull_request": {"number": 42}},
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(client.statuses), 1)
+        self.assertEqual(client.statuses[0]["sha"], "sha-new")
+        self.assertEqual(client.statuses[0]["state"], "success")
+
+    def test_head_sha_keeps_changing_skips_stale_status(self) -> None:
+        prs = []
+        for idx in range(cla_check.MAX_HEAD_FETCH_RETRIES * 2):
+            snap = _make_pr(login="owner", user_id=1)
+            snap["head"]["sha"] = f"sha-{idx}"
+            prs.append(snap)
+        client = FakeGitHubClient(
+            pr=prs[-1],
+            pr_sequence=prs,
+            commits=[_make_commit(login="owner", user_id=1)],
+            signatures={"signedContributors": []},
+        )
+        rc = cla_check.run_check(
+            _make_config("pull_request_target"),
+            client,
+            {"pull_request": {"number": 42}},
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(client.statuses, [])
+
+    def test_recheck_recovers_historical_signing_comment(self) -> None:
+        existing_comments = [
+            {
+                "id": 77,
+                "user": {"login": "github-actions[bot]"},
+                "body": f"{cla_check.COMMENT_MARKER}\nPending",
+            },
+            {
+                "id": 80,
+                "user": {"login": "bob", "id": 202},
+                "body": cla_check.DEFAULT_SIGN_PHRASE,
+                "created_at": "2026-12-05T10:00:00Z",
+            },
+            {
+                "id": 81,
+                "user": {"login": "alice", "id": 101},
+                "body": f"> {cla_check.DEFAULT_SIGN_PHRASE}",
+                "created_at": "2026-12-05T10:01:00Z",
+            },
+            {
+                "id": 82,
+                "user": {"login": "alice", "id": 101},
+                "body": cla_check.DEFAULT_SIGN_PHRASE,
+                "created_at": "2026-12-05T10:02:00Z",
+            },
+        ]
+        client = FakeGitHubClient(
+            pr=_make_pr(login="alice", user_id=101),
+            commits=[_make_commit(login="alice", user_id=101)],
+            signatures={"signedContributors": []},
+            comments=existing_comments,
+        )
+        recheck_event = {
+            "issue": {"number": 42, "pull_request": {"url": "..."}},
+            "comment": {
+                "id": 90,
+                "user": {"login": "owner", "id": 1},
+                "body": "recheck",
+            },
+        }
+        rc = cla_check.run_check(
+            _make_config("issue_comment"), client, recheck_event
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(client.statuses[-1]["state"], "success")
+        signed = client.signatures["signedContributors"]
+        self.assertEqual(len(signed), 1)
+        self.assertEqual(signed[0]["name"], "alice")
+        self.assertEqual(signed[0]["id"], 101)
+        self.assertEqual(signed[0]["comment_id"], 82)
+        self.assertEqual(signed[0]["created_at"], "2026-12-05T10:02:00Z")
+        self.assertEqual(len(client.patched_comments), 1)
+        self.assertIn("have signed", client.patched_comments[0][1])
 
 
 if __name__ == "__main__":
