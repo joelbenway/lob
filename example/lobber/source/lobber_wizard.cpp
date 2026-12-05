@@ -48,7 +48,7 @@ constexpr size_t kMaxBands = 16;
 constexpr size_t kMaxWindStations = 8;
 
 constexpr double kDefaultG1Bc = 0.426;
-constexpr double kDefaultG7Bc = 0.243;
+constexpr double kDefaultG7Bc = 0.218;
 constexpr double kDefaultOtherBc = 0.300;
 
 constexpr double kDefaultMvFps = 2700.0;
@@ -352,21 +352,33 @@ void WizardDragVelocityBands(nlohmann::json* j) {
   (*j)["BCVelocityBands"] = std::move(jbands);
 }
 
+constexpr std::array<DragTablePoint, 87> kSampleDragTable = {{
+    {0.000F, 0.5624F}, {0.050F, 0.5620F}, {0.100F, 0.5616F}, {0.150F, 0.5612F},
+    {0.200F, 0.5609F}, {0.250F, 0.5606F}, {0.300F, 0.5603F}, {0.350F, 0.5601F},
+    {0.400F, 0.5600F}, {0.450F, 0.5600F}, {0.500F, 0.5600F}, {0.550F, 0.5601F},
+    {0.600F, 0.5606F}, {0.650F, 0.5615F}, {0.700F, 0.5641F}, {0.725F, 0.5667F},
+    {0.750F, 0.5704F}, {0.775F, 0.5754F}, {0.800F, 0.5821F}, {0.825F, 0.5935F},
+    {0.850F, 0.6125F}, {0.875F, 0.6420F}, {0.900F, 0.6867F}, {0.925F, 0.7767F},
+    {0.950F, 0.9823F}, {0.975F, 1.4174F}, {1.000F, 1.7826F}, {1.025F, 1.8881F},
+    {1.050F, 1.9045F}, {1.075F, 1.8939F}, {1.100F, 1.8856F}, {1.125F, 1.8733F},
+    {1.150F, 1.8581F}, {1.175F, 1.8412F}, {1.200F, 1.8236F}, {1.225F, 1.8063F},
+    {1.250F, 1.7889F}, {1.300F, 1.7533F}, {1.350F, 1.7170F}, {1.400F, 1.6808F},
+    {1.450F, 1.6467F}, {1.500F, 1.6148F}, {1.550F, 1.5847F}, {1.600F, 1.5562F},
+    {1.650F, 1.5290F}, {1.700F, 1.5028F}, {1.750F, 1.4782F}, {1.800F, 1.4555F},
+    {1.850F, 1.4342F}, {1.900F, 1.4141F}, {1.950F, 1.3949F}, {2.000F, 1.3764F},
+    {2.050F, 1.3582F}, {2.100F, 1.3402F}, {2.150F, 1.3220F}, {2.200F, 1.3043F},
+    {2.250F, 1.2870F}, {2.300F, 1.2701F}, {2.350F, 1.2536F}, {2.400F, 1.2376F},
+    {2.450F, 1.2219F}, {2.500F, 1.2067F}, {2.550F, 1.1918F}, {2.600F, 1.1772F},
+    {2.650F, 1.1630F}, {2.700F, 1.1491F}, {2.750F, 1.1355F}, {2.800F, 1.1222F},
+    {2.850F, 1.1091F}, {2.900F, 1.0961F}, {2.950F, 1.0833F}, {3.000F, 1.0707F},
+    {3.100F, 1.0459F}, {3.200F, 1.0218F}, {3.300F, 0.9983F}, {3.400F, 0.9756F},
+    {3.500F, 0.9536F}, {3.600F, 0.9324F}, {3.700F, 0.9121F}, {3.800F, 0.8926F},
+    {3.900F, 0.8739F}, {4.000F, 0.8562F}, {4.200F, 0.8233F}, {4.400F, 0.7934F},
+    {4.600F, 0.7659F}, {4.800F, 0.7403F}, {5.000F, 0.7159F},
+}};
+
 std::vector<DragTablePoint> GetSampleDragTable() {
-  constexpr float kM0 = 0.0F;
-  constexpr float kCd0 = 0.12F;
-  constexpr float kM1 = 1.0F;
-  constexpr float kCd1 = 0.25F;
-  constexpr float kM2 = 2.0F;
-  constexpr float kCd2 = 0.38F;
-  constexpr float kM3 = 3.0F;
-  constexpr float kCd3 = 0.48F;
-  constexpr float kM4 = 4.0F;
-  constexpr float kCd4 = 0.55F;
-  constexpr float kM5 = 5.0F;
-  constexpr float kCd5 = 0.60F;
-  return {{kM0, kCd0}, {kM1, kCd1}, {kM2, kCd2},
-          {kM3, kCd3}, {kM4, kCd4}, {kM5, kCd5}};
+  return {kSampleDragTable.begin(), kSampleDragTable.end()};
 }
 
 std::vector<DragTablePoint> PromptInteractiveDragTable() {
@@ -385,7 +397,8 @@ std::vector<DragTablePoint> PromptInteractiveDragTable() {
     if (kLine.empty()) {
       if (table.empty()) {
         table = GetSampleDragTable();
-        std::cout << "Using sample Mach/Cd table (6 points).\n";
+        std::cout << "Using sample Mach/Cd table (" << table.size()
+                  << " points).\n";
         break;
       }
       if (table.size() >= kMinPoints) {
