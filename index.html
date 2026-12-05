@@ -57,7 +57,7 @@ Please see end of file for extended copyright information
                 type="number"
                 min="0"
                 step="any"
-                value="0.243"
+                value="0.218"
               />
             </div>
           </div>
@@ -86,12 +86,93 @@ Please see end of file for extended copyright information
               rows="5"
               spellcheck="false"
             >
-0,0.12
-1,0.25
-2,0.38
-3,0.48
-4,0.55
-5,0.6</textarea>
+0.000,0.5624
+0.050,0.5620
+0.100,0.5616
+0.150,0.5612
+0.200,0.5609
+0.250,0.5606
+0.300,0.5603
+0.350,0.5601
+0.400,0.5600
+0.450,0.5600
+0.500,0.5600
+0.550,0.5601
+0.600,0.5606
+0.650,0.5615
+0.700,0.5641
+0.725,0.5667
+0.750,0.5704
+0.775,0.5754
+0.800,0.5821
+0.825,0.5935
+0.850,0.6125
+0.875,0.6420
+0.900,0.6867
+0.925,0.7767
+0.950,0.9823
+0.975,1.4174
+1.000,1.7826
+1.025,1.8881
+1.050,1.9045
+1.075,1.8939
+1.100,1.8856
+1.125,1.8733
+1.150,1.8581
+1.175,1.8412
+1.200,1.8236
+1.225,1.8063
+1.250,1.7889
+1.300,1.7533
+1.350,1.7170
+1.400,1.6808
+1.450,1.6467
+1.500,1.6148
+1.550,1.5847
+1.600,1.5562
+1.650,1.5290
+1.700,1.5028
+1.750,1.4782
+1.800,1.4555
+1.850,1.4342
+1.900,1.4141
+1.950,1.3949
+2.000,1.3764
+2.050,1.3582
+2.100,1.3402
+2.150,1.3220
+2.200,1.3043
+2.250,1.2870
+2.300,1.2701
+2.350,1.2536
+2.400,1.2376
+2.450,1.2219
+2.500,1.2067
+2.550,1.1918
+2.600,1.1772
+2.650,1.1630
+2.700,1.1491
+2.750,1.1355
+2.800,1.1222
+2.850,1.1091
+2.900,1.0961
+2.950,1.0833
+3.000,1.0707
+3.100,1.0459
+3.200,1.0218
+3.300,0.9983
+3.400,0.9756
+3.500,0.9536
+3.600,0.9324
+3.700,0.9121
+3.800,0.8926
+3.900,0.8739
+4.000,0.8562
+4.200,0.8233
+4.400,0.7934
+4.600,0.7659
+4.800,0.7403
+5.000,0.7159</textarea>
             <small>One <code>mach,cd</code> pair per row.</small>
           </div>
 
@@ -468,16 +549,16 @@ Please see end of file for extended copyright information
           </div>
 
           <div class="field" data-group="wind-shear">
-            <label for="windShearExponent">Shear exponent</label>
-            <input
-              id="windShearExponent"
-              name="windShearExponent"
-              type="number"
-              min="0"
-              max="1"
-              step="any"
-              value="0.14"
-            />
+            <label for="windShearExponent">Terrain</label>
+            <select id="windShearExponent" name="windShearExponent">
+              <option value="0">None (no height scaling)</option>
+              <option value="0.10">Open water (0.10)</option>
+              <option value="0.143" selected>Open grassland (0.143)</option>
+              <option value="0.20">Farmland / crops (0.20)</option>
+              <option value="0.25">Suburban (0.25)</option>
+              <option value="0.30">Forest / urban (0.30)</option>
+            </select>
+            <small>Hellmann wind shear exponent for height scaling.</small>
           </div>
         </section>
 
@@ -657,7 +738,7 @@ Please see end of file for extended copyright information
         <section class="card sticky">
           <h2>Model</h2>
           <p id="model-summary" class="summary">
-            Default: BC 0.243 (G7, ICAO), 168 gr, standard atmosphere, calm.
+            Default: BC 0.218 (G7, ICAO), 168 gr, standard atmosphere, calm.
           </p>
           <p id="status" class="status" role="status" aria-live="polite">
             Loading solver…
