@@ -74,12 +74,12 @@ jobs:
 
     - name: Build
       run: nix develop --command bash -c
-        "cmake --build build/coverage -j 2"
+        "cmake --build build/coverage -j \$(nproc)"
 
     - name: Test
       working-directory: build/coverage
       run: nix develop --command bash -c
-        "ctest --output-on-failure --no-tests=error -j 2"
+        "ctest --output-on-failure --no-tests=error -j \$(nproc)"
 
     - name: Process coverage info
       run: nix develop --command bash -c
@@ -113,7 +113,7 @@ jobs:
 
     - name: Build
       run: nix develop --command bash -c
-        "cmake --build build/sanitize -j 2"
+        "cmake --build build/sanitize -j \$(nproc)"
 
     - name: Test
       working-directory: build/sanitize
@@ -125,7 +125,7 @@ jobs:
           detect_leaks=1"
         UBSAN_OPTIONS: print_stacktrace=1
       run: nix develop --command bash -c
-        "ctest --output-on-failure --no-tests=error -j 2"
+        "ctest --output-on-failure --no-tests=error -j \$(nproc)"
 
   test:
     needs: [lint]
@@ -155,14 +155,16 @@ jobs:
 
     - name: Configure Ubuntu
       if: matrix.os == 'ubuntu-latest'
-      run: nix develop --command bash -c 
+      run: nix develop --command bash -c
         "cmake --preset=ci-ubuntu
-        -D BUILD_SHARED_LIBS=${{ matrix.shared }} -Wno-error=dev"
+        -D BUILD_SHARED_LIBS=${{ matrix.shared }}
+        ${{ matrix.type == 'static' && '-D CMAKE_CXX_CLANG_TIDY= -D CMAKE_CXX_CPPCHECK=' || '' }}
+        -Wno-error=dev"
 
     - name: Build on Ubuntu
       if: matrix.os == 'ubuntu-latest'
       run: nix develop --command bash -c
-        "cmake --build build --config Release -j 2"
+        "cmake --build build --config Release -j \$(nproc)"
 
     - name: Install on Ubuntu
       if: matrix.os == 'ubuntu-latest'
@@ -187,7 +189,7 @@ jobs:
 
     - name: Build on Windows and Mac
       if: matrix.os != 'ubuntu-latest'
-      run: cmake --build build --config Release -j 2
+      run: cmake --build build --config Release --parallel
 
     - name: Install on Windows and Mac
       if: matrix.os != 'ubuntu-latest'
@@ -201,7 +203,7 @@ jobs:
 
     - name: Test
       working-directory: build
-      run: ctest --output-on-failure --no-tests=error -C Release -j 2
+      run: ctest --output-on-failure --no-tests=error -C Release -j 4
 
   wasm:
     needs: [lint]
@@ -305,7 +307,7 @@ jobs:
       working-directory: head
       run: nix develop . --command bash -c
         "cmake --preset=ci-benchmark &&
-         cmake --build build/benchmark -j 2 -t cachegrind-bench"
+         cmake --build build/benchmark -j \$(nproc) -t cachegrind-bench"
 
     - name: Build and measure base
       if: github.event_name == 'pull_request'
@@ -313,7 +315,7 @@ jobs:
       working-directory: base
       run: nix develop ../head --command bash -c
         "cmake --preset=ci-benchmark &&
-         cmake --build build/benchmark -j 2 -t cachegrind-bench"
+         cmake --build build/benchmark -j \$(nproc) -t cachegrind-bench"
 
     - name: Compare
       if: github.event_name == 'pull_request'
@@ -358,7 +360,7 @@ jobs:
     - name: Build and measure
       run: nix develop . --command bash -c
         "cmake --preset=ci-benchmark &&
-         cmake --build build/benchmark -j 2 -t cachegrind-bench"
+         cmake --build build/benchmark -j \$(nproc) -t cachegrind-bench"
 
     - uses: benchmark-action/github-action-benchmark@v1
       with:
