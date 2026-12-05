@@ -158,7 +158,7 @@ jobs:
       run: nix develop --command bash -c
         "cmake --preset=ci-ubuntu
         -D BUILD_SHARED_LIBS=${{ matrix.shared }}
-        ${{ matrix.type == 'static' && '-D CMAKE_CXX_CLANG_TIDY= -D CMAKE_CXX_CPPCHECK=' || '' }}
+        ${{ matrix.type == 'shared' && '-D CMAKE_CXX_CLANG_TIDY= -D CMAKE_CXX_CPPCHECK=' || '' }}
         -Wno-error=dev"
 
     - name: Build on Ubuntu
