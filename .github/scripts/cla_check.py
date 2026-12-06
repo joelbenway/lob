@@ -550,21 +550,6 @@ def run_check(config: Config, client: GitHubClient, event: dict[str, Any]) -> in
             return 0
         pr_number = int(issue["number"])
         comment = event.get("comment") or {}
-        comment_body = str(comment.get("body") or "")
-        commenter_login = str((comment.get("user") or {}).get("login") or "")
-        if is_allowlisted(commenter_login, config.allowlist):
-            if not comment_is_recheck(comment_body):
-                print(
-                    "Ignoring non-recheck comment from allowlisted user "
-                    f"{commenter_login}."
-                )
-                return 0
-        elif not (
-            comment_matches_sign_phrase(comment_body, config.sign_phrase)
-            or comment_is_recheck(comment_body)
-        ):
-            print("Ignoring comment without CLA sign phrase or recheck command.")
-            return 0
     else:
         print(f"Unsupported event: {config.event_name}", file=sys.stderr)
         return 1

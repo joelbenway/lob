@@ -542,6 +542,7 @@ class RunCheckFlowTests(unittest.TestCase):
             {"pull_request": {"number": 42}},
         )
         self.assertEqual(rc, 0)
+        self.assertEqual(client.commits_sequence, [])
         self.assertEqual(len(client.statuses), 1)
         self.assertEqual(client.statuses[0]["sha"], "sha-expected")
         self.assertEqual(client.statuses[0]["state"], "success")
@@ -619,6 +620,29 @@ class RunCheckFlowTests(unittest.TestCase):
         self.assertEqual(signed[0]["created_at"], "2026-12-05T10:02:00Z")
         self.assertEqual(len(client.patched_comments), 1)
         self.assertIn("have signed", client.patched_comments[0][1])
+
+    def test_non_signing_comment_still_evaluates_pr_without_recording(self) -> None:
+        client = FakeGitHubClient(
+            pr=_make_pr(login="alice", user_id=101),
+            commits=[_make_commit(login="alice", user_id=101)],
+            signatures={"signedContributors": []},
+        )
+        # Admitted by workflow `contains(...)` gate (quoted phrase), but must
+        # NOT record a signature and MUST still evaluate the PR head status.
+        event = {
+            "issue": {"number": 42, "pull_request": {"url": "..."}},
+            "comment": {
+                "id": 95,
+                "user": {"login": "alice", "id": 101},
+                "body": f"> {cla_check.DEFAULT_SIGN_PHRASE}",
+            },
+        }
+        rc = cla_check.run_check(_make_config("issue_comment"), client, event)
+        self.assertEqual(rc, 1)
+        self.assertEqual(client.puts, [])
+        self.assertEqual(len(client.statuses), 1)
+        self.assertEqual(client.statuses[0]["state"], "failure")
+        self.assertEqual(client.statuses[0]["sha"], "deadbeef")
 
 
 if __name__ == "__main__":
