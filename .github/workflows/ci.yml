@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v31
+    - uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -38,6 +38,11 @@ jobs:
       run: nix develop --command bash -c
         "python3 -m unittest discover -s docs -p 'okf_to_doxygen_test.py'"
 
+    - name: CLA check unit tests
+      if: always()
+      run: nix develop --command bash -c
+        "python3 -m unittest discover -s .github/scripts -p 'cla_check_test.py'"
+
     - name: Spell check
       if: always()
       run: nix develop --command bash -c
@@ -51,7 +56,7 @@ jobs:
     - name: Python lint
       if: always()
       run: nix develop --command bash -c
-        "flake8 --max-line-length=88 python/src python/test"
+        "flake8 --max-line-length=88 python/src python/test .github/scripts"
 
   coverage:
     needs: [lint]
@@ -61,10 +66,10 @@ jobs:
     if: github.repository_owner == 'joelbenway'
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v31
+    - uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -100,10 +105,10 @@ jobs:
     env: { CXX: clang++-19 }
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v31
+    - uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -143,13 +148,13 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
 
     - name: Install Nix
       if: matrix.os == 'ubuntu-latest'
-      uses: cachix/install-nix-action@v31
+      uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -211,10 +216,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v31
+    - uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -227,10 +232,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v31
+    - uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -250,8 +255,8 @@ jobs:
       contents: write
       
     steps:
-    - uses: actions/checkout@v5
-    - uses: cachix/install-nix-action@v31
+    - uses: actions/checkout@v7
+    - uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -284,7 +289,7 @@ jobs:
 
     steps:
     - name: Checkout head
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       with:
         path: head
         persist-credentials: false
@@ -292,14 +297,14 @@ jobs:
     # Same-runner base/head: a stored baseline drifts with glibc IFUNC picks.
     - name: Checkout base
       if: github.event_name == 'pull_request'
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       with:
         ref: ${{ github.event.pull_request.base.sha }}
         path: base
         persist-credentials: false
 
     - name: Install Nix
-      uses: cachix/install-nix-action@v31
+      uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -349,11 +354,11 @@ jobs:
     permissions:
       contents: write
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: true
     - name: Install Nix
-      uses: cachix/install-nix-action@v31
+      uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -380,10 +385,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with:
         python-version: "3.12"
 
@@ -415,7 +420,7 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -439,10 +444,10 @@ jobs:
         python-version: ["3.10", "3.13"]
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
 
