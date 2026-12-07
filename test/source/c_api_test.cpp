@@ -312,6 +312,50 @@ TEST(LobCAPITest, SizeErrorAndAlignmentQueries) {
   LobBuilderDestroy(&builder);
 }
 
+TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
+  constexpr size_t kDoubleAlign = alignof(double);
+  constexpr size_t kOutputEnergyEnd =
+      offsetof(LobOutput, energy) + sizeof(uint32_t);
+  constexpr size_t kOutputElevationOffset =
+      ((kOutputEnergyEnd + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
+
+  EXPECT_EQ(sizeof(LobGravity), 2U * sizeof(double));
+  EXPECT_EQ(offsetof(LobGravity, x), 0U);
+  EXPECT_EQ(offsetof(LobGravity, y), sizeof(double));
+
+  EXPECT_EQ(sizeof(LobCoriolis), 3U * sizeof(double));
+  EXPECT_EQ(offsetof(LobCoriolis, cos_l_sin_a), 0U);
+  EXPECT_EQ(offsetof(LobCoriolis, sin_l), sizeof(double));
+  EXPECT_EQ(offsetof(LobCoriolis, cos_l_cos_a), 2U * sizeof(double));
+
+  EXPECT_EQ(sizeof(LobWindPoint), 4U * sizeof(double));
+  EXPECT_EQ(offsetof(LobWindPoint, range_ft), 0U);
+  EXPECT_EQ(offsetof(LobWindPoint, heading_deg), sizeof(double));
+  EXPECT_EQ(offsetof(LobWindPoint, speed_mph), 2U * sizeof(double));
+  EXPECT_EQ(offsetof(LobWindPoint, height_ft), 3U * sizeof(double));
+
+  EXPECT_EQ(offsetof(LobOutput, range), 0U);
+  EXPECT_EQ(offsetof(LobOutput, velocity), sizeof(uint32_t));
+  EXPECT_EQ(offsetof(LobOutput, energy), 2U * sizeof(uint32_t));
+  EXPECT_EQ(offsetof(LobOutput, elevation), kOutputElevationOffset);
+  EXPECT_EQ(offsetof(LobOutput, deflection),
+            kOutputElevationOffset + sizeof(double));
+  EXPECT_EQ(offsetof(LobOutput, time_of_flight),
+            kOutputElevationOffset + (2U * sizeof(double)));
+  EXPECT_EQ(sizeof(LobOutput), kOutputElevationOffset + (3U * sizeof(double)));
+
+  EXPECT_EQ(sizeof(LobBuilder), static_cast<size_t>(LOB_BUILDER_BUFFER_SIZE));
+
+  constexpr LobErrorT kExpectedNone = 0U;
+  constexpr LobErrorT kExpectedNotFormed = 26U;
+  constexpr LobErrorT kExpectedZeroUnreachable = 37U;
+  constexpr LobErrorT kExpectedNumberOfErrors = 38U;
+  EXPECT_EQ(kLobErrorNone, kExpectedNone);
+  EXPECT_EQ(kLobErrorNotFormed, kExpectedNotFormed);
+  EXPECT_EQ(kLobErrorZeroUnreachable, kExpectedZeroUnreachable);
+  EXPECT_EQ(kLobErrorNumberOfErrors, kExpectedNumberOfErrors);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

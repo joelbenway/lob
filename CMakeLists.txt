@@ -71,9 +71,14 @@ set_target_properties(
              OUTPUT_NAME lob)
 
 if(NOT LOB_PYTHON)
+  if(PROJECT_VERSION_MAJOR EQUAL 0)
+    set(LOB_SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
+  else()
+    set(LOB_SOVERSION "${PROJECT_VERSION_MAJOR}")
+  endif()
   set_target_properties(
     lob_lob PROPERTIES VERSION "${PROJECT_VERSION}"
-                       SOVERSION "${PROJECT_VERSION_MAJOR}")
+                       SOVERSION "${LOB_SOVERSION}")
 endif()
 
 if(LOB_PYTHON AND MSVC)

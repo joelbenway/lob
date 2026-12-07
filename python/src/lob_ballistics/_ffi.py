@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import ctypes
 from pathlib import Path
+import re
 import sys
 from typing import Any
+
+EXPECTED_ABI_VERSION: tuple[int, int] = (0, 16)
+_SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$", re.ASCII)
 
 
 class LobWindPointStruct(ctypes.Structure):
@@ -64,6 +68,58 @@ def alloc_aligned_buffer(size: int) -> ctypes.Array[ctypes.c_uint64]:
     if size < 0:
         raise ValueError(f"size must be non-negative, got {size}")
     return (ctypes.c_uint64 * ((size + 7) // 8))()
+
+
+def _parse_version(version_str: str) -> tuple[int, int, int]:
+    match = _SEMVER_RE.match(version_str)
+    if match is None:
+        raise ImportError(
+            f"lob_ballistics: invalid native library version {version_str!r}"
+        )
+    return int(match.group(1)), int(match.group(2)), int(match.group(3))
+
+
+def _is_compatible_abi(
+    actual: tuple[int, int, int],
+    expected: tuple[int, int] = EXPECTED_ABI_VERSION,
+) -> bool:
+    actual_major, actual_minor, _ = actual
+    expected_major, expected_minor = expected
+    if expected_major == 0:
+        return actual_major == 0 and actual_minor == expected_minor
+    return actual_major == expected_major and actual_minor >= expected_minor
+
+
+def _verify_abi(
+    library: ctypes.CDLL,
+    expected: tuple[int, int] = EXPECTED_ABI_VERSION,
+) -> None:
+    try:
+        version_fn = library.LobVersion
+    except AttributeError as exc:
+        raise ImportError(
+            "lob_ballistics: native library is missing LobVersion"
+        ) from exc
+    version_fn.argtypes = []
+    version_fn.restype = ctypes.c_char_p
+    raw = version_fn()
+    if raw is None:
+        raise ImportError("lob_ballistics: LobVersion returned NULL")
+    version_str = bytes(raw).decode("utf-8", errors="replace")
+    parsed = _parse_version(version_str)
+    if not _is_compatible_abi(parsed, expected):
+        expected_major, expected_minor = expected
+        if expected_major == 0:
+            req = f"{expected_major}.{expected_minor}.x"
+        else:
+            req = (
+                f">={expected_major}.{expected_minor}.0, "
+                f"<{expected_major + 1}.0.0"
+            )
+        raise ImportError(
+            f"lob_ballistics: incompatible native library version "
+            f"{version_str!r} (expected {req})"
+        )
 
 
 def _bind(
@@ -248,6 +304,7 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
 
 
 lib: ctypes.CDLL = _load_library()
+_verify_abi(lib)
 _configure_prototypes(lib)
 
 # This file is part of lob.

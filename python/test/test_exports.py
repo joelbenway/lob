@@ -159,7 +159,68 @@ class FfiExportsTest(unittest.TestCase):
         from lob_ballistics import _ffi
 
         self.assertEqual(ctypes.sizeof(_ffi.LobWindPointStruct), 32)
-        self.assertGreaterEqual(ctypes.sizeof(_ffi.LobOutputStruct), 40)
+        self.assertEqual(_ffi.LobWindPointStruct.range_ft.offset, 0)
+        self.assertEqual(_ffi.LobWindPointStruct.heading_deg.offset, 8)
+        self.assertEqual(_ffi.LobWindPointStruct.speed_mph.offset, 16)
+        self.assertEqual(_ffi.LobWindPointStruct.height_ft.offset, 24)
+
+        double_align = ctypes.alignment(ctypes.c_double)
+        elevation_offset = ((12 + double_align - 1) // double_align) * double_align
+        self.assertEqual(_ffi.LobOutputStruct.range.offset, 0)
+        self.assertEqual(_ffi.LobOutputStruct.velocity.offset, 4)
+        self.assertEqual(_ffi.LobOutputStruct.energy.offset, 8)
+        self.assertEqual(_ffi.LobOutputStruct.elevation.offset, elevation_offset)
+        self.assertEqual(
+            _ffi.LobOutputStruct.deflection.offset, elevation_offset + 8
+        )
+        self.assertEqual(
+            _ffi.LobOutputStruct.time_of_flight.offset, elevation_offset + 16
+        )
+        self.assertEqual(
+            ctypes.sizeof(_ffi.LobOutputStruct), elevation_offset + 24
+        )
+
+    def test_abi_semver_compatibility_rules(self) -> None:
+        from lob_ballistics import _ffi
+
+        self.assertTrue(_ffi._is_compatible_abi((0, 16, 0), (0, 16)))
+        self.assertTrue(_ffi._is_compatible_abi((0, 16, 9), (0, 16)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 15, 0), (0, 16)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 17, 0), (0, 16)))
+        self.assertFalse(_ffi._is_compatible_abi((1, 0, 0), (0, 16)))
+
+        self.assertTrue(_ffi._is_compatible_abi((1, 0, 0), (1, 0)))
+        self.assertTrue(_ffi._is_compatible_abi((1, 2, 3), (1, 0)))
+        self.assertFalse(_ffi._is_compatible_abi((1, 0, 9), (1, 1)))
+        self.assertFalse(_ffi._is_compatible_abi((2, 0, 0), (1, 0)))
+
+        ok_lib = mock.MagicMock()
+        ok_lib.LobVersion.return_value = b"0.16.4"
+        _ffi._verify_abi(ok_lib, (0, 16))
+
+        mismatch_lib = mock.MagicMock()
+        mismatch_lib.LobVersion.return_value = b"0.17.0"
+        with self.assertRaisesRegex(ImportError, "incompatible native library"):
+            _ffi._verify_abi(mismatch_lib, (0, 16))
+
+        post_1_mismatch = mock.MagicMock()
+        post_1_mismatch.LobVersion.return_value = b"2.0.0"
+        with self.assertRaisesRegex(ImportError, ">=1.1.0, <2.0.0"):
+            _ffi._verify_abi(post_1_mismatch, (1, 1))
+
+        null_lib = mock.MagicMock()
+        null_lib.LobVersion.return_value = None
+        with self.assertRaisesRegex(ImportError, "returned NULL"):
+            _ffi._verify_abi(null_lib)
+
+        bad_ver_lib = mock.MagicMock()
+        bad_ver_lib.LobVersion.return_value = b"not-a-semver"
+        with self.assertRaisesRegex(ImportError, "invalid native library version"):
+            _ffi._verify_abi(bad_ver_lib)
+
+        missing_lib = mock.MagicMock(spec=[])
+        with self.assertRaisesRegex(ImportError, "missing LobVersion"):
+            _ffi._verify_abi(missing_lib)
 
     def test_alloc_aligned_buffer_for_builder_and_context(self) -> None:
         from lob_ballistics import _ffi

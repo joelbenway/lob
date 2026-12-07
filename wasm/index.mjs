@@ -24,7 +24,38 @@ import createLobModule from "./lob.mjs";
  * @{
  */
 
+const EXPECTED_ABI_MAJOR = 0;
+const EXPECTED_ABI_MINOR = 16;
+
+function isCompatibleAbi(versionString, expectedMajor, expectedMinor) {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(versionString);
+  if (match === null) {
+    return false;
+  }
+  const actualMajor = Number(match[1]);
+  const actualMinor = Number(match[2]);
+  if (expectedMajor === 0) {
+    return actualMajor === 0 && actualMinor === expectedMinor;
+  }
+  return actualMajor === expectedMajor && actualMinor >= expectedMinor;
+}
+
 const wasm = await createLobModule();
+
+const rawVersionPtr = wasm._LobVersion();
+if (rawVersionPtr === 0) {
+  throw new Error("lob: LobVersion returned NULL");
+}
+const wasmVersion = wasm.UTF8ToString(rawVersionPtr);
+if (!isCompatibleAbi(wasmVersion, EXPECTED_ABI_MAJOR, EXPECTED_ABI_MINOR)) {
+  const requirement =
+    EXPECTED_ABI_MAJOR === 0
+      ? `${EXPECTED_ABI_MAJOR}.${EXPECTED_ABI_MINOR}.x`
+      : `>=${EXPECTED_ABI_MAJOR}.${EXPECTED_ABI_MINOR}.0, <${EXPECTED_ABI_MAJOR + 1}.0.0`;
+  throw new Error(
+    `lob: incompatible wasm library version "${wasmVersion}" (expected ${requirement})`,
+  );
+}
 
 const BUILDER_SIZE = wasm._LobBuilderSize();
 const CONTEXT_SIZE = wasm._LobContextSize();
