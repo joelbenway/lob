@@ -432,6 +432,74 @@ TEST_F(LobInverseTest, SolveInverseMatchesGeometricWarpWithJump) {
   EXPECT_DOUBLE_EQ(inverse.elevation, kExpected);
 }
 
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST_F(LobInverseTest, SolveInverseAndELRStopWhenMinimumThresholdMetAtLaunch) {
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kMassGrains = 168.0;
+  const std::array<uint32_t, 2> kNonZero = {kRangeYd100, kRangeYd300};
+  const std::array<uint32_t, 2> kZeroThenPositive = {0U, kRangeYd100};
+  const std::array<uint32_t, 1> kZeroOnly = {0U};
+
+  const std::array<lob::Context, 4> kContexts = {
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MinimumSpeed(kMuzzleVelocity)
+          .Build(),
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MinimumSpeed(static_cast<uint16_t>(3200U))
+          .Build(),
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .MassGrains(kMassGrains)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MinimumEnergy(static_cast<uint16_t>(5000U))
+          .Build(),
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MaximumTime(0.0)
+          .Build(),
+  };
+
+  for (const lob::Context& ctx : kContexts) {
+    ASSERT_EQ(ctx.error, lob::ErrorT::kNone);
+    std::array<lob::Output, 2> outs{};
+    EXPECT_EQ(lob::SolveInverse(ctx, kNonZero, &outs), 0U);
+    EXPECT_EQ(lob::SolveInverseELR(ctx, kNonZero, &outs), 0U);
+
+    outs = {};
+    ASSERT_EQ(lob::SolveInverse(ctx, kZeroThenPositive, &outs), 1U);
+    EXPECT_EQ(outs[0].range, 0U);
+    EXPECT_DOUBLE_EQ(outs[0].elevation, 0.0);
+    EXPECT_DOUBLE_EQ(outs[0].deflection, 0.0);
+
+    outs = {};
+    ASSERT_EQ(lob::SolveInverseELR(ctx, kZeroThenPositive, &outs), 1U);
+    EXPECT_EQ(outs[0].range, 0U);
+    EXPECT_DOUBLE_EQ(outs[0].elevation, 0.0);
+    EXPECT_DOUBLE_EQ(outs[0].deflection, 0.0);
+
+    std::array<lob::Output, 1> zero_out{};
+    ASSERT_EQ(lob::SolveInverse(ctx, kZeroOnly, &zero_out), 1U);
+    EXPECT_EQ(zero_out[0].range, 0U);
+    EXPECT_DOUBLE_EQ(zero_out[0].elevation, 0.0);
+    EXPECT_DOUBLE_EQ(zero_out[0].deflection, 0.0);
+
+    zero_out = {};
+    ASSERT_EQ(lob::SolveInverseELR(ctx, kZeroOnly, &zero_out), 1U);
+    EXPECT_EQ(zero_out[0].range, 0U);
+    EXPECT_DOUBLE_EQ(zero_out[0].elevation, 0.0);
+    EXPECT_DOUBLE_EQ(zero_out[0].deflection, 0.0);
+  }
+}
+
 }  // namespace tests
 
 // This file is part of lob.

@@ -102,6 +102,54 @@ size_t ConvertForwardToInverse(const LobContext& ctx, LobOutput* pouts,
   return count;
 }
 
+bool IsTerminalAtLaunch(const TrajectoryStateT& s, const LobContext& ctx,
+                        FpsT launch_speed, FpsT minimum_speed) noexcept {
+  return launch_speed <= minimum_speed || s.V().Magnitude() <= minimum_speed ||
+         s.TOF() >= SecT(ctx.max_time) || s.V().X() <= FpsT(0) ||
+         std::abs(s.V().Y().Value()) > s.V().X().Value() * 3;
+}
+
+bool CheckStepTermination(const LobContext& ctx, const TrajectoryStateT& s_prev,
+                          const TrajectoryStateT& s_now, FpsT minimum_speed,
+                          const SightAnchor& anchor, LobOutput* pouts,
+                          size_t* pindex) {
+  if (s_now.TOF() >= SecT(ctx.max_time) && s_prev.TOF() < SecT(ctx.max_time)) {
+    const double kAlpha =
+        ((SecT(ctx.max_time) - s_prev.TOF()) / (s_now.TOF() - s_prev.TOF()))
+            .Value();
+    pouts[*pindex] = LerpOutput(s_prev, s_now, kAlpha, ctx.mass, anchor);
+    (*pindex)++;
+    return true;
+  }
+  if (s_now.V().Magnitude() <= minimum_speed &&
+      s_prev.V().Magnitude() > minimum_speed) {
+    const double kAlpha = ((minimum_speed - s_prev.V().Magnitude()) /
+                           (s_now.V().Magnitude() - s_prev.V().Magnitude()))
+                              .Value();
+    pouts[*pindex] = LerpOutput(s_prev, s_now, kAlpha, ctx.mass, anchor);
+    (*pindex)++;
+    return true;
+  }
+  // If vertical velocity exceeds 3x horizontal, consider falling straight down.
+  if (std::abs(s_now.V().Y().Value()) > s_now.V().X().Value() * 3) {
+    pouts[*pindex] = OutputAtState(s_now, ctx.mass, anchor);
+    (*pindex)++;
+    return true;
+  }
+  if (!std::isfinite(s_now.P().X().Value()) ||
+      !std::isfinite(s_now.V().X().Value())) {
+    return true;
+  }
+  if (s_now.V().X() <= FpsT(0) || s_now.P().X() <= s_prev.P().X()) {
+    if (*pindex == 0 || pouts[*pindex - 1].range < s_now.P().X().U32()) {
+      pouts[*pindex] = OutputAtState(s_now, ctx.mass, anchor);
+      (*pindex)++;
+    }
+    return true;
+  }
+  return false;
+}
+
 template <typename StepFunc>
 size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
                    LobOutput* pouts, size_t size, StepFunc step) {
@@ -118,14 +166,32 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
                                       kV * std::cos(kTheta) * std::sin(kPhi)));
   size_t index = 0;
 
+  if (pranges[0] == 0) {
+    pouts[0] = OutputAtState(s, ctx.mass, kAnchor);
+    index = 1;
+    if (index >= size) {
+      ApplyGyroscopicSpinDrift(ctx, pouts, index);
+      return index;
+    }
+  }
+
+  // Stop without stepping if any termination threshold is already satisfied at
+  // launch; emit the launch state only when range 0 was not already recorded.
+  if (IsTerminalAtLaunch(s, ctx, kV, kMinimumSpeed)) {
+    if (index == 0) {
+      pouts[0] = OutputAtState(s, ctx.mass, kAnchor);
+      index = 1;
+    }
+    ApplyGyroscopicSpinDrift(ctx, pouts, index);
+    return index;
+  }
+
   spline::CurveView curve(spline::kKnots.data(), &ctx.drags[0]);
 
   while (true) {
     const TrajectoryStateT kS = s;
 
-    if (pranges[index] > 0) {
-      step(ctx, &s, &curve, FeetT(pranges[index]));
-    }
+    step(ctx, &s, &curve, FeetT(pranges[index]));
 
     if (s.P().X() >= FeetT(pranges[index])) {
       pouts[index] = OutputAtState(s, ctx.mass, kAnchor);
@@ -136,27 +202,8 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
       break;
     }
 
-    if (s.TOF() >= SecT(ctx.max_time) && kS.TOF() < SecT(ctx.max_time)) {
-      const double kAlpha =
-          ((SecT(ctx.max_time) - kS.TOF()) / (s.TOF() - kS.TOF())).Value();
-      pouts[index] = LerpOutput(kS, s, kAlpha, ctx.mass, kAnchor);
-      index++;
-      break;
-    }
-    if (s.V().Magnitude() <= kMinimumSpeed &&
-        kS.V().Magnitude() > kMinimumSpeed) {
-      const double kAlpha = ((kMinimumSpeed - kS.V().Magnitude()) /
-                             (s.V().Magnitude() - kS.V().Magnitude()))
-                                .Value();
-      pouts[index] = LerpOutput(kS, s, kAlpha, ctx.mass, kAnchor);
-      index++;
-      break;
-    }
-    // If vertical velocity exceeds 3x horizontal, consider falling straight
-    // down.
-    if (std::abs(s.V().Y().Value()) > s.V().X().Value() * 3) {
-      pouts[index] = OutputAtState(s, ctx.mass, kAnchor);
-      index++;
+    if (CheckStepTermination(ctx, kS, s, kMinimumSpeed, kAnchor, pouts,
+                             &index)) {
       break;
     }
   }

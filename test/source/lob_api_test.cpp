@@ -681,6 +681,149 @@ TEST(LobAPITest, SingleRangeSolveOverload) {
   EXPECT_TRUE(std::isfinite(out.time_of_flight));
 }
 
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST(LobAPITest, MinimumSpeedAtOrAboveLaunchStopsAtLaunch) {
+  const double kTestBC = 0.436;
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kTestZeroAngle = 6.11;
+  const std::array<uint16_t, 2> kMinSpeeds = {kMuzzleVelocity,
+                                              static_cast<uint16_t>(3200U)};
+  const std::array<uint32_t, 2> kNonZeroRanges = {300U, 600U};
+  const std::array<uint32_t, 2> kZeroThenPositive = {0U, 300U};
+  const std::array<uint32_t, 1> kZeroOnly = {0U};
+
+  for (const uint16_t kMinSpeed : kMinSpeeds) {
+    const lob::Context kCtx = lob::Builder()
+                                  .BallisticCoefficientPsi(kTestBC)
+                                  .InitialVelocityFps(kMuzzleVelocity)
+                                  .ZeroAngleMOA(kTestZeroAngle)
+                                  .MinimumSpeed(kMinSpeed)
+                                  .Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+    for (const bool kElr : {false, true}) {
+      auto run_solve = [&](const uint32_t* pranges, lob::Output* pouts,
+                           size_t n) {
+        return kElr ? lob::SolveELR(kCtx, pranges, pouts, n)
+                    : lob::Solve(kCtx, pranges, pouts, n);
+      };
+
+      std::array<lob::Output, 2> outs{};
+      EXPECT_EQ(
+          run_solve(kNonZeroRanges.data(), outs.data(), kNonZeroRanges.size()),
+          1U);
+      EXPECT_EQ(outs[0].range, 0U);
+      EXPECT_EQ(outs[0].velocity, kMuzzleVelocity);
+      EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
+      EXPECT_TRUE(std::isfinite(outs[0].elevation));
+      EXPECT_TRUE(std::isfinite(outs[0].deflection));
+
+      outs = {};
+      EXPECT_EQ(run_solve(kZeroThenPositive.data(), outs.data(),
+                          kZeroThenPositive.size()),
+                1U);
+      EXPECT_EQ(outs[0].range, 0U);
+      EXPECT_EQ(outs[0].velocity, kMuzzleVelocity);
+      EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
+
+      lob::Output zero_out{};
+      EXPECT_EQ(run_solve(kZeroOnly.data(), &zero_out, kZeroOnly.size()), 1U);
+      EXPECT_EQ(zero_out.range, 0U);
+      EXPECT_EQ(zero_out.velocity, kMuzzleVelocity);
+      EXPECT_DOUBLE_EQ(zero_out.time_of_flight, 0.0);
+    }
+  }
+}
+
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST(LobAPITest, MinimumEnergyAtOrAboveLaunchStopsAtLaunch) {
+  const double kTestBC = 0.436;
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kMassGrains = 168.0;
+  const double kTestZeroAngle = 6.11;
+  const std::array<uint16_t, 2> kMinEnergies = {5000U, 65535U};
+  const std::array<uint32_t, 2> kRanges = {300U, 600U};
+
+  for (const uint16_t kMinEnergy : kMinEnergies) {
+    const lob::Context kCtx = lob::Builder()
+                                  .BallisticCoefficientPsi(kTestBC)
+                                  .InitialVelocityFps(kMuzzleVelocity)
+                                  .MassGrains(kMassGrains)
+                                  .ZeroAngleMOA(kTestZeroAngle)
+                                  .MinimumEnergy(kMinEnergy)
+                                  .Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+    ASSERT_GE(kCtx.minimum_speed, kMuzzleVelocity);
+
+    std::array<lob::Output, 2> fast_out{};
+    EXPECT_EQ(lob::Solve(kCtx, kRanges, &fast_out), 1U);
+    EXPECT_EQ(fast_out[0].range, 0U);
+    EXPECT_EQ(fast_out[0].velocity, kMuzzleVelocity);
+    EXPECT_DOUBLE_EQ(fast_out[0].time_of_flight, 0.0);
+
+    std::array<lob::Output, 2> elr_out{};
+    EXPECT_EQ(lob::SolveELR(kCtx, kRanges, &elr_out), 1U);
+    EXPECT_EQ(elr_out[0].range, 0U);
+    EXPECT_EQ(elr_out[0].velocity, kMuzzleVelocity);
+    EXPECT_DOUBLE_EQ(elr_out[0].time_of_flight, 0.0);
+  }
+}
+
+TEST(LobAPITest, MinimumSpeedAboveLaunchWithStallTerminates) {
+  const double kLowBC = 0.05;
+  const uint16_t kMuzzleVelocity = 500U;
+  const uint16_t kMinSpeedAboveLaunch = 600U;
+  const double kSteepUphillDeg = 80.0;
+  const uint32_t kFarRange = 50000U;
+
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kLowBC)
+                                .InitialVelocityFps(kMuzzleVelocity)
+                                .ZeroAngleMOA(0.0)
+                                .RangeAngleDeg(kSteepUphillDeg)
+                                .MinimumSpeed(kMinSpeedAboveLaunch)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  lob::Output fast_out{};
+  EXPECT_EQ(lob::Solve(kCtx, kFarRange, &fast_out), 1U);
+  EXPECT_EQ(fast_out.range, 0U);
+  EXPECT_EQ(fast_out.velocity, kMuzzleVelocity);
+  EXPECT_DOUBLE_EQ(fast_out.time_of_flight, 0.0);
+
+  lob::Output elr_out{};
+  EXPECT_EQ(lob::SolveELR(kCtx, kFarRange, &elr_out), 1U);
+  EXPECT_EQ(elr_out.range, 0U);
+  EXPECT_EQ(elr_out.velocity, kMuzzleVelocity);
+  EXPECT_DOUBLE_EQ(elr_out.time_of_flight, 0.0);
+}
+
+TEST(LobAPITest, MaximumTimeZeroStopsAtLaunch) {
+  const double kTestBC = 0.436;
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kTestZeroAngle = 6.11;
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .InitialVelocityFps(kMuzzleVelocity)
+                                .ZeroAngleMOA(kTestZeroAngle)
+                                .MaximumTime(0.0)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  const std::array<uint32_t, 2> kNonZero = {300U, 600U};
+  const std::array<uint32_t, 2> kZeroThenPositive = {0U, 300U};
+  std::array<lob::Output, 2> outs{};
+
+  EXPECT_EQ(lob::Solve(kCtx, kNonZero, &outs), 1U);
+  EXPECT_EQ(outs[0].range, 0U);
+  EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
+
+  outs = {};
+  EXPECT_EQ(lob::SolveELR(kCtx, kZeroThenPositive, &outs), 1U);
+  EXPECT_EQ(outs[0].range, 0U);
+  EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
+}
+
 }  // namespace tests
 
 // This file is part of lob.
