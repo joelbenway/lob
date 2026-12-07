@@ -126,8 +126,10 @@ down-range speed, `max_time`, and `minimum_speed` before each step and
 returns "no answer" (`NaN`). Likewise, `SolveRanges` — behind `LobSolve`
 and `LobSolveELR` — checks those thresholds at launch before stepping
 (including speed thresholds derived from `minimum_energy`), emits the
-launch state only if range zero was not already recorded, and stops the
-loop immediately on any non-advancing, zero-`vx`, or non-finite step.
+launch state only if range zero was not already recorded, and thereby
+maintains the invariant that speed starts strictly above `minimum_speed`
+so any subsequent step that zeroes velocity terminates immediately on the
+minimum-speed check.
 Because `LobSolveInverse` and `LobSolveInverseELR` start from `LobSolve`
 and truncate at the first row short of its requested range, all forward
 and inverse paths terminate cleanly and agree when a shot cannot advance.
