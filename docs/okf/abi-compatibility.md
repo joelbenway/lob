@@ -155,11 +155,17 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
 - **Static Strings:** `LobVersion()` returns a pointer to a static,
   NUL-terminated UTF-8 string valid for the lifetime of the loaded library.
   Callers must never free or mutate it.
-- **Null-Pointer Safety:** Passing `NULL` to `LobBuilder*` setters or
-  `LobBuilderReset` returns `NULL`; `LobBuilderInit`, `LobBuilderDestroy`,
-  `LobBuilderCopy`, and `LobBuilderBuild` treat `NULL` arguments as no-ops;
-  `LobContextError(NULL)` returns `kLobErrorInternalError`; `LobSolve*`
-  functions return `0` when any required pointer is `NULL` or `size == 0`.
+- **Null-Pointer Safety:** Passing a `NULL` `pbuilder` to `LobBuilder*`
+  setters or `LobBuilderReset` returns `NULL`. Passing a `NULL` input array
+  with a valid `pbuilder` does not return `NULL`: `LobBuilderSplineFitTable`,
+  `LobBuilderBCVelocityBands`, and `LobBuilderSplineCoefficients` return
+  `pbuilder` with its configuration unchanged, while `LobBuilderWindProfile`
+  returns `pbuilder` and defers validation to `LobBuilderBuild()` (reporting
+  `kLobErrorWindProfileInvalid` or `kLobErrorWindProfileTooLong`).
+  `LobBuilderInit`, `LobBuilderDestroy`, `LobBuilderCopy`, and `LobBuilderBuild`
+  treat `NULL` arguments as no-ops; `LobContextError(NULL)` returns
+  `kLobErrorInternalError`; `LobSolve*` functions return `0` when any required
+  pointer is `NULL` or `size == 0`.
 
 ## Guidance for Language Bindings and Integrators
 
