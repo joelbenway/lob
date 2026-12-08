@@ -121,6 +121,62 @@ python3 -m build
 
 See [python/README.md](python/README.md) for package usage documentation.
 
+### Dart Bindings
+
+The `lob` Dart and Flutter package lives under `dart/` and requires Dart 3.10+
+(included in `nix develop .#dev`). Format, analyze, and run the native FFI VM
+tests and example directly against the in-repo source tree:
+
+```sh
+nix develop .#dev --command bash -c "
+  cd dart &&
+  dart format --output=none --set-exit-if-changed . &&
+  dart analyze --fatal-infos &&
+  dart test -p vm &&
+  dart run example/lob_example.dart
+"
+```
+
+To test the Web backend (`dart test -p chrome`), generate `dartdoc` (`dart doc`),
+or assemble a self-contained `pub.dev` package, build `lob_standalone.wasm` and
+stage into `build/dart/` with `dart/tool/stage.py`:
+
+```sh
+nix develop .#dev --command bash -c "
+  cmake --preset=wasm &&
+  cmake --build build/wasm --target lob_standalone &&
+  python3 dart/tool/stage.py --wasm build/wasm/lob_standalone.wasm --out build/dart &&
+  cd build/dart &&
+  dart pub get &&
+  dart test -p vm &&
+  dart test -p chrome &&
+  dart run example/lob_example.dart &&
+  dart doc --validate-links
+"
+```
+
+Because root `.gitignore` ignores `build/`, `dart pub publish --dry-run` (and
+`dart pub publish`) hides staged files if run inside `build/dart/`. Always stage
+to a temporary directory outside `build/` when validating or publishing the
+package archive:
+
+```sh
+nix develop .#dev --command bash -c '
+  tmp=$(mktemp -d)
+  trap "rm -rf \"$tmp\"" EXIT
+  python3 dart/tool/stage.py --wasm build/wasm/lob_standalone.wasm --out "$tmp/lob"
+  (cd "$tmp/lob" && dart pub get && dart pub publish --dry-run)
+'
+```
+
+To run the Doxygen Dart filter (`docs/filter_dart.py`) unit tests:
+
+```sh
+nix develop .#dev --command bash -c "python3 -m unittest discover -s docs -p 'filter_dart_test.py'"
+```
+
+See [dart/README.md](dart/README.md) for package usage documentation.
+
 ### Developer mode targets
 
 These are targets you may invoke using the build command from above, with an additional `-t <target>` flag:

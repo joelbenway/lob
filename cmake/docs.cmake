@@ -44,8 +44,8 @@ add_custom_target(
           --accent-color "#a44122"
           --api-ref-url "topics.html"
           --api-ref-title "API Reference"
-          --api-ref-badge "C, C++, Python, JS"
-          --api-ref-desc "Language-partitioned programming interfaces: C++14 header, C99 narrow-waist ABI, Python bindings, and WebAssembly bindings."
+          --api-ref-badge "C, C++, Python, JS, Dart"
+          --api-ref-desc "Language-partitioned programming interfaces: C++14 header, C99 narrow-waist ABI, Python bindings, WebAssembly bindings, and Dart & Flutter bindings."
   COMMAND "${CMAKE_COMMAND}" -E remove_directory
           "${DOXYGEN_OUTPUT_DIRECTORY}/html"
   COMMAND "${DOXYGEN_CMD}" "${working_dir}/Doxyfile"
