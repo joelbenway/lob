@@ -102,6 +102,13 @@ size_t ConvertForwardToInverse(const LobContext& ctx, LobOutput* pouts,
   return count;
 }
 
+bool IsTerminalAtLaunch(const TrajectoryStateT& s, const LobContext& ctx,
+                        FpsT launch_speed, FpsT minimum_speed) noexcept {
+  return launch_speed <= minimum_speed || s.V().Magnitude() <= minimum_speed ||
+         s.TOF() >= SecT(ctx.max_time) || s.V().X() <= FpsT(0) ||
+         std::abs(s.V().Y().Value()) > s.V().X().Value() * 3;
+}
+
 template <typename StepFunc>
 size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
                    LobOutput* pouts, size_t size, StepFunc step) {
@@ -118,14 +125,32 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
                                       kV * std::cos(kTheta) * std::sin(kPhi)));
   size_t index = 0;
 
+  if (pranges[0] == 0) {
+    pouts[0] = OutputAtState(s, ctx.mass, kAnchor);
+    index = 1;
+    if (index >= size) {
+      ApplyGyroscopicSpinDrift(ctx, pouts, index);
+      return index;
+    }
+  }
+
+  // Stop without stepping if any termination threshold is already satisfied at
+  // launch; emit the launch state only when range 0 was not already recorded.
+  if (IsTerminalAtLaunch(s, ctx, kV, kMinimumSpeed)) {
+    if (index == 0) {
+      pouts[0] = OutputAtState(s, ctx.mass, kAnchor);
+      index = 1;
+    }
+    ApplyGyroscopicSpinDrift(ctx, pouts, index);
+    return index;
+  }
+
   spline::CurveView curve(spline::kKnots.data(), &ctx.drags[0]);
 
   while (true) {
     const TrajectoryStateT kS = s;
 
-    if (pranges[index] > 0) {
-      step(ctx, &s, &curve, FeetT(pranges[index]));
-    }
+    step(ctx, &s, &curve, FeetT(pranges[index]));
 
     if (s.P().X() >= FeetT(pranges[index])) {
       pouts[index] = OutputAtState(s, ctx.mass, kAnchor);

@@ -119,17 +119,20 @@ nearly straight down.
 When down-range velocity becomes nonpositive, `DsDxCore` zeroes the
 derivative contribution and the step helpers hold velocity at zero;
 this prevents continued descent in the distance-based integration rather
-than producing a division by zero. The behavior differs by caller:
-the direct angle-solving helper `FireToTarget` — hence both `SolveAngle`
-and `SolveAngleELR` — treats a non-advancing state as unreachable and
-returns "no answer". By
-contrast, `LobSolve` may repeat after `SolveStep` zeroes velocity
-before its terminal checks fire in some cases, so it does not
-guarantee termination for stalled progress; `LobSolveInverse` calls
-`LobSolve` first and therefore inherits that behavior, as does
-`LobSolveInverseELR`, which starts from the cheap inverse answer. A shot
-that will not arrive is not always reported as unreachable through a
-single common path.
+than producing a division by zero. Both solver families handle terminal
+and stalled states explicitly: the angle-solving helper `FireToTarget` —
+hence both `SolveAngle` and `SolveAngleELR` — checks for nonpositive
+down-range speed, `max_time`, and `minimum_speed` before each step and
+returns "no answer" (`NaN`). Likewise, `SolveRanges` — behind `LobSolve`
+and `LobSolveELR` — checks those thresholds at launch before stepping
+(including speed thresholds derived from `minimum_energy`), emits the
+launch state only if range zero was not already recorded, and thereby
+maintains the invariant that speed starts strictly above `minimum_speed`
+so any subsequent step that zeroes velocity terminates immediately on the
+minimum-speed check.
+Because `LobSolveInverse` and `LobSolveInverseELR` start from `LobSolve`
+and truncate at the first row short of its requested range, all forward
+and inverse paths terminate cleanly and agree when a shot cannot advance.
 
 ## Two step variants
 

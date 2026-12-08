@@ -28,7 +28,7 @@ TEST(LobAPITest, Version) {
   EXPECT_EQ(2, dot_count) << version_string;
 }
 
-TEST(LobAPITest, VersionIs0160) { EXPECT_STREQ(lob::Version(), "0.16.0"); }
+TEST(LobAPITest, VersionIs0161) { EXPECT_STREQ(lob::Version(), "0.16.1"); }
 
 TEST(LobELRForwardTest, SolveELRRejectsInvalidArguments) {
   const uint32_t kRangeFt = 300U;
@@ -679,6 +679,134 @@ TEST(LobAPITest, SingleRangeSolveOverload) {
   EXPECT_TRUE(std::isfinite(out.range));
   EXPECT_TRUE(std::isfinite(out.elevation));
   EXPECT_TRUE(std::isfinite(out.time_of_flight));
+}
+
+namespace {
+
+void ExpectStopsAtLaunch(const lob::Context& ctx, uint16_t expected_velocity,
+                         const uint32_t* pranges, size_t count, bool elr) {
+  std::array<lob::Output, 2> outs{};
+  const size_t kSolved = elr ? lob::SolveELR(ctx, pranges, outs.data(), count)
+                             : lob::Solve(ctx, pranges, outs.data(), count);
+  EXPECT_EQ(kSolved, 1U);
+  EXPECT_EQ(outs[0].range, 0U);
+  EXPECT_EQ(outs[0].velocity, expected_velocity);
+  EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
+  EXPECT_TRUE(std::isfinite(outs[0].elevation));
+  EXPECT_TRUE(std::isfinite(outs[0].deflection));
+}
+
+void ExpectAllRangeShapesStopAtLaunch(const lob::Context& ctx,
+                                      uint16_t expected_velocity) {
+  const std::array<uint32_t, 2> kNonZero = {300U, 600U};
+  const std::array<uint32_t, 2> kZeroThenPositive = {0U, 300U};
+  const std::array<uint32_t, 1> kZeroOnly = {0U};
+
+  for (const bool kElr : {false, true}) {
+    ExpectStopsAtLaunch(ctx, expected_velocity, kNonZero.data(),
+                        kNonZero.size(), kElr);
+    ExpectStopsAtLaunch(ctx, expected_velocity, kZeroThenPositive.data(),
+                        kZeroThenPositive.size(), kElr);
+    ExpectStopsAtLaunch(ctx, expected_velocity, kZeroOnly.data(),
+                        kZeroOnly.size(), kElr);
+  }
+}
+
+}  // namespace
+
+TEST(LobAPITest, MinimumSpeedAtOrAboveLaunchStopsAtLaunch) {
+  const double kTestBC = 0.436;
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kTestZeroAngle = 6.11;
+  const std::array<uint16_t, 2> kMinSpeeds = {kMuzzleVelocity,
+                                              static_cast<uint16_t>(3200U)};
+
+  for (const uint16_t kMinSpeed : kMinSpeeds) {
+    const lob::Context kCtx = lob::Builder()
+                                  .BallisticCoefficientPsi(kTestBC)
+                                  .InitialVelocityFps(kMuzzleVelocity)
+                                  .ZeroAngleMOA(kTestZeroAngle)
+                                  .MinimumSpeed(kMinSpeed)
+                                  .Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+    ExpectAllRangeShapesStopAtLaunch(kCtx, kMuzzleVelocity);
+  }
+}
+
+TEST(LobAPITest, MinimumEnergyAtOrAboveLaunchStopsAtLaunch) {
+  const double kTestBC = 0.436;
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kMassGrains = 168.0;
+  const double kTestZeroAngle = 6.11;
+  const std::array<uint16_t, 2> kMinEnergies = {5000U, 65535U};
+
+  for (const uint16_t kMinEnergy : kMinEnergies) {
+    const lob::Context kCtx = lob::Builder()
+                                  .BallisticCoefficientPsi(kTestBC)
+                                  .InitialVelocityFps(kMuzzleVelocity)
+                                  .MassGrains(kMassGrains)
+                                  .ZeroAngleMOA(kTestZeroAngle)
+                                  .MinimumEnergy(kMinEnergy)
+                                  .Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+    ASSERT_GE(kCtx.minimum_speed, kMuzzleVelocity);
+    ExpectAllRangeShapesStopAtLaunch(kCtx, kMuzzleVelocity);
+  }
+}
+
+TEST(LobAPITest, MinimumSpeedAboveLaunchWithStallTerminates) {
+  const double kLowBC = 0.05;
+  const uint16_t kMuzzleVelocity = 500U;
+  const uint16_t kMinSpeedAboveLaunch = 600U;
+  const double kSteepUphillDeg = 80.0;
+  const uint32_t kFarRange = 50000U;
+
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kLowBC)
+                                .InitialVelocityFps(kMuzzleVelocity)
+                                .ZeroAngleMOA(0.0)
+                                .RangeAngleDeg(kSteepUphillDeg)
+                                .MinimumSpeed(kMinSpeedAboveLaunch)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  lob::Output fast_out{};
+  EXPECT_EQ(lob::Solve(kCtx, kFarRange, &fast_out), 1U);
+  EXPECT_EQ(fast_out.range, 0U);
+  EXPECT_EQ(fast_out.velocity, kMuzzleVelocity);
+  EXPECT_DOUBLE_EQ(fast_out.time_of_flight, 0.0);
+
+  lob::Output elr_out{};
+  EXPECT_EQ(lob::SolveELR(kCtx, kFarRange, &elr_out), 1U);
+  EXPECT_EQ(elr_out.range, 0U);
+  EXPECT_EQ(elr_out.velocity, kMuzzleVelocity);
+  EXPECT_DOUBLE_EQ(elr_out.time_of_flight, 0.0);
+}
+
+TEST(LobAPITest, MaximumTimeZeroStopsAtLaunch) {
+  const double kTestBC = 0.436;
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kTestZeroAngle = 6.11;
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .InitialVelocityFps(kMuzzleVelocity)
+                                .ZeroAngleMOA(kTestZeroAngle)
+                                .MaximumTime(0.0)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  const std::array<uint32_t, 2> kNonZero = {300U, 600U};
+  const std::array<uint32_t, 2> kZeroThenPositive = {0U, 300U};
+  std::array<lob::Output, 2> outs{};
+
+  EXPECT_EQ(lob::Solve(kCtx, kNonZero, &outs), 1U);
+  EXPECT_EQ(outs[0].range, 0U);
+  EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
+
+  outs = {};
+  EXPECT_EQ(lob::SolveELR(kCtx, kZeroThenPositive, &outs), 1U);
+  EXPECT_EQ(outs[0].range, 0U);
+  EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
 }
 
 }  // namespace tests

@@ -432,6 +432,77 @@ TEST_F(LobInverseTest, SolveInverseMatchesGeometricWarpWithJump) {
   EXPECT_DOUBLE_EQ(inverse.elevation, kExpected);
 }
 
+namespace {
+
+void ExpectInverseZeroRowOnly(const lob::Context& ctx, const uint32_t* pranges,
+                              size_t count, bool elr) {
+  std::array<lob::Output, 2> outs{};
+  const size_t kSolved =
+      elr ? lob::SolveInverseELR(ctx, pranges, outs.data(), count)
+          : lob::SolveInverse(ctx, pranges, outs.data(), count);
+  ASSERT_EQ(kSolved, 1U);
+  EXPECT_EQ(outs[0].range, 0U);
+  EXPECT_DOUBLE_EQ(outs[0].elevation, 0.0);
+  EXPECT_DOUBLE_EQ(outs[0].deflection, 0.0);
+}
+
+void ExpectInverseStopsAtLaunch(const lob::Context& ctx, uint32_t range_a,
+                                uint32_t range_b) {
+  ASSERT_EQ(ctx.error, lob::ErrorT::kNone);
+  const std::array<uint32_t, 2> kNonZero = {range_a, range_b};
+  const std::array<uint32_t, 2> kZeroThenPositive = {0U, range_a};
+  const std::array<uint32_t, 1> kZeroOnly = {0U};
+
+  std::array<lob::Output, 2> outs{};
+  EXPECT_EQ(lob::SolveInverse(ctx, kNonZero, &outs), 0U);
+  EXPECT_EQ(lob::SolveInverseELR(ctx, kNonZero, &outs), 0U);
+
+  for (const bool kElr : {false, true}) {
+    ExpectInverseZeroRowOnly(ctx, kZeroThenPositive.data(),
+                             kZeroThenPositive.size(), kElr);
+    ExpectInverseZeroRowOnly(ctx, kZeroOnly.data(), kZeroOnly.size(), kElr);
+  }
+}
+
+}  // namespace
+
+TEST_F(LobInverseTest, SolveInverseAndELRStopWhenMinimumThresholdMetAtLaunch) {
+  const uint16_t kMuzzleVelocity = 2700U;
+  const double kMassGrains = 168.0;
+
+  const std::array<lob::Context, 4> kContexts = {
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MinimumSpeed(kMuzzleVelocity)
+          .Build(),
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MinimumSpeed(static_cast<uint16_t>(3200U))
+          .Build(),
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .MassGrains(kMassGrains)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MinimumEnergy(static_cast<uint16_t>(5000U))
+          .Build(),
+      lob::Builder()
+          .BallisticCoefficientPsi(kTestBC)
+          .InitialVelocityFps(kMuzzleVelocity)
+          .ZeroAngleMOA(kTestZeroAngle)
+          .MaximumTime(0.0)
+          .Build(),
+  };
+
+  for (const lob::Context& ctx : kContexts) {
+    ExpectInverseStopsAtLaunch(ctx, kRangeYd100, kRangeYd300);
+  }
+}
+
 }  // namespace tests
 
 // This file is part of lob.
