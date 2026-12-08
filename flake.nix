@@ -6,11 +6,13 @@
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1.*.tar.gz";
+    nixpkgs-dart.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
   outputs = {
     self,
     nixpkgs,
+    nixpkgs-dart,
     ...
   }: let
     supportedSystems = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
@@ -125,7 +127,16 @@
         '';
       };
     });
-    devShells = forEachSupportedSystem ({pkgs}: import ./shell.nix {inherit pkgs;});
+    devShells = nixpkgs.lib.genAttrs supportedSystems (system:
+      import ./shell.nix {
+        pkgs = import nixpkgs {
+          inherit system;
+          # config.allowUnfree = true;
+        };
+        dartPkgs = import nixpkgs-dart {
+          inherit system;
+        };
+      });
   };
 }
 # This file is part of lob.

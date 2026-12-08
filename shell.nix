@@ -1,7 +1,10 @@
 # Copyright (c) 2025  Joel Benway
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Please see end of file for extended copyright information
-{pkgs}: let
+{
+  pkgs,
+  dartPkgs,
+}: let
   baseShell =
     pkgs.mkShell.override {
       # Override stdenv in order to change compiler:
@@ -50,6 +53,7 @@ in {
         act
         bloaty
         cmake-format
+        dartPkgs.dart
         mold-wrapped
         ninja
       ]
@@ -57,7 +61,8 @@ in {
         if pkgs.system == "aarch64-darwin"
         then []
         else [gdb]
-      );
+      )
+      ++ pkgs.lib.optionals pkgs.stdenv.isLinux [pkgs.chromium];
   in {
     buildInputs = oldAttrs.buildInputs ++ extraDevPackages;
     shellHook = let
@@ -71,6 +76,11 @@ in {
         then "darwin"
         else "<os>";
       sourceDir = "\\\${sourceDir}";
+      chromeHook = pkgs.lib.optionalString stdenv.isLinux ''
+        if [ -z "''${CHROME_EXECUTABLE:-}" ]; then
+          export CHROME_EXECUTABLE="${pkgs.chromium}/bin/chromium"
+        fi
+      '';
     in
       ''
         json=$(cat <<-EOF
@@ -144,6 +154,7 @@ in {
           echo "${clangdFile} already exists"
         fi
       ''
+      + chromeHook
       + oldAttrs.shellHook;
   });
 }
