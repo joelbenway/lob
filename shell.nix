@@ -62,7 +62,17 @@ in {
         then []
         else [gdb]
       )
-      ++ pkgs.lib.optionals pkgs.stdenv.isLinux [pkgs.chromium];
+      ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
+        # Expose clang/llvm-ar for Dart's native_toolchain_c without
+        # overriding the stdenv GCC cc/c++ wrappers.
+        (pkgs.runCommand "dart-native-clang" {} ''
+          mkdir -p $out/bin
+          ln -s ${pkgs.clang}/bin/clang $out/bin/clang
+          ln -s ${pkgs.clang}/bin/clang++ $out/bin/clang++
+          ln -s ${pkgs.llvmPackages.llvm}/bin/llvm-ar $out/bin/llvm-ar
+        '')
+        pkgs.chromium
+      ];
   in {
     buildInputs = oldAttrs.buildInputs ++ extraDevPackages;
     shellHook = let
