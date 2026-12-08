@@ -3,7 +3,10 @@
 // Please see end of file for extended copyright information
 
 import 'api.dart';
-import 'backend_stub.dart' if (dart.library.ffi) 'backend_ffi.dart' as impl;
+import 'backend_stub.dart'
+    if (dart.library.ffi) 'backend_ffi.dart'
+    if (dart.library.js_interop) 'backend_web.dart'
+    as impl;
 
 /// Platform-abstracted backend contract for the `lob` ballistics library.
 abstract interface class LobBackend {

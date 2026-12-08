@@ -23,15 +23,29 @@ String _readCmakeVersion() {
   }
   final packageRoot = apiUri.resolve('../../');
   final cmakeFile = File.fromUri(packageRoot.resolve('../CMakeLists.txt'));
-  if (!cmakeFile.existsSync()) {
-    fail('Could not locate CMakeLists.txt at ${cmakeFile.path}');
+  if (cmakeFile.existsSync()) {
+    final match = RegExp(
+      r'^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$',
+      multiLine: true,
+    ).firstMatch(cmakeFile.readAsStringSync());
+    if (match == null) {
+      fail('Could not find PROJECT_VERSION in ${cmakeFile.path}');
+    }
+    return match.group(1)!;
+  }
+  final pubspecFile = File.fromUri(packageRoot.resolve('pubspec.yaml'));
+  if (!pubspecFile.existsSync()) {
+    fail(
+      'Could not locate CMakeLists.txt (${cmakeFile.path}) '
+      'or pubspec.yaml (${pubspecFile.path})',
+    );
   }
   final match = RegExp(
-    r'^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$',
+    r'^version:\s*(\d+\.\d+\.\d+)\s*$',
     multiLine: true,
-  ).firstMatch(cmakeFile.readAsStringSync());
+  ).firstMatch(pubspecFile.readAsStringSync());
   if (match == null) {
-    fail('Could not find PROJECT_VERSION in ${cmakeFile.path}');
+    fail('Could not find version in ${pubspecFile.path}');
   }
   return match.group(1)!;
 }
