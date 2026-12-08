@@ -145,7 +145,7 @@ stage into `build/dart/` with `dart/tool/stage.py`:
 ```sh
 nix develop .#dev --command bash -c "
   cmake --preset=wasm &&
-  cmake --build build/wasm --target lob_standalone &&
+  cmake --build build/wasm --target lob_wasm_standalone &&
   python3 dart/tool/stage.py --wasm build/wasm/lob_standalone.wasm --out build/dart &&
   cd build/dart &&
   dart pub get &&
