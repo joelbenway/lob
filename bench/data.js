@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796613085398,
+  "lastUpdate": 1796688728243,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -1436,6 +1436,75 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/joelbenway/lob/commit/d010032113a9dfb0d4eae41349a854e58e369234"
         },
         "date": 1796613084478,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 717,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1960,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 5211.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2878.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 39305.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 248546.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 286945.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 249642.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 1178373.98,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9a9f90d4a6ccff4b180a64338ba0a68293f6d56c",
+          "message": "Merge pull request #62 from joelbenway/feat/c-abi-compatibility-policy\n\nDocument C ABI compatibility policy and add layout and version guards",
+          "timestamp": "2026-12-07T18:02:58-06:00",
+          "tree_id": "198f72e221f9779ee0b9e50aa933c2ea08908b3e",
+          "url": "https://github.com/joelbenway/lob/commit/9a9f90d4a6ccff4b180a64338ba0a68293f6d56c"
+        },
+        "date": 1796688727010,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
