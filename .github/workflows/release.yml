@@ -314,16 +314,26 @@ jobs:
 
     - name: Create GitHub Release
       env:
+        APP_TOKEN_SET: ${{ steps.app-token.outputs.token != '' }}
         GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
         TARGET_SHA: ${{ needs.check-version.outputs.sha }}
         VERSION: ${{ needs.check-version.outputs.version }}
       run: |
-        notes=$(cat <<EOF
+        if [ "${APP_TOKEN_SET}" = "true" ]; then
+          notes=$(cat <<EOF
         - **Python (PyPI):** \`pip install lob-ballistics==${VERSION}\` — https://pypi.org/project/lob-ballistics/${VERSION}/
         - **WebAssembly / JS (npm):** \`npm install @joelbenway/lob@${VERSION}\` — https://www.npmjs.com/package/@joelbenway/lob/v/${VERSION}
         - **Dart & Flutter (pub.dev):** \`dart pub add lob\` — https://pub.dev/packages/lob/versions/${VERSION}
         EOF
         )
+        else
+          echo "::warning::vars.RELEASE_APP_ID is unset; falling back to github.token. Tag v${VERSION} will not auto-trigger publish-pub.yml."
+          notes=$(cat <<EOF
+        - **Python (PyPI):** \`pip install lob-ballistics==${VERSION}\` — https://pypi.org/project/lob-ballistics/${VERSION}/
+        - **WebAssembly / JS (npm):** \`npm install @joelbenway/lob@${VERSION}\` — https://www.npmjs.com/package/@joelbenway/lob/v/${VERSION}
+        EOF
+        )
+        fi
         gh release create "v${VERSION}" \
           --repo "${GITHUB_REPOSITORY}" \
           --target "${TARGET_SHA}" \

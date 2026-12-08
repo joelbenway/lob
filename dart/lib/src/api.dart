@@ -6,8 +6,9 @@ import 'backend.dart';
 import 'validation.dart';
 
 // @defgroup api_dart Dart & Flutter API (lob)
-// @brief Typed, zero-dependency Dart & Flutter bindings over the C ABI and
-// WebAssembly with fluent Builder, Context, value objects, and unit conversions.
+// @brief Typed Dart & Flutter bindings over the C ABI (native dart:ffi) and
+// embedded standalone WebAssembly (Web) with fluent Builder, Context, value
+// objects, and unit conversions.
 // @see @ref okf_point_mass_model
 // @see @ref okf_builder_pattern
 // @see @ref okf_solver_context

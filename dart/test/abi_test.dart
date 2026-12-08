@@ -22,30 +22,33 @@ String _readCmakeVersion() {
     fail('Could not resolve package:lob/src/api.dart');
   }
   final packageRoot = apiUri.resolve('../../');
-  final cmakeFile = File.fromUri(packageRoot.resolve('../CMakeLists.txt'));
-  if (cmakeFile.existsSync()) {
+  final isStaged = Directory.fromUri(
+    packageRoot.resolve('native/source'),
+  ).existsSync();
+  if (isStaged) {
+    final pubspecFile = File.fromUri(packageRoot.resolve('pubspec.yaml'));
+    if (!pubspecFile.existsSync()) {
+      fail('Could not locate staged pubspec.yaml (${pubspecFile.path})');
+    }
     final match = RegExp(
-      r'^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$',
+      r'^version:\s*(\d+\.\d+\.\d+)\s*$',
       multiLine: true,
-    ).firstMatch(cmakeFile.readAsStringSync());
+    ).firstMatch(pubspecFile.readAsStringSync());
     if (match == null) {
-      fail('Could not find PROJECT_VERSION in ${cmakeFile.path}');
+      fail('Could not find version in ${pubspecFile.path}');
     }
     return match.group(1)!;
   }
-  final pubspecFile = File.fromUri(packageRoot.resolve('pubspec.yaml'));
-  if (!pubspecFile.existsSync()) {
-    fail(
-      'Could not locate CMakeLists.txt (${cmakeFile.path}) '
-      'or pubspec.yaml (${pubspecFile.path})',
-    );
+  final cmakeFile = File.fromUri(packageRoot.resolve('../CMakeLists.txt'));
+  if (!cmakeFile.existsSync()) {
+    fail('Could not locate CMakeLists.txt (${cmakeFile.path})');
   }
   final match = RegExp(
-    r'^version:\s*(\d+\.\d+\.\d+)\s*$',
+    r'^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$',
     multiLine: true,
-  ).firstMatch(pubspecFile.readAsStringSync());
+  ).firstMatch(cmakeFile.readAsStringSync());
   if (match == null) {
-    fail('Could not find version in ${pubspecFile.path}');
+    fail('Could not find PROJECT_VERSION in ${cmakeFile.path}');
   }
   return match.group(1)!;
 }
@@ -95,6 +98,9 @@ void main() {
       expect(parseSemVer('1.2.3'), equals((1, 2, 3)));
       expect(() => parseSemVer('not-semver'), throwsStateError);
       expect(() => parseSemVer('0.16'), throwsStateError);
+      expect(() => parseSemVer('0.016.1'), throwsStateError);
+      expect(() => parseSemVer('01.16.1'), throwsStateError);
+      expect(() => parseSemVer('0.16.01'), throwsStateError);
       expect(() => parseSemVer('0.16.1-rc1'), throwsStateError);
       expect(() => parseSemVer(''), throwsStateError);
     });
@@ -359,6 +365,10 @@ void main() {
           ctxSrc.dispose();
           ctxDst.dispose();
         }
+        src.windProfile(const [
+          WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+        ]);
+        expect(() => ffiCopyBuilderForTest(dst, src), throwsStateError);
       } finally {
         src.dispose();
         dst.dispose();

@@ -8,7 +8,9 @@ const int expectedAbiMajor = 0;
 /// Expected minor ABI version matching `CMakeLists.txt`.
 const int expectedAbiMinor = 16;
 
-final RegExp _semVerPattern = RegExp(r'^(\d+)\.(\d+)\.(\d+)$');
+final RegExp _semVerPattern = RegExp(
+  r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$',
+);
 
 /// Parses a `major.minor.patch` semantic version string.
 ///

@@ -62,6 +62,8 @@ Future<void> main() async {
 }
 ```
 
+> **Flutter tip:** `package:flutter/material.dart` also exports a `Builder` widget. In Flutter files that import both libraries, prefix the `lob` import (`import 'package:lob/lob.dart' as lob;`) or hide Flutter's widget (`import 'package:flutter/material.dart' hide Builder;`).
+
 ## Forward, Inverse, and ELR Solvers
 
 `Context` provides eight solver methods covering distance units (`Ft` in whole feet, `Yds` in yards), solver direction, and atmospheric lapse modeling:
@@ -152,7 +154,7 @@ final moa = milToMoa(3.6);
 
 ## Resource Management
 
-Both `Builder` and `Context` expose an idempotent `dispose()` method to release underlying native (`calloc`) or WebAssembly (`malloc`) memory deterministically, so calling `dispose()` in a `try`/`finally` block is recommended. As a fallback safety net, native `dart:ffi` handles attach a `NativeFinalizer` and Web handles attach a `Finalizer` to reclaim memory on garbage collection. Calling any method after `dispose()` throws `StateError`.
+Both `Builder` and `Context` expose an idempotent `dispose()` method to release underlying native (`calloc`) or WebAssembly (`malloc`) memory deterministically, so calling `dispose()` in a `try`/`finally` block is strongly recommended. As a fallback safety net on garbage collection, native `Context` handles attach a `NativeFinalizer`, while native `Builder` handles (which must invoke `LobBuilderDestroy` and release retained input arrays) and Web handles attach a best-effort `dart:core` `Finalizer` (which Dart does not guarantee will run at isolate-group shutdown). Calling any method after `dispose()` throws `StateError`.
 
 ## Platform Support
 

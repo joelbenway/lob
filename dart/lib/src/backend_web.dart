@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:typed_data';
@@ -486,49 +487,57 @@ final class _WebLobBackend implements LobBackend {
     if (_initialized) {
       return Future<void>.value();
     }
-    return _initFuture ??= _doInitialize();
+    final existing = _initFuture;
+    if (existing != null) {
+      return existing;
+    }
+    final future = _doInitialize();
+    _initFuture = future;
+    unawaited(
+      future.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_initFuture, future)) {
+            _initFuture = null;
+          }
+        },
+      ),
+    );
+    return future;
   }
 
   Future<void> _doInitialize() async {
-    try {
-      if (lobWasmBase64.isEmpty) {
-        throw StateError(
-          'lob: WebAssembly bytes are not staged; '
-          'run dart/tool/stage.py to build build/dart/',
-        );
-      }
-      final wasmBytes = base64Decode(lobWasmBase64);
-      final result = await _webAssembly
-          .instantiate(wasmBytes.toJS, _createImports())
-          .toDart;
-      final exports = result.instance.exports;
-      if (exports.initializeHook != null) {
-        exports.callInitialize();
-      }
-      final ver = _readCStringFrom(
-        exports,
-        exports.lobVersion().toUnsigned(32),
+    if (lobWasmBase64.isEmpty) {
+      throw StateError(
+        'lob: WebAssembly bytes are not staged; '
+        'run dart/tool/stage.py to build build/dart/',
       );
-      verifyAbiVersion(ver);
-
-      final windPointSize = exports.lobWasmWindPointSize();
-      if (windPointSize != _windPointByteSize) {
-        throw StateError(
-          'lob: unexpected LobWindPoint size $windPointSize '
-          '(expected $_windPointByteSize)',
-        );
-      }
-
-      _exports = exports;
-      _builderSize = exports.lobBuilderSize();
-      _contextSize = exports.lobContextSize();
-      _windPointSize = windPointSize;
-      _outputSize = exports.lobWasmOutputSize();
-      _initialized = true;
-    } catch (_) {
-      _initFuture = null;
-      rethrow;
     }
+    final wasmBytes = base64Decode(lobWasmBase64);
+    final result = await _webAssembly
+        .instantiate(wasmBytes.toJS, _createImports())
+        .toDart;
+    final exports = result.instance.exports;
+    if (exports.initializeHook != null) {
+      exports.callInitialize();
+    }
+    final ver = _readCStringFrom(exports, exports.lobVersion().toUnsigned(32));
+    verifyAbiVersion(ver);
+
+    final windPointSize = exports.lobWasmWindPointSize();
+    if (windPointSize != _windPointByteSize) {
+      throw StateError(
+        'lob: unexpected LobWindPoint size $windPointSize '
+        '(expected $_windPointByteSize)',
+      );
+    }
+
+    _exports = exports;
+    _builderSize = exports.lobBuilderSize();
+    _contextSize = exports.lobContextSize();
+    _windPointSize = windPointSize;
+    _outputSize = exports.lobWasmOutputSize();
+    _initialized = true;
   }
 
   @override

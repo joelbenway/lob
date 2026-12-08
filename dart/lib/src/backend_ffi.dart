@@ -1491,12 +1491,21 @@ bool ffiBuilderHasRetainedWindBuffer(BuilderHandle handle) {
   return ffiHandle._state.windBuf != null;
 }
 
-/// Invokes `LobBuilderCopy` between two FFI builder handles for ABI testing.
+/// Invokes `LobBuilderCopy` between two scalar-only FFI builder handles for
+/// ABI testing.
 void ffiCopyBuilderForTest(BuilderHandle dst, BuilderHandle src) {
   final ffiDst = dst as _FfiBuilderHandle;
   final ffiSrc = src as _FfiBuilderHandle;
   ffiDst._ensureNotDisposed();
   ffiSrc._ensureNotDisposed();
+  if (ffiSrc._state.dragBuf1 != null ||
+      ffiSrc._state.dragBuf2 != null ||
+      ffiSrc._state.windBuf != null) {
+    throw StateError(
+      'ffiCopyBuilderForTest does not support sources with retained input '
+      'buffers',
+    );
+  }
   _lobBuilderCopy(ffiDst._state.builderPtr!, ffiSrc._state.builderPtr!);
 }
 

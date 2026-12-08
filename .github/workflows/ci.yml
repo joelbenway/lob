@@ -619,15 +619,15 @@ jobs:
         EOF
         cat > /tmp/lob_smoke/lib/main.dart <<'EOF'
         import 'package:flutter/material.dart';
-        import 'package:lob/lob.dart';
+        import 'package:lob/lob.dart' as lob;
 
         Future<void> main() async {
           WidgetsFlutterBinding.ensureInitialized();
-          await initializeLob();
+          await lob.initializeLob();
 
-          final builder = Builder()
+          final builder = lob.Builder()
             ..ballisticCoefficientPsi(0.243)
-            ..bcDragFunction(DragFunction.g7)
+            ..bcDragFunction(lob.DragFunction.g7)
             ..diameterInch(0.308)
             ..massGrains(168)
             ..initialVelocityFps(2700)
@@ -635,7 +635,7 @@ jobs:
           final ctx = builder.build();
           final rows = ctx.solveYds(const [100]);
           final summary =
-              'lob ${version()}: ${rows.first.rangeYds.toStringAsFixed(0)} yd '
+              'lob ${lob.version()}: ${rows.first.rangeYds.toStringAsFixed(0)} yd '
               'vel=${rows.first.velocityFps} fps';
           ctx.dispose();
           builder.dispose();
@@ -695,7 +695,7 @@ jobs:
         fi
         echo "Verified $count liblob.so binary(ies) in $apk have no libc++_shared.so NEEDED entry."
 
-    - name: Build Flutter iOS debug (no codesign)
+    - name: Build Flutter iOS simulator debug
       if: matrix.os == 'macos-latest'
       working-directory: /tmp/lob_smoke
-      run: flutter build ios --no-codesign --debug
+      run: flutter build ios --simulator --debug

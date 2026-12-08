@@ -130,6 +130,7 @@ tests and example directly against the in-repo source tree:
 ```sh
 nix develop .#dev --command bash -c "
   cd dart &&
+  dart pub get &&
   dart format --output=none --set-exit-if-changed . &&
   dart analyze --fatal-infos &&
   dart test -p vm &&

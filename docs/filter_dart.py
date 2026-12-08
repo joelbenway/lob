@@ -56,9 +56,7 @@ _CLASS_LINE = re.compile(
 )
 _GETTER_DECL = re.compile(r"^(\s*[^\s]+\s+)get\s+([A-Za-z_][A-Za-z0-9_]*)")
 _FINAL_FIELD = re.compile(r"^(\s*)(static\s+)?final\s+")
-_PRIVATE_MEMBER = re.compile(
-    r"^\s*(?:static\s+|readonly\s+|[^\s(]+\s+)*_[A-Za-z0-9_]"
-)
+_PRIVATE_MEMBER = re.compile(r"^\s*(?:[^\s(]+[ \t]+)*_[A-Za-z0-9_]")
 _PRIVATE_NAMED_CTOR = re.compile(r"^\s*[A-Z][A-Za-z0-9_]*\._")
 
 _CODE_SPAN_SPLIT = re.compile(r"(`[^`]*`)")
