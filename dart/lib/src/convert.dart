@@ -5,6 +5,10 @@
 import 'backend.dart';
 import 'validation.dart';
 
+// @addtogroup api_dart
+// @{
+
+// @cond INTERNAL
 double _unary(double Function(double) convert, double value) =>
     convert(requireFiniteDouble(value, 'value'));
 
@@ -16,6 +20,7 @@ double _binaryRange(
   requireFiniteDouble(value, 'value'),
   requireFiniteDouble(rangeFt, 'rangeFt'),
 );
+// @endcond
 
 /// Converts minutes of angle (MOA) to milliradians (MIL).
 double moaToMil(double value) => _unary(lobBackend.moaToMil, value);
@@ -150,6 +155,8 @@ double sToUs(double value) => _unary(lobBackend.sToUs, value);
 
 /// Converts degrees Celsius to degrees Fahrenheit.
 double degCToDegF(double value) => _unary(lobBackend.degCToDegF, value);
+
+// @}
 
 // This file is part of lob.
 //

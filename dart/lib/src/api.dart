@@ -5,6 +5,14 @@
 import 'backend.dart';
 import 'validation.dart';
 
+// @defgroup api_dart Dart & Flutter API (lob)
+// @brief Typed, zero-dependency Dart & Flutter bindings over the C ABI and
+// WebAssembly with fluent Builder, Context, value objects, and unit conversions.
+// @see @ref okf_point_mass_model
+// @see @ref okf_builder_pattern
+// @see @ref okf_solver_context
+// @{
+
 /// Initializes the `lob` runtime backend.
 ///
 /// Required once (and awaited) before calling any `lob` API on Web. On native
@@ -260,7 +268,9 @@ final class LobError implements Exception {
   /// Numeric C ABI error code.
   final int code;
 
+  // @cond INTERNAL
   final LobErrorCode? _errorCode;
+  // @endcond
 
   /// Human-readable error name, or `'UnknownError'` for unrecognized codes.
   final String name;
@@ -471,6 +481,7 @@ final class Builder {
   /// Creates a new [Builder] initialized to library defaults.
   Builder() : _handle = lobBackend.createBuilder();
 
+  // @cond INTERNAL
   final BuilderHandle _handle;
   bool _disposed = false;
 
@@ -512,6 +523,7 @@ final class Builder {
     setter(xVals, yVals);
     return this;
   }
+  // @endcond
 
   /// Sets the projectile ballistic coefficient in PSI.
   Builder ballisticCoefficientPsi(double value) =>
@@ -746,6 +758,7 @@ final class Builder {
 /// deterministically (a finalizer provides a fallback safety net on garbage
 /// collection).
 final class Context {
+  // @cond INTERNAL
   Context._(this._handle);
 
   final ContextHandle _handle;
@@ -782,6 +795,7 @@ final class Context {
     }
     return _handle.solveInverse(feet, elr: elr);
   }
+  // @endcond
 
   /// Solves forward trajectory rows at ascending whole-foot [rangesFt].
   List<ForwardRow> solveFt(Iterable<int> rangesFt) =>
@@ -829,6 +843,8 @@ final class Context {
     _handle.dispose();
   }
 }
+
+// @}
 
 // This file is part of lob.
 //
