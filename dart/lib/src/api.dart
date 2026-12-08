@@ -261,9 +261,7 @@ enum LobErrorCode {
 /// `null` and [name] returns `'UnknownError'`.
 final class LobError implements Exception {
   /// Creates a [LobError] from a C ABI [code].
-  LobError(this.code)
-    : _errorCode = LobErrorCode.fromCode(code),
-      name = LobErrorCode.fromCode(code)?.cName ?? 'UnknownError';
+  LobError(this.code) : _errorCode = LobErrorCode.fromCode(code);
 
   /// Numeric C ABI error code.
   final int code;
@@ -272,11 +270,11 @@ final class LobError implements Exception {
   final LobErrorCode? _errorCode;
   // @endcond
 
-  /// Human-readable error name, or `'UnknownError'` for unrecognized codes.
-  final String name;
-
   /// Matching [LobErrorCode], or `null` if [code] is unrecognized.
   LobErrorCode? get errorCode => _errorCode;
+
+  /// Human-readable error name, or `'UnknownError'` for unrecognized codes.
+  String get name => _errorCode?.cName ?? 'UnknownError';
 
   /// Formatted error message (`'lob: <name> (code <code>)'`).
   String get message => 'lob: $name (code $code)';

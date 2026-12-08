@@ -15,6 +15,17 @@ import sys
 from pathlib import Path
 
 WASM_MAGIC = b"\x00asm"
+PROTECTED_REPO_DIRS = (
+    "dart",
+    "source",
+    "include",
+    "docs",
+    ".git",
+    "wasm",
+    "python",
+    "test",
+    ".github",
+)
 
 PORTABLE_LOB_EXPORT_HPP = """\
 // Copyright (c) 2026  Joel Benway
@@ -53,7 +64,8 @@ WASM_BYTES_TEMPLATE = """\
 
 /// Base64-encoded standalone `lob_standalone.wasm` binary populated by
 /// `dart/tool/stage.py`.
-const String lobWasmBase64 = '{b64}';
+const String lobWasmBase64 =
+    '{b64}';
 
 // This file is part of lob.
 //
@@ -89,18 +101,39 @@ def verify_changelog_version(changelog: Path, expected_version: str) -> None:
     """Ensure the top heading in CHANGELOG.md matches PROJECT_VERSION."""
     content = changelog.read_text(encoding="utf-8")
     match = re.search(
-        r"^##\s+(\d+\.\d+\.\d+)\b",
+        r"^##\s+(.+?)\s*$",
         content,
         flags=re.MULTILINE,
     )
     if match is None:
         raise ValueError(
-            f"Could not find top SemVer heading (## X.Y.Z) in {changelog}"
+            f"Could not find top level-2 heading (## ...) in {changelog}"
         )
+    first_heading = match.group(1)
+    if not re.fullmatch(
+        rf"\[?{re.escape(expected_version)}\]?(?:\s+.*)?",
+        first_heading,
+    ):
+        raise ValueError(
+            f"{changelog} top heading is {first_heading!r}, "
+            f"expected {expected_version} from CMakeLists.txt"
+        )
+
+
+def verify_pubspec_version(pubspec: Path, expected_version: str) -> None:
+    """Ensure pubspec.yaml version matches PROJECT_VERSION."""
+    content = pubspec.read_text(encoding="utf-8")
+    match = re.search(
+        r"^version:\s*(\S+)\s*$",
+        content,
+        flags=re.MULTILINE,
+    )
+    if match is None:
+        raise ValueError(f"Could not find version field in {pubspec}")
     actual = match.group(1)
     if actual != expected_version:
         raise ValueError(
-            f"{changelog} top heading is {actual}, "
+            f"{pubspec} version is {actual!r}, "
             f"expected {expected_version} from CMakeLists.txt"
         )
 
@@ -162,12 +195,29 @@ def render_version_hpp(template_path: Path, dst: Path, version: str) -> None:
     dst.write_text(rendered, encoding="utf-8")
 
 
+def validate_out_dir(repo_root: Path, out_dir: Path) -> None:
+    """Refuse staging paths that would overwrite the repo or source trees."""
+    resolved_root = repo_root.resolve()
+    resolved_out = out_dir.resolve()
+    if resolved_out == resolved_root or resolved_out in resolved_root.parents:
+        raise ValueError(
+            f"Refusing to stage into repository root or ancestor: {resolved_out}"
+        )
+    for rel in PROTECTED_REPO_DIRS:
+        protected = (resolved_root / rel).resolve()
+        if resolved_out == protected or protected in resolved_out.parents:
+            raise ValueError(
+                f"Refusing to stage into protected directory: {resolved_out}"
+            )
+
+
 def stage_package(repo_root: Path, wasm_path: Path, out_dir: Path) -> None:
     """Assemble the complete self-contained pub.dev package in out_dir."""
     dart_dir = repo_root / "dart"
     cmake_lists = repo_root / "CMakeLists.txt"
 
     version, major, minor, _ = read_cmake_version(cmake_lists)
+    verify_pubspec_version(dart_dir / "pubspec.yaml", version)
     verify_changelog_version(dart_dir / "CHANGELOG.md", version)
     verify_abi_version(dart_dir / "lib" / "src" / "abi_version.dart", major, minor)
 
@@ -177,9 +227,7 @@ def stage_package(repo_root: Path, wasm_path: Path, out_dir: Path) -> None:
     if len(wasm_bytes) < len(WASM_MAGIC) or not wasm_bytes.startswith(WASM_MAGIC):
         raise ValueError(f"Invalid WebAssembly binary: {wasm_path}")
 
-    resolved_out = out_dir.resolve()
-    if resolved_out in (repo_root.resolve(), dart_dir.resolve()):
-        raise ValueError(f"Refusing to stage into source directory: {resolved_out}")
+    validate_out_dir(repo_root, out_dir)
 
     if out_dir.exists():
         shutil.rmtree(out_dir)

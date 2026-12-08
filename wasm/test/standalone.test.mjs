@@ -45,7 +45,7 @@ function createImports(mod) {
 function readCString(memory, ptr) {
   const bytes = new Uint8Array(memory.buffer);
   let end = ptr;
-  while (bytes[end] !== 0) {
+  while (end < bytes.length && bytes[end] !== 0) {
     end++;
   }
   return new TextDecoder("utf8").decode(bytes.subarray(ptr, end));

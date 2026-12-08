@@ -536,9 +536,7 @@ jobs:
         sdk: stable
 
     - name: Stage Dart package
-      run: |
-        python3 dart/tool/stage.py --wasm build/lob-wasm/lob_standalone.wasm --out "$RUNNER_TEMP/lob-dart"
-        dart format "$RUNNER_TEMP/lob-dart/lib/src/wasm_bytes.dart"
+      run: python3 dart/tool/stage.py --wasm build/lob-wasm/lob_standalone.wasm --out "$RUNNER_TEMP/lob-dart"
 
     - name: Install staged Dart dependencies
       working-directory: ${{ runner.temp }}/lob-dart
@@ -606,6 +604,7 @@ jobs:
         rm -rf /tmp/lob_smoke
         flutter create --platforms=android,ios,web /tmp/lob_smoke
         python3 - <<'EOF'
+        import json
         import os
         import pathlib
 
@@ -615,7 +614,7 @@ jobs:
         target = "  flutter:\n    sdk: flutter\n"
         if target not in text:
             raise SystemExit(f"Expected flutter dependency block in {pubspec}")
-        text = text.replace(target, f"{target}  lob:\n    path: {lob_path}\n", 1)
+        text = text.replace(target, f"{target}  lob:\n    path: {json.dumps(lob_path)}\n", 1)
         pubspec.write_text(text, encoding="utf-8")
         EOF
         cat > /tmp/lob_smoke/lib/main.dart <<'EOF'

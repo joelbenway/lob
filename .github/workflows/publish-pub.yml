@@ -53,13 +53,16 @@ jobs:
             )
 
         changelog_text = pathlib.Path("dart/CHANGELOG.md").read_text(encoding="utf-8")
-        changelog_match = re.search(r"(?m)^##\s+(\d+\.\d+\.\d+)\b", changelog_text)
+        changelog_match = re.search(r"(?m)^##\s+(.+?)\s*$", changelog_text)
         if not changelog_match:
-            raise SystemExit("Top SemVer heading not found in dart/CHANGELOG.md")
-        changelog_version = changelog_match.group(1)
-        if tag_version != changelog_version:
+            raise SystemExit("Top level-2 heading not found in dart/CHANGELOG.md")
+        first_heading = changelog_match.group(1)
+        if not re.fullmatch(
+            rf"\[?{re.escape(tag_version)}\]?(?:\s+.*)?",
+            first_heading,
+        ):
             raise SystemExit(
-                f"Tag version ({tag_version}) != dart/CHANGELOG.md ({changelog_version})"
+                f"Tag version ({tag_version}) != dart/CHANGELOG.md top heading ({first_heading!r})"
             )
 
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
@@ -149,9 +152,7 @@ jobs:
 
     - name: Stage Dart package
       if: steps.pub-check.outputs.should_publish == 'true'
-      run: |
-        python3 dart/tool/stage.py --wasm build/lob-wasm/lob_standalone.wasm --out "$RUNNER_TEMP/lob-dart"
-        dart format "$RUNNER_TEMP/lob-dart/lib/src/wasm_bytes.dart"
+      run: python3 dart/tool/stage.py --wasm build/lob-wasm/lob_standalone.wasm --out "$RUNNER_TEMP/lob-dart"
 
     - name: Verify staged package
       if: steps.pub-check.outputs.should_publish == 'true'
