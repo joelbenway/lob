@@ -152,11 +152,11 @@ $(function(){initNavTree('okf_shared_angle_solver.html',''); initResizable(true)
 <div class="okf-neighborhood-graph">
   <div class="okf-graph-caption">Topic Map &bull; Prerequisites &amp; Related Concepts</div>
  </p><div class="dotgraph">
-<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_17.svg" width="602" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_18.svg" width="602" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <p>  
 </div>
 </p>
-<h1><a class="anchor" id="autotoc_md96"></a>
+<h1><a class="anchor" id="autotoc_md106"></a>
 Shared Angle Solver</h1>
 <p>Zero-finding at build time and adjustment-solving at inverse time are the same mathematical problem: find the launch angle whose trajectory meets the target. So lob solves both with one shared routine.</p>
 <p>Sharing guarantees the zero a rifle is zeroed with and the adjustments that assume that zero are computed with identical tolerance, bounds, and jump handling; two implementations could drift subtly apart. It also halves maintenance: a fix to convergence behavior applies to both features at once, with a smaller diff than guarding every caller. The two density flavors (<code>SolveAngle</code> and <code>SolveAngleELR</code>) are entry points over that one shared search, not rival implementations. See <a class="el" href="okf_angle_solver.html">Angle Solver Mechanics</a> for the dedicated treatment, and <a class="el" href="okf_drag_model.html">Drag</a> for how the curves it flies were built. </p>

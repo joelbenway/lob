@@ -148,11 +148,11 @@ $(function(){initNavTree('okf_optic_offset.html',''); initResizable(true); });
   <div class="headertitle"><div class="title">Optic Lateral Offset and Sight Convergence</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1><a class="anchor" id="autotoc_md82"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md92"></a>
 Optic Lateral Offset and Sight Convergence</h1>
 <p>Automated weapon platforms, counter-UAS turrets, remote weapon stations (RWS), and specialized firearms frequently mount their sighting sensor (daylight camera, thermal/FLIR imager, or optical sight) offset from the bore centerline due to mechanical constraints such as ammunition chutes, recoil buffers, ejection clearance, or sensor pods.</p>
 <p><code>lob</code> models 3D sensor placement via vertical height (<code>optic_height</code>) and horizontal offset (<code>optic_offset</code>). Together, these Cartesian coordinates fully span arbitrary 2D sensor placement across the cross-sectional plane $\mathbb{R}^2$.</p>
-<h2><a class="anchor" id="autotoc_md83"></a>
+<h2><a class="anchor" id="autotoc_md93"></a>
 Sight Plane as the Reporting Basis</h2>
 <p>In exterior ballistics, vertical trajectory drop is reported relative to the sensor's line of sight (LOS) rather than the barrel centerline. <code>lob</code> maintains this principle across both vertical and lateral axes:</p>
 <ul>
@@ -160,7 +160,7 @@ Sight Plane as the Reporting Basis</h2>
 <li><b>Deflection</b> is measured against the vertical line-of-sight plane passing through the optical axis ($\text{deflection} = Z_{\text{bullet}} - Z_{\text{sight}}$).</li>
 <li>At range zero ($X = 0$), if the sensor is offset $1.5\text{ in}$ to the shooter's right ($Z_{\text{sight}} = -1.5\text{ in}$), the bullet at $Z_{\text{bore}} = 0$ is $+1.5\text{ in}$ to the shooter's left of the sight line.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md84"></a>
+<h2><a class="anchor" id="autotoc_md94"></a>
 Convergence vs. Parallel Zero</h2>
 <p>Small arms fire control, tank gunnery, and automated turret targeting all employ <b>convergence</b> (historically termed "parallax in deflection"):</p>
 <ul>
@@ -169,10 +169,10 @@ Convergence vs. Parallel Zero</h2>
 <li>In <code>lob</code>, <code>BuildZeroAzimuth</code> solves for $\phi_0$ at build time, ensuring forward deflection and inverse windage hold at $R_0$ converge to the line of sight.</li>
 <li>When zeroing in the presence of crosswind, Coriolis, or sheared wind profiles, <code>BuildZeroAzimuth</code> absorbs lateral aerodynamic drift into $\phi_0$, matching the physical action of zeroing a sight. Gyroscopic spin drift is treated as an aerodynamic trajectory deflection and is not absorbed into $\phi_0$ (consistent with standard ballistics tables where raw spin drift is reported at all ranges). When lateral perturbations are absent (and for level fire with $\text{gravity}_x = 0$), a closed-form geometric fast path solves $\phi_0 = \arctan(\text{offset} / R_0)$ with zero ODE integration overhead.</li>
 </ul>
-<h2><a class="anchor" id="autotoc_md85"></a>
+<h2><a class="anchor" id="autotoc_md95"></a>
 Direct / Portable Azimuth Zero</h2>
 <p>When using portable zero angles or calibrated turret offsets from external fire-control computers, <code>ZeroAzimuthMOA</code> directly sets $\phi_0$ in MOA, bypassing numerical zero search. If <code>zero_angle_moa</code> is set without zero distance and without <code>zero_azimuth_moa</code>, <code>zero_azimuth</code> defaults to $0.0$.</p>
-<h2><a class="anchor" id="autotoc_md86"></a>
+<h2><a class="anchor" id="autotoc_md96"></a>
 Scope and Limitations</h2>
 <ul>
 <li><b>No parallel zero (distance-based zeroing):</b> When a zero distance is configured, trajectories always converge to the sight line at zero distance. For portable zero angles without a zero distance or explicit azimuth, azimuth defaults to zero, leaving an uncompensated horizontal offset across the trajectory.</li>

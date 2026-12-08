@@ -1,40 +1,55 @@
 var okf_decisions =
 [
-    [ "Design Decisions", "okf_decisions.html#autotoc_md46", null ],
+    [ "Design Decisions", "okf_decisions.html#autotoc_md56", null ],
+    [ "C ABI Compatibility Policy", "okf_abi_compatibility.html", [
+      [ "C ABI Compatibility Policy", "okf_abi_compatibility.html#autotoc_md0", [
+        [ "ABI Surface Tiers", "okf_abi_compatibility.html#autotoc_md1", null ],
+        [ "Versioning and Shared-Library SOVERSION", "okf_abi_compatibility.html#autotoc_md2", [
+          [ "Compatibility Matrix", "okf_abi_compatibility.html#autotoc_md3", null ],
+          [ "What Counts as a Breaking ABI Change", "okf_abi_compatibility.html#autotoc_md4", null ]
+        ] ],
+        [ "Binary Contracts", "okf_abi_compatibility.html#autotoc_md5", [
+          [ "Calling Convention and Types", "okf_abi_compatibility.html#autotoc_md6", null ],
+          [ "Append-Only Enum Policy", "okf_abi_compatibility.html#autotoc_md7", null ],
+          [ "Memory Ownership, Alignment, and Lifetimes", "okf_abi_compatibility.html#autotoc_md8", null ]
+        ] ],
+        [ "Guidance for Language Bindings and Integrators", "okf_abi_compatibility.html#autotoc_md9", null ]
+      ] ]
+    ] ],
     [ "Angle Solver Mechanics", "okf_angle_solver.html", [
-      [ "Angle Solver Mechanics", "okf_angle_solver.html#autotoc_md0", [
-        [ "The problem", "okf_angle_solver.html#autotoc_md1", null ],
-        [ "The zero angle is a number, not a procedure", "okf_angle_solver.html#autotoc_md2", null ],
-        [ "How it works", "okf_angle_solver.html#autotoc_md3", null ],
-        [ "Seeds carry intent", "okf_angle_solver.html#autotoc_md4", null ],
-        [ "The Lateral Zero", "okf_angle_solver.html#autotoc_md5", null ],
-        [ "Why sharing matters", "okf_angle_solver.html#autotoc_md6", null ],
-        [ "What backs it up", "okf_angle_solver.html#autotoc_md7", null ],
-        [ "Related", "okf_angle_solver.html#autotoc_md8", null ]
+      [ "Angle Solver Mechanics", "okf_angle_solver.html#autotoc_md10", [
+        [ "The problem", "okf_angle_solver.html#autotoc_md11", null ],
+        [ "The zero angle is a number, not a procedure", "okf_angle_solver.html#autotoc_md12", null ],
+        [ "How it works", "okf_angle_solver.html#autotoc_md13", null ],
+        [ "Seeds carry intent", "okf_angle_solver.html#autotoc_md14", null ],
+        [ "The Lateral Zero", "okf_angle_solver.html#autotoc_md15", null ],
+        [ "Why sharing matters", "okf_angle_solver.html#autotoc_md16", null ],
+        [ "What backs it up", "okf_angle_solver.html#autotoc_md17", null ],
+        [ "Related", "okf_angle_solver.html#autotoc_md18", null ]
       ] ]
     ] ],
     [ "Builder Pattern", "okf_builder_pattern.html", [
-      [ "Builder Pattern", "okf_builder_pattern.html#autotoc_md34", null ]
+      [ "Builder Pattern", "okf_builder_pattern.html#autotoc_md44", null ]
     ] ],
     [ "C ABI Narrow Waist", "okf_c_abi_narrow_waist.html", [
-      [ "C ABI Narrow Waist", "okf_c_abi_narrow_waist.html#autotoc_md35", null ]
+      [ "C ABI Narrow Waist", "okf_c_abi_narrow_waist.html#autotoc_md45", null ]
     ] ],
     [ "Design Decisions", "okf_design_decisions.html", [
-      [ "Design Decisions", "okf_design_decisions.html#autotoc_md47", null ]
+      [ "Design Decisions", "okf_design_decisions.html#autotoc_md57", null ]
     ] ],
     [ "Heun Integration", "okf_heun_integration.html", [
-      [ "Heun Integration", "okf_heun_integration.html#autotoc_md61", null ]
+      [ "Heun Integration", "okf_heun_integration.html#autotoc_md71", null ]
     ] ],
     [ "No Dynamic Allocation", "okf_no_dynamic_allocation.html", [
-      [ "No Dynamic Allocation", "okf_no_dynamic_allocation.html#autotoc_md81", null ]
+      [ "No Dynamic Allocation", "okf_no_dynamic_allocation.html#autotoc_md91", null ]
     ] ],
     [ "Performance Posture", "okf_performance_posture.html", [
-      [ "Performance Posture", "okf_performance_posture.html#autotoc_md87", null ]
+      [ "Performance Posture", "okf_performance_posture.html#autotoc_md97", null ]
     ] ],
     [ "Shared Angle Solver", "okf_shared_angle_solver.html", [
-      [ "Shared Angle Solver", "okf_shared_angle_solver.html#autotoc_md96", null ]
+      [ "Shared Angle Solver", "okf_shared_angle_solver.html#autotoc_md106", null ]
     ] ],
     [ "Strong Unit Types", "okf_strong_unit_types.html", [
-      [ "Strong Unit Types", "okf_strong_unit_types.html#autotoc_md125", null ]
+      [ "Strong Unit Types", "okf_strong_unit_types.html#autotoc_md135", null ]
     ] ]
 ];

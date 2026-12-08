@@ -152,11 +152,11 @@ $(function(){initNavTree('okf_no_dynamic_allocation.html',''); initResizable(tru
 <div class="okf-neighborhood-graph">
   <div class="okf-graph-caption">Topic Map &bull; Prerequisites &amp; Related Concepts</div>
  </p><div class="dotgraph">
-<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_14.svg" width="384" height="54"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_15.svg" width="442" height="120"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <p>  
 </div>
 </p>
-<h1><a class="anchor" id="autotoc_md81"></a>
+<h1><a class="anchor" id="autotoc_md91"></a>
 No Dynamic Allocation</h1>
 <p>lob never allocates from the heap and never throws. Builders stage into an inline buffer, tables are borrowed rather than copied, and the integration state is a small fixed footprint.</p>
 <p>The motive is callers the library author never meets: embedded targets and real-time contexts that forbid heap use, and integrators who want to vendor the library with no allocator hooks. The consequence is a caller contract (borrowed tables must outlive the build) stated on the builder surface rather than hidden. </p>

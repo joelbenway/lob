@@ -152,15 +152,16 @@ $(function(){initNavTree('okf_design_decisions.html',''); initResizable(true); }
 <div class="okf-neighborhood-graph">
   <div class="okf-graph-caption">Topic Map &bull; Prerequisites &amp; Related Concepts</div>
  </p><div class="dotgraph">
-<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_9.svg" width="384" height="454"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_10.svg" width="406" height="520"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <p>  
 </div>
 </p>
-<h1><a class="anchor" id="autotoc_md47"></a>
+<h1><a class="anchor" id="autotoc_md57"></a>
 Design Decisions</h1>
 <p>lob's shape is a set of deliberate trade-offs, each recorded on its own page. Claims here are qualitative: exact sizes, tolerances, and measured figures live in the code and tests, where the compiler and CI keep them honest.</p>
 <ul>
 <li><a class="el" href="okf_c_abi_narrow_waist.html">C ABI narrow waist</a>: one implementation, every language.</li>
+<li><a class="el" href="okf_abi_compatibility.html">C ABI compatibility policy</a>: binary guarantees, ABI versioning, and FFI rules.</li>
 <li><a class="el" href="okf_strong_unit_types.html">Strong unit types</a>: wrong units fail to compile.</li>
 <li><a class="el" href="okf_no_dynamic_allocation.html">No dynamic allocation</a>: suit targets that forbid the heap.</li>
 <li><a class="el" href="okf_builder_pattern.html">Builder pattern</a>: name what you know; the rest is defaulted and validated.</li>
