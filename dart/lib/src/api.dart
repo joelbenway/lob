@@ -2,6 +2,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import 'backend.dart';
+import 'validation.dart';
+
+/// Initializes the `lob` runtime backend.
+///
+/// Required once (and awaited) before calling any `lob` API on Web. On native
+/// platforms, this performs the ABI version check synchronously and returns a
+/// completed [Future]. Calling [initializeLob] multiple times is idempotent.
+Future<void> initializeLob() => lobBackend.initialize();
+
+/// Returns the underlying `lob` library version string in `major.minor.patch`
+/// format.
+String version() => lobBackend.version();
+
 /// Standard drag functions accepted by `Builder.bcDragFunction`.
 enum DragFunction {
   /// G1 standard drag function.
@@ -446,6 +460,374 @@ final class WindPoint {
       'speedMph: $speedMph, '
       'heightFt: $heightFt'
       ')';
+}
+
+/// Fluent configuration builder for compiling an immutable ballistic [Context].
+///
+/// Call [dispose] when finished to release native or WebAssembly memory
+/// deterministically (a finalizer provides a fallback safety net on garbage
+/// collection).
+final class Builder {
+  /// Creates a new [Builder] initialized to library defaults.
+  Builder() : _handle = lobBackend.createBuilder();
+
+  final BuilderHandle _handle;
+  bool _disposed = false;
+
+  void _ensureNotDisposed() {
+    if (_disposed) {
+      throw StateError('Builder has been disposed');
+    }
+  }
+
+  Builder _setFloat(double value, void Function(double) setter) {
+    _ensureNotDisposed();
+    setter(requireFiniteDouble(value, 'value'));
+    return this;
+  }
+
+  Builder _setUint16(int value, void Function(int) setter) {
+    _ensureNotDisposed();
+    setter(requireUint16(value, 'value'));
+    return this;
+  }
+
+  Builder _setEnum(int value, void Function(int) setter) {
+    _ensureNotDisposed();
+    setter(value);
+    return this;
+  }
+
+  Builder _setFloatPairTable(
+    Iterable<num> xs,
+    Iterable<num> ys,
+    String xName,
+    String yName,
+    void Function(List<double>, List<double>) setter,
+  ) {
+    _ensureNotDisposed();
+    final xVals = validateFloatList(xs, xName);
+    final yVals = validateFloatList(ys, yName);
+    requireEqualLength(xVals, yVals, xName, yName);
+    setter(xVals, yVals);
+    return this;
+  }
+
+  /// Sets the projectile ballistic coefficient in PSI.
+  Builder ballisticCoefficientPsi(double value) =>
+      _setFloat(value, _handle.ballisticCoefficientPsi);
+
+  /// Sets the reference atmosphere for the ballistic coefficient.
+  Builder bcAtmosphere(Atmosphere value) =>
+      _setEnum(value.value, _handle.bcAtmosphere);
+
+  /// Sets the standard drag function for the ballistic coefficient.
+  Builder bcDragFunction(DragFunction value) =>
+      _setEnum(value.value, _handle.bcDragFunction);
+
+  /// Sets the projectile diameter in inches.
+  Builder diameterInch(double value) => _setFloat(value, _handle.diameterInch);
+
+  /// Sets the projectile meplat diameter in inches.
+  Builder meplatDiameterInch(double value) =>
+      _setFloat(value, _handle.meplatDiameterInch);
+
+  /// Sets the projectile base diameter in inches.
+  Builder baseDiameterInch(double value) =>
+      _setFloat(value, _handle.baseDiameterInch);
+
+  /// Sets the projectile total length in inches.
+  Builder lengthInch(double value) => _setFloat(value, _handle.lengthInch);
+
+  /// Sets the projectile nose length in inches.
+  Builder noseLengthInch(double value) =>
+      _setFloat(value, _handle.noseLengthInch);
+
+  /// Sets the projectile boat-tail length in inches.
+  Builder tailLengthInch(double value) =>
+      _setFloat(value, _handle.tailLengthInch);
+
+  /// Sets the projectile ogive Rt/R ratio.
+  Builder ogiveRtR(double value) => _setFloat(value, _handle.ogiveRtR);
+
+  /// Loads a custom Mach-vs-drag coefficient curve table.
+  Builder machVsDragTable(Iterable<num> machs, Iterable<num> drags) =>
+      _setFloatPairTable(
+        machs,
+        drags,
+        'machs',
+        'drags',
+        _handle.machVsDragTable,
+      );
+
+  /// Loads stepped ballistic coefficients across velocity thresholds (`fps`).
+  Builder bcVelocityBands(Iterable<num> fps, Iterable<num> bcs) =>
+      _setFloatPairTable(fps, bcs, 'fps', 'bcs', _handle.bcVelocityBands);
+
+  /// Loads 60 precomputed cubic Hermite spline drag coefficients.
+  Builder splineCoefficients(Iterable<num> coefs) {
+    _ensureNotDisposed();
+    final vals = validateFloatList(coefs, 'coefs');
+    if (vals.length != splineCoefCount) {
+      throw ArgumentError.value(
+        vals.length,
+        'coefs',
+        'must have length $splineCoefCount',
+      );
+    }
+    _handle.splineCoefficients(vals);
+    return this;
+  }
+
+  /// Sets the projectile mass in grains.
+  Builder massGrains(double value) => _setFloat(value, _handle.massGrains);
+
+  /// Sets the initial muzzle velocity in feet per second (`0..65535`).
+  Builder initialVelocityFps(int value) =>
+      _setUint16(value, _handle.initialVelocityFps);
+
+  /// Sets the optic height above bore centerline in inches.
+  Builder opticHeightInches(double value) =>
+      _setFloat(value, _handle.opticHeightInches);
+
+  /// Sets the lateral optic offset from bore centerline in inches.
+  Builder opticLateralOffsetInches(double value) =>
+      _setFloat(value, _handle.opticLateralOffsetInches);
+
+  /// Sets the barrel rifling twist rate in inches per turn.
+  Builder twistInchesPerTurn(double value) =>
+      _setFloat(value, _handle.twistInchesPerTurn);
+
+  /// Sets the bore elevation angle relative to sight line in MOA.
+  Builder zeroAngleMoa(double value) => _setFloat(value, _handle.zeroAngleMoa);
+
+  /// Sets the bore azimuth angle relative to sight line in MOA.
+  Builder zeroAzimuthMoa(double value) =>
+      _setFloat(value, _handle.zeroAzimuthMoa);
+
+  /// Sets the zero distance in yards.
+  Builder zeroDistanceYds(double value) =>
+      _setFloat(value, _handle.zeroDistanceYds);
+
+  /// Sets the vertical impact offset at zero distance in inches.
+  Builder zeroImpactHeightInches(double value) =>
+      _setFloat(value, _handle.zeroImpactHeightInches);
+
+  /// Sets the firing site altitude above sea level in feet.
+  Builder altitudeOfFiringSiteFt(double value) =>
+      _setFloat(value, _handle.altitudeOfFiringSiteFt);
+
+  /// Sets the barometric air pressure in inches of mercury (inHg).
+  Builder airPressureInHg(double value) =>
+      _setFloat(value, _handle.airPressureInHg);
+
+  /// Sets the barometer station altitude in feet.
+  Builder altitudeOfBarometerFt(double value) =>
+      _setFloat(value, _handle.altitudeOfBarometerFt);
+
+  /// Sets the ambient air temperature in degrees Fahrenheit.
+  Builder temperatureDegF(double value) =>
+      _setFloat(value, _handle.temperatureDegF);
+
+  /// Sets the thermometer station altitude in feet.
+  Builder altitudeOfThermometerFt(double value) =>
+      _setFloat(value, _handle.altitudeOfThermometerFt);
+
+  /// Sets the ambient relative humidity in percent (`0..100`).
+  Builder relativeHumidityPercent(double value) =>
+      _setFloat(value, _handle.relativeHumidityPercent);
+
+  /// Sets the wind direction as a clock-face position (`i`..`xii`).
+  Builder windHeading(ClockAngle value) =>
+      _setEnum(value.value, _handle.windHeading);
+
+  /// Sets the wind direction in degrees clockwise from line of fire.
+  Builder windHeadingDeg(double value) =>
+      _setFloat(value, _handle.windHeadingDeg);
+
+  /// Sets the uniform wind speed in feet per second.
+  Builder windSpeedFps(double value) => _setFloat(value, _handle.windSpeedFps);
+
+  /// Sets the uniform wind speed in miles per hour.
+  Builder windSpeedMph(double value) => _setFloat(value, _handle.windSpeedMph);
+
+  /// Configures a downrange piecewise wind profile.
+  Builder windProfile(Iterable<WindPoint> points) {
+    _ensureNotDisposed();
+    final validated = <WindPoint>[];
+    var index = 0;
+    for (final point in points) {
+      final rangeFt = requireFiniteDouble(
+        point.rangeFt,
+        'points[$index].rangeFt',
+      );
+      final headingDeg = requireFiniteDouble(
+        point.headingDeg,
+        'points[$index].headingDeg',
+      );
+      final speedMph = requireFiniteDouble(
+        point.speedMph,
+        'points[$index].speedMph',
+      );
+      final rawHeight = point.heightFt;
+      final heightFt = rawHeight == null
+          ? null
+          : requireFiniteDouble(rawHeight, 'points[$index].heightFt');
+      validated.add(
+        WindPoint(
+          rangeFt: rangeFt,
+          headingDeg: headingDeg,
+          speedMph: speedMph,
+          heightFt: heightFt,
+        ),
+      );
+      index++;
+    }
+    _handle.windProfile(validated);
+    return this;
+  }
+
+  /// Sets the Hellmann wind shear power-law exponent.
+  Builder windShearExponent(double value) =>
+      _setFloat(value, _handle.windShearExponent);
+
+  /// Sets the firing azimuth bearing in degrees clockwise from True North.
+  Builder azimuthDeg(double value) => _setFloat(value, _handle.azimuthDeg);
+
+  /// Sets the firing site latitude in degrees.
+  Builder latitudeDeg(double value) => _setFloat(value, _handle.latitudeDeg);
+
+  /// Sets the target range inclination angle in degrees.
+  Builder rangeAngleDeg(double value) =>
+      _setFloat(value, _handle.rangeAngleDeg);
+
+  /// Sets the solver minimum velocity cutoff in feet per second (`0..65535`).
+  Builder minimumSpeed(int value) => _setUint16(value, _handle.minimumSpeed);
+
+  /// Sets the solver minimum kinetic energy cutoff in ft-lbs (`0..65535`).
+  Builder minimumEnergy(int value) => _setUint16(value, _handle.minimumEnergy);
+
+  /// Sets the solver maximum time of flight in seconds.
+  Builder maximumTime(double value) => _setFloat(value, _handle.maximumTime);
+
+  /// Sets the numerical solver spatial step size in inches (`0..65535`).
+  Builder stepSize(int value) => _setUint16(value, _handle.stepSize);
+
+  /// Resets all builder options to defaults and releases retained buffers.
+  Builder reset() {
+    _ensureNotDisposed();
+    _handle.reset();
+    return this;
+  }
+
+  /// Validates the configuration and builds an immutable solver [Context].
+  ///
+  /// Throws a [LobError] if the native library rejects the configuration.
+  Context build() {
+    _ensureNotDisposed();
+    return Context._(_handle.build());
+  }
+
+  /// Releases all resources owned by this builder.
+  ///
+  /// Idempotent; calling any other method after disposal throws [StateError].
+  void dispose() {
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
+    _handle.dispose();
+  }
+}
+
+/// Immutable ballistic solver context produced by [Builder.build].
+///
+/// Call [dispose] when finished to release native or WebAssembly memory
+/// deterministically (a finalizer provides a fallback safety net on garbage
+/// collection).
+final class Context {
+  Context._(this._handle);
+
+  final ContextHandle _handle;
+  bool _disposed = false;
+
+  void _ensureNotDisposed() {
+    if (_disposed) {
+      throw StateError('Context has been disposed');
+    }
+  }
+
+  List<ForwardRow> _solveForward(
+    Iterable<num> ranges, {
+    required bool yards,
+    required bool elr,
+  }) {
+    _ensureNotDisposed();
+    final feet = rangesToFeet(ranges, yards: yards);
+    if (feet.isEmpty) {
+      return const [];
+    }
+    return _handle.solve(feet, elr: elr);
+  }
+
+  List<InverseRow> _solveInverse(
+    Iterable<num> ranges, {
+    required bool yards,
+    required bool elr,
+  }) {
+    _ensureNotDisposed();
+    final feet = rangesToFeet(ranges, yards: yards);
+    if (feet.isEmpty) {
+      return const [];
+    }
+    return _handle.solveInverse(feet, elr: elr);
+  }
+
+  /// Solves forward trajectory rows at ascending whole-foot [rangesFt].
+  List<ForwardRow> solveFt(Iterable<int> rangesFt) =>
+      _solveForward(rangesFt, yards: false, elr: false);
+
+  /// Solves forward trajectory rows at ascending distances [rangesYds] in yards.
+  List<ForwardRow> solveYds(Iterable<num> rangesYds) =>
+      _solveForward(rangesYds, yards: true, elr: false);
+
+  /// Solves ELR forward trajectory rows with lapse-scaled air at [rangesFt]
+  /// feet.
+  List<ForwardRow> solveElrFt(Iterable<int> rangesFt) =>
+      _solveForward(rangesFt, yards: false, elr: true);
+
+  /// Solves ELR forward trajectory rows with lapse-scaled air at [rangesYds]
+  /// yards.
+  List<ForwardRow> solveElrYds(Iterable<num> rangesYds) =>
+      _solveForward(rangesYds, yards: true, elr: true);
+
+  /// Solves inverse sight-adjustment rows at ascending whole-foot [rangesFt].
+  List<InverseRow> solveInverseFt(Iterable<int> rangesFt) =>
+      _solveInverse(rangesFt, yards: false, elr: false);
+
+  /// Solves inverse sight-adjustment rows at ascending distances [rangesYds] in
+  /// yards.
+  List<InverseRow> solveInverseYds(Iterable<num> rangesYds) =>
+      _solveInverse(rangesYds, yards: true, elr: false);
+
+  /// Solves ELR inverse sight-adjustment rows at [rangesFt] feet.
+  List<InverseRow> solveInverseElrFt(Iterable<int> rangesFt) =>
+      _solveInverse(rangesFt, yards: false, elr: true);
+
+  /// Solves ELR inverse sight-adjustment rows at [rangesYds] yards.
+  List<InverseRow> solveInverseElrYds(Iterable<num> rangesYds) =>
+      _solveInverse(rangesYds, yards: true, elr: true);
+
+  /// Releases the underlying solver context memory.
+  ///
+  /// Idempotent; calling any solve method after disposal throws [StateError].
+  void dispose() {
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
+    _handle.dispose();
+  }
 }
 
 // This file is part of lob.
