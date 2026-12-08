@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796688728243,
+  "lastUpdate": 1796688816551,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -1550,6 +1550,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr",
             "value": 1178373.98,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d10d8f2f4eee6a44a1a3e4ec43e30d4eded598ad",
+          "message": "Merge pull request #61 from joelbenway/fix/solve-ranges-launch-termination\n\nFix SolveRanges termination when thresholds are already met at launch",
+          "timestamp": "2026-12-07T18:03:16-06:00",
+          "tree_id": "7b409f7205e62ba52454a0f36c26d5913fae7c33",
+          "url": "https://github.com/joelbenway/lob/commit/d10d8f2f4eee6a44a1a3e4ec43e30d4eded598ad"
+        },
+        "date": 1796688815533,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 717,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1960,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 5211.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2878.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 39305.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 247329.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 285728.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 248425.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 1177156.98,
             "unit": "Ir/op"
           }
         ]
