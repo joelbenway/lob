@@ -16,6 +16,7 @@ figures live in the code and tests, where the compiler and CI keep them
 honest.
 
 - [C ABI narrow waist](c-abi-narrow-waist.md): one implementation, every language.
+- [C ABI compatibility policy](abi-compatibility.md): binary guarantees, ABI versioning, and FFI rules.
 - [Strong unit types](strong-unit-types.md): wrong units fail to compile.
 - [No dynamic allocation](no-dynamic-allocation.md): suit targets that forbid the heap.
 - [Builder pattern](builder-pattern.md): name what you know; the rest is defaulted and validated.

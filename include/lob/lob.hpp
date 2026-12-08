@@ -184,6 +184,8 @@ static_assert(offsetof(Context, aerodynamic_jump) ==
 static_assert(offsetof(Context, spindrift_factor) ==
                   offsetof(::LobContext, spindrift_factor),
               "spindrift_factor offset drift");
+static_assert(offsetof(Context, k_lapse) == offsetof(::LobContext, k_lapse),
+              "k_lapse offset drift");
 static_assert(offsetof(Context, max_time) == offsetof(::LobContext, max_time),
               "max_time offset drift");
 static_assert(offsetof(Context, drags) == offsetof(::LobContext, drags),

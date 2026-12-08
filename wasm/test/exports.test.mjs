@@ -43,6 +43,14 @@ test("raw module exports every function declared in lob.h", async () => {
     assert.equal(raw[removed], undefined, removed);
   }
   assert.equal(raw.UTF8ToString(raw._LobVersion()), api.version());
+
+  const cmake = readFileSync(
+    new URL("../../CMakeLists.txt", import.meta.url),
+    "utf8",
+  );
+  const verMatch = /^\s*VERSION\s+(\d+)\.(\d+)\.(\d+)\s*$/m.exec(cmake);
+  assert.ok(verMatch, "PROJECT_VERSION in CMakeLists.txt");
+  assert.equal(api.version(), `${verMatch[1]}.${verMatch[2]}.${verMatch[3]}`);
 });
 
 test("wrapper exports the public API", () => {

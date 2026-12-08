@@ -35,6 +35,7 @@ For the full C API reference, including every function signature, error code, an
 - [Inverse Solving](inverse-solving.md)
 - [Design Decisions](design-decisions.md)
 - [C ABI Narrow Waist](c-abi-narrow-waist.md)
+- [C ABI Compatibility Policy](abi-compatibility.md)
 - [Strong Unit Types](strong-unit-types.md)
 - [No Dynamic Allocation](no-dynamic-allocation.md)
 - [Builder Pattern](builder-pattern.md)

@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <type_traits>
 
 #include "boatright.hpp"
 #include "calc.hpp"
@@ -1124,6 +1125,79 @@ size_t LobContextSize(void) { return sizeof(LobContext); }
 void LobBuilderInit(LobBuilder* pbuilder) {
   static_assert(sizeof(Impl) <= LOB_BUILDER_BUFFER_SIZE,
                 "LOB_BUILDER_BUFFER_SIZE too small");
+  static_assert(alignof(Impl) <= alignof(LobBuilder),
+                "LobBuilder alignment too small for Impl");
+  static_assert(sizeof(LobBuilder) == LOB_BUILDER_BUFFER_SIZE,
+                "LobBuilder size drifted from LOB_BUILDER_BUFFER_SIZE");
+  static_assert(std::is_standard_layout<LobGravity>::value,
+                "LobGravity must remain standard-layout");
+  static_assert(std::is_trivially_copyable<LobGravity>::value,
+                "LobGravity must remain trivially copyable");
+  static_assert(std::is_standard_layout<LobCoriolis>::value,
+                "LobCoriolis must remain standard-layout");
+  static_assert(std::is_trivially_copyable<LobCoriolis>::value,
+                "LobCoriolis must remain trivially copyable");
+  static_assert(std::is_standard_layout<LobWindPoint>::value,
+                "LobWindPoint must remain standard-layout");
+  static_assert(std::is_trivially_copyable<LobWindPoint>::value,
+                "LobWindPoint must remain trivially copyable");
+  static_assert(std::is_standard_layout<LobWindNode>::value,
+                "LobWindNode must remain standard-layout");
+  static_assert(std::is_trivially_copyable<LobWindNode>::value,
+                "LobWindNode must remain trivially copyable");
+  static_assert(std::is_standard_layout<LobOutput>::value,
+                "LobOutput must remain standard-layout");
+  static_assert(std::is_trivially_copyable<LobOutput>::value,
+                "LobOutput must remain trivially copyable");
+  static_assert(std::is_standard_layout<LobContext>::value,
+                "LobContext must remain standard-layout");
+  static_assert(std::is_trivially_copyable<LobContext>::value,
+                "LobContext must remain trivially copyable");
+  static_assert(sizeof(LobGravity) == 2U * sizeof(double) &&
+                    offsetof(LobGravity, x) == 0U &&
+                    offsetof(LobGravity, y) == sizeof(double),
+                "LobGravity ABI layout drift");
+  static_assert(sizeof(LobCoriolis) == 3U * sizeof(double) &&
+                    offsetof(LobCoriolis, cos_l_sin_a) == 0U &&
+                    offsetof(LobCoriolis, sin_l) == sizeof(double) &&
+                    offsetof(LobCoriolis, cos_l_cos_a) == 2U * sizeof(double),
+                "LobCoriolis ABI layout drift");
+  static_assert(sizeof(LobWindPoint) == 4U * sizeof(double) &&
+                    offsetof(LobWindPoint, range_ft) == 0U &&
+                    offsetof(LobWindPoint, heading_deg) == sizeof(double) &&
+                    offsetof(LobWindPoint, speed_mph) == 2U * sizeof(double) &&
+                    offsetof(LobWindPoint, height_ft) == 3U * sizeof(double),
+                "LobWindPoint ABI layout drift");
+  constexpr size_t kDoubleAlign = alignof(double);
+  constexpr size_t kWindNodeXOffset =
+      ((sizeof(uint32_t) + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
+  static_assert(
+      offsetof(LobWindNode, range_ft) == 0U &&
+          offsetof(LobWindNode, x_fps) == kWindNodeXOffset &&
+          offsetof(LobWindNode, y_fps) == kWindNodeXOffset + sizeof(double) &&
+          offsetof(LobWindNode, z_fps) ==
+              kWindNodeXOffset + (2U * sizeof(double)) &&
+          sizeof(LobWindNode) == kWindNodeXOffset + (3U * sizeof(double)),
+      "LobWindNode ABI layout drift");
+  constexpr size_t kOutputEnergyEnd =
+      offsetof(LobOutput, energy) + sizeof(uint32_t);
+  constexpr size_t kOutputElevationOffset =
+      ((kOutputEnergyEnd + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
+  static_assert(
+      offsetof(LobOutput, range) == 0U &&
+          offsetof(LobOutput, velocity) == sizeof(uint32_t) &&
+          offsetof(LobOutput, energy) == 2U * sizeof(uint32_t) &&
+          offsetof(LobOutput, elevation) == kOutputElevationOffset &&
+          offsetof(LobOutput, deflection) ==
+              kOutputElevationOffset + sizeof(double) &&
+          offsetof(LobOutput, time_of_flight) ==
+              kOutputElevationOffset + (2U * sizeof(double)) &&
+          sizeof(LobOutput) == kOutputElevationOffset + (3U * sizeof(double)),
+      "LobOutput ABI layout drift");
+  static_assert(sizeof(LobDragFunctionT) == 1U &&
+                    sizeof(LobAtmosphereReferenceT) == 1U &&
+                    sizeof(LobClockAngleT) == 1U && sizeof(LobErrorT) == 1U,
+                "Public enum typedefs must remain 1-byte fixed width");
   if (pbuilder == nullptr) {
     return;
   }
