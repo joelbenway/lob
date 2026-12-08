@@ -2,25 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
-import 'dart:io';
+import 'backend.dart';
 
-import 'package:lob/src/backend_ffi.dart';
-import 'package:test/test.dart';
-
-void main() {
-  test('native hook compiles lob and exposes LobVersion', () {
-    final version = nativeVersion();
-    expect(version, matches(RegExp(r'^\d+\.\d+\.\d+$')));
-
-    final cmakeLists = File('../CMakeLists.txt').readAsStringSync();
-    final match = RegExp(
-      r'^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$',
-      multiLine: true,
-    ).firstMatch(cmakeLists);
-    expect(match, isNotNull);
-    expect(version, equals(match!.group(1)));
-  });
-}
+/// Fallback backend selector for unsupported Dart platforms.
+LobBackend get backend =>
+    throw UnsupportedError('lob is not supported on this platform');
 
 // This file is part of lob.
 //
