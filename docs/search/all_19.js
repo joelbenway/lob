@@ -12,12 +12,15 @@ var searchData=
   ['zero_5fdistance_5fyds_9',['zero_distance_yds',['../classlob__ballistics_1_1__api_1_1Builder.html#a296d1a828d50bca5c272dda290f2a3c8',1,'lob_ballistics::_api::Builder']]],
   ['zero_5fimpact_5fheight_5finches_10',['zero_impact_height_inches',['../classlob__ballistics_1_1__api_1_1Builder.html#a97356cbaec659597e6cc8a1b068915df',1,'lob_ballistics::_api::Builder']]],
   ['zeroanglemoa_11',['ZeroAngleMOA',['../classlob_1_1Builder.html#a0ee43fe5c9cdae49a0e1f63826618425',1,'lob::Builder']]],
-  ['zeroanglemoa_12',['zeroAngleMoa',['../classBuilder.html#afbf726a26ccf4abbdf669abdd224c923',1,'Builder']]],
-  ['zeroazimuthmoa_13',['ZeroAzimuthMOA',['../classlob_1_1Builder.html#a799f30899746374c0965d088407ff75c',1,'lob::Builder']]],
-  ['zeroazimuthmoa_14',['zeroAzimuthMOA',['../classBuilder.html#aacb0773aaefa8c2447410d25088ba3e1',1,'Builder']]],
-  ['zeroazimuthmoa_15',['zeroAzimuthMoa',['../classBuilder.html#ac4c77d0afb0581770fb2ecf40422f35d',1,'Builder']]],
-  ['zerodistanceyds_16',['ZeroDistanceYds',['../classlob_1_1Builder.html#a987f8630ca3411d3c4b3b5a20b7a31a8',1,'lob::Builder']]],
-  ['zerodistanceyds_17',['zeroDistanceYds',['../classBuilder.html#aea84ccd1432418fe043189013e4ef9a3',1,'Builder']]],
-  ['zeroimpactheightinches_18',['ZeroImpactHeightInches',['../classlob_1_1Builder.html#ab85138ca550a2985e12422124ee865dc',1,'lob::Builder']]],
-  ['zeroimpactheightinches_19',['zeroImpactHeightInches',['../classBuilder.html#ac07455b835b803bfeeef83968e86acc4',1,'Builder']]]
+  ['zeroanglemoa_12',['zeroAngleMoa',['../classBuilder.html#afbf726a26ccf4abbdf669abdd224c923',1,'Builder::zeroAngleMoa()'],['../classlob__dart_1_1Builder.html#ab0bd28c3002fc442bf84f18d0ec9e207',1,'lob_dart.Builder.zeroAngleMoa()']]],
+  ['zeroangleoor_13',['zeroAngleOor',['../group__api__dart.html#gga6f7930f6393854e1dd20e80e60244ff4ab2775282fd3da8a625ec642b146400bb',1,'lob_dart']]],
+  ['zeroazimuthmoa_14',['ZeroAzimuthMOA',['../classlob_1_1Builder.html#a799f30899746374c0965d088407ff75c',1,'lob::Builder']]],
+  ['zeroazimuthmoa_15',['zeroAzimuthMOA',['../classBuilder.html#aacb0773aaefa8c2447410d25088ba3e1',1,'Builder']]],
+  ['zeroazimuthmoa_16',['zeroAzimuthMoa',['../classBuilder.html#ac4c77d0afb0581770fb2ecf40422f35d',1,'Builder::zeroAzimuthMoa()'],['../classlob__dart_1_1Builder.html#af9120f6716db1e9611095e01f9626902',1,'lob_dart.Builder.zeroAzimuthMoa()']]],
+  ['zerodistanceoor_17',['zeroDistanceOor',['../group__api__dart.html#gga6f7930f6393854e1dd20e80e60244ff4a0489ba61b1821448985c95031eaf1f6d',1,'lob_dart']]],
+  ['zerodistanceyds_18',['ZeroDistanceYds',['../classlob_1_1Builder.html#a987f8630ca3411d3c4b3b5a20b7a31a8',1,'lob::Builder']]],
+  ['zerodistanceyds_19',['zeroDistanceYds',['../classBuilder.html#aea84ccd1432418fe043189013e4ef9a3',1,'Builder::zeroDistanceYds()'],['../classlob__dart_1_1Builder.html#aa51de494bf90e7ac22fb9b5792b9f121',1,'lob_dart.Builder.zeroDistanceYds()']]],
+  ['zeroimpactheightinches_20',['ZeroImpactHeightInches',['../classlob_1_1Builder.html#ab85138ca550a2985e12422124ee865dc',1,'lob::Builder']]],
+  ['zeroimpactheightinches_21',['zeroImpactHeightInches',['../classBuilder.html#ac07455b835b803bfeeef83968e86acc4',1,'Builder::zeroImpactHeightInches()'],['../classlob__dart_1_1Builder.html#af33766b2c2847227e83573adb2ced91e',1,'lob_dart.Builder.zeroImpactHeightInches()']]],
+  ['zerounreachable_22',['zeroUnreachable',['../group__api__dart.html#gga6f7930f6393854e1dd20e80e60244ff4ae6f47d9e6b0e204d689953fe35af5257',1,'lob_dart']]]
 ];

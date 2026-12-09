@@ -4,7 +4,7 @@ var searchData=
   ['parallel_20zero_1',['Convergence vs. Parallel Zero',['../okf_optic_offset.html#autotoc_md94',1,'']]],
   ['path_2',['Core path',['../okf_solver_input_state_machine.html#autotoc_md115',1,'']]],
   ['patoinhg_3',['PaToInHg',['../group__api__cpp.html#ga33bc31a454deb166921ec8df379a4a11',1,'lob']]],
-  ['patoinhg_4',['paToInHg',['../group__api__js.html#gad8e763951ec45868b6660a39e4c6ebb3',1,'index.mjs']]],
+  ['patoinhg_4',['paToInHg',['../group__api__js.html#gad8e763951ec45868b6660a39e4c6ebb3',1,'paToInHg():&#160;index.mjs'],['../group__api__dart.html#ga06faabf5f8afeda03a1f975623860b63',1,'lob_dart.paToInHg()']]],
   ['pattern_5',['Pattern',['../okf_builder_pattern.html',1,'Builder Pattern'],['../okf_builder_pattern.html#autotoc_md44',1,'Builder Pattern']]],
   ['performance_20posture_6',['Performance Posture',['../okf_performance_posture.html',1,'Performance Posture'],['../okf_performance_posture.html#autotoc_md97',1,'Performance Posture']]],
   ['plane_20as_20the_20reporting_20basis_7',['Sight Plane as the Reporting Basis',['../okf_optic_offset.html#autotoc_md93',1,'']]],
@@ -21,6 +21,6 @@ var searchData=
   ['projectile_20stops_20advancing_18',['When the projectile stops advancing',['../okf_point_mass_model.html#autotoc_md102',1,'']]],
   ['psi_5fto_5fin_5fhg_19',['psi_to_in_hg',['../group__api__python.html#ga83d745cfd56e2c1bf1a769729ad3442c',1,'lob_ballistics::_convert']]],
   ['psitoinhg_20',['PsiToInHg',['../group__api__cpp.html#ga322fea01d8f3d3bd2612b941bc830d56',1,'lob']]],
-  ['psitoinhg_21',['psiToInHg',['../group__api__js.html#gab2a991452409f39109fa7296405159cb',1,'index.mjs']]],
+  ['psitoinhg_21',['psiToInHg',['../group__api__js.html#gab2a991452409f39109fa7296405159cb',1,'psiToInHg():&#160;index.mjs'],['../group__api__dart.html#gab1878c981099736a4a5d31afc1f54c18',1,'lob_dart.psiToInHg()']]],
   ['python_20api_20lob_20ballistics_22',['Python API (lob-ballistics)',['../group__api__python.html',1,'']]]
 ];

@@ -9,5 +9,5 @@ var searchData=
   ['us_5fto_5fs_6',['us_to_s',['../group__api__python.html#ga4e6358edd43e24f59e9405afe5d23089',1,'lob_ballistics::_convert']]],
   ['uses_20the_20curve_7',['How the solver uses the curve',['../okf_drag_model.html#autotoc_md61',1,'']]],
   ['ustos_8',['UsToS',['../group__api__cpp.html#gae64beb2c613ce1c58e297457fcab7ff1',1,'lob']]],
-  ['ustos_9',['usToS',['../group__api__js.html#ga67c80ebd5ba7334db996235da21b4b0d',1,'index.mjs']]]
+  ['ustos_9',['usToS',['../group__api__js.html#ga67c80ebd5ba7334db996235da21b4b0d',1,'usToS():&#160;index.mjs'],['../group__api__dart.html#ga6cf4ec16ef3de75cf2a6c61c57828afc',1,'lob_dart.usToS()']]]
 ];

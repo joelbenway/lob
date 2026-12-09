@@ -1,0 +1,1219 @@
+<!-- HTML header for doxygen 1.13.2-->
+<!--
+Copyright (c) 2026  Joel Benway
+SPDX-License-Identifier: GPL-3.0-or-later
+This file is part of lob.
+lob is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+lob is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+You should have received a copy of the GNU General Public License along with
+lob. If not, see <https://www.gnu.org/licenses/>.
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.13.2"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>lob: lob_dart.Builder Class Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+  $(function() { init_search(); });
+/* @license-end */
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-lob.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeDarkModeToggle.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeInteractiveToc.init()
+</script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeParagraphLink.init()
+</script>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+  <div class="lob-header-bar">
+    <div class="lob-header-brand">
+      <div id="projectalign">
+        <div id="projectname">
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.1</span>
+        </div>
+        <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
+      </div>
+    </div>
+    <div class="lob-header-controls">
+      <nav class="lob-top-nav" aria-label="Project resources">
+        <div class="lob-nav-links">
+          <a href="https://joelbenway.github.io/lob/" class="lob-nav-item">loblab</a>
+          <a href="index.html" class="lob-nav-item active" aria-current="page">Documentation</a>
+          <a href="https://joelbenway.github.io/lob/bench/" class="lob-nav-item">Benchmarks</a>
+          <a href="https://github.com/joelbenway/lob" class="lob-nav-item">GitHub</a>
+        </div>
+      </nav>
+        <div class="lob-search-row">
+                  <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect"                onmouseover="return searchBox.OnSearchSelectShow()"                onmouseout="return searchBox.OnSearchSelectHide()">&#160;</span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><img id="MSearchCloseImg" border="0" src="search/close.svg" alt=""/></a>
+          </span>
+        </div>
+        </div>
+    </div>
+  </div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.13.2 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() { codefold.init(0); });
+/* @license-end */
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function(){initNavTree('classlob__dart_1_1Builder.html',''); initResizable(true); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="classlob__dart_1_1Builder-members.html">List of all members</a>  </div>
+  <div class="headertitle"><div class="title">lob_dart.Builder Class Reference<div class="ingroups"><a class="el" href="group__api__dart.html">Dart &amp; Flutter API (lob)</a></div></div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Fluent configuration builder for compiling an immutable ballistic <code><a class="el" href="classlob__dart_1_1Context.html" title="Immutable ballistic solver context produced by Builder.build.">Context</a></code>.  
+ <a href="#details">More...</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a52eac47a9938cc86af869149f3713d12" id="r_a52eac47a9938cc86af869149f3713d12"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52eac47a9938cc86af869149f3713d12">Builder</a> ()</td></tr>
+<tr class="memdesc:a52eac47a9938cc86af869149f3713d12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a new <code><a class="el" href="classlob__dart_1_1Builder.html" title="Fluent configuration builder for compiling an immutable ballistic Context.">Builder</a></code> initialized to library defaults.  <br /></td></tr>
+<tr class="separator:a52eac47a9938cc86af869149f3713d12"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aae785f0d7dabd05e1d33a5f6dabade00" id="r_aae785f0d7dabd05e1d33a5f6dabade00"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae785f0d7dabd05e1d33a5f6dabade00">ballisticCoefficientPsi</a> (double value)</td></tr>
+<tr class="memdesc:aae785f0d7dabd05e1d33a5f6dabade00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile ballistic coefficient in PSI.  <br /></td></tr>
+<tr class="separator:aae785f0d7dabd05e1d33a5f6dabade00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6fe89091a3e80949a19ee5d7528d91ee" id="r_a6fe89091a3e80949a19ee5d7528d91ee"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fe89091a3e80949a19ee5d7528d91ee">bcAtmosphere</a> (<a class="el" href="group__api__dart.html#ga38fac621b50213b3970387cd0b9207f8">Atmosphere</a> value)</td></tr>
+<tr class="memdesc:a6fe89091a3e80949a19ee5d7528d91ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the reference atmosphere for the ballistic coefficient.  <br /></td></tr>
+<tr class="separator:a6fe89091a3e80949a19ee5d7528d91ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ace68520ac718a420aaab8ca9100faf9d" id="r_ace68520ac718a420aaab8ca9100faf9d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace68520ac718a420aaab8ca9100faf9d">bcDragFunction</a> (<a class="el" href="group__api__dart.html#ga6b06c83bc8f59525908b23ea6ab25b33">DragFunction</a> value)</td></tr>
+<tr class="memdesc:ace68520ac718a420aaab8ca9100faf9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the standard drag function for the ballistic coefficient.  <br /></td></tr>
+<tr class="separator:ace68520ac718a420aaab8ca9100faf9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a98d69d6bac8c17d6ac9fcd2d0ab76cc5" id="r_a98d69d6bac8c17d6ac9fcd2d0ab76cc5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98d69d6bac8c17d6ac9fcd2d0ab76cc5">diameterInch</a> (double value)</td></tr>
+<tr class="memdesc:a98d69d6bac8c17d6ac9fcd2d0ab76cc5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile diameter in inches.  <br /></td></tr>
+<tr class="separator:a98d69d6bac8c17d6ac9fcd2d0ab76cc5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adf466966ebe45c44a1f874bf9a4dafc4" id="r_adf466966ebe45c44a1f874bf9a4dafc4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf466966ebe45c44a1f874bf9a4dafc4">meplatDiameterInch</a> (double value)</td></tr>
+<tr class="memdesc:adf466966ebe45c44a1f874bf9a4dafc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile meplat diameter in inches.  <br /></td></tr>
+<tr class="separator:adf466966ebe45c44a1f874bf9a4dafc4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9ea2384acef2de7d0ca1ef9f2c6497bb" id="r_a9ea2384acef2de7d0ca1ef9f2c6497bb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ea2384acef2de7d0ca1ef9f2c6497bb">baseDiameterInch</a> (double value)</td></tr>
+<tr class="memdesc:a9ea2384acef2de7d0ca1ef9f2c6497bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile base diameter in inches.  <br /></td></tr>
+<tr class="separator:a9ea2384acef2de7d0ca1ef9f2c6497bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9e28a5d997acf45513b3fbadf52a6366" id="r_a9e28a5d997acf45513b3fbadf52a6366"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e28a5d997acf45513b3fbadf52a6366">lengthInch</a> (double value)</td></tr>
+<tr class="memdesc:a9e28a5d997acf45513b3fbadf52a6366"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile total length in inches.  <br /></td></tr>
+<tr class="separator:a9e28a5d997acf45513b3fbadf52a6366"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c10cf918ff2986253d9fe776343a803" id="r_a9c10cf918ff2986253d9fe776343a803"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c10cf918ff2986253d9fe776343a803">noseLengthInch</a> (double value)</td></tr>
+<tr class="memdesc:a9c10cf918ff2986253d9fe776343a803"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile nose length in inches.  <br /></td></tr>
+<tr class="separator:a9c10cf918ff2986253d9fe776343a803"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5438210ffa9c06e55ae7478c9d0e8f79" id="r_a5438210ffa9c06e55ae7478c9d0e8f79"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5438210ffa9c06e55ae7478c9d0e8f79">tailLengthInch</a> (double value)</td></tr>
+<tr class="memdesc:a5438210ffa9c06e55ae7478c9d0e8f79"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile boat-tail length in inches.  <br /></td></tr>
+<tr class="separator:a5438210ffa9c06e55ae7478c9d0e8f79"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad580a8224fb87928bf60db3987e542e8" id="r_ad580a8224fb87928bf60db3987e542e8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad580a8224fb87928bf60db3987e542e8">ogiveRtR</a> (double value)</td></tr>
+<tr class="memdesc:ad580a8224fb87928bf60db3987e542e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile ogive Rt/R ratio.  <br /></td></tr>
+<tr class="separator:ad580a8224fb87928bf60db3987e542e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abd807b6970aff1f57e279a3bb727043f" id="r_abd807b6970aff1f57e279a3bb727043f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd807b6970aff1f57e279a3bb727043f">machVsDragTable</a> (Iterable&lt; num &gt; machs, Iterable&lt; num &gt; drags)</td></tr>
+<tr class="memdesc:abd807b6970aff1f57e279a3bb727043f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a custom Mach-vs-drag coefficient curve table.  <br /></td></tr>
+<tr class="separator:abd807b6970aff1f57e279a3bb727043f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaf6a5007aab04a36bab5435230aa2f2a" id="r_aaf6a5007aab04a36bab5435230aa2f2a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf6a5007aab04a36bab5435230aa2f2a">bcVelocityBands</a> (Iterable&lt; num &gt; fps, Iterable&lt; num &gt; bcs)</td></tr>
+<tr class="memdesc:aaf6a5007aab04a36bab5435230aa2f2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads stepped ballistic coefficients across velocity thresholds (<code>fps</code>).  <br /></td></tr>
+<tr class="separator:aaf6a5007aab04a36bab5435230aa2f2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a367729898025fd44d9b0ebec2a7b960e" id="r_a367729898025fd44d9b0ebec2a7b960e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a367729898025fd44d9b0ebec2a7b960e">splineCoefficients</a> (Iterable&lt; num &gt; coefs)</td></tr>
+<tr class="memdesc:a367729898025fd44d9b0ebec2a7b960e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads 60 precomputed cubic Hermite spline drag coefficients.  <br /></td></tr>
+<tr class="separator:a367729898025fd44d9b0ebec2a7b960e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abaa12d04bfaab7fdbd66195758e1a38c" id="r_abaa12d04bfaab7fdbd66195758e1a38c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abaa12d04bfaab7fdbd66195758e1a38c">massGrains</a> (double value)</td></tr>
+<tr class="memdesc:abaa12d04bfaab7fdbd66195758e1a38c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile mass in grains.  <br /></td></tr>
+<tr class="separator:abaa12d04bfaab7fdbd66195758e1a38c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41040d4b614ecfb1be9e33a8e1466db0" id="r_a41040d4b614ecfb1be9e33a8e1466db0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41040d4b614ecfb1be9e33a8e1466db0">initialVelocityFps</a> (int value)</td></tr>
+<tr class="memdesc:a41040d4b614ecfb1be9e33a8e1466db0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the initial muzzle velocity in feet per second (<code>0..65535</code>).  <br /></td></tr>
+<tr class="separator:a41040d4b614ecfb1be9e33a8e1466db0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2c085673ddad03fe3ff1b0d3d2e24d54" id="r_a2c085673ddad03fe3ff1b0d3d2e24d54"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c085673ddad03fe3ff1b0d3d2e24d54">opticHeightInches</a> (double value)</td></tr>
+<tr class="memdesc:a2c085673ddad03fe3ff1b0d3d2e24d54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the optic height above bore centerline in inches.  <br /></td></tr>
+<tr class="separator:a2c085673ddad03fe3ff1b0d3d2e24d54"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af4f6a4e96ec316a1367a37ccb9d8caa7" id="r_af4f6a4e96ec316a1367a37ccb9d8caa7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4f6a4e96ec316a1367a37ccb9d8caa7">opticLateralOffsetInches</a> (double value)</td></tr>
+<tr class="memdesc:af4f6a4e96ec316a1367a37ccb9d8caa7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the lateral optic offset from bore centerline in inches.  <br /></td></tr>
+<tr class="separator:af4f6a4e96ec316a1367a37ccb9d8caa7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adc7b2800e69e91961d900c6b640b85b2" id="r_adc7b2800e69e91961d900c6b640b85b2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc7b2800e69e91961d900c6b640b85b2">twistInchesPerTurn</a> (double value)</td></tr>
+<tr class="memdesc:adc7b2800e69e91961d900c6b640b85b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the barrel rifling twist rate in inches per turn.  <br /></td></tr>
+<tr class="separator:adc7b2800e69e91961d900c6b640b85b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0bd28c3002fc442bf84f18d0ec9e207" id="r_ab0bd28c3002fc442bf84f18d0ec9e207"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0bd28c3002fc442bf84f18d0ec9e207">zeroAngleMoa</a> (double value)</td></tr>
+<tr class="memdesc:ab0bd28c3002fc442bf84f18d0ec9e207"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the bore elevation angle relative to sight line in MOA.  <br /></td></tr>
+<tr class="separator:ab0bd28c3002fc442bf84f18d0ec9e207"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af9120f6716db1e9611095e01f9626902" id="r_af9120f6716db1e9611095e01f9626902"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9120f6716db1e9611095e01f9626902">zeroAzimuthMoa</a> (double value)</td></tr>
+<tr class="memdesc:af9120f6716db1e9611095e01f9626902"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the bore azimuth angle relative to sight line in MOA.  <br /></td></tr>
+<tr class="separator:af9120f6716db1e9611095e01f9626902"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa51de494bf90e7ac22fb9b5792b9f121" id="r_aa51de494bf90e7ac22fb9b5792b9f121"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa51de494bf90e7ac22fb9b5792b9f121">zeroDistanceYds</a> (double value)</td></tr>
+<tr class="memdesc:aa51de494bf90e7ac22fb9b5792b9f121"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the zero distance in yards.  <br /></td></tr>
+<tr class="separator:aa51de494bf90e7ac22fb9b5792b9f121"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af33766b2c2847227e83573adb2ced91e" id="r_af33766b2c2847227e83573adb2ced91e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af33766b2c2847227e83573adb2ced91e">zeroImpactHeightInches</a> (double value)</td></tr>
+<tr class="memdesc:af33766b2c2847227e83573adb2ced91e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the vertical impact offset at zero distance in inches.  <br /></td></tr>
+<tr class="separator:af33766b2c2847227e83573adb2ced91e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a422573e45ab99d90b5b60a2a669276cf" id="r_a422573e45ab99d90b5b60a2a669276cf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a422573e45ab99d90b5b60a2a669276cf">altitudeOfFiringSiteFt</a> (double value)</td></tr>
+<tr class="memdesc:a422573e45ab99d90b5b60a2a669276cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the firing site altitude above sea level in feet.  <br /></td></tr>
+<tr class="separator:a422573e45ab99d90b5b60a2a669276cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad9eb3660f10a1206129b1c226d17013b" id="r_ad9eb3660f10a1206129b1c226d17013b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9eb3660f10a1206129b1c226d17013b">airPressureInHg</a> (double value)</td></tr>
+<tr class="memdesc:ad9eb3660f10a1206129b1c226d17013b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the barometric air pressure in inches of mercury (inHg).  <br /></td></tr>
+<tr class="separator:ad9eb3660f10a1206129b1c226d17013b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ada91ab8985129a815f8ef59252341e26" id="r_ada91ab8985129a815f8ef59252341e26"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada91ab8985129a815f8ef59252341e26">altitudeOfBarometerFt</a> (double value)</td></tr>
+<tr class="memdesc:ada91ab8985129a815f8ef59252341e26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the barometer station altitude in feet.  <br /></td></tr>
+<tr class="separator:ada91ab8985129a815f8ef59252341e26"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1ca229765f7733cfba1e31ae34f6ff0a" id="r_a1ca229765f7733cfba1e31ae34f6ff0a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ca229765f7733cfba1e31ae34f6ff0a">temperatureDegF</a> (double value)</td></tr>
+<tr class="memdesc:a1ca229765f7733cfba1e31ae34f6ff0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the ambient air temperature in degrees Fahrenheit.  <br /></td></tr>
+<tr class="separator:a1ca229765f7733cfba1e31ae34f6ff0a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4fb9cf075305fa8f97d29232fe83f702" id="r_a4fb9cf075305fa8f97d29232fe83f702"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fb9cf075305fa8f97d29232fe83f702">altitudeOfThermometerFt</a> (double value)</td></tr>
+<tr class="memdesc:a4fb9cf075305fa8f97d29232fe83f702"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the thermometer station altitude in feet.  <br /></td></tr>
+<tr class="separator:a4fb9cf075305fa8f97d29232fe83f702"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32cfa7c7fb8f5388a7faee0afee8704e" id="r_a32cfa7c7fb8f5388a7faee0afee8704e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32cfa7c7fb8f5388a7faee0afee8704e">relativeHumidityPercent</a> (double value)</td></tr>
+<tr class="memdesc:a32cfa7c7fb8f5388a7faee0afee8704e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the ambient relative humidity in percent (<code>0..100</code>).  <br /></td></tr>
+<tr class="separator:a32cfa7c7fb8f5388a7faee0afee8704e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3e139472d58c8ea1bfe83d79a8a5c3cd" id="r_a3e139472d58c8ea1bfe83d79a8a5c3cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e139472d58c8ea1bfe83d79a8a5c3cd">windHeading</a> (<a class="el" href="group__api__dart.html#ga45e4d2ecb5d16b083ca41f3befd2e770">ClockAngle</a> value)</td></tr>
+<tr class="memdesc:a3e139472d58c8ea1bfe83d79a8a5c3cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind direction as a clock-face position (<code>i</code>..<code>xii</code>).  <br /></td></tr>
+<tr class="separator:a3e139472d58c8ea1bfe83d79a8a5c3cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae9163b44177addbb80e9ad230085d449" id="r_ae9163b44177addbb80e9ad230085d449"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9163b44177addbb80e9ad230085d449">windHeadingDeg</a> (double value)</td></tr>
+<tr class="memdesc:ae9163b44177addbb80e9ad230085d449"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind direction in degrees clockwise from line of fire.  <br /></td></tr>
+<tr class="separator:ae9163b44177addbb80e9ad230085d449"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab361656666512e0af5cd724bfc2814c4" id="r_ab361656666512e0af5cd724bfc2814c4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab361656666512e0af5cd724bfc2814c4">windSpeedFps</a> (double value)</td></tr>
+<tr class="memdesc:ab361656666512e0af5cd724bfc2814c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the uniform wind speed in feet per second.  <br /></td></tr>
+<tr class="separator:ab361656666512e0af5cd724bfc2814c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d11ba1a65cf13106aaab4be1f6ebbfe" id="r_a1d11ba1a65cf13106aaab4be1f6ebbfe"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d11ba1a65cf13106aaab4be1f6ebbfe">windSpeedMph</a> (double value)</td></tr>
+<tr class="memdesc:a1d11ba1a65cf13106aaab4be1f6ebbfe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the uniform wind speed in miles per hour.  <br /></td></tr>
+<tr class="separator:a1d11ba1a65cf13106aaab4be1f6ebbfe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2ff9854085f635f0dfc8562558db8cd2" id="r_a2ff9854085f635f0dfc8562558db8cd2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ff9854085f635f0dfc8562558db8cd2">windProfile</a> (Iterable&lt; <a class="el" href="classlob__dart_1_1WindPoint.html">WindPoint</a> &gt; points)</td></tr>
+<tr class="memdesc:a2ff9854085f635f0dfc8562558db8cd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures a downrange piecewise wind profile.  <br /></td></tr>
+<tr class="separator:a2ff9854085f635f0dfc8562558db8cd2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c2d9b7f3e5423de8f178800f1c98537" id="r_a7c2d9b7f3e5423de8f178800f1c98537"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c2d9b7f3e5423de8f178800f1c98537">windShearExponent</a> (double value)</td></tr>
+<tr class="memdesc:a7c2d9b7f3e5423de8f178800f1c98537"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the Hellmann wind shear power-law exponent.  <br /></td></tr>
+<tr class="separator:a7c2d9b7f3e5423de8f178800f1c98537"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af8494245fb72910d3df60bf2cc36927e" id="r_af8494245fb72910d3df60bf2cc36927e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8494245fb72910d3df60bf2cc36927e">azimuthDeg</a> (double value)</td></tr>
+<tr class="memdesc:af8494245fb72910d3df60bf2cc36927e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the firing azimuth bearing in degrees clockwise from True North.  <br /></td></tr>
+<tr class="separator:af8494245fb72910d3df60bf2cc36927e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a99cf3ec6bc8bdde582cdde65d5f623e1" id="r_a99cf3ec6bc8bdde582cdde65d5f623e1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99cf3ec6bc8bdde582cdde65d5f623e1">latitudeDeg</a> (double value)</td></tr>
+<tr class="memdesc:a99cf3ec6bc8bdde582cdde65d5f623e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the firing site latitude in degrees.  <br /></td></tr>
+<tr class="separator:a99cf3ec6bc8bdde582cdde65d5f623e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac8146752d165aaf6c30b43d6b7588ef8" id="r_ac8146752d165aaf6c30b43d6b7588ef8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8146752d165aaf6c30b43d6b7588ef8">rangeAngleDeg</a> (double value)</td></tr>
+<tr class="memdesc:ac8146752d165aaf6c30b43d6b7588ef8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the target range inclination angle in degrees.  <br /></td></tr>
+<tr class="separator:ac8146752d165aaf6c30b43d6b7588ef8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65e8e2678f0cd76b3c1eeac47c49a9da" id="r_a65e8e2678f0cd76b3c1eeac47c49a9da"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65e8e2678f0cd76b3c1eeac47c49a9da">minimumSpeed</a> (int value)</td></tr>
+<tr class="memdesc:a65e8e2678f0cd76b3c1eeac47c49a9da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the solver minimum velocity cutoff in feet per second (<code>0..65535</code>).  <br /></td></tr>
+<tr class="separator:a65e8e2678f0cd76b3c1eeac47c49a9da"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3909a4d46d053143defab87cb11b4c00" id="r_a3909a4d46d053143defab87cb11b4c00"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3909a4d46d053143defab87cb11b4c00">minimumEnergy</a> (int value)</td></tr>
+<tr class="memdesc:a3909a4d46d053143defab87cb11b4c00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the solver minimum kinetic energy cutoff in ft-lbs (<code>0..65535</code>).  <br /></td></tr>
+<tr class="separator:a3909a4d46d053143defab87cb11b4c00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4c787e94d4dbebb562cfdd3fbd279582" id="r_a4c787e94d4dbebb562cfdd3fbd279582"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c787e94d4dbebb562cfdd3fbd279582">maximumTime</a> (double value)</td></tr>
+<tr class="memdesc:a4c787e94d4dbebb562cfdd3fbd279582"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the solver maximum time of flight in seconds.  <br /></td></tr>
+<tr class="separator:a4c787e94d4dbebb562cfdd3fbd279582"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acdb5ceea3a67980166dbc88b074c3fc8" id="r_acdb5ceea3a67980166dbc88b074c3fc8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdb5ceea3a67980166dbc88b074c3fc8">stepSize</a> (int value)</td></tr>
+<tr class="memdesc:acdb5ceea3a67980166dbc88b074c3fc8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the numerical solver spatial step size in inches (<code>0..65535</code>).  <br /></td></tr>
+<tr class="separator:acdb5ceea3a67980166dbc88b074c3fc8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7a6d315d6cd6f7675ebc2a4377ac51a0" id="r_a7a6d315d6cd6f7675ebc2a4377ac51a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a6d315d6cd6f7675ebc2a4377ac51a0">reset</a> ()</td></tr>
+<tr class="memdesc:a7a6d315d6cd6f7675ebc2a4377ac51a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets all builder options to defaults and releases retained buffers.  <br /></td></tr>
+<tr class="separator:a7a6d315d6cd6f7675ebc2a4377ac51a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a825e3efbd58c6b377f2a3e7fbfb205d7" id="r_a825e3efbd58c6b377f2a3e7fbfb205d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Context.html">Context</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a825e3efbd58c6b377f2a3e7fbfb205d7">build</a> ()</td></tr>
+<tr class="memdesc:a825e3efbd58c6b377f2a3e7fbfb205d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validates the configuration and builds an immutable solver <code><a class="el" href="classlob__dart_1_1Context.html" title="Immutable ballistic solver context produced by Builder.build.">Context</a></code>.  <br /></td></tr>
+<tr class="separator:a825e3efbd58c6b377f2a3e7fbfb205d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aad92a1aa46d1d038019d32fcd4a67af5" id="r_aad92a1aa46d1d038019d32fcd4a67af5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad92a1aa46d1d038019d32fcd4a67af5">dispose</a> ()</td></tr>
+<tr class="memdesc:aad92a1aa46d1d038019d32fcd4a67af5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases all resources owned by this builder.  <br /></td></tr>
+<tr class="separator:aad92a1aa46d1d038019d32fcd4a67af5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Fluent configuration builder for compiling an immutable ballistic <code><a class="el" href="classlob__dart_1_1Context.html" title="Immutable ballistic solver context produced by Builder.build.">Context</a></code>. </p>
+<p>Call <code>dispose</code> when finished to release native or WebAssembly memory deterministically (a finalizer provides a fallback safety net on garbage collection). </p>
+</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a52eac47a9938cc86af869149f3713d12" name="a52eac47a9938cc86af869149f3713d12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52eac47a9938cc86af869149f3713d12">&#9670;&#160;</a></span>Builder()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">lob_dart.Builder.Builder </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Creates a new <code><a class="el" href="classlob__dart_1_1Builder.html" title="Fluent configuration builder for compiling an immutable ballistic Context.">Builder</a></code> initialized to library defaults. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="ad9eb3660f10a1206129b1c226d17013b" name="ad9eb3660f10a1206129b1c226d17013b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9eb3660f10a1206129b1c226d17013b">&#9670;&#160;</a></span>airPressureInHg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.airPressureInHg </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the barometric air pressure in inches of mercury (inHg). </p>
+
+</div>
+</div>
+<a id="ada91ab8985129a815f8ef59252341e26" name="ada91ab8985129a815f8ef59252341e26"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada91ab8985129a815f8ef59252341e26">&#9670;&#160;</a></span>altitudeOfBarometerFt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.altitudeOfBarometerFt </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the barometer station altitude in feet. </p>
+
+</div>
+</div>
+<a id="a422573e45ab99d90b5b60a2a669276cf" name="a422573e45ab99d90b5b60a2a669276cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a422573e45ab99d90b5b60a2a669276cf">&#9670;&#160;</a></span>altitudeOfFiringSiteFt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.altitudeOfFiringSiteFt </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the firing site altitude above sea level in feet. </p>
+
+</div>
+</div>
+<a id="a4fb9cf075305fa8f97d29232fe83f702" name="a4fb9cf075305fa8f97d29232fe83f702"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fb9cf075305fa8f97d29232fe83f702">&#9670;&#160;</a></span>altitudeOfThermometerFt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.altitudeOfThermometerFt </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the thermometer station altitude in feet. </p>
+
+</div>
+</div>
+<a id="af8494245fb72910d3df60bf2cc36927e" name="af8494245fb72910d3df60bf2cc36927e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8494245fb72910d3df60bf2cc36927e">&#9670;&#160;</a></span>azimuthDeg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.azimuthDeg </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the firing azimuth bearing in degrees clockwise from True North. </p>
+
+</div>
+</div>
+<a id="aae785f0d7dabd05e1d33a5f6dabade00" name="aae785f0d7dabd05e1d33a5f6dabade00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae785f0d7dabd05e1d33a5f6dabade00">&#9670;&#160;</a></span>ballisticCoefficientPsi()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.ballisticCoefficientPsi </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile ballistic coefficient in PSI. </p>
+
+</div>
+</div>
+<a id="a9ea2384acef2de7d0ca1ef9f2c6497bb" name="a9ea2384acef2de7d0ca1ef9f2c6497bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ea2384acef2de7d0ca1ef9f2c6497bb">&#9670;&#160;</a></span>baseDiameterInch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.baseDiameterInch </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile base diameter in inches. </p>
+
+</div>
+</div>
+<a id="a6fe89091a3e80949a19ee5d7528d91ee" name="a6fe89091a3e80949a19ee5d7528d91ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6fe89091a3e80949a19ee5d7528d91ee">&#9670;&#160;</a></span>bcAtmosphere()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.bcAtmosphere </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__api__dart.html#ga38fac621b50213b3970387cd0b9207f8">Atmosphere</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the reference atmosphere for the ballistic coefficient. </p>
+
+</div>
+</div>
+<a id="ace68520ac718a420aaab8ca9100faf9d" name="ace68520ac718a420aaab8ca9100faf9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace68520ac718a420aaab8ca9100faf9d">&#9670;&#160;</a></span>bcDragFunction()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.bcDragFunction </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__api__dart.html#ga6b06c83bc8f59525908b23ea6ab25b33">DragFunction</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the standard drag function for the ballistic coefficient. </p>
+
+</div>
+</div>
+<a id="aaf6a5007aab04a36bab5435230aa2f2a" name="aaf6a5007aab04a36bab5435230aa2f2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf6a5007aab04a36bab5435230aa2f2a">&#9670;&#160;</a></span>bcVelocityBands()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.bcVelocityBands </td>
+          <td>(</td>
+          <td class="paramtype">Iterable&lt; num &gt;</td>          <td class="paramname"><span class="paramname"><em>fps</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable&lt; num &gt;</td>          <td class="paramname"><span class="paramname"><em>bcs</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Loads stepped ballistic coefficients across velocity thresholds (<code>fps</code>). </p>
+
+</div>
+</div>
+<a id="a825e3efbd58c6b377f2a3e7fbfb205d7" name="a825e3efbd58c6b377f2a3e7fbfb205d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a825e3efbd58c6b377f2a3e7fbfb205d7">&#9670;&#160;</a></span>build()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Context.html">Context</a> lob_dart.Builder.build </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Validates the configuration and builds an immutable solver <code><a class="el" href="classlob__dart_1_1Context.html" title="Immutable ballistic solver context produced by Builder.build.">Context</a></code>. </p>
+<p>Throws a <code><a class="el" href="classlob__dart_1_1LobError.html" title="Exception thrown when the native lob builder rejects configuration inputs.">LobError</a></code> if the native library rejects the configuration. </p>
+
+</div>
+</div>
+<a id="a98d69d6bac8c17d6ac9fcd2d0ab76cc5" name="a98d69d6bac8c17d6ac9fcd2d0ab76cc5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98d69d6bac8c17d6ac9fcd2d0ab76cc5">&#9670;&#160;</a></span>diameterInch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.diameterInch </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile diameter in inches. </p>
+
+</div>
+</div>
+<a id="aad92a1aa46d1d038019d32fcd4a67af5" name="aad92a1aa46d1d038019d32fcd4a67af5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad92a1aa46d1d038019d32fcd4a67af5">&#9670;&#160;</a></span>dispose()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void lob_dart.Builder.dispose </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Releases all resources owned by this builder. </p>
+<p>Idempotent; calling any other method after disposal throws <code>StateError</code>. </p>
+
+</div>
+</div>
+<a id="a41040d4b614ecfb1be9e33a8e1466db0" name="a41040d4b614ecfb1be9e33a8e1466db0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41040d4b614ecfb1be9e33a8e1466db0">&#9670;&#160;</a></span>initialVelocityFps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.initialVelocityFps </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the initial muzzle velocity in feet per second (<code>0..65535</code>). </p>
+
+</div>
+</div>
+<a id="a99cf3ec6bc8bdde582cdde65d5f623e1" name="a99cf3ec6bc8bdde582cdde65d5f623e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99cf3ec6bc8bdde582cdde65d5f623e1">&#9670;&#160;</a></span>latitudeDeg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.latitudeDeg </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the firing site latitude in degrees. </p>
+
+</div>
+</div>
+<a id="a9e28a5d997acf45513b3fbadf52a6366" name="a9e28a5d997acf45513b3fbadf52a6366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e28a5d997acf45513b3fbadf52a6366">&#9670;&#160;</a></span>lengthInch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.lengthInch </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile total length in inches. </p>
+
+</div>
+</div>
+<a id="abd807b6970aff1f57e279a3bb727043f" name="abd807b6970aff1f57e279a3bb727043f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd807b6970aff1f57e279a3bb727043f">&#9670;&#160;</a></span>machVsDragTable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.machVsDragTable </td>
+          <td>(</td>
+          <td class="paramtype">Iterable&lt; num &gt;</td>          <td class="paramname"><span class="paramname"><em>machs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Iterable&lt; num &gt;</td>          <td class="paramname"><span class="paramname"><em>drags</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Loads a custom Mach-vs-drag coefficient curve table. </p>
+
+</div>
+</div>
+<a id="abaa12d04bfaab7fdbd66195758e1a38c" name="abaa12d04bfaab7fdbd66195758e1a38c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abaa12d04bfaab7fdbd66195758e1a38c">&#9670;&#160;</a></span>massGrains()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.massGrains </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile mass in grains. </p>
+
+</div>
+</div>
+<a id="a4c787e94d4dbebb562cfdd3fbd279582" name="a4c787e94d4dbebb562cfdd3fbd279582"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c787e94d4dbebb562cfdd3fbd279582">&#9670;&#160;</a></span>maximumTime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.maximumTime </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the solver maximum time of flight in seconds. </p>
+
+</div>
+</div>
+<a id="adf466966ebe45c44a1f874bf9a4dafc4" name="adf466966ebe45c44a1f874bf9a4dafc4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf466966ebe45c44a1f874bf9a4dafc4">&#9670;&#160;</a></span>meplatDiameterInch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.meplatDiameterInch </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile meplat diameter in inches. </p>
+
+</div>
+</div>
+<a id="a3909a4d46d053143defab87cb11b4c00" name="a3909a4d46d053143defab87cb11b4c00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3909a4d46d053143defab87cb11b4c00">&#9670;&#160;</a></span>minimumEnergy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.minimumEnergy </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the solver minimum kinetic energy cutoff in ft-lbs (<code>0..65535</code>). </p>
+
+</div>
+</div>
+<a id="a65e8e2678f0cd76b3c1eeac47c49a9da" name="a65e8e2678f0cd76b3c1eeac47c49a9da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65e8e2678f0cd76b3c1eeac47c49a9da">&#9670;&#160;</a></span>minimumSpeed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.minimumSpeed </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the solver minimum velocity cutoff in feet per second (<code>0..65535</code>). </p>
+
+</div>
+</div>
+<a id="a9c10cf918ff2986253d9fe776343a803" name="a9c10cf918ff2986253d9fe776343a803"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c10cf918ff2986253d9fe776343a803">&#9670;&#160;</a></span>noseLengthInch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.noseLengthInch </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile nose length in inches. </p>
+
+</div>
+</div>
+<a id="ad580a8224fb87928bf60db3987e542e8" name="ad580a8224fb87928bf60db3987e542e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad580a8224fb87928bf60db3987e542e8">&#9670;&#160;</a></span>ogiveRtR()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.ogiveRtR </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile ogive Rt/R ratio. </p>
+
+</div>
+</div>
+<a id="a2c085673ddad03fe3ff1b0d3d2e24d54" name="a2c085673ddad03fe3ff1b0d3d2e24d54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c085673ddad03fe3ff1b0d3d2e24d54">&#9670;&#160;</a></span>opticHeightInches()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.opticHeightInches </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the optic height above bore centerline in inches. </p>
+
+</div>
+</div>
+<a id="af4f6a4e96ec316a1367a37ccb9d8caa7" name="af4f6a4e96ec316a1367a37ccb9d8caa7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4f6a4e96ec316a1367a37ccb9d8caa7">&#9670;&#160;</a></span>opticLateralOffsetInches()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.opticLateralOffsetInches </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the lateral optic offset from bore centerline in inches. </p>
+
+</div>
+</div>
+<a id="ac8146752d165aaf6c30b43d6b7588ef8" name="ac8146752d165aaf6c30b43d6b7588ef8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8146752d165aaf6c30b43d6b7588ef8">&#9670;&#160;</a></span>rangeAngleDeg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.rangeAngleDeg </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the target range inclination angle in degrees. </p>
+
+</div>
+</div>
+<a id="a32cfa7c7fb8f5388a7faee0afee8704e" name="a32cfa7c7fb8f5388a7faee0afee8704e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a32cfa7c7fb8f5388a7faee0afee8704e">&#9670;&#160;</a></span>relativeHumidityPercent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.relativeHumidityPercent </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the ambient relative humidity in percent (<code>0..100</code>). </p>
+
+</div>
+</div>
+<a id="a7a6d315d6cd6f7675ebc2a4377ac51a0" name="a7a6d315d6cd6f7675ebc2a4377ac51a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a6d315d6cd6f7675ebc2a4377ac51a0">&#9670;&#160;</a></span>reset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.reset </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Resets all builder options to defaults and releases retained buffers. </p>
+
+</div>
+</div>
+<a id="a367729898025fd44d9b0ebec2a7b960e" name="a367729898025fd44d9b0ebec2a7b960e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a367729898025fd44d9b0ebec2a7b960e">&#9670;&#160;</a></span>splineCoefficients()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.splineCoefficients </td>
+          <td>(</td>
+          <td class="paramtype">Iterable&lt; num &gt;</td>          <td class="paramname"><span class="paramname"><em>coefs</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Loads 60 precomputed cubic Hermite spline drag coefficients. </p>
+
+</div>
+</div>
+<a id="acdb5ceea3a67980166dbc88b074c3fc8" name="acdb5ceea3a67980166dbc88b074c3fc8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdb5ceea3a67980166dbc88b074c3fc8">&#9670;&#160;</a></span>stepSize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.stepSize </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the numerical solver spatial step size in inches (<code>0..65535</code>). </p>
+
+</div>
+</div>
+<a id="a5438210ffa9c06e55ae7478c9d0e8f79" name="a5438210ffa9c06e55ae7478c9d0e8f79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5438210ffa9c06e55ae7478c9d0e8f79">&#9670;&#160;</a></span>tailLengthInch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.tailLengthInch </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the projectile boat-tail length in inches. </p>
+
+</div>
+</div>
+<a id="a1ca229765f7733cfba1e31ae34f6ff0a" name="a1ca229765f7733cfba1e31ae34f6ff0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ca229765f7733cfba1e31ae34f6ff0a">&#9670;&#160;</a></span>temperatureDegF()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.temperatureDegF </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the ambient air temperature in degrees Fahrenheit. </p>
+
+</div>
+</div>
+<a id="adc7b2800e69e91961d900c6b640b85b2" name="adc7b2800e69e91961d900c6b640b85b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adc7b2800e69e91961d900c6b640b85b2">&#9670;&#160;</a></span>twistInchesPerTurn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.twistInchesPerTurn </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the barrel rifling twist rate in inches per turn. </p>
+
+</div>
+</div>
+<a id="a3e139472d58c8ea1bfe83d79a8a5c3cd" name="a3e139472d58c8ea1bfe83d79a8a5c3cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e139472d58c8ea1bfe83d79a8a5c3cd">&#9670;&#160;</a></span>windHeading()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windHeading </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__api__dart.html#ga45e4d2ecb5d16b083ca41f3befd2e770">ClockAngle</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the wind direction as a clock-face position (<code>i</code>..<code>xii</code>). </p>
+
+</div>
+</div>
+<a id="ae9163b44177addbb80e9ad230085d449" name="ae9163b44177addbb80e9ad230085d449"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9163b44177addbb80e9ad230085d449">&#9670;&#160;</a></span>windHeadingDeg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windHeadingDeg </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the wind direction in degrees clockwise from line of fire. </p>
+
+</div>
+</div>
+<a id="a2ff9854085f635f0dfc8562558db8cd2" name="a2ff9854085f635f0dfc8562558db8cd2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ff9854085f635f0dfc8562558db8cd2">&#9670;&#160;</a></span>windProfile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windProfile </td>
+          <td>(</td>
+          <td class="paramtype">Iterable&lt; <a class="el" href="classlob__dart_1_1WindPoint.html">WindPoint</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>points</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Configures a downrange piecewise wind profile. </p>
+
+</div>
+</div>
+<a id="a7c2d9b7f3e5423de8f178800f1c98537" name="a7c2d9b7f3e5423de8f178800f1c98537"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c2d9b7f3e5423de8f178800f1c98537">&#9670;&#160;</a></span>windShearExponent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windShearExponent </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the Hellmann wind shear power-law exponent. </p>
+
+</div>
+</div>
+<a id="ab361656666512e0af5cd724bfc2814c4" name="ab361656666512e0af5cd724bfc2814c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab361656666512e0af5cd724bfc2814c4">&#9670;&#160;</a></span>windSpeedFps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windSpeedFps </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the uniform wind speed in feet per second. </p>
+
+</div>
+</div>
+<a id="a1d11ba1a65cf13106aaab4be1f6ebbfe" name="a1d11ba1a65cf13106aaab4be1f6ebbfe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d11ba1a65cf13106aaab4be1f6ebbfe">&#9670;&#160;</a></span>windSpeedMph()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windSpeedMph </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the uniform wind speed in miles per hour. </p>
+
+</div>
+</div>
+<a id="ab0bd28c3002fc442bf84f18d0ec9e207" name="ab0bd28c3002fc442bf84f18d0ec9e207"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0bd28c3002fc442bf84f18d0ec9e207">&#9670;&#160;</a></span>zeroAngleMoa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.zeroAngleMoa </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the bore elevation angle relative to sight line in MOA. </p>
+
+</div>
+</div>
+<a id="af9120f6716db1e9611095e01f9626902" name="af9120f6716db1e9611095e01f9626902"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9120f6716db1e9611095e01f9626902">&#9670;&#160;</a></span>zeroAzimuthMoa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.zeroAzimuthMoa </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the bore azimuth angle relative to sight line in MOA. </p>
+
+</div>
+</div>
+<a id="aa51de494bf90e7ac22fb9b5792b9f121" name="aa51de494bf90e7ac22fb9b5792b9f121"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa51de494bf90e7ac22fb9b5792b9f121">&#9670;&#160;</a></span>zeroDistanceYds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.zeroDistanceYds </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the zero distance in yards. </p>
+
+</div>
+</div>
+<a id="af33766b2c2847227e83573adb2ced91e" name="af33766b2c2847227e83573adb2ced91e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af33766b2c2847227e83573adb2ced91e">&#9670;&#160;</a></span>zeroImpactHeightInches()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.zeroImpactHeightInches </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the vertical impact offset at zero distance in inches. </p>
+
+</div>
+</div>
+<hr/>The documentation for this class was generated from the following file:<ul>
+<li><a class="el" href="api_8dart.html">api.dart</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="namespacelob__dart.html">lob_dart</a></li><li class="navelem"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.13.2 </li>
+  </ul>
+</div>
+</body>
+</html>
