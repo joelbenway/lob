@@ -92,12 +92,12 @@ than an assumption about it. Where the comparison shows no meaningful
 change, that is recorded as a limit of what the step size can be held
 responsible for, which is a more useful statement than a single number.
 
-The method choice is benchmarked separately, at matched accuracy: each
-candidate method is run at the step size that reaches a common error
-target, so the comparison is between methods rather than between
-arbitrary settings. That is what establishes the choice of a
-second-order step over a higher-order one, which
-[Heun Integration](heun-integration.md) argues from the literature.
+The method choice is benchmarked separately in `benchmark/ode.cpp` and
+tracked via Cachegrind instruction counts in `benchmark/cachegrind/lob_bench.cpp`,
+comparing candidate methods on accuracy and per-step cost. That is what
+establishes the choice of 1-eval fixed-step third-order Adams-Bashforth over
+multi-evaluation one-step methods, as explained in
+[Adams-Bashforth 3 (AB3) Integration](ab3-integration.md).
 
 ## Limitations
 
@@ -112,8 +112,8 @@ second-order step over a higher-order one, which
 
 ## Related
 
-- [Heun Integration](heun-integration.md): why this order of accuracy
-  and not another.
+- [Adams-Bashforth 3 (AB3) Integration](ab3-integration.md): why this
+  multistep method and not another.
 - [Point-Mass Model](point-mass-model.md): the equations being stepped
   and why the step is measured in distance.
 - [Cubic Hermite Splines](cubic-hermite-splines.md): the smoothness the

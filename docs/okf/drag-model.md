@@ -115,5 +115,5 @@ table search.
   representation is chosen for evaluation cost.
 - [Angle Solver, in Depth](angle-solver.md): the root-finding
   that fires candidate trajectories against this curve.
-- [Heun Integration](heun-integration.md): the integrator that steps
+- [Adams-Bashforth 3 (AB3) Integration](ab3-integration.md): the integrator that steps
   through it.

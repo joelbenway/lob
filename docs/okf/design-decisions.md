@@ -20,6 +20,6 @@ honest.
 - [Strong unit types](strong-unit-types.md): wrong units fail to compile.
 - [No dynamic allocation](no-dynamic-allocation.md): suit targets that forbid the heap.
 - [Builder pattern](builder-pattern.md): name what you know; the rest is defaulted and validated.
-- [Heun integration](heun-integration.md): second-order steps, per BRL experience.
+- [AB3 integration](ab3-integration.md): 1-eval third-order multistep steps with cubic Hermite dense output.
 - [Performance posture](performance-posture.md): speed from modeling, measured per trajectory.
 - [Shared angle solver](shared-angle-solver.md): one routine serves zero and inverse alike.

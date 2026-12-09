@@ -41,40 +41,6 @@ constexpr Y RungeKuttaStep(const T& t_i, const Y& y_i, T dt, const F& f) {
   return y_i + ((k1 + k2 * kDouble + k3 * kDouble + k4) * kQuanta);
 }
 
-// Startup step for second-order Adams-Bashforth-Moulton (PEC mode):
-// advances y_0 -> y_1 via Heun's method and records derivative history.
-template <typename T, typename Y, typename F>
-constexpr Y Abm2PecStart(const T& t_0, const Y& y_0, T dt, const F& f,
-                         Y* pf_prev, Y* pf_curr) {
-  assert(pf_prev != nullptr && pf_curr != nullptr);
-  constexpr double kHalf = 0.5;
-  const Y kF0 = f(t_0, y_0);
-  const Y kYPred = y_0 + (kF0 * dt);
-  const Y kF1 = f(t_0 + dt, kYPred);
-  *pf_prev = kF0;
-  *pf_curr = kF1;
-  return y_0 + ((kF0 + kF1) * (dt * kHalf));
-}
-
-// Steady-state step for second-order Adams-Bashforth-Moulton (PEC mode):
-// 1 RHS evaluation per step using prior derivatives f_{n-1} and f_n.
-template <typename T, typename Y, typename F>
-constexpr Y Abm2PecStep(const T& t_i, const Y& y_i, T dt, const F& f,
-                        Y* pf_prev, Y* pf_curr) {
-  assert(pf_prev != nullptr && pf_curr != nullptr);
-  constexpr double kPredictCurr = 1.5;
-  constexpr double kPredictPrev = -0.5;
-  constexpr double kHalf = 0.5;
-  const Y kFPrev = *pf_prev;
-  const Y kFCurr = *pf_curr;
-  const Y kYPred =
-      y_i + (((kFCurr * kPredictCurr) + (kFPrev * kPredictPrev)) * dt);
-  const Y kFNext = f(t_i + dt, kYPred);
-  *pf_prev = kFCurr;
-  *pf_curr = kFNext;
-  return y_i + ((kFCurr + kFNext) * (dt * kHalf));
-}
-
 // Startup for third-order Adams-Bashforth: advances y_0 -> y_2 via two RK4
 // steps and records derivative history f_0 = f(t_0, y_0), f_1 = f(t_1, y_1).
 template <typename T, typename Y, typename F>

@@ -89,27 +89,6 @@ void HeunStepBM(benchmark::State& state) {
   }
 }
 
-void Abm2PecStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-3;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
-  for (auto _ : state) {
-    auto ode = MakeBallisticOde();
-    Ball2 f_prev{};
-    Ball2 f_curr{};
-    double t = 0.0;
-    Ball2 y = lob::Abm2PecStart(t, kInit, kDt, ode, &f_prev, &f_curr);
-    t += kDt;
-    for (size_t i = 1; i < kStep; ++i) {
-      y = lob::Abm2PecStep(t, y, kDt, ode, &f_prev, &f_curr);
-      t += kDt;
-    }
-    benchmark::DoNotOptimize(y);
-    const auto& ref = Ref();
-    const double kErr = std::hypot(y.x - ref.x, y.y - ref.y);
-    state.counters["error_ft"] = kErr;
-  }
-}
-
 void Ab3StepBM(benchmark::State& state) {
   constexpr double kDt = 1e-3;
   constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
@@ -174,7 +153,6 @@ void RungeKuttaStepBM(benchmark::State& state) {
 
 BENCHMARK(EulerStepBM);
 BENCHMARK(HeunStepBM);
-BENCHMARK(Abm2PecStepBM);
 BENCHMARK(Ab3StepBM);
 BENCHMARK(Ab3StepMatchedErrBM);
 BENCHMARK(RungeKuttaStepBM);

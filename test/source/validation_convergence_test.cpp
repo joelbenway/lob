@@ -280,9 +280,9 @@ TEST(ValidationFullLadder, C1StepLadderToOneInchWritesArtifact) {
               kRanges.size())
         << "rung=" << kRungs.at(ri);
   }
-  // Monotone + observed-order plausibility (Heun theory: p ≈ 2; allow
-  // [1, 3] for knot/wind-joint degradation) on the 1800-ft elevation
-  // channel, finest two pairs.
+  // Monotone + observed-order plausibility (AB3 theory: p <= 3 on smooth
+  // segments; allow [1, 3] for C^1 knot/wind-joint degradation) on the
+  // 1800-ft elevation channel, finest two pairs.
   const double kD1 = ElevInDiff(ladders[1][3], ladders[2][3]);  // 18->9
   const double kD2 = ElevInDiff(ladders[2][3], ladders[3][3]);  // 9->4
   const double kD3 = ElevInDiff(ladders[3][3], ladders[4][3]);  // 4->2
