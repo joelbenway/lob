@@ -101,7 +101,7 @@ TEST(OdeTests, RungeKuttaStep) {
   }
 }
 
-TEST(OdeTests, Ab3StepAccuracyEvalCountAndThirdOrder) {
+TEST(OdeTests, AdamsBashforthStepAccuracyEvalCountAndThirdOrder) {
   constexpr double kY0 = 1.0;
   constexpr double kT0 = 0.0;
   constexpr double kTFinal = 2.0;
@@ -130,10 +130,10 @@ TEST(OdeTests, Ab3StepAccuracyEvalCountAndThirdOrder) {
     double f_prev2 = 0.0;
     double f_prev1 = 0.0;
     double t = kT0;
-    double y = lob::Ab3Start(t, kY0, kDt, ode, &f_prev2, &f_prev1);
+    double y = lob::AdamsBashforthStart(t, kY0, kDt, ode, &f_prev2, &f_prev1);
     t += kDt + kDt;
     for (size_t i = 2U; i < steps; ++i) {
-      y = lob::Ab3Step(t, y, kDt, ode, &f_prev2, &f_prev1);
+      y = lob::AdamsBashforthStep(t, y, kDt, ode, &f_prev2, &f_prev1);
       t += kDt;
     }
     *pevals = evals;

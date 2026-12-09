@@ -89,7 +89,7 @@ void HeunStepBM(benchmark::State& state) {
   }
 }
 
-void Ab3StepBM(benchmark::State& state) {
+void AdamsBashforthStepBM(benchmark::State& state) {
   constexpr double kDt = 1e-3;
   constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
   for (auto _ : state) {
@@ -97,10 +97,10 @@ void Ab3StepBM(benchmark::State& state) {
     Ball2 f_prev2{};
     Ball2 f_prev1{};
     double t = 0.0;
-    Ball2 y = lob::Ab3Start(t, kInit, kDt, ode, &f_prev2, &f_prev1);
+    Ball2 y = lob::AdamsBashforthStart(t, kInit, kDt, ode, &f_prev2, &f_prev1);
     t += kDt + kDt;
     for (size_t i = 2; i < kStep; ++i) {
-      y = lob::Ab3Step(t, y, kDt, ode, &f_prev2, &f_prev1);
+      y = lob::AdamsBashforthStep(t, y, kDt, ode, &f_prev2, &f_prev1);
       t += kDt;
     }
     benchmark::DoNotOptimize(y);
@@ -110,7 +110,7 @@ void Ab3StepBM(benchmark::State& state) {
   }
 }
 
-void Ab3StepMatchedErrBM(benchmark::State& state) {
+void AdamsBashforthStepMatchedErrBM(benchmark::State& state) {
   constexpr double kDt = 5e-3;
   constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
   for (auto _ : state) {
@@ -118,10 +118,10 @@ void Ab3StepMatchedErrBM(benchmark::State& state) {
     Ball2 f_prev2{};
     Ball2 f_prev1{};
     double t = 0.0;
-    Ball2 y = lob::Ab3Start(t, kInit, kDt, ode, &f_prev2, &f_prev1);
+    Ball2 y = lob::AdamsBashforthStart(t, kInit, kDt, ode, &f_prev2, &f_prev1);
     t += kDt + kDt;
     for (size_t i = 2; i < kStep; ++i) {
-      y = lob::Ab3Step(t, y, kDt, ode, &f_prev2, &f_prev1);
+      y = lob::AdamsBashforthStep(t, y, kDt, ode, &f_prev2, &f_prev1);
       t += kDt;
     }
     benchmark::DoNotOptimize(y);
@@ -153,8 +153,8 @@ void RungeKuttaStepBM(benchmark::State& state) {
 
 BENCHMARK(EulerStepBM);
 BENCHMARK(HeunStepBM);
-BENCHMARK(Ab3StepBM);
-BENCHMARK(Ab3StepMatchedErrBM);
+BENCHMARK(AdamsBashforthStepBM);
+BENCHMARK(AdamsBashforthStepMatchedErrBM);
 BENCHMARK(RungeKuttaStepBM);
 
 }  // namespace benchmark

@@ -1,6 +1,6 @@
 ---
 type: DesignDecision
-title: Adams-Bashforth 3 (AB3) Integration
+title: Adams-Bashforth Integration
 description: Fixed-step third-order multistep integration with cubic Hermite dense output.
 tags: [numerics, integration]
 generated: {by: human:joel, at: 2026-10-09T00:00:00Z}
@@ -8,7 +8,7 @@ verified: [{by: human:joel, at: 2026-10-09T00:00:00Z}]
 status: stable
 ---
 
-# Adams-Bashforth 3 (AB3) Integration
+# Adams-Bashforth Integration
 
 lob advances trajectories with a **fixed-step third-order Adams-Bashforth
 (AB3) multistep integrator**, bootstrapped by two fourth-order Runge-Kutta
@@ -37,7 +37,7 @@ steady-state cost in half:
   the endpoint derivative so the following AB3 step pays zero extra work.
 
 Stateless `EulerStep`, `HeunStep`, and `RungeKuttaStep` helpers remain in
-`source/ode.hpp` alongside `Ab3Start` / `Ab3Step` and `benchmark/ode.cpp`
-for reference and direct comparison. See
+`source/ode.hpp` alongside `AdamsBashforthStart` / `AdamsBashforthStep` and
+`benchmark/ode.cpp` for reference and direct comparison. See
 [Integration Accuracy and Step Size](integration-accuracy.md) for accuracy
 notes.

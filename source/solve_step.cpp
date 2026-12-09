@@ -166,43 +166,11 @@ inline DerivT DsDxELR6(const LobContext& ctx, const TrajectoryStateT& s,
                            kScaledSpeedOfSound);
 }
 
-template <typename DerivT, typename RhsFn>
-inline State6 StepRk4FromK1(const TrajectoryStateT& s0, const DerivT& k1,
-                            double h, const RhsFn& rhs) noexcept {
-  constexpr double kHalf = 0.5;
-  constexpr double kSixth = 1.0 / 6.0;
-  constexpr double kTwo = 2.0;
-  const double kHalfH = h * kHalf;
-  const double kQ = h * kSixth;
-
-  const double kX0 = s0.P().X().Value();
-  const double kY0 = s0.P().Y().Value();
-  const double kZ0 = s0.P().Z().Value();
-  const double kVx0 = s0.V().X().Value();
-  const double kVy0 = s0.V().Y().Value();
-  const double kVz0 = s0.V().Z().Value();
-  const double kTof0 = s0.TOF().Value();
-
-  const auto kAdvance = [&](const DerivT& d, double step) noexcept {
-    return ToTrajectoryState({kX0 + step, kY0 + (d.dy * step),
-                              kZ0 + (d.dz * step), kVx0 + (d.dvx * step),
-                              kVy0 + (d.dvy * step), kVz0 + (d.dvz * step),
-                              kTof0 + (d.dtof * step)});
-  };
-
-  const DerivT k2 = rhs(kAdvance(k1, kHalfH));
-  const DerivT k3 = rhs(kAdvance(k2, kHalfH));
-  const DerivT k4 = rhs(kAdvance(k3, h));
-
-  return State6{
-      kX0 + h,
-      kY0 + ((((k1.dy + (k2.dy * kTwo)) + (k3.dy * kTwo)) + k4.dy) * kQ),
-      kZ0 + ((((k1.dz + (k2.dz * kTwo)) + (k3.dz * kTwo)) + k4.dz) * kQ),
-      kVx0 + ((((k1.dvx + (k2.dvx * kTwo)) + (k3.dvx * kTwo)) + k4.dvx) * kQ),
-      kVy0 + ((((k1.dvy + (k2.dvy * kTwo)) + (k3.dvy * kTwo)) + k4.dvy) * kQ),
-      kVz0 + ((((k1.dvz + (k2.dvz * kTwo)) + (k3.dvz * kTwo)) + k4.dvz) * kQ),
-      kTof0 +
-          ((((k1.dtof + (k2.dtof * kTwo)) + (k3.dtof * kTwo)) + k4.dtof) * kQ)};
+template <typename DerivT>
+inline TrajectoryStateT DerivToState(const DerivT& d) noexcept {
+  return {CartesianT<FeetT>(FeetT(1.0), FeetT(d.dy), FeetT(d.dz)),
+          CartesianT<FpsT>(FpsT(d.dvx), FpsT(d.dvy), FpsT(d.dvz)),
+          SecT(d.dtof)};
 }
 
 inline double HermiteScalar(double y0, double f0, double y1, double f1,
@@ -210,9 +178,9 @@ inline double HermiteScalar(double y0, double f0, double y1, double f1,
                             double h11) noexcept {
   return (((y0 * h00) + (f0 * h10)) + (y1 * h01)) + (f1 * h11);
 }
-constexpr double kAb3CurrWeight = 23.0 / 12.0;
-constexpr double kAb3Prev1Weight = -16.0 / 12.0;
-constexpr double kAb3Prev2Weight = 5.0 / 12.0;
+constexpr double kAdamsBashforthCurrWeight = 23.0 / 12.0;
+constexpr double kAdamsBashforthPrev1Weight = -16.0 / 12.0;
+constexpr double kAdamsBashforthPrev2Weight = 5.0 / 12.0;
 }  // namespace
 
 TrajectoryStepper::TrajectoryStepper(const LobContext& ctx,
@@ -220,33 +188,34 @@ TrajectoryStepper::TrajectoryStepper(const LobContext& ctx,
     : pctx_(&ctx),
       curve_(spline::kKnots.data(), &ctx.drags[0]),
       step_size_ft_(ResolveStepSize(ctx).Value()),
-      w0_(step_size_ft_ * kAb3CurrWeight),
-      w1_(step_size_ft_ * kAb3Prev1Weight),
-      w2_(step_size_ft_ * kAb3Prev2Weight),
+      w0_(step_size_ft_ * kAdamsBashforthCurrWeight),
+      w1_(step_size_ft_ * kAdamsBashforthPrev1Weight),
+      w2_(step_size_ft_ * kAdamsBashforthPrev2Weight),
       mode_(mode) {}
 
 void TrajectoryStepper::StepStartup(TrajectoryStateT* ps, const Deriv6& d0) {
-  State6 next{};
+  const TrajectoryStateT k1 =
+      ps->V().X() <= FpsT(0) ? TrajectoryStateT{CartesianT<FeetT>(FeetT(0)),
+                                                CartesianT<FpsT>(FpsT(0))}
+                             : DerivToState(d0);
+  const FeetT kStep(step_size_ft_);
   if (mode_ == DensityMode::kLapse) {
-    next = StepRk4FromK1(*ps, d0, step_size_ft_,
-                         [&](const TrajectoryStateT& s) noexcept {
-                           return DsDxELR6<Deriv6>(*pctx_, s, &curve_);
-                         });
+    *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep,
+                               [&](FeetT, const TrajectoryStateT& s) {
+                                 return DsDxELR(*pctx_, s, &curve_);
+                               });
   } else {
-    next = StepRk4FromK1(*ps, d0, step_size_ft_,
-                         [&](const TrajectoryStateT& s) noexcept {
-                           return DsDx6<Deriv6>(*pctx_, s, &curve_);
-                         });
+    *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep,
+                               [&](FeetT, const TrajectoryStateT& s) {
+                                 return DsDx(*pctx_, s, &curve_);
+                               });
   }
   hist_.at(static_cast<size_t>(stage_)) = d0;
   hist_idx_ = static_cast<uint8_t>(stage_ ^ 1U);
   ++stage_;
-  if (next.vx <= 0.0) {
-    next.vx = 0.0;
-    next.vy = 0.0;
-    next.vz = 0.0;
+  if (ps->V().X() <= FpsT(0)) {
+    ps->V(FpsT(0));
   }
-  *ps = ToTrajectoryState(next);
 }
 
 template <typename RhsFn>

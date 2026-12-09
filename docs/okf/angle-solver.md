@@ -88,7 +88,7 @@ The solver alternates between two cheap steps until it settles.
 
 **Fire and measure.** Integrate a full trajectory from the candidate
 angle out to the range, and return the residual `f`. The
-[AB3](ab3-integration.md) integrator supplies the step, against the
+[Adams-Bashforth](adams-bashforth-integration.md) integrator supplies the step, against the
 [drag curve](drag-model.md) the context already carries.
 
 **One geometric step.** Correct the angle in closed form. If the shot
@@ -198,7 +198,7 @@ The solver tests pin the properties the design depends on:
 
 ## Related
 
-- [Adams-Bashforth 3 (AB3) Integration](ab3-integration.md): the integrator that fires each candidate
+- [Adams-Bashforth Integration](adams-bashforth-integration.md): the integrator that fires each candidate
   trajectory.
 - [Drag Model](drag-model.md): the curve the integration
   flies against.

@@ -39,7 +39,7 @@ For the full C API reference, including every function signature, error code, an
 - [Strong Unit Types](strong-unit-types.md)
 - [No Dynamic Allocation](no-dynamic-allocation.md)
 - [Builder Pattern](builder-pattern.md)
-- [Adams-Bashforth 3 (AB3) Integration](ab3-integration.md)
+- [Adams-Bashforth Integration](adams-bashforth-integration.md)
 - [Performance Posture](performance-posture.md)
 - [Shared Angle Solver](shared-angle-solver.md)
 - [Angle Solver Mechanics](angle-solver.md)

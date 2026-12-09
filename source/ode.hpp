@@ -28,54 +28,48 @@ constexpr Y HeunStep(const T& t_i, const Y& y_i, T dt, const F& f) {
   return y_i + ((k1 + k2) * kQuanta);
 }
 
-// Generic implementation of fourth order Runge-Kutta method
+// Generic implementation of fourth order Runge-Kutta method given k1 = f(t_i,
+// y_i)
 template <typename T, typename Y, typename F>
-constexpr Y RungeKuttaStep(const T& t_i, const Y& y_i, T dt, const F& f) {
+constexpr Y RungeKuttaStepFromK1(const T& t_i, const Y& y_i, const Y& k1, T dt,
+                                 const F& f) {
   const T kHalfStep = dt / 2;
   const T kQuanta = dt / 6;
   const T kDouble = static_cast<T>(2);
-  const Y k1 = f(t_i, y_i);
   const Y k2 = f(t_i + kHalfStep, y_i + (k1 * kHalfStep));
   const Y k3 = f(t_i + kHalfStep, y_i + (k2 * kHalfStep));
   const Y k4 = f(t_i + dt, y_i + (k3 * dt));
-  return y_i + ((k1 + k2 * kDouble + k3 * kDouble + k4) * kQuanta);
+  return y_i + ((((k1 + (k2 * kDouble)) + (k3 * kDouble)) + k4) * kQuanta);
 }
 
-// Startup for third-order Adams-Bashforth: advances y_0 -> y_2 via two RK4
-// steps and records derivative history f_0 = f(t_0, y_0), f_1 = f(t_1, y_1).
+// Generic implementation of fourth order Runge-Kutta method
 template <typename T, typename Y, typename F>
-constexpr Y Ab3Start(const T& t_0, const Y& y_0, T dt, const F& f, Y* pf_prev2,
-                     Y* pf_prev1) {
+constexpr Y RungeKuttaStep(const T& t_i, const Y& y_i, T dt, const F& f) {
+  return RungeKuttaStepFromK1(t_i, y_i, f(t_i, y_i), dt, f);
+}
+
+// Startup for third order Adams-Bashforth method: advances y_0 -> y_2 via two
+// RK4 steps and records derivative history f_0 = f(t_0, y_0), f_1 = f(t_1,
+// y_1).
+template <typename T, typename Y, typename F>
+constexpr Y AdamsBashforthStart(const T& t_0, const Y& y_0, T dt, const F& f,
+                                Y* pf_prev2, Y* pf_prev1) {
   assert(pf_prev2 != nullptr && pf_prev1 != nullptr);
-  constexpr double kHalf = 0.5;
-  constexpr double kSixth = 1.0 / 6.0;
-  constexpr double kTwo = 2.0;
-  const T kHalfStep = dt * kHalf;
-  const T kQuanta = dt * kSixth;
-
   const Y kF0 = f(t_0, y_0);
-  const Y kA2 = f(t_0 + kHalfStep, y_0 + (kF0 * kHalfStep));
-  const Y kA3 = f(t_0 + kHalfStep, y_0 + (kA2 * kHalfStep));
-  const Y kA4 = f(t_0 + dt, y_0 + (kA3 * dt));
-  const Y kY1 = y_0 + ((((kF0 + (kA2 * kTwo)) + (kA3 * kTwo)) + kA4) * kQuanta);
-
+  const Y kY1 = RungeKuttaStepFromK1(t_0, y_0, kF0, dt, f);
   const T kT1 = t_0 + dt;
   const Y kF1 = f(kT1, kY1);
-  const Y kB2 = f(kT1 + kHalfStep, kY1 + (kF1 * kHalfStep));
-  const Y kB3 = f(kT1 + kHalfStep, kY1 + (kB2 * kHalfStep));
-  const Y kB4 = f(kT1 + dt, kY1 + (kB3 * dt));
-  const Y kY2 = kY1 + ((((kF1 + (kB2 * kTwo)) + (kB3 * kTwo)) + kB4) * kQuanta);
-
+  const Y kY2 = RungeKuttaStepFromK1(kT1, kY1, kF1, dt, f);
   *pf_prev2 = kF0;
   *pf_prev1 = kF1;
   return kY2;
 }
 
-// Steady-state step for third-order Adams-Bashforth:
+// Generic implementation of third order Adams-Bashforth method:
 // 1 RHS evaluation per step using prior derivatives f_{n-2}, f_{n-1}, and f_n.
 template <typename T, typename Y, typename F>
-constexpr Y Ab3Step(const T& t_i, const Y& y_i, T dt, const F& f, Y* pf_prev2,
-                    Y* pf_prev1) {
+constexpr Y AdamsBashforthStep(const T& t_i, const Y& y_i, T dt, const F& f,
+                               Y* pf_prev2, Y* pf_prev1) {
   assert(pf_prev2 != nullptr && pf_prev1 != nullptr);
   constexpr double kCurrWeight = 23.0 / 12.0;
   constexpr double kPrev1Weight = -16.0 / 12.0;

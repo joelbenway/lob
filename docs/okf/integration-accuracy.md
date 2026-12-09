@@ -97,7 +97,7 @@ tracked via Cachegrind instruction counts in `benchmark/cachegrind/lob_bench.cpp
 comparing candidate methods on accuracy and per-step cost. That is what
 establishes the choice of 1-eval fixed-step third-order Adams-Bashforth over
 multi-evaluation one-step methods, as explained in
-[Adams-Bashforth 3 (AB3) Integration](ab3-integration.md).
+[Adams-Bashforth Integration](adams-bashforth-integration.md).
 
 ## Limitations
 
@@ -112,7 +112,7 @@ multi-evaluation one-step methods, as explained in
 
 ## Related
 
-- [Adams-Bashforth 3 (AB3) Integration](ab3-integration.md): why this
+- [Adams-Bashforth Integration](adams-bashforth-integration.md): why this
   multistep method and not another.
 - [Point-Mass Model](point-mass-model.md): the equations being stepped
   and why the step is measured in distance.

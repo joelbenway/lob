@@ -809,6 +809,65 @@ TEST(LobAPITest, MaximumTimeZeroStopsAtLaunch) {
   EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
 }
 
+TEST(LobAPITest, CoarseStepTerminalRowRemainsMonotonicWithRequestedRange) {
+  constexpr double kLowBC = 0.08;
+  constexpr uint16_t kMuzzleVelocity = 2700U;
+  constexpr uint16_t kCoarseStepIn = 7200U;  // 600 ft step
+  constexpr double kZeroAngle = 5.0;
+  constexpr uint32_t kMidRangeFt = 300U;
+  constexpr uint32_t kEndRangeFt = 600U;
+  constexpr double kMaxTimeTolSec = 1e-4;
+
+  // Probe the exact dense TOF and velocity at 300 ft so we can place max_time
+  // and minimum_speed crossings just beyond 300 ft inside the same 600 ft step.
+  const lob::Context kBaseCtx = lob::Builder()
+                                    .BallisticCoefficientPsi(kLowBC)
+                                    .InitialVelocityFps(kMuzzleVelocity)
+                                    .ZeroAngleMOA(kZeroAngle)
+                                    .StepSize(kCoarseStepIn)
+                                    .Build();
+  ASSERT_EQ(kBaseCtx.error, lob::ErrorT::kNone);
+  const std::array<uint32_t, 2> kRanges = {kMidRangeFt, kEndRangeFt};
+  std::array<lob::Output, 2> base_outs{};
+  ASSERT_EQ(lob::Solve(kBaseCtx, kRanges, &base_outs), 2U);
+
+  // max_time slightly past TOF at 300 ft (where linear Lerp would land < 300).
+  constexpr double kTimeDeltaSec = 0.005;
+  const double kMaxTimeSec = base_outs[0].time_of_flight + kTimeDeltaSec;
+  const lob::Context kTimeCtx = lob::Builder()
+                                    .BallisticCoefficientPsi(kLowBC)
+                                    .InitialVelocityFps(kMuzzleVelocity)
+                                    .ZeroAngleMOA(kZeroAngle)
+                                    .StepSize(kCoarseStepIn)
+                                    .MaximumTime(kMaxTimeSec)
+                                    .Build();
+  ASSERT_EQ(kTimeCtx.error, lob::ErrorT::kNone);
+  std::array<lob::Output, 2> time_outs{};
+  ASSERT_EQ(lob::Solve(kTimeCtx, kRanges, &time_outs), 2U);
+  EXPECT_EQ(time_outs[0].range, kMidRangeFt);
+  EXPECT_GE(time_outs[1].range, time_outs[0].range);
+  EXPECT_LT(time_outs[1].range, kEndRangeFt);
+  EXPECT_NEAR(time_outs[1].time_of_flight, kMaxTimeSec, kMaxTimeTolSec);
+
+  // minimum_speed slightly below velocity at 300 ft inside the same step.
+  constexpr uint16_t kSpeedDropFps = 10U;
+  const auto kMinSpeed =
+      static_cast<uint16_t>(base_outs[0].velocity - kSpeedDropFps);
+  const lob::Context kSpeedCtx = lob::Builder()
+                                     .BallisticCoefficientPsi(kLowBC)
+                                     .InitialVelocityFps(kMuzzleVelocity)
+                                     .ZeroAngleMOA(kZeroAngle)
+                                     .StepSize(kCoarseStepIn)
+                                     .MinimumSpeed(kMinSpeed)
+                                     .Build();
+  ASSERT_EQ(kSpeedCtx.error, lob::ErrorT::kNone);
+  std::array<lob::Output, 2> speed_outs{};
+  ASSERT_EQ(lob::Solve(kSpeedCtx, kRanges, &speed_outs), 2U);
+  EXPECT_EQ(speed_outs[0].range, kMidRangeFt);
+  EXPECT_GE(speed_outs[1].range, speed_outs[0].range);
+  EXPECT_LT(speed_outs[1].range, kEndRangeFt);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

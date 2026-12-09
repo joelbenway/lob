@@ -179,7 +179,7 @@ Stated plainly, because they bound what the solutions mean:
 
 - [Drag Model](drag-model.md): the curve that supplies the drag term, and
   how the ballistic coefficient is folded into it.
-- [Adams-Bashforth 3 (AB3) Integration](ab3-integration.md): the method that advances this
+- [Adams-Bashforth Integration](adams-bashforth-integration.md): the method that advances this
   system along its trajectory.
 - [Angle Solver, in Depth](angle-solver.md): fires candidate
   trajectories through this model and reads back the miss.
