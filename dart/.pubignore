@@ -1,0 +1,5 @@
+tool/
+test/
+doc/
+.dart_tool/
+pubspec.lock

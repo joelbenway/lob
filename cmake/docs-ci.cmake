@@ -111,8 +111,8 @@ execute_process(
           --accent-color "#a44122"
           --api-ref-url "topics.html"
           --api-ref-title "API Reference"
-          --api-ref-badge "C, C++, Python, JS"
-          --api-ref-desc "Language-partitioned programming interfaces: C++14 header, C99 narrow-waist ABI, Python bindings, and WebAssembly bindings."
+          --api-ref-badge "C, C++, Python, JS, Dart"
+          --api-ref-desc "Language-partitioned programming interfaces: C++14 header, C99 narrow-waist ABI, Python bindings, WebAssembly bindings, and Dart & Flutter bindings."
   RESULT_VARIABLE okf_result)
 if(NOT okf_result EQUAL "0")
   message(FATAL_ERROR "OKF generation failed with ${okf_result}")

@@ -26,3 +26,5 @@ dist/
 *.egg-info/
 _skbuild/
 .mypy_cache/
+dart/.dart_tool/
+dart/pubspec.lock

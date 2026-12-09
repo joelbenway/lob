@@ -38,6 +38,11 @@ jobs:
       run: nix develop --command bash -c
         "python3 -m unittest discover -s docs -p 'okf_to_doxygen_test.py'"
 
+    - name: Dart Doxygen filter unit tests
+      if: always()
+      run: nix develop --command bash -c
+        "python3 -m unittest discover -s docs -p 'filter_dart_test.py'"
+
     - name: CLA check unit tests
       if: always()
       run: nix develop --command bash -c
@@ -56,7 +61,7 @@ jobs:
     - name: Python lint
       if: always()
       run: nix develop --command bash -c
-        "flake8 --max-line-length=88 python/src python/test .github/scripts"
+        "flake8 --max-line-length=88 python/src python/test .github/scripts dart/tool/stage.py docs/filter_dart.py docs/filter_dart_test.py"
 
   coverage:
     needs: [lint]
@@ -461,3 +466,236 @@ jobs:
       run: |
         python -m pip install dist/*.whl
         python -m unittest discover -s python/test -p "test_*.py" -v
+
+  dart-native:
+    needs: [lint]
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Ensure clang and llvm-ar on Linux
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        if ! command -v clang >/dev/null || ! command -v llvm-ar >/dev/null; then
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends clang llvm
+        fi
+
+    - uses: dart-lang/setup-dart@v1
+      with:
+        sdk: stable
+
+    - name: Install Dart dependencies
+      working-directory: dart
+      run: dart pub get
+
+    - name: Check Dart formatting
+      working-directory: dart
+      run: dart format --output=none --set-exit-if-changed .
+
+    - name: Analyze Dart code
+      working-directory: dart
+      run: dart analyze --fatal-infos
+
+    - name: Run Dart VM tests
+      working-directory: dart
+      run: dart test -p vm
+
+  dart-web-and-package:
+    needs: [lint]
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Ensure clang and llvm-ar
+      run: |
+        if ! command -v clang >/dev/null || ! command -v llvm-ar >/dev/null; then
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends clang llvm
+        fi
+
+    - uses: cachix/install-nix-action@v32
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build standalone WASM
+      run: nix build .#lob-wasm --out-link build/lob-wasm
+
+    - uses: dart-lang/setup-dart@v1
+      with:
+        sdk: stable
+
+    - name: Stage Dart package
+      run: python3 dart/tool/stage.py --wasm build/lob-wasm/lob_standalone.wasm --out "$RUNNER_TEMP/lob-dart"
+
+    - name: Install staged Dart dependencies
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: dart pub get
+
+    - name: Check staged Dart formatting
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: dart format --output=none --set-exit-if-changed lib hook example test
+
+    - name: Analyze staged Dart package
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: dart analyze --fatal-infos
+
+    - name: Run staged Dart VM tests
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: dart test -p vm
+
+    - name: Run staged Dart Chrome (dart2js) tests
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: dart test -p chrome
+
+    - name: Run staged Dart Chrome (dart2wasm) tests
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: dart test -p chrome -c dart2wasm
+
+    - name: Dry-run pub.dev publish
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: dart pub publish --dry-run
+
+    - name: Clean staged test artifacts
+      working-directory: ${{ runner.temp }}/lob-dart
+      run: rm -rf .dart_tool pubspec.lock
+
+    - name: Upload staged Dart package artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: dart-staged-package
+        path: ${{ runner.temp }}/lob-dart
+        include-hidden-files: true
+
+  dart-flutter-smoke:
+    needs: [dart-web-and-package]
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - name: Download staged Dart package
+      uses: actions/download-artifact@v8
+      with:
+        name: dart-staged-package
+        path: build/dart
+
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+
+    - name: Create temporary Flutter smoke app
+      run: |
+        rm -rf /tmp/lob_smoke
+        flutter create --platforms=android,ios,web /tmp/lob_smoke
+        python3 - <<'EOF'
+        import json
+        import os
+        import pathlib
+
+        pubspec = pathlib.Path("/tmp/lob_smoke/pubspec.yaml")
+        text = pubspec.read_text(encoding="utf-8")
+        lob_path = os.path.join(os.environ["GITHUB_WORKSPACE"], "build", "dart")
+        target = "  flutter:\n    sdk: flutter\n"
+        if target not in text:
+            raise SystemExit(f"Expected flutter dependency block in {pubspec}")
+        text = text.replace(target, f"{target}  lob:\n    path: {json.dumps(lob_path)}\n", 1)
+        pubspec.write_text(text, encoding="utf-8")
+        EOF
+        cat > /tmp/lob_smoke/lib/main.dart <<'EOF'
+        import 'package:flutter/material.dart';
+        import 'package:lob/lob.dart' as lob;
+
+        Future<void> main() async {
+          WidgetsFlutterBinding.ensureInitialized();
+          await lob.initializeLob();
+
+          final builder = lob.Builder()
+            ..ballisticCoefficientPsi(0.243)
+            ..bcDragFunction(lob.DragFunction.g7)
+            ..diameterInch(0.308)
+            ..massGrains(168)
+            ..initialVelocityFps(2700)
+            ..zeroDistanceYds(100.0);
+          final ctx = builder.build();
+          final rows = ctx.solveYds(const [100]);
+          final summary =
+              'lob ${lob.version()}: ${rows.first.rangeYds.toStringAsFixed(0)} yd '
+              'vel=${rows.first.velocityFps} fps';
+          ctx.dispose();
+          builder.dispose();
+
+          runApp(
+            MaterialApp(
+              home: Scaffold(
+                body: Center(child: Text(summary)),
+              ),
+            ),
+          );
+        }
+        EOF
+        cd /tmp/lob_smoke
+        flutter pub get
+
+    - name: Build Flutter Web release
+      if: matrix.os == 'ubuntu-latest'
+      working-directory: /tmp/lob_smoke
+      run: flutter build web --release
+
+    - name: Build Flutter Android APK and verify no libc++_shared.so
+      if: matrix.os == 'ubuntu-latest'
+      working-directory: /tmp/lob_smoke
+      run: |
+        set -euo pipefail
+        flutter build apk --debug
+        apk="build/app/outputs/flutter-apk/app-debug.apk"
+        test -f "$apk"
+        entries="$(unzip -l "$apk" | awk '/(^|\/)liblob\.so$/ { print $NF }')"
+        if [ -z "$entries" ]; then
+          echo "ERROR: liblob.so not found in $apk" >&2
+          unzip -l "$apk" >&2
+          exit 1
+        fi
+        count=0
+        tmpdir="$(mktemp -d)"
+        trap 'rm -rf "$tmpdir"' EXIT
+        while IFS= read -r entry; do
+          [ -n "$entry" ] || continue
+          count=$((count + 1))
+          out="$tmpdir/liblob-${count}.so"
+          unzip -p "$apk" "$entry" > "$out"
+          test -s "$out"
+          dynamic_info="$(readelf -d "$out")"
+          needed="$(printf '%s\n' "$dynamic_info" | grep '(NEEDED)' || true)"
+          echo "=== $entry ==="
+          echo "$needed"
+          if printf '%s\n' "$needed" | grep -q 'libc++_shared\.so'; then
+            echo "ERROR: $entry unexpectedly depends on libc++_shared.so" >&2
+            exit 1
+          fi
+        done <<< "$entries"
+        if [ "$count" -lt 1 ]; then
+          echo "ERROR: expected at least one liblob.so entry in $apk" >&2
+          exit 1
+        fi
+        echo "Verified $count liblob.so binary(ies) in $apk have no libc++_shared.so NEEDED entry."
+
+    - name: Build Flutter iOS simulator debug
+      if: matrix.os == 'macos-latest'
+      working-directory: /tmp/lob_smoke
+      run: flutter build ios --simulator --debug

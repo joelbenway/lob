@@ -35,6 +35,24 @@ if(EMSCRIPTEN)
   target_link_options(lob_wasm PRIVATE
                       "-sEXPORTED_FUNCTIONS=${_lob_exports_list}")
 
+  add_executable(lob_wasm_standalone wasm.cpp)
+  target_link_libraries(lob_wasm_standalone PRIVATE lob::lob)
+  target_compile_features(lob_wasm_standalone PRIVATE cxx_std_14)
+  target_compile_options(lob_wasm_standalone PRIVATE -fno-exceptions)
+  set_target_properties(
+    lob_wasm_standalone
+    PROPERTIES SUFFIX ".wasm"
+               OUTPUT_NAME lob_standalone
+               RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+  target_link_options(
+    lob_wasm_standalone
+    PRIVATE
+    --no-entry
+    -Wno-unused-command-line-argument
+    -sSTANDALONE_WASM=1
+    -sALLOW_MEMORY_GROWTH=1
+    "-sEXPORTED_FUNCTIONS=${_lob_exports_list}")
+
   add_custom_target(
     lob_loblab ALL
     COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/loblab"

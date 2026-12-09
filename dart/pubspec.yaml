@@ -1,0 +1,46 @@
+# Copyright (c) 2026  Joel Benway
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Please see end of file for extended copyright information
+
+name: lob
+description: >-
+  Exterior ballistics calculation library (G1-G8, custom drag curves, ELR,
+  wind profiles, Coriolis, spin drift).
+version: 0.16.1
+repository: https://github.com/joelbenway/lob
+homepage: https://github.com/joelbenway/lob
+issue_tracker: https://github.com/joelbenway/lob/issues
+documentation: https://joelbenway.github.io/lob/docs/group__api__dart.html
+topics:
+  - ballistics
+  - physics
+  - simulation
+  - ffi
+  - math
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  code_assets: ^2.2.0
+  ffi: ^2.2.0
+  hooks: ^2.2.0
+  native_toolchain_c: ^0.19.6
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.0
+
+# This file is part of lob.
+#
+# lob is free software: you can redistribute it and/or modify it under the
+# terms of the GNU General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later
+# version.
+#
+# lob is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+# A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with
+# lob. If not, see <https://www.gnu.org/licenses/>.

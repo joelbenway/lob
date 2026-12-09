@@ -14,11 +14,12 @@ PROJECT_NUMBER = "@PROJECT_VERSION@"
 # they stand alone on GitHub. The technical reference lives as an OKF bundle in
 # docs/okf/ and is translated into Doxygen pages at build time; the API reference
 # comes from the headers.
-INPUT = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_BINARY_DIR@/generated/okf_pages" "@PROJECT_SOURCE_DIR@/wasm/index.mjs" "@PROJECT_SOURCE_DIR@/python/src/lob_ballistics/_api.py" "@PROJECT_SOURCE_DIR@/python/src/lob_ballistics/_convert.py"
-FILE_PATTERNS = *.h *.hpp *.c *.cpp *.md *.dox *.mjs *.py
-EXTENSION_MAPPING = mjs=Javascript
+INPUT = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_BINARY_DIR@/generated/okf_pages" "@PROJECT_SOURCE_DIR@/wasm/index.mjs" "@PROJECT_SOURCE_DIR@/python/src/lob_ballistics/_api.py" "@PROJECT_SOURCE_DIR@/python/src/lob_ballistics/_convert.py" "@PROJECT_SOURCE_DIR@/dart/lib/src/api.dart" "@PROJECT_SOURCE_DIR@/dart/lib/src/convert.dart"
+FILE_PATTERNS = *.h *.hpp *.c *.cpp *.md *.dox *.mjs *.py *.dart
+EXTENSION_MAPPING = mjs=Javascript dart=CSharp
 FILTER_PATTERNS = *.mjs="@OKF_PYTHON@ @PROJECT_SOURCE_DIR@/docs/filter_js.py" \
-                  *.py="@OKF_PYTHON@ @PROJECT_SOURCE_DIR@/docs/filter_py.py"
+                  *.py="@OKF_PYTHON@ @PROJECT_SOURCE_DIR@/docs/filter_py.py" \
+                  *.dart="@OKF_PYTHON@ @PROJECT_SOURCE_DIR@/docs/filter_dart.py"
 EXTRACT_ALL = YES
 EXTRACT_PRIVATE = NO
 EXTRACT_STATIC = YES
@@ -39,7 +40,7 @@ PROJECT_BRIEF = "Exterior ballistics library — API + technical reference"
 
 # set relative include paths
 FULL_PATH_NAMES = YES
-STRIP_FROM_PATH = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_SOURCE_DIR@/python/src" "@PROJECT_SOURCE_DIR@"
+STRIP_FROM_PATH = "@PROJECT_SOURCE_DIR@/include" "@PROJECT_SOURCE_DIR@/python/src" "@PROJECT_SOURCE_DIR@/dart/lib/src" "@PROJECT_SOURCE_DIR@"
 STRIP_FROM_INC_PATH =
 
 # HTML presentation

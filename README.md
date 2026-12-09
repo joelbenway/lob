@@ -3,7 +3,7 @@
 # lob
 This is lob, an easy-to-use, accurate, and fast ballistics engine that runs anywhere. Written in industrial-strength C++.
 
-[![CI](https://github.com/joelbenway/lob/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/joelbenway/lob/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/joelbenway/lob/graph/badge.svg?token=5ROLMIO2VR)](https://codecov.io/gh/joelbenway/lob) [![PyPI](https://img.shields.io/pypi/v/lob-ballistics.svg)](https://pypi.org/project/lob-ballistics/) [![npm](https://img.shields.io/npm/v/@joelbenway/lob.svg)](https://www.npmjs.com/package/@joelbenway/lob) [![C++14](https://img.shields.io/badge/C%2B%2B-14-blue.svg)](https://isocpp.org/) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](COPYING.md)
+[![CI](https://github.com/joelbenway/lob/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/joelbenway/lob/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/joelbenway/lob/graph/badge.svg?token=5ROLMIO2VR)](https://codecov.io/gh/joelbenway/lob) [![PyPI](https://img.shields.io/pypi/v/lob-ballistics.svg)](https://pypi.org/project/lob-ballistics/) [![npm](https://img.shields.io/npm/v/@joelbenway/lob.svg)](https://www.npmjs.com/package/@joelbenway/lob) [![pub.dev](https://img.shields.io/pub/v/lob.svg)](https://pub.dev/packages/lob) [![C++14](https://img.shields.io/badge/C%2B%2B-14-blue.svg)](https://isocpp.org/) [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](COPYING.md)
 
 ## Features
 Building a world-class ballistics app? Lob's got the math covered. :mage_man:
@@ -44,6 +44,7 @@ In addition to ballistic solutions, lob provides calculated instrumental values 
  * **C++ & C**: C++14 wrapper API ([`lob.hpp`](include/lob/lob.hpp)) implemented in the header atop compiled library functions (link with `lob::lob`), with a stable C ABI narrow waist ([`lob.h`](include/lob/lob.h)).
  * **Python**: `lob-ballistics` (`import lob_ballistics`) provides typed, zero-dependency Python 3.10+ bindings over the C ABI—see the [Python README](python/README.md).
  * **WebAssembly & TypeScript**: Full npm package `@joelbenway/lob` for Node.js and modern browsers—see the [WebAssembly README](wasm/README.md).
+ * **Dart & Flutter**: `lob` (`import 'package:lob/lob.dart';`) provides typed, zero-dependency Dart 3.10+ and Flutter 3.38+ bindings via `dart:ffi` Build Hooks on native platforms and `dart:js_interop` WebAssembly on Web—see the [Dart README](dart/README.md).
  * **CLI Wizard**: Includes `lobber`, a command-line tool supporting both an interactive wizard and streaming JSON input/output over stdin/stdout.
  * **Interactive Web Explorer**: Try the in-browser ballistic calculator, `loblab`, live at <https://joelbenway.github.io/lob/>.
 
@@ -57,7 +58,7 @@ Lob's architecture follows an [hourglass pattern](https://www.youtube.com/watch?
 
 To use lob in your project, [the C++ header](include/lob/lob.hpp) has everything you need! Or use [the C header](include/lob/lob.h) directly. Lob does not dynamically allocate memory or throw exceptions. It is suitable for use in embedded systems provided they have a C++14 compiler and the capability to handle floating-point math. Lob is CMake FetchContent-friendly with no dependencies of its own.
 
-For Python 3.10+ (`lob-ballistics`), see the [Python README](python/README.md). For JavaScript, TypeScript, and modern web environments, pre-compiled WebAssembly bindings are available—see the [WebAssembly README](wasm/README.md).
+For Python 3.10+ (`lob-ballistics`), see the [Python README](python/README.md). For JavaScript, TypeScript, and modern web environments, pre-compiled WebAssembly bindings are available—see the [WebAssembly README](wasm/README.md). For Dart 3.10+ and Flutter 3.38+ (`lob`), see the [Dart README](dart/README.md).
 
 Easy to use, easy to run, easy to integrate. :thumbsup:
 

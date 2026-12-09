@@ -2,6 +2,6 @@
 builtin = clear,rare,en-GB_to_en-US,names,informal,code
 check-filenames =
 check-hidden =
-skip = */.git,*/build,*/build-wasm,*/node_modules,*/prefix,*/.direnv,*/.opencode,*/.superpowers,*/docs/superpowers,*/.venv,*/dist,*/_skbuild,*/.mypy_cache,package-lock.json,*/package-lock.json
+skip = */.git,*/build,*/build-wasm,*/node_modules,*/prefix,*/.direnv,*/.opencode,*/.superpowers,*/docs/superpowers,*/.venv,*/dist,*/_skbuild,*/.mypy_cache,package-lock.json,*/package-lock.json,*/.dart_tool,*/pubspec.lock
 quiet-level = 2
 ignore-words-list = assertIn,boatright,cachegrind,cg,copyable,epicyclic,iff,ir,lets,precesses,precession,setarch,stdio,thead,trough,valgrind,ws
