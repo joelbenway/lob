@@ -4,6 +4,9 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
+
 #include "eng_units.hpp"
 #include "helpers.hpp"
 #include "lob/lob.h"
@@ -11,6 +14,50 @@
 #include "splines.hpp"
 
 namespace lob {
+
+enum class DensityMode : uint8_t {
+  kFixed = 0,
+  kLapse = 1,
+};
+
+class TrajectoryStepper {
+ public:
+  TrajectoryStepper(const LobContext& ctx, DensityMode mode) noexcept;
+
+  void Step(TrajectoryStateT* ps);
+
+  TrajectoryStateT InterpolateAt(const TrajectoryStateT& s_prev,
+                                 const TrajectoryStateT& s_curr,
+                                 FeetT target_x);
+
+ private:
+  struct Deriv6 {
+    double dy{0.0};
+    double dz{0.0};
+    double dvx{0.0};
+    double dvy{0.0};
+    double dvz{0.0};
+    double dtof{0.0};
+  };
+
+  template <typename RhsFn>
+  void StepImpl(TrajectoryStateT* ps, const RhsFn& rhs);
+
+  void StepStartup(TrajectoryStateT* ps, const Deriv6& d0);
+
+  const LobContext* pctx_;
+  spline::CurveView curve_;
+  double step_size_ft_;
+  double w0_;
+  double w1_;
+  double w2_;
+  DensityMode mode_;
+  std::array<Deriv6, 2U> hist_{};
+  Deriv6 cached_end_{};
+  uint8_t stage_{0};
+  uint8_t hist_idx_{0};
+  bool has_cached_end_{false};
+};
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,
                spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));

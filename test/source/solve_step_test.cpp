@@ -56,6 +56,35 @@ size_t CountStepsTo(const LobContext& ctx, lob::FeetT target) {
   }
   return steps;
 }
+struct TwoRangeStates {
+  lob::TrajectoryStateT mid;
+  lob::TrajectoryStateT end;
+};
+
+TwoRangeStates StepToTwoTargets(const LobContext& ctx, double mid_ft,
+                                double end_ft) {
+  const double kAngle = lob::RadiansT(lob::MoaT(ctx.zero_angle)).Value();
+  lob::TrajectoryStateT state(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(ctx.velocity) * std::cos(kAngle),
+                                 lob::FpsT(ctx.velocity) * std::sin(kAngle),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper(ctx, lob::DensityMode::kFixed);
+  lob::TrajectoryStateT prev = state;
+  while (state.P().X() < lob::FeetT(mid_ft)) {
+    prev = state;
+    stepper.Step(&state);
+  }
+  const lob::TrajectoryStateT kAtMid =
+      stepper.InterpolateAt(prev, state, lob::FeetT(mid_ft));
+  while (state.P().X() < lob::FeetT(end_ft)) {
+    prev = state;
+    stepper.Step(&state);
+  }
+  const lob::TrajectoryStateT kAtEnd =
+      stepper.InterpolateAt(prev, state, lob::FeetT(end_ft));
+  return {kAtMid, kAtEnd};
+}
 }  // namespace
 
 TEST(SolveStepELRTests, TwelveInchStepOneYardSolveTakesThreeSteps) {
@@ -118,6 +147,61 @@ TEST(SolveStepELRTests, SolveStepELRClampsNegativeVx) {
                               lob::FpsT(1.0), lob::FpsT(0.0), lob::FpsT(0.0)));
   lob::spline::CurveView curve(lob::spline::kKnots.data(), &ctx.drags[0]);
   lob::SolveStepELR(ctx, &s, &curve, lob::FeetT(kFarTargetFt));
+  EXPECT_EQ(s.V().X().Value(), 0.0);
+  EXPECT_EQ(s.V().Y().Value(), 0.0);
+  EXPECT_EQ(s.V().Z().Value(), 0.0);
+}
+
+TEST(TrajectoryStepperTests, HermiteDenseOutputMatchesFineGridAndReusesCache) {
+  constexpr uint16_t kFineStepIn = 12U;
+  constexpr uint16_t kCoarseStepIn = 180U;  // 15 ft
+  constexpr double kMidTargetFt = 22.0;     // falls mid-step in [15, 30] ft
+  constexpr double kEndTargetFt = 60.0;     // verifies cached endpoint reuse
+  constexpr double kPosTolFt = 1e-4;
+  constexpr double kVelTolFps = 1e-2;
+  constexpr double kTofTolSec = 1e-6;
+
+  const TwoRangeStates kFine =
+      StepToTwoTargets(BuildContext(kFineStepIn), kMidTargetFt, kEndTargetFt);
+  const TwoRangeStates kCoarse =
+      StepToTwoTargets(BuildContext(kCoarseStepIn), kMidTargetFt, kEndTargetFt);
+
+  EXPECT_NEAR(kCoarse.mid.P().X().Value(), kMidTargetFt, kPosTolFt);
+  EXPECT_NEAR(kCoarse.mid.P().Y().Value(), kFine.mid.P().Y().Value(),
+              kPosTolFt);
+  EXPECT_NEAR(kCoarse.mid.V().X().Value(), kFine.mid.V().X().Value(),
+              kVelTolFps);
+  EXPECT_NEAR(kCoarse.mid.TOF().Value(), kFine.mid.TOF().Value(), kTofTolSec);
+
+  EXPECT_NEAR(kCoarse.end.P().X().Value(), kEndTargetFt, kPosTolFt);
+  EXPECT_NEAR(kCoarse.end.P().Y().Value(), kFine.end.P().Y().Value(),
+              kPosTolFt);
+  EXPECT_NEAR(kCoarse.end.V().X().Value(), kFine.end.V().X().Value(),
+              kVelTolFps);
+  EXPECT_NEAR(kCoarse.end.TOF().Value(), kFine.end.TOF().Value(), kTofTolSec);
+}
+
+TEST(TrajectoryStepperTests, ClampsNegativeVxInLapseMode) {
+  constexpr uint16_t kLowVelocityFps = 600U;
+  constexpr double kHeadwindMph = 100.0;
+  constexpr double kHeadwindDeg = 180.0;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBC);
+  LobBuilderInitialVelocityFps(&builder, kLowVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngle);
+  LobBuilderWindSpeedMph(&builder, kHeadwindMph);
+  LobBuilderWindHeadingDeg(&builder, kHeadwindDeg);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  ASSERT_EQ(ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+
+  lob::TrajectoryStateT s(lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+                          lob::CartesianT<lob::FpsT>(
+                              lob::FpsT(1.0), lob::FpsT(0.0), lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper(ctx, lob::DensityMode::kLapse);
+  stepper.Step(&s);
   EXPECT_EQ(s.V().X().Value(), 0.0);
   EXPECT_EQ(s.V().Y().Value(), 0.0);
   EXPECT_EQ(s.V().Z().Value(), 0.0);

@@ -6,7 +6,9 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <memory>
 #include <utility>
 
@@ -97,6 +99,201 @@ TEST(OdeTests, RungeKuttaStep) {
     const double kExpectedSolution = y_exact(kT0, kY0, t);
     EXPECT_NEAR(y, kExpectedSolution, kError);
   }
+}
+
+TEST(OdeTests, Abm2PecStepAccuracyAndEvalCount) {
+  constexpr double kY0 = 1.0;
+  constexpr double kT0 = 0.0;
+  constexpr double kDT = 0.1;
+  constexpr size_t kSteps = 50U;
+  constexpr double kError = 0.1;
+
+  size_t eval_count = 0U;
+  auto ode = [&](double t, double y) {
+    ++eval_count;
+    const double kSinT = std::sin(t);
+    return kSinT * kSinT * y;
+  };
+
+  auto y_exact = [](double t_0, double y_0, double t) {
+    constexpr double kHalf = 0.5;
+    const double kExponent = ((t - t_0) - ((std::sin(t) * std::cos(t)) -
+                                           (std::sin(t_0) * std::cos(t_0)))) *
+                             kHalf;
+    return y_0 * std::exp(kExponent);
+  };
+
+  double f_prev = 0.0;
+  double f_curr = 0.0;
+  double t = kT0;
+  double y = lob::Abm2PecStart(t, kY0, kDT, ode, &f_prev, &f_curr);
+  t += kDT;
+  EXPECT_EQ(eval_count, 2U);
+  EXPECT_NEAR(y, y_exact(kT0, kY0, t), kError);
+
+  for (size_t i = 1U; i < kSteps; ++i) {
+    y = lob::Abm2PecStep(t, y, kDT, ode, &f_prev, &f_curr);
+    t += kDT;
+    EXPECT_NEAR(y, y_exact(kT0, kY0, t), kError);
+  }
+
+  // Startup uses 2 RHS evals; every subsequent step uses exactly 1 RHS eval.
+  EXPECT_EQ(eval_count, kSteps + 1U);
+}
+
+TEST(OdeTests, Abm2PecSecondOrderConvergence) {
+  constexpr double kY0 = 1.0;
+  constexpr double kT0 = 0.0;
+  constexpr double kTFinal = 2.0;
+  constexpr size_t kCoarseSteps = 40U;
+  constexpr size_t kFineSteps = 80U;
+  constexpr double kExpectedRatioMin = 3.5;
+
+  auto ode = [](double t, double y) {
+    const double kSinT = std::sin(t);
+    return kSinT * kSinT * y;
+  };
+  constexpr double kHalf = 0.5;
+  const double kExact =
+      kY0 *
+      std::exp((kTFinal - (std::sin(kTFinal) * std::cos(kTFinal))) * kHalf);
+
+  auto run = [&](size_t steps) {
+    const double kDt = kTFinal / static_cast<double>(steps);
+    double f_prev = 0.0;
+    double f_curr = 0.0;
+    double t = kT0;
+    double y = lob::Abm2PecStart(t, kY0, kDt, ode, &f_prev, &f_curr);
+    t += kDt;
+    for (size_t i = 1U; i < steps; ++i) {
+      y = lob::Abm2PecStep(t, y, kDt, ode, &f_prev, &f_curr);
+      t += kDt;
+    }
+    return std::abs(y - kExact);
+  };
+
+  const double kCoarseErr = run(kCoarseSteps);
+  const double kFineErr = run(kFineSteps);
+  EXPECT_GT(kCoarseErr / kFineErr, kExpectedRatioMin);
+}
+
+TEST(OdeTests, Ab3StepAccuracyEvalCountAndThirdOrder) {
+  constexpr double kY0 = 1.0;
+  constexpr double kT0 = 0.0;
+  constexpr double kTFinal = 2.0;
+  constexpr size_t kCoarseSteps = 40U;
+  constexpr size_t kFineSteps = 80U;
+  constexpr double kExpectedRatioMin = 7.0;
+  constexpr double kMaxCoarseErr = 1e-3;
+  constexpr size_t kStartupEvals = 8U;
+
+  auto ode_fn = [](double t, double y) {
+    const double kSinT = std::sin(t);
+    return kSinT * kSinT * y;
+  };
+  constexpr double kHalf = 0.5;
+  const double kExact =
+      kY0 *
+      std::exp((kTFinal - (std::sin(kTFinal) * std::cos(kTFinal))) * kHalf);
+
+  auto run = [&](size_t steps, size_t* pevals) {
+    const double kDt = kTFinal / static_cast<double>(steps);
+    size_t evals = 0U;
+    auto ode = [&](double t, double y) {
+      ++evals;
+      return ode_fn(t, y);
+    };
+    double f_prev2 = 0.0;
+    double f_prev1 = 0.0;
+    double t = kT0;
+    double y = lob::Ab3Start(t, kY0, kDt, ode, &f_prev2, &f_prev1);
+    t += kDt + kDt;
+    for (size_t i = 2U; i < steps; ++i) {
+      y = lob::Ab3Step(t, y, kDt, ode, &f_prev2, &f_prev1);
+      t += kDt;
+    }
+    *pevals = evals;
+    return std::abs(y - kExact);
+  };
+
+  size_t coarse_evals = 0U;
+  size_t fine_evals = 0U;
+  const double kCoarseErr = run(kCoarseSteps, &coarse_evals);
+  const double kFineErr = run(kFineSteps, &fine_evals);
+  EXPECT_EQ(coarse_evals, kStartupEvals + (kCoarseSteps - 2U));
+  EXPECT_EQ(fine_evals, kStartupEvals + (kFineSteps - 2U));
+  EXPECT_LT(kCoarseErr, kMaxCoarseErr);
+  EXPECT_GT(kCoarseErr / kFineErr, kExpectedRatioMin);
+}
+
+TEST(OdeTests, HermiteInterpolateExactForCubic) {
+  // p(x) = 2x^3 - 3x^2 + 4x + 5, p'(x) = 6x^2 - 6x + 4 on [1.0, 4.0]
+  constexpr double kA = 2.0;
+  constexpr double kB = -3.0;
+  constexpr double kC = 4.0;
+  constexpr double kD = 5.0;
+  constexpr double kThree = 3.0;
+  constexpr double kTwo = 2.0;
+  constexpr double kX0 = 1.0;
+  constexpr double kDt = 3.0;
+  constexpr double kX1 = kX0 + kDt;
+  constexpr double kTol = 1e-11;
+
+  auto poly = [&](double x) { return (((((kA * x) + kB) * x) + kC) * x) + kD; };
+  auto deriv = [&](double x) {
+    return ((((kThree * kA) * x) + (kTwo * kB)) * x) + kC;
+  };
+
+  const double kY0 = poly(kX0);
+  const double kF0 = deriv(kX0);
+  const double kY1 = poly(kX1);
+  const double kF1 = deriv(kX1);
+
+  constexpr size_t kNumTaus = 5U;
+  constexpr double kQuarter = 0.25;
+  constexpr double kHalf = 0.5;
+  constexpr double kThreeQuarters = 0.75;
+  constexpr std::array<double, kNumTaus> kTaus = {0.0, kQuarter, kHalf,
+                                                  kThreeQuarters, 1.0};
+  for (const double kTau : kTaus) {
+    const double kActual =
+        lob::HermiteInterpolate(kY0, kF0, kY1, kF1, kDt, kTau);
+    const double kExpected = poly(kX0 + (kDt * kTau));
+    EXPECT_NEAR(kActual, kExpected, kTol);
+  }
+}
+
+TEST(OdeTests, HermiteInterpolateTrajectoryState) {
+  constexpr double kStepFt = 3.0;
+  constexpr double kHalf = 0.5;
+  constexpr double kTol = 1e-12;
+  constexpr double kVx0 = 1000.0;
+  constexpr double kVy0 = 10.0;
+  constexpr double kDyDx = 0.5;
+  constexpr double kDvxDx = -2.0;
+  constexpr double kDvyDx = -0.1;
+  constexpr double kDtofDx = 0.001;
+  const lob::FeetT kDt(kStepFt);
+  const lob::TrajectoryStateT kS0(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(1.0),
+                                  lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kVx0), lob::FpsT(kVy0),
+                                 lob::FpsT(0.0)),
+      lob::SecT(0.0));
+  const lob::TrajectoryStateT kF(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(1.0), lob::FeetT(kDyDx),
+                                  lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kDvxDx), lob::FpsT(kDvyDx),
+                                 lob::FpsT(0.0)),
+      lob::SecT(kDtofDx));
+  const lob::TrajectoryStateT kS1 = kS0 + (kF * kDt);
+  const lob::TrajectoryStateT kMid =
+      lob::HermiteInterpolate(kS0, kF, kS1, kF, kDt, kHalf);
+  const lob::TrajectoryStateT kExpected = kS0 + (kF * (kDt * kHalf));
+  EXPECT_NEAR(kMid.P().X().Value(), kExpected.P().X().Value(), kTol);
+  EXPECT_NEAR(kMid.P().Y().Value(), kExpected.P().Y().Value(), kTol);
+  EXPECT_NEAR(kMid.V().X().Value(), kExpected.V().X().Value(), kTol);
+  EXPECT_NEAR(kMid.TOF().Value(), kExpected.TOF().Value(), kTol);
 }
 
 TEST(OdeTests, TrajectoryStateTConstrutor) {

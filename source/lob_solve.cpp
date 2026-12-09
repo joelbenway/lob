@@ -16,7 +16,6 @@
 #include "ode.hpp"
 #include "solve_angle.hpp"
 #include "solve_step.hpp"
-#include "splines.hpp"
 
 namespace lob {
 namespace {
@@ -109,9 +108,45 @@ bool IsTerminalAtLaunch(const TrajectoryStateT& s, const LobContext& ctx,
          std::abs(s.V().Y().Value()) > s.V().X().Value() * 3;
 }
 
-template <typename StepFunc>
+bool IsPastTermination(const TrajectoryStateT& s, const LobContext& ctx,
+                       FpsT minimum_speed) noexcept {
+  constexpr double kSteepDropRatio = 3.0;
+  return s.TOF() > SecT(ctx.max_time) || s.V().Magnitude() < minimum_speed ||
+         std::abs(s.V().Y().Value()) > s.V().X().Value() * kSteepDropRatio;
+}
+
+bool EmitTerminalOutput(const TrajectoryStateT& s_prev,
+                        const TrajectoryStateT& s_now, const LobContext& ctx,
+                        FpsT minimum_speed, const SightAnchor& anchor,
+                        LobOutput* pout) {
+  constexpr double kSteepDropRatio = 3.0;
+  if (s_now.TOF() >= SecT(ctx.max_time) && s_prev.TOF() < SecT(ctx.max_time)) {
+    const double kAlpha =
+        ((SecT(ctx.max_time) - s_prev.TOF()) / (s_now.TOF() - s_prev.TOF()))
+            .Value();
+    *pout = LerpOutput(s_prev, s_now, kAlpha, ctx.mass, anchor);
+    return true;
+  }
+  if (s_now.V().Magnitude() <= minimum_speed &&
+      s_prev.V().Magnitude() > minimum_speed) {
+    const double kAlpha = ((minimum_speed - s_prev.V().Magnitude()) /
+                           (s_now.V().Magnitude() - s_prev.V().Magnitude()))
+                              .Value();
+    *pout = LerpOutput(s_prev, s_now, kAlpha, ctx.mass, anchor);
+    return true;
+  }
+  // If vertical velocity exceeds 3x horizontal, consider falling straight
+  // down.
+  if (std::abs(s_now.V().Y().Value()) >
+      s_now.V().X().Value() * kSteepDropRatio) {
+    *pout = OutputAtState(s_now, ctx.mass, anchor);
+    return true;
+  }
+  return false;
+}
+
 size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
-                   LobOutput* pouts, size_t size, StepFunc step) {
+                   LobOutput* pouts, size_t size, DensityMode mode) {
   const FpsT kMinimumSpeed(ctx.minimum_speed);
   const SightAnchor kAnchor = GetSightAnchor(ctx);
   const double kTheta =
@@ -145,15 +180,24 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
     return index;
   }
 
-  spline::CurveView curve(spline::kKnots.data(), &ctx.drags[0]);
+  TrajectoryStepper stepper(ctx, mode);
 
   while (true) {
     const TrajectoryStateT kS = s;
 
-    step(ctx, &s, &curve, FeetT(pranges[index]));
+    stepper.Step(&s);
 
-    if (s.P().X() >= FeetT(pranges[index])) {
-      pouts[index] = OutputAtState(s, ctx.mass, kAnchor);
+    LobOutput terminal_out{};
+    const bool kTerminated =
+        EmitTerminalOutput(kS, s, ctx, kMinimumSpeed, kAnchor, &terminal_out);
+
+    while (index < size && s.P().X() >= FeetT(pranges[index])) {
+      const TrajectoryStateT kAtRange =
+          stepper.InterpolateAt(kS, s, FeetT(pranges[index]));
+      if (kTerminated && IsPastTermination(kAtRange, ctx, kMinimumSpeed)) {
+        break;
+      }
+      pouts[index] = OutputAtState(kAtRange, ctx.mass, kAnchor);
       index++;
     }
 
@@ -161,26 +205,8 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
       break;
     }
 
-    if (s.TOF() >= SecT(ctx.max_time) && kS.TOF() < SecT(ctx.max_time)) {
-      const double kAlpha =
-          ((SecT(ctx.max_time) - kS.TOF()) / (s.TOF() - kS.TOF())).Value();
-      pouts[index] = LerpOutput(kS, s, kAlpha, ctx.mass, kAnchor);
-      index++;
-      break;
-    }
-    if (s.V().Magnitude() <= kMinimumSpeed &&
-        kS.V().Magnitude() > kMinimumSpeed) {
-      const double kAlpha = ((kMinimumSpeed - kS.V().Magnitude()) /
-                             (s.V().Magnitude() - kS.V().Magnitude()))
-                                .Value();
-      pouts[index] = LerpOutput(kS, s, kAlpha, ctx.mass, kAnchor);
-      index++;
-      break;
-    }
-    // If vertical velocity exceeds 3x horizontal, consider falling straight
-    // down.
-    if (std::abs(s.V().Y().Value()) > s.V().X().Value() * 3) {
-      pouts[index] = OutputAtState(s, ctx.mass, kAnchor);
+    if (kTerminated) {
+      pouts[index] = terminal_out;
       index++;
       break;
     }
@@ -208,7 +234,7 @@ size_t LobSolve(const LobContext* pctx, const uint32_t* pranges,
       return 0;
     }
   }
-  return SolveRanges(*pctx, pranges, pouts, size, SolveStep);
+  return SolveRanges(*pctx, pranges, pouts, size, DensityMode::kFixed);
 }
 
 size_t LobSolveELR(const LobContext* pctx, const uint32_t* pranges,
@@ -223,7 +249,7 @@ size_t LobSolveELR(const LobContext* pctx, const uint32_t* pranges,
       return 0;
     }
   }
-  return SolveRanges(*pctx, pranges, pouts, size, SolveStepELR);
+  return SolveRanges(*pctx, pranges, pouts, size, DensityMode::kLapse);
 }
 
 size_t LobSolveInverse(const LobContext* pctx, const uint32_t* pranges,

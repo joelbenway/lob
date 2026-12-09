@@ -26,23 +26,21 @@ The step is not a suggestion the library second-guesses. It is never
 widened automatically, in either direction. If a caller asks for a
 coarser step, that is their call, and it is a call they can get wrong.
 
-Two details make the stepping behave. The final step is shortened to
-land exactly on the requested range instead of overshooting it and
-reporting a position past the target. A shot that stops making down-range
-progress before reaching the requested range can leave the solver in a
-repeating state rather than terminating cleanly.
+Two details make the stepping behave. When a requested range falls inside a
+step, cubic Hermite dense output evaluates the state at the exact requested
+range without shortening the uniform step grid or overshooting the target. A
+shot that stops making down-range progress before reaching the requested range
+can leave the solver in a repeating state rather than terminating cleanly.
 
 ## What a smaller step buys
 
-For smooth trajectories, Heun's global integration error is typically
-proportional to the square of the step size, while work is roughly
-inversely proportional to step size. Halving the step typically reduces
-truncation error by about four times and doubles work, until an error
-floor or knot effects dominate.
-
-Returns diminish. Past some point the error is no longer dominated by
-the integration and shrinking the step buys nothing but time, and where
-that point falls depends on the trajectory rather than on the solver.
+For smooth trajectories, AB3's global integration error decreases rapidly as
+step size shrinks ($O(h^3)$ across smooth spline segments, bounded locally at
+$C^1$ drag-spline knots), while work is roughly inversely proportional to step
+size — at one right-hand-side evaluation per steady-state step, half the cost
+of Heun. Returns diminish once the error is no longer dominated by the
+integration and shrinking the step buys nothing but time, and where that point
+falls depends on the trajectory rather than on the solver.
 
 ## Why fixed rather than adaptive
 

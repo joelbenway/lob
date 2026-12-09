@@ -113,6 +113,32 @@ inline bool IsTerminal(const TrajectoryStateT& s, const LobContext& ctx,
          (s.V().X() <= minimum_speed && s.V().Magnitude() <= minimum_speed);
 }
 
+inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
+                          FeetT impact_height, RadiansT launch_angle,
+                          DensityMode mode) {
+  TrajectoryStateT s = MakeInitialState(ctx, launch_angle);
+  const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
+  TrajectoryStepper stepper(ctx, mode);
+  TrajectoryStateT s_prev = s;
+  while (s.P().X() < range) {
+    if (IsTerminal(s, ctx, kMinimumSpeed)) {
+      return FeetT(NaN());
+    }
+    s_prev = s;
+    stepper.Step(&s);
+  }
+  if (s.V().X() <= FpsT(0)) {
+    return FeetT(NaN());
+  }
+  const TrajectoryStateT kAtTarget = stepper.InterpolateAt(s_prev, s, range);
+  if (kAtTarget.TOF() > SecT(ctx.max_time) ||
+      (kAtTarget.V().X() <= kMinimumSpeed &&
+       kAtTarget.V().Magnitude() < kMinimumSpeed)) {
+    return FeetT(NaN());
+  }
+  return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
+}
+
 template <typename StepFunc>
 inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
                           FeetT impact_height, RadiansT launch_angle,
@@ -129,14 +155,10 @@ inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
   return s.P().Y() - FeetT(ctx.optic_height) - impact_height;
 }
 
-template <typename StepFunc>
-inline MoaT SolveAngleImpl(const LobContext& ctx, FeetT range,
-                           FeetT impact_height, RadiansT seed,
-                           RadiansT tolerance, StepFunc step) {
+template <typename FireFunc>
+inline MoaT SolveAngleWithFire(FeetT range, RadiansT seed, RadiansT tolerance,
+                               FireFunc fire) {
   constexpr size_t kMaxIterations = 10;
-  auto fire = [&](RadiansT launch_angle) -> FeetT {
-    return FireToTarget(ctx, range, impact_height, launch_angle, step);
-  };
   RadiansT theta = seed;
   FeetT f = fire(theta);
   for (size_t iter = 0; iter < kMaxIterations && std::isfinite(f.Value());
@@ -155,6 +177,23 @@ inline MoaT SolveAngleImpl(const LobContext& ctx, FeetT range,
   return MoaT(NaN());
 }
 
+inline MoaT SolveAngleImpl(const LobContext& ctx, FeetT range,
+                           FeetT impact_height, RadiansT seed,
+                           RadiansT tolerance, DensityMode mode) {
+  return SolveAngleWithFire(range, seed, tolerance, [&](RadiansT launch_angle) {
+    return FireToTarget(ctx, range, impact_height, launch_angle, mode);
+  });
+}
+
+template <typename StepFunc>
+inline MoaT SolveAngleImpl(const LobContext& ctx, FeetT range,
+                           FeetT impact_height, RadiansT seed,
+                           RadiansT tolerance, StepFunc step) {
+  return SolveAngleWithFire(range, seed, tolerance, [&](RadiansT launch_angle) {
+    return FireToTarget(ctx, range, impact_height, launch_angle, step);
+  });
+}
+
 inline TrajectoryStateT MakeInitialStateAzimuth(
     const LobContext& ctx, RadiansT launch_azimuth) noexcept {
   const FpsT kVelocity = FpsT(ctx.velocity);
@@ -165,6 +204,31 @@ inline TrajectoryStateT MakeInitialStateAzimuth(
                            kVelocity * std::sin(kElev.Value()),
                            kVelocity * std::cos(kElev.Value()) *
                                std::sin(launch_azimuth.Value()))};
+}
+
+inline FeetT FireToTargetAzimuth(const LobContext& ctx, FeetT range,
+                                 RadiansT launch_azimuth, DensityMode mode) {
+  TrajectoryStateT s = MakeInitialStateAzimuth(ctx, launch_azimuth);
+  const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
+  TrajectoryStepper stepper(ctx, mode);
+  TrajectoryStateT s_prev = s;
+  while (s.P().X() < range) {
+    if (IsTerminal(s, ctx, kMinimumSpeed)) {
+      return FeetT(NaN());
+    }
+    s_prev = s;
+    stepper.Step(&s);
+  }
+  if (s.V().X() <= FpsT(0)) {
+    return FeetT(NaN());
+  }
+  const TrajectoryStateT kAtTarget = stepper.InterpolateAt(s_prev, s, range);
+  if (kAtTarget.TOF() > SecT(ctx.max_time) ||
+      (kAtTarget.V().X() <= kMinimumSpeed &&
+       kAtTarget.V().Magnitude() < kMinimumSpeed)) {
+    return FeetT(NaN());
+  }
+  return kAtTarget.P().Z() - FeetT(ctx.optic_offset);
 }
 
 template <typename StepFunc>
@@ -182,30 +246,23 @@ inline FeetT FireToTargetAzimuth(const LobContext& ctx, FeetT range,
   return s.P().Z() - FeetT(ctx.optic_offset);
 }
 
+inline MoaT SolveAngleAzimuthImpl(const LobContext& ctx, FeetT range,
+                                  RadiansT seed, RadiansT tolerance,
+                                  DensityMode mode) {
+  return SolveAngleWithFire(
+      range, seed, tolerance, [&](RadiansT launch_azimuth) {
+        return FireToTargetAzimuth(ctx, range, launch_azimuth, mode);
+      });
+}
+
 template <typename StepFunc>
 inline MoaT SolveAngleAzimuthImpl(const LobContext& ctx, FeetT range,
                                   RadiansT seed, RadiansT tolerance,
                                   StepFunc step) {
-  constexpr size_t kMaxIterations = 10;
-  auto fire = [&](RadiansT launch_azimuth) -> FeetT {
-    return FireToTargetAzimuth(ctx, range, launch_azimuth, step);
-  };
-  RadiansT phi = seed;
-  FeetT f = fire(phi);
-  for (size_t iter = 0; iter < kMaxIterations && std::isfinite(f.Value());
-       ++iter) {
-    const RadiansT kPhiNext = FastInverseAngle(phi, f, range);
-    if (kPhiNext < constant::kMinAngle || kPhiNext > constant::kMaxAngle ||
-        std::isnan(kPhiNext.Value())) {
-      return MoaT(NaN());
-    }
-    if (std::abs((kPhiNext - phi).Value()) <= tolerance.Value()) {
-      return MoaT(kPhiNext);
-    }
-    phi = kPhiNext;
-    f = fire(phi);
-  }
-  return MoaT(NaN());
+  return SolveAngleWithFire(
+      range, seed, tolerance, [&](RadiansT launch_azimuth) {
+        return FireToTargetAzimuth(ctx, range, launch_azimuth, step);
+      });
 }
 }  // namespace detail
 
@@ -218,7 +275,7 @@ inline MoaT SolveAngle(const LobContext& ctx, FeetT range,
           ? EstimateAerodynamicSeed(ctx, range, impact_height)
           : seed;
   return detail::SolveAngleImpl(ctx, range, impact_height, kEffectiveSeed,
-                                tolerance, SolveStep);
+                                tolerance, DensityMode::kFixed);
 }
 
 inline MoaT SolveAngleAzimuth(
@@ -227,7 +284,7 @@ inline MoaT SolveAngleAzimuth(
   const RadiansT kEffectiveSeed =
       std::isnan(seed.Value()) ? EstimateAzimuthSeed(ctx, range) : seed;
   return detail::SolveAngleAzimuthImpl(ctx, range, kEffectiveSeed, tolerance,
-                                       SolveStep);
+                                       DensityMode::kFixed);
 }
 
 inline MoaT SolveAngleELR(
@@ -239,7 +296,7 @@ inline MoaT SolveAngleELR(
           ? EstimateAerodynamicSeed(ctx, range, impact_height)
           : seed;
   return detail::SolveAngleImpl(ctx, range, impact_height, kEffectiveSeed,
-                                tolerance, SolveStepELR);
+                                tolerance, DensityMode::kLapse);
 }
 
 }  // namespace lob
