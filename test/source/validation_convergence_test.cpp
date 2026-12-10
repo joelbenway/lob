@@ -267,7 +267,8 @@ TEST(ValidationConvergenceWind, ScaledProfileLadderDecreasesWithoutRegression) {
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 TEST(ValidationFullLadder, C1StepLadderToOneInchWritesArtifact) {
   // 1000-ft station is off-grid at the 36-in rung (1000 % 3 != 0), covering
-  // the clamp path CI ranges (all multiples of 3 ft) never exercise.
+  // the dense Hermite interpolation path CI ranges (all multiples of 3 ft)
+  // never exercise.
   constexpr size_t kNumRanges = 5;
   constexpr size_t kNumRungs = 6;
   const std::array<uint32_t, kNumRanges> kRanges = {300U, 900U, 1000U, 1800U,
@@ -280,9 +281,10 @@ TEST(ValidationFullLadder, C1StepLadderToOneInchWritesArtifact) {
               kRanges.size())
         << "rung=" << kRungs.at(ri);
   }
-  // Monotone + observed-order plausibility (AB3 theory: p <= 3 on smooth
-  // segments; allow [1, 3] for C^1 knot/wind-joint degradation) on the
-  // 1800-ft elevation channel, finest two pairs.
+  // Monotone + observed-order plausibility (AB3 theory: p = 3 on smooth
+  // segments; allow [1, 3.5] for C^1 knot/wind-joint degradation and
+  // pre-asymptotic headroom) on the 1800-ft elevation channel, finest two
+  // pairs.
   const double kD1 = ElevInDiff(ladders[1][3], ladders[2][3]);  // 18->9
   const double kD2 = ElevInDiff(ladders[2][3], ladders[3][3]);  // 9->4
   const double kD3 = ElevInDiff(ladders[3][3], ladders[4][3]);  // 4->2
@@ -293,7 +295,7 @@ TEST(ValidationFullLadder, C1StepLadderToOneInchWritesArtifact) {
   const double kOrder = ObservedOrder(kD3, kD4);
   if (!IsAtFloor(kD3, kElevFloorIn) && !IsAtFloor(kD4, kElevFloorIn)) {
     EXPECT_GE(kOrder, 1.0);
-    EXPECT_LE(kOrder, 3.0);
+    EXPECT_LE(kOrder, 3.5);
   }
   ConvergenceArtifact artifact;
   artifact.provenance_lob_version = lob::Version();

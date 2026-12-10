@@ -159,20 +159,12 @@ inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
   return s;
 }
 
+template <typename Stepper>
 inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
                           FeetT impact_height, RadiansT launch_angle,
-                          DensityMode mode) {
-  const TrajectoryStateT kAtTarget =
-      FireStateToTarget(ctx, MakeInitialState(ctx, launch_angle), range, mode);
-  return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
-}
-
-template <typename StepFunc>
-inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
-                          FeetT impact_height, RadiansT launch_angle,
-                          StepFunc step) {
-  const TrajectoryStateT kAtTarget =
-      FireStateToTarget(ctx, MakeInitialState(ctx, launch_angle), range, step);
+                          Stepper stepper) {
+  const TrajectoryStateT kAtTarget = FireStateToTarget(
+      ctx, MakeInitialState(ctx, launch_angle), range, stepper);
   return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
 }
 
@@ -198,20 +190,12 @@ inline MoaT SolveAngleWithFire(FeetT range, RadiansT seed, RadiansT tolerance,
   return MoaT(NaN());
 }
 
+template <typename Stepper>
 inline MoaT SolveAngleImpl(const LobContext& ctx, FeetT range,
                            FeetT impact_height, RadiansT seed,
-                           RadiansT tolerance, DensityMode mode) {
+                           RadiansT tolerance, Stepper stepper) {
   return SolveAngleWithFire(range, seed, tolerance, [&](RadiansT launch_angle) {
-    return FireToTarget(ctx, range, impact_height, launch_angle, mode);
-  });
-}
-
-template <typename StepFunc>
-inline MoaT SolveAngleImpl(const LobContext& ctx, FeetT range,
-                           FeetT impact_height, RadiansT seed,
-                           RadiansT tolerance, StepFunc step) {
-  return SolveAngleWithFire(range, seed, tolerance, [&](RadiansT launch_angle) {
-    return FireToTarget(ctx, range, impact_height, launch_angle, step);
+    return FireToTarget(ctx, range, impact_height, launch_angle, stepper);
   });
 }
 
@@ -227,37 +211,21 @@ inline TrajectoryStateT MakeInitialStateAzimuth(
                                std::sin(launch_azimuth.Value()))};
 }
 
+template <typename Stepper>
 inline FeetT FireToTargetAzimuth(const LobContext& ctx, FeetT range,
-                                 RadiansT launch_azimuth, DensityMode mode) {
+                                 RadiansT launch_azimuth, Stepper stepper) {
   const TrajectoryStateT kAtTarget = FireStateToTarget(
-      ctx, MakeInitialStateAzimuth(ctx, launch_azimuth), range, mode);
+      ctx, MakeInitialStateAzimuth(ctx, launch_azimuth), range, stepper);
   return kAtTarget.P().Z() - FeetT(ctx.optic_offset);
 }
 
-template <typename StepFunc>
-inline FeetT FireToTargetAzimuth(const LobContext& ctx, FeetT range,
-                                 RadiansT launch_azimuth, StepFunc step) {
-  const TrajectoryStateT kAtTarget = FireStateToTarget(
-      ctx, MakeInitialStateAzimuth(ctx, launch_azimuth), range, step);
-  return kAtTarget.P().Z() - FeetT(ctx.optic_offset);
-}
-
+template <typename Stepper>
 inline MoaT SolveAngleAzimuthImpl(const LobContext& ctx, FeetT range,
                                   RadiansT seed, RadiansT tolerance,
-                                  DensityMode mode) {
+                                  Stepper stepper) {
   return SolveAngleWithFire(
       range, seed, tolerance, [&](RadiansT launch_azimuth) {
-        return FireToTargetAzimuth(ctx, range, launch_azimuth, mode);
-      });
-}
-
-template <typename StepFunc>
-inline MoaT SolveAngleAzimuthImpl(const LobContext& ctx, FeetT range,
-                                  RadiansT seed, RadiansT tolerance,
-                                  StepFunc step) {
-  return SolveAngleWithFire(
-      range, seed, tolerance, [&](RadiansT launch_azimuth) {
-        return FireToTargetAzimuth(ctx, range, launch_azimuth, step);
+        return FireToTargetAzimuth(ctx, range, launch_azimuth, stepper);
       });
 }
 }  // namespace detail

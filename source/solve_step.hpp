@@ -4,7 +4,6 @@
 
 #pragma once
 
-#include <array>
 #include <cstdint>
 
 #include "eng_units.hpp"
@@ -20,30 +19,29 @@ enum class DensityMode : uint8_t {
   kLapse = 1,
 };
 
+namespace detail {
+struct Deriv6 {
+  double dy{0.0};
+  double dz{0.0};
+  double dvx{0.0};
+  double dvy{0.0};
+  double dvz{0.0};
+  double dtof{0.0};
+};
+}  // namespace detail
+
 class TrajectoryStepper {
  public:
   TrajectoryStepper(const LobContext& ctx, DensityMode mode) noexcept;
 
-  void Step(TrajectoryStateT* ps);
+  void Step(TrajectoryStateT* ps) noexcept;
 
   TrajectoryStateT InterpolateAt(const TrajectoryStateT& s_prev,
                                  const TrajectoryStateT& s_curr,
-                                 FeetT target_x);
+                                 FeetT target_x) noexcept;
 
  private:
-  struct Deriv6 {
-    double dy{0.0};
-    double dz{0.0};
-    double dvx{0.0};
-    double dvy{0.0};
-    double dvz{0.0};
-    double dtof{0.0};
-  };
-
-  template <typename RhsFn>
-  void StepImpl(TrajectoryStateT* ps, const RhsFn& rhs);
-
-  void StepStartup(TrajectoryStateT* ps, const Deriv6& d0);
+  void StepStartup(TrajectoryStateT* ps, const detail::Deriv6& d0) noexcept;
 
   const LobContext* pctx_;
   spline::CurveView curve_;
@@ -51,11 +49,12 @@ class TrajectoryStepper {
   double w0_;
   double w1_;
   double w2_;
+  detail::Deriv6 hist0_{};
+  detail::Deriv6 hist1_{};
+  detail::Deriv6 cached_end_{};
   DensityMode mode_;
-  std::array<Deriv6, 2U> hist_{};
-  Deriv6 cached_end_{};
   uint8_t stage_{0};
-  uint8_t hist_idx_{0};
+  bool next_is_one_{false};
   bool has_cached_end_{false};
 };
 

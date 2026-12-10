@@ -83,42 +83,54 @@ size_t ConvertForwardToInverse(const LobContext& ctx, LobOutput* pouts,
   return count;
 }
 
+constexpr double kSteepDropRatio = 3.0;
+
+bool IsSteepDropOrStalled(const TrajectoryStateT& s) noexcept {
+  return s.V().X() <= FpsT(0) ||
+         std::abs(s.V().Y().Value()) > s.V().X().Value() * kSteepDropRatio;
+}
+
 bool IsTerminalAtLaunch(const TrajectoryStateT& s, const LobContext& ctx,
                         FpsT launch_speed, FpsT minimum_speed) noexcept {
   return launch_speed <= minimum_speed || s.V().Magnitude() <= minimum_speed ||
-         s.TOF() >= SecT(ctx.max_time) || s.V().X() <= FpsT(0) ||
-         std::abs(s.V().Y().Value()) > s.V().X().Value() * 3;
+         s.TOF() >= SecT(ctx.max_time) || IsSteepDropOrStalled(s);
 }
 
 bool IsPastTermination(const TrajectoryStateT& s, const LobContext& ctx,
                        FpsT minimum_speed) noexcept {
-  constexpr double kSteepDropRatio = 3.0;
   return s.TOF() > SecT(ctx.max_time) || s.V().Magnitude() < minimum_speed ||
-         std::abs(s.V().Y().Value()) > s.V().X().Value() * kSteepDropRatio;
+         IsSteepDropOrStalled(s);
 }
 
-bool HasTermination(const TrajectoryStateT& s_prev,
-                    const TrajectoryStateT& s_now, const LobContext& ctx,
-                    FpsT minimum_speed) noexcept {
-  constexpr double kSteepDropRatio = 3.0;
-  const bool kHitMaxTime =
-      s_now.TOF() >= SecT(ctx.max_time) && s_prev.TOF() < SecT(ctx.max_time);
-  const bool kHitMinSpeed = s_now.V().Magnitude() <= minimum_speed &&
-                            s_prev.V().Magnitude() > minimum_speed;
-  const bool kHitSteepDrop =
-      std::abs(s_now.V().Y().Value()) > s_now.V().X().Value() * kSteepDropRatio;
-  return kHitMaxTime || kHitMinSpeed || kHitSteepDrop;
+struct TerminationFlags {
+  bool max_time{false};
+  bool min_speed{false};
+  bool steep_drop{false};
+
+  bool Any() const noexcept { return max_time || min_speed || steep_drop; }
+};
+
+TerminationFlags CheckTermination(const TrajectoryStateT& s_prev,
+                                  const TrajectoryStateT& s_now,
+                                  const LobContext& ctx,
+                                  FpsT minimum_speed) noexcept {
+  return {
+      s_now.TOF() >= SecT(ctx.max_time) && s_prev.TOF() < SecT(ctx.max_time),
+      s_now.V().Magnitude() <= minimum_speed &&
+          s_prev.V().Magnitude() > minimum_speed,
+      IsSteepDropOrStalled(s_now),
+  };
 }
 
 template <typename Pred>
 TrajectoryStateT BisectDenseCrossing(TrajectoryStepper* pstepper,
                                      const TrajectoryStateT& s_prev,
                                      const TrajectoryStateT& s_now, double lo_x,
-                                     Pred past_threshold) {
+                                     double hi_x, Pred past_threshold) {
   constexpr size_t kBisectionIterations = 32U;
   constexpr double kHalf = 0.5;
   double lo = lo_x;
-  double hi = s_now.P().X().Value();
+  double hi = hi_x;
   for (size_t i = 0U; i < kBisectionIterations; ++i) {
     const double kMid = lo + ((hi - lo) * kHalf);
     const TrajectoryStateT kState =
@@ -136,32 +148,38 @@ LobOutput BuildTerminalOutput(TrajectoryStepper* pstepper,
                               const TrajectoryStateT& s_prev,
                               const TrajectoryStateT& s_now,
                               const LobContext& ctx, FpsT minimum_speed,
-                              const SightAnchor& anchor,
-                              uint32_t min_range_ft) {
+                              const TerminationFlags& flags,
+                              const SightAnchor& anchor, uint32_t min_range_ft,
+                              double hi_x) {
   const double kLoX =
       std::max(s_prev.P().X().Value(), static_cast<double>(min_range_ft));
-  const bool kHitMaxTime =
-      s_now.TOF() >= SecT(ctx.max_time) && s_prev.TOF() < SecT(ctx.max_time);
-  const bool kHitMinSpeed = s_now.V().Magnitude() <= minimum_speed &&
-                            s_prev.V().Magnitude() > minimum_speed;
-
   TrajectoryStateT terminal = s_now;
   bool found = false;
-  if (kHitMaxTime) {
-    terminal = BisectDenseCrossing(pstepper, s_prev, s_now, kLoX,
-                                   [&](const TrajectoryStateT& state) {
-                                     return state.TOF() >= SecT(ctx.max_time);
-                                   });
-    found = true;
-  }
-  if (kHitMinSpeed) {
-    const TrajectoryStateT kSpeedState = BisectDenseCrossing(
-        pstepper, s_prev, s_now, kLoX, [&](const TrajectoryStateT& state) {
-          return state.V().Magnitude() <= minimum_speed;
-        });
-    if (!found || kSpeedState.P().X() < terminal.P().X()) {
-      terminal = kSpeedState;
+  auto update_earliest = [&](const TrajectoryStateT& candidate) noexcept {
+    if (!found || candidate.P().X() < terminal.P().X()) {
+      terminal = candidate;
+      found = true;
     }
+  };
+  if (flags.max_time) {
+    update_earliest(BisectDenseCrossing(pstepper, s_prev, s_now, kLoX, hi_x,
+                                        [&](const TrajectoryStateT& state) {
+                                          return state.TOF() >=
+                                                 SecT(ctx.max_time);
+                                        }));
+  }
+  if (flags.min_speed) {
+    update_earliest(BisectDenseCrossing(pstepper, s_prev, s_now, kLoX, hi_x,
+                                        [&](const TrajectoryStateT& state) {
+                                          return state.V().Magnitude() <=
+                                                 minimum_speed;
+                                        }));
+  }
+  if (flags.steep_drop) {
+    update_earliest(BisectDenseCrossing(pstepper, s_prev, s_now, kLoX, hi_x,
+                                        [](const TrajectoryStateT& state) {
+                                          return IsSteepDropOrStalled(state);
+                                        }));
   }
   LobOutput out = OutputAtState(terminal, ctx.mass, anchor);
   out.range = std::max(out.range, min_range_ft);
@@ -210,12 +228,17 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
 
     stepper.Step(&s);
 
-    const bool kTerminated = HasTermination(kS, s, ctx, kMinimumSpeed);
+    TerminationFlags term = CheckTermination(kS, s, ctx, kMinimumSpeed);
+    double term_hi_x = s.P().X().Value();
 
     while (index < size && s.P().X() >= FeetT(pranges[index])) {
       const TrajectoryStateT kAtRange =
           stepper.InterpolateAt(kS, s, FeetT(pranges[index]));
-      if (kTerminated && IsPastTermination(kAtRange, ctx, kMinimumSpeed)) {
+      if (IsPastTermination(kAtRange, ctx, kMinimumSpeed)) {
+        if (!term.Any()) {
+          term = CheckTermination(kS, kAtRange, ctx, kMinimumSpeed);
+          term_hi_x = kAtRange.P().X().Value();
+        }
         break;
       }
       pouts[index] = OutputAtState(kAtRange, ctx.mass, kAnchor);
@@ -226,10 +249,10 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
       break;
     }
 
-    if (kTerminated) {
+    if (term.Any()) {
       const uint32_t kMinRangeFt = index > 0 ? pouts[index - 1].range : 0U;
       pouts[index] = BuildTerminalOutput(&stepper, kS, s, ctx, kMinimumSpeed,
-                                         kAnchor, kMinRangeFt);
+                                         term, kAnchor, kMinRangeFt, term_hi_x);
       index++;
       break;
     }

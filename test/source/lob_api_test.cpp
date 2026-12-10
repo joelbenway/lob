@@ -868,6 +868,85 @@ TEST(LobAPITest, CoarseStepTerminalRowRemainsMonotonicWithRequestedRange) {
   EXPECT_LT(speed_outs[1].range, kEndRangeFt);
 }
 
+TEST(LobAPITest,
+     SteepDropMidStepDoesNotOvershootRequestedRangeOrCorruptInverse) {
+  constexpr double kLowBC = 0.05;
+  constexpr uint16_t kMuzzleVelocity = 100U;
+  constexpr double kDownwardLaunchMoa = -2400.0;  // -40 deg (|vy| < 3*vx)
+  constexpr uint16_t kCoarseStepIn = 3600U;       // 300 ft step
+  constexpr double kLargeMaxTimeSec = 100.0;
+  constexpr uint32_t kRequestedRangeFt = 250U;
+
+  // Low-velocity downward shot crosses steep drop (|vy| > 3*vx) inside the
+  // first 300 ft step before reaching 250 ft while staying above minimum_speed
+  // (0) and below max_time.
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kLowBC)
+                                .InitialVelocityFps(kMuzzleVelocity)
+                                .ZeroAngleMOA(kDownwardLaunchMoa)
+                                .MinimumSpeed(0U)
+                                .MaximumTime(kLargeMaxTimeSec)
+                                .StepSize(kCoarseStepIn)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  lob::Output out{};
+  ASSERT_EQ(lob::Solve(kCtx, kRequestedRangeFt, &out), 1U);
+  EXPECT_GT(out.range, 0U);
+  EXPECT_LT(out.range, kRequestedRangeFt);
+
+  lob::Output inv_out{};
+  EXPECT_EQ(lob::SolveInverse(kCtx, kRequestedRangeFt, &inv_out), 0U);
+}
+
+TEST(LobAPITest, InteriorSpeedDipTerminatesWithoutEmittingBelowMinimumSpeed) {
+  constexpr double kHighBC = 1.0;
+  constexpr uint16_t kMuzzleVelocity = 200U;
+  constexpr double kHighLaunchMoa = 2700.0;   // 45 deg
+  constexpr uint16_t kCoarseStepIn = 14400U;  // 1200 ft step
+  constexpr double kLargeMaxTimeSec = 100.0;
+  constexpr uint32_t kApexRangeFt = 600U;
+  constexpr uint32_t kEndRangeFt = 1200U;
+
+  // High-angle shot slows through apex near 600 ft, then accelerates under
+  // gravity back above apex speed by the 1200 ft step endpoint.
+  const lob::Context kBaseCtx = lob::Builder()
+                                    .BallisticCoefficientPsi(kHighBC)
+                                    .InitialVelocityFps(kMuzzleVelocity)
+                                    .ZeroAngleMOA(kHighLaunchMoa)
+                                    .MinimumSpeed(0U)
+                                    .MaximumTime(kLargeMaxTimeSec)
+                                    .StepSize(kCoarseStepIn)
+                                    .Build();
+  ASSERT_EQ(kBaseCtx.error, lob::ErrorT::kNone);
+
+  const std::array<uint32_t, 2> kRanges = {kApexRangeFt, kEndRangeFt};
+  std::array<lob::Output, 2> base_outs{};
+  ASSERT_EQ(lob::Solve(kBaseCtx, kRanges, &base_outs), 2U);
+  ASSERT_LT(base_outs[0].velocity, base_outs[1].velocity);
+
+  const auto kMidMinSpeed = static_cast<uint16_t>(
+      (base_outs[0].velocity + base_outs[1].velocity) / 2U);
+  ASSERT_GT(kMidMinSpeed, base_outs[0].velocity);
+  ASSERT_LT(kMidMinSpeed, base_outs[1].velocity);
+  ASSERT_LT(kMidMinSpeed, kMuzzleVelocity);
+
+  const lob::Context kDipCtx = lob::Builder()
+                                   .BallisticCoefficientPsi(kHighBC)
+                                   .InitialVelocityFps(kMuzzleVelocity)
+                                   .ZeroAngleMOA(kHighLaunchMoa)
+                                   .MinimumSpeed(kMidMinSpeed)
+                                   .MaximumTime(kLargeMaxTimeSec)
+                                   .StepSize(kCoarseStepIn)
+                                   .Build();
+  ASSERT_EQ(kDipCtx.error, lob::ErrorT::kNone);
+
+  std::array<lob::Output, 2> dip_outs{};
+  ASSERT_EQ(lob::Solve(kDipCtx, kRanges, &dip_outs), 1U);
+  EXPECT_LT(dip_outs[0].range, kApexRangeFt);
+  EXPECT_GE(dip_outs[0].velocity, kMidMinSpeed - 1U);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

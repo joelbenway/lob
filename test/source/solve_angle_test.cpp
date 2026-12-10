@@ -95,23 +95,9 @@ TEST_F(SolveAngleELRTest, FastInverseAngleMonotonicInResidual) {
 lob::FeetT FireAndMeasureImpact(const LobContext& ctx,
                                 const lob::MoaT& launch_angle,
                                 const lob::FeetT& range) {
-  const double kAngleRad =
-      lob::RadiansT(launch_angle).Value() +
-      lob::RadiansT(lob::MoaT(ctx.aerodynamic_jump)).Value();
-  lob::TrajectoryStateT s(
-      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
-      lob::CartesianT<lob::FpsT>(lob::FpsT(ctx.velocity) * std::cos(kAngleRad),
-                                 lob::FpsT(ctx.velocity) * std::sin(kAngleRad),
-                                 lob::FpsT(0.0)));
-  lob::spline::CurveView curve(lob::spline::kKnots.data(), &ctx.drags[0]);
-  while (s.P().X() < range) {
-    if (s.V().X() <= lob::FpsT(0) || s.TOF() >= lob::SecT(ctx.max_time) ||
-        s.V().Magnitude() <= lob::FpsT(ctx.minimum_speed)) {
-      return lob::FeetT(lob::NaN());
-    }
-    lob::SolveStep(ctx, &s, &curve, range);
-  }
-  return s.P().Y() - lob::FeetT(ctx.optic_height);
+  return lob::detail::FireToTarget(ctx, range, lob::FeetT(0.0),
+                                   lob::RadiansT(launch_angle),
+                                   lob::DensityMode::kFixed);
 }
 
 TEST_F(SolveAngleELRTest, SolveAngleELRConvergesFromZeroSeed) {

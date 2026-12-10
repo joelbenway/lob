@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 
 #include "cartesian.hpp"
@@ -40,8 +39,6 @@ inline FpsT GetScaledSpeedOfSound(const LobContext& ctx, double u) noexcept {
   return FpsT(ctx.speed_of_sound * kSpeedOfSoundRatio);
 }
 
-inline double GetDtDx(FpsT vx) noexcept { return 1.0 / vx.Value(); }
-
 inline MachT GetMach(const TrajectoryStateT& s, FpsT speed_of_sound) noexcept {
   return MachT(s.V().Magnitude(), speed_of_sound.Inverse());
 }
@@ -51,14 +48,10 @@ inline double GetCd(spline::CurveView* pcurve, MachT mach,
   return pcurve->Eval(mach) * drag_coeff;
 }
 
-inline CartesianT<FeetT> GetDpDt(const TrajectoryStateT& s) noexcept {
-  return {FeetT(s.V().X().Value()), FeetT(s.V().Y().Value()),
-          FeetT(s.V().Z().Value())};
-}
-
 inline CartesianT<FpsT> GetDvDt(const LobContext& ctx,
                                 const TrajectoryStateT& s,
-                                const CartesianT<FpsT>& wind, double cd) {
+                                const CartesianT<FpsT>& wind,
+                                double cd) noexcept {
   const FpsT kScalarVelocity = (s.V() - wind).Magnitude();
   const double kScale = -cd * kScalarVelocity.Value();
   CartesianT<FpsT> dv_dt = (s.V() - wind) * kScale;
@@ -73,30 +66,60 @@ inline CartesianT<FpsT> GetDvDt(const LobContext& ctx,
   return dv_dt;
 }
 
-inline TrajectoryStateT DsDxCore(const LobContext& ctx,
-                                 const TrajectoryStateT& s,
-                                 spline::CurveView* pcurve, double drag_coeff,
-                                 FpsT speed_of_sound) {
+inline detail::Deriv6 DsDxCore6(const LobContext& ctx,
+                                const TrajectoryStateT& s,
+                                spline::CurveView* pcurve, double drag_coeff,
+                                FpsT speed_of_sound) noexcept {
   const FpsT kVx = s.V().X();
   if (kVx <= FpsT(0)) {
-    return {CartesianT<FeetT>(FeetT(0)), CartesianT<FpsT>(FpsT(0))};
+    return {};
   }
-  const double kDtDx = GetDtDx(kVx);
+  const double kDtDx = 1.0 / kVx.Value();
   const CartesianT<FpsT> kWind = GetWind(ctx, s);
   const MachT kMach = GetMach(s, speed_of_sound);
   const double kCd = GetCd(pcurve, kMach, drag_coeff);
-  const CartesianT<FeetT> kDpDt = GetDpDt(s);
   const CartesianT<FpsT> kDvDt = GetDvDt(ctx, s, kWind, kCd);
-  return TrajectoryStateT{kDpDt * kDtDx, kDvDt * kDtDx, SecT(kDtDx)};
+  return {s.V().Y().Value() * kDtDx, s.V().Z().Value() * kDtDx,
+          kDvDt.X().Value() * kDtDx, kDvDt.Y().Value() * kDtDx,
+          kDvDt.Z().Value() * kDtDx, kDtDx};
+}
+
+inline detail::Deriv6 DsDx6(const LobContext& ctx, const TrajectoryStateT& s,
+                            spline::CurveView* pcurve) noexcept {
+  return DsDxCore6(ctx, s, pcurve, ctx.drag_coeff, FpsT(ctx.speed_of_sound));
+}
+
+inline detail::Deriv6 DsDxELR6(const LobContext& ctx, const TrajectoryStateT& s,
+                               spline::CurveView* pcurve) noexcept {
+  const double kU = GetDimensionlessAltitude(ctx, s);
+  const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);
+  const FpsT kScaledSpeedOfSound = GetScaledSpeedOfSound(ctx, kU);
+  return DsDxCore6(ctx, s, pcurve, kScaledDragCoeff, kScaledSpeedOfSound);
+}
+
+inline TrajectoryStateT DerivToState(const detail::Deriv6& d) noexcept {
+  return {CartesianT<FeetT>(FeetT(1.0), FeetT(d.dy), FeetT(d.dz)),
+          CartesianT<FpsT>(FpsT(d.dvx), FpsT(d.dvy), FpsT(d.dvz)),
+          SecT(d.dtof)};
+}
+
+inline TrajectoryStateT DsDxCore(const LobContext& ctx,
+                                 const TrajectoryStateT& s,
+                                 spline::CurveView* pcurve, double drag_coeff,
+                                 FpsT speed_of_sound) noexcept {
+  if (s.V().X() <= FpsT(0)) {
+    return {CartesianT<FeetT>(FeetT(0)), CartesianT<FpsT>(FpsT(0))};
+  }
+  return DerivToState(DsDxCore6(ctx, s, pcurve, drag_coeff, speed_of_sound));
 }
 
 TrajectoryStateT DsDx(const LobContext& ctx, const TrajectoryStateT& s,
-                      spline::CurveView* pcurve) {
+                      spline::CurveView* pcurve) noexcept {
   return DsDxCore(ctx, s, pcurve, ctx.drag_coeff, FpsT(ctx.speed_of_sound));
 }
 
 TrajectoryStateT DsDxELR(const LobContext& ctx, const TrajectoryStateT& s,
-                         spline::CurveView* pcurve) {
+                         spline::CurveView* pcurve) noexcept {
   const double kU = GetDimensionlessAltitude(ctx, s);
   const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);
   const FpsT kScaledSpeedOfSound = GetScaledSpeedOfSound(ctx, kU);
@@ -115,7 +138,7 @@ inline FeetT ComputeStep(const LobContext& ctx, const TrajectoryStateT& s,
                               : kStepSize;
 }
 
-struct State6 {
+struct RawState {
   double x;
   double y;
   double z;
@@ -125,52 +148,10 @@ struct State6 {
   double tof;
 };
 
-inline TrajectoryStateT ToTrajectoryState(const State6& st) noexcept {
+inline TrajectoryStateT ToTrajectoryState(const RawState& st) noexcept {
   return {CartesianT<FeetT>(FeetT(st.x), FeetT(st.y), FeetT(st.z)),
           CartesianT<FpsT>(FpsT(st.vx), FpsT(st.vy), FpsT(st.vz)),
           SecT(st.tof)};
-}
-
-template <typename DerivT>
-inline DerivT DsDxCore6(const LobContext& ctx, const TrajectoryStateT& s,
-                        spline::CurveView* pcurve, double drag_coeff,
-                        FpsT speed_of_sound) noexcept {
-  const FpsT kVx = s.V().X();
-  if (kVx <= FpsT(0)) {
-    return DerivT{};
-  }
-  const double kDtDx = 1.0 / kVx.Value();
-  const CartesianT<FpsT> kWind = GetWind(ctx, s);
-  const MachT kMach = GetMach(s, speed_of_sound);
-  const double kCd = GetCd(pcurve, kMach, drag_coeff);
-  const CartesianT<FpsT> kDvDt = GetDvDt(ctx, s, kWind, kCd);
-  return DerivT{s.V().Y().Value() * kDtDx, s.V().Z().Value() * kDtDx,
-                kDvDt.X().Value() * kDtDx, kDvDt.Y().Value() * kDtDx,
-                kDvDt.Z().Value() * kDtDx, kDtDx};
-}
-
-template <typename DerivT>
-inline DerivT DsDx6(const LobContext& ctx, const TrajectoryStateT& s,
-                    spline::CurveView* pcurve) noexcept {
-  return DsDxCore6<DerivT>(ctx, s, pcurve, ctx.drag_coeff,
-                           FpsT(ctx.speed_of_sound));
-}
-
-template <typename DerivT>
-inline DerivT DsDxELR6(const LobContext& ctx, const TrajectoryStateT& s,
-                       spline::CurveView* pcurve) noexcept {
-  const double kU = GetDimensionlessAltitude(ctx, s);
-  const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);
-  const FpsT kScaledSpeedOfSound = GetScaledSpeedOfSound(ctx, kU);
-  return DsDxCore6<DerivT>(ctx, s, pcurve, kScaledDragCoeff,
-                           kScaledSpeedOfSound);
-}
-
-template <typename DerivT>
-inline TrajectoryStateT DerivToState(const DerivT& d) noexcept {
-  return {CartesianT<FeetT>(FeetT(1.0), FeetT(d.dy), FeetT(d.dz)),
-          CartesianT<FpsT>(FpsT(d.dvx), FpsT(d.dvy), FpsT(d.dvz)),
-          SecT(d.dtof)};
 }
 
 inline double HermiteScalar(double y0, double f0, double y1, double f1,
@@ -193,61 +174,67 @@ TrajectoryStepper::TrajectoryStepper(const LobContext& ctx,
       w2_(step_size_ft_ * kAdamsBashforthPrev2Weight),
       mode_(mode) {}
 
-void TrajectoryStepper::StepStartup(TrajectoryStateT* ps, const Deriv6& d0) {
-  const TrajectoryStateT k1 =
-      ps->V().X() <= FpsT(0) ? TrajectoryStateT{CartesianT<FeetT>(FeetT(0)),
-                                                CartesianT<FpsT>(FpsT(0))}
-                             : DerivToState(d0);
+void TrajectoryStepper::StepStartup(TrajectoryStateT* ps,
+                                    const detail::Deriv6& d0) noexcept {
+  const TrajectoryStateT k1 = DerivToState(d0);
   const FeetT kStep(step_size_ft_);
-  if (mode_ == DensityMode::kLapse) {
-    *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep,
-                               [&](FeetT, const TrajectoryStateT& s) {
-                                 return DsDxELR(*pctx_, s, &curve_);
-                               });
-  } else {
-    *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep,
-                               [&](FeetT, const TrajectoryStateT& s) {
-                                 return DsDx(*pctx_, s, &curve_);
-                               });
-  }
-  hist_.at(static_cast<size_t>(stage_)) = d0;
-  hist_idx_ = static_cast<uint8_t>(stage_ ^ 1U);
+  bool stage_stalled = false;
+  auto eval = [&](FeetT, const TrajectoryStateT& s) noexcept {
+    if (s.V().X() <= FpsT(0)) {
+      stage_stalled = true;
+      return TrajectoryStateT{CartesianT<FeetT>(FeetT(0)),
+                              CartesianT<FpsT>(FpsT(0))};
+    }
+    return mode_ == DensityMode::kLapse ? DsDxELR(*pctx_, s, &curve_)
+                                        : DsDx(*pctx_, s, &curve_);
+  };
+  *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep, eval);
+  (next_is_one_ ? hist1_ : hist0_) = d0;
+  next_is_one_ = !next_is_one_;
   ++stage_;
-  if (ps->V().X() <= FpsT(0)) {
+  if (stage_stalled || ps->V().X() <= FpsT(0)) {
     ps->V(FpsT(0));
   }
 }
 
-template <typename RhsFn>
-inline void TrajectoryStepper::StepImpl(TrajectoryStateT* ps,
-                                        const RhsFn& rhs) {
+void TrajectoryStepper::Step(TrajectoryStateT* ps) noexcept {
+  assert(ps != nullptr);
   constexpr uint8_t kSteadyStage = 2U;
-  const Deriv6 kD0 = has_cached_end_ ? cached_end_ : rhs(*ps);
+  if (ps->V().X() <= FpsT(0)) {
+    ps->V(FpsT(0));
+    has_cached_end_ = false;
+    return;
+  }
+  detail::Deriv6 d0 = cached_end_;
+  if (!has_cached_end_) {
+    d0 = mode_ == DensityMode::kLapse ? DsDxELR6(*pctx_, *ps, &curve_)
+                                      : DsDx6(*pctx_, *ps, &curve_);
+  }
   has_cached_end_ = false;
 
   if (stage_ < kSteadyStage) {
-    StepStartup(ps, kD0);
+    StepStartup(ps, d0);
     return;
   }
 
-  const Deriv6& d1 = hist_.at(static_cast<size_t>(hist_idx_ ^ 1U));
-  const Deriv6& d2 = hist_.at(static_cast<size_t>(hist_idx_));
-  State6 next{};
+  const detail::Deriv6& d1 = next_is_one_ ? hist0_ : hist1_;
+  const detail::Deriv6& d2 = next_is_one_ ? hist1_ : hist0_;
+  RawState next{};
   next.x = ps->P().X().Value() + step_size_ft_;
   next.y =
-      ps->P().Y().Value() + (((kD0.dy * w0_) + (d1.dy * w1_)) + (d2.dy * w2_));
+      ps->P().Y().Value() + (((d0.dy * w0_) + (d1.dy * w1_)) + (d2.dy * w2_));
   next.z =
-      ps->P().Z().Value() + (((kD0.dz * w0_) + (d1.dz * w1_)) + (d2.dz * w2_));
+      ps->P().Z().Value() + (((d0.dz * w0_) + (d1.dz * w1_)) + (d2.dz * w2_));
   next.vx = ps->V().X().Value() +
-            (((kD0.dvx * w0_) + (d1.dvx * w1_)) + (d2.dvx * w2_));
+            (((d0.dvx * w0_) + (d1.dvx * w1_)) + (d2.dvx * w2_));
   next.vy = ps->V().Y().Value() +
-            (((kD0.dvy * w0_) + (d1.dvy * w1_)) + (d2.dvy * w2_));
+            (((d0.dvy * w0_) + (d1.dvy * w1_)) + (d2.dvy * w2_));
   next.vz = ps->V().Z().Value() +
-            (((kD0.dvz * w0_) + (d1.dvz * w1_)) + (d2.dvz * w2_));
+            (((d0.dvz * w0_) + (d1.dvz * w1_)) + (d2.dvz * w2_));
   next.tof = ps->TOF().Value() +
-             (((kD0.dtof * w0_) + (d1.dtof * w1_)) + (d2.dtof * w2_));
-  hist_.at(static_cast<size_t>(hist_idx_)) = kD0;
-  hist_idx_ = static_cast<uint8_t>(hist_idx_ ^ 1U);
+             (((d0.dtof * w0_) + (d1.dtof * w1_)) + (d2.dtof * w2_));
+  (next_is_one_ ? hist1_ : hist0_) = d0;
+  next_is_one_ = !next_is_one_;
 
   if (next.vx <= 0.0) {
     next.vx = 0.0;
@@ -257,22 +244,9 @@ inline void TrajectoryStepper::StepImpl(TrajectoryStateT* ps,
   *ps = ToTrajectoryState(next);
 }
 
-void TrajectoryStepper::Step(TrajectoryStateT* ps) {
-  assert(ps != nullptr);
-  if (mode_ == DensityMode::kLapse) {
-    StepImpl(ps, [&](const TrajectoryStateT& s) noexcept {
-      return DsDxELR6<Deriv6>(*pctx_, s, &curve_);
-    });
-    return;
-  }
-  StepImpl(ps, [&](const TrajectoryStateT& s) noexcept {
-    return DsDx6<Deriv6>(*pctx_, s, &curve_);
-  });
-}
-
 TrajectoryStateT TrajectoryStepper::InterpolateAt(
     const TrajectoryStateT& s_prev, const TrajectoryStateT& s_curr,
-    FeetT target_x) {
+    FeetT target_x) noexcept {
   constexpr double kSnapTolFt = 1e-9;
   constexpr double kTwo = 2.0;
   constexpr double kThree = 3.0;
@@ -285,16 +259,17 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
   if (std::abs(target_x.Value() - kX0) <= kSnapTolFt) {
     return s_prev;
   }
+  assert(stage_ > 0U);
   if (!has_cached_end_) {
     cached_end_ = mode_ == DensityMode::kLapse
-                      ? DsDxELR6<Deriv6>(*pctx_, s_curr, &curve_)
-                      : DsDx6<Deriv6>(*pctx_, s_curr, &curve_);
+                      ? DsDxELR6(*pctx_, s_curr, &curve_)
+                      : DsDx6(*pctx_, s_curr, &curve_);
     has_cached_end_ = true;
   }
-  const Deriv6& d0 = hist_.at(static_cast<size_t>(hist_idx_ ^ 1U));
-  const Deriv6& d1 = cached_end_;
-  const double kTau =
-      std::max(0.0, std::min(1.0, (target_x.Value() - kX0) / kSpan));
+  const detail::Deriv6& d0 = next_is_one_ ? hist0_ : hist1_;
+  const detail::Deriv6& d1 = cached_end_;
+  const double kClampedX = std::max(kX0, std::min(kX1, target_x.Value()));
+  const double kTau = (kClampedX - kX0) / kSpan;
   const double kOneMinusTau = 1.0 - kTau;
   const double kOneMinusTauSq = kOneMinusTau * kOneMinusTau;
   const double kTauSq = kTau * kTau;
@@ -303,7 +278,7 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
   const double kH01 = kTauSq * (kThree - (kTwo * kTau));
   const double kH11 = (kTauSq * (kTau - 1.0)) * kSpan;
   return ToTrajectoryState(
-      {target_x.Value(),
+      {kClampedX,
        HermiteScalar(s_prev.P().Y().Value(), d0.dy, s_curr.P().Y().Value(),
                      d1.dy, kH00, kH10, kH01, kH11),
        HermiteScalar(s_prev.P().Z().Value(), d0.dz, s_curr.P().Z().Value(),

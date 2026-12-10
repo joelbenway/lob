@@ -245,9 +245,9 @@ TEST(SignalProbes, AngleToleranceTightening) {
             << "\n";
 }
 
-// Effect 3 (STATIC): SolveStep vs SolveStepELR trajectories from an
-// identical C9 initial state. Both steppers fire to each range from the same
-// seed; the per-range residual Δ is RECORDED (small-but-nonzero expected —
+// Effect 3 (STATIC): DensityMode::kFixed vs DensityMode::kLapse trajectories
+// from an identical C9 initial state. Both modes fire to each range from the
+// same seed; the per-range residual Δ is RECORDED (small-but-nonzero expected —
 // the path gate exists because stepping matters at range).
 TEST(SignalProbes, LapseSteppingDivergence) {
   const LobContext kCtx = BuildProbeC9Tail();
@@ -260,10 +260,10 @@ TEST(SignalProbes, LapseSteppingDivergence) {
     const lob::FeetT kRange(static_cast<double>(kRangeFt));
     const lob::FeetT kFast = lob::detail::FireToTarget(
         kCtx, kRange, lob::FeetT(0.0), lob::RadiansT(lob::MoaT(kSeedMoa)),
-        lob::SolveStep);
+        lob::DensityMode::kFixed);
     const lob::FeetT kSolve = lob::detail::FireToTarget(
         kCtx, kRange, lob::FeetT(0.0), lob::RadiansT(lob::MoaT(kSeedMoa)),
-        lob::SolveStepELR);
+        lob::DensityMode::kLapse);
     ASSERT_TRUE(std::isfinite(kFast.Value())) << "range=" << kRangeFt;
     ASSERT_TRUE(std::isfinite(kSolve.Value())) << "range=" << kRangeFt;
     fast_resid.push_back(kFast.Value());
@@ -425,10 +425,10 @@ TEST(SignalProbesOffline, WritesStaticEffects) {
       const lob::FeetT kRange(static_cast<double>(kRangeFt));
       const lob::FeetT kFast = lob::detail::FireToTarget(
           kCtx, kRange, lob::FeetT(0.0), lob::RadiansT(lob::MoaT(kSeedMoa)),
-          lob::SolveStep);
+          lob::DensityMode::kFixed);
       const lob::FeetT kSolve = lob::detail::FireToTarget(
           kCtx, kRange, lob::FeetT(0.0), lob::RadiansT(lob::MoaT(kSeedMoa)),
-          lob::SolveStepELR);
+          lob::DensityMode::kLapse);
       ASSERT_TRUE(std::isfinite(kFast.Value()));
       ASSERT_TRUE(std::isfinite(kSolve.Value()));
       const double kDeltaIn = kFast.Value() - kSolve.Value();

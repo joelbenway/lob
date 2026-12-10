@@ -54,13 +54,13 @@ const Ball2& Ref() {
 }
 
 void EulerStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-4;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
+  constexpr size_t kSteps = 10000U;
+  constexpr double kDt = kTFinal / static_cast<double>(kSteps);
   for (auto _ : state) {
     auto ode = MakeBallisticOde();
     Ball2 y = kInit;
     double t = 0.0;
-    for (size_t i = 0; i < kStep; ++i) {
+    for (size_t i = 0; i < kSteps; ++i) {
       y = lob::EulerStep(t, y, kDt, ode);
       t += kDt;
     }
@@ -72,13 +72,13 @@ void EulerStepBM(benchmark::State& state) {
 }
 
 void HeunStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-3;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
+  constexpr size_t kSteps = 1000U;
+  constexpr double kDt = kTFinal / static_cast<double>(kSteps);
   for (auto _ : state) {
     auto ode = MakeBallisticOde();
     Ball2 y = kInit;
     double t = 0.0;
-    for (size_t i = 0; i < kStep; ++i) {
+    for (size_t i = 0; i < kSteps; ++i) {
       y = lob::HeunStep(t, y, kDt, ode);
       t += kDt;
     }
@@ -89,9 +89,8 @@ void HeunStepBM(benchmark::State& state) {
   }
 }
 
-void AdamsBashforthStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-3;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
+void RunAdamsBashforthBM(benchmark::State& state, size_t steps) {
+  const double kDt = kTFinal / static_cast<double>(steps);
   for (auto _ : state) {
     auto ode = MakeBallisticOde();
     Ball2 f_prev2{};
@@ -99,7 +98,7 @@ void AdamsBashforthStepBM(benchmark::State& state) {
     double t = 0.0;
     Ball2 y = lob::AdamsBashforthStart(t, kInit, kDt, ode, &f_prev2, &f_prev1);
     t += kDt + kDt;
-    for (size_t i = 2; i < kStep; ++i) {
+    for (size_t i = 2; i < steps; ++i) {
       y = lob::AdamsBashforthStep(t, y, kDt, ode, &f_prev2, &f_prev1);
       t += kDt;
     }
@@ -108,37 +107,26 @@ void AdamsBashforthStepBM(benchmark::State& state) {
     const double kErr = std::hypot(y.x - ref.x, y.y - ref.y);
     state.counters["error_ft"] = kErr;
   }
+}
+
+void AdamsBashforthStepBM(benchmark::State& state) {
+  constexpr size_t kSteps = 1000U;
+  RunAdamsBashforthBM(state, kSteps);
 }
 
 void AdamsBashforthStepMatchedErrBM(benchmark::State& state) {
-  constexpr double kDt = 5e-3;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
-  for (auto _ : state) {
-    auto ode = MakeBallisticOde();
-    Ball2 f_prev2{};
-    Ball2 f_prev1{};
-    double t = 0.0;
-    Ball2 y = lob::AdamsBashforthStart(t, kInit, kDt, ode, &f_prev2, &f_prev1);
-    t += kDt + kDt;
-    for (size_t i = 2; i < kStep; ++i) {
-      y = lob::AdamsBashforthStep(t, y, kDt, ode, &f_prev2, &f_prev1);
-      t += kDt;
-    }
-    benchmark::DoNotOptimize(y);
-    const auto& ref = Ref();
-    const double kErr = std::hypot(y.x - ref.x, y.y - ref.y);
-    state.counters["error_ft"] = kErr;
-  }
+  constexpr size_t kSteps = 200U;
+  RunAdamsBashforthBM(state, kSteps);
 }
 
 void RungeKuttaStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-2;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
+  constexpr size_t kSteps = 100U;
+  constexpr double kDt = kTFinal / static_cast<double>(kSteps);
   for (auto _ : state) {
     auto ode = MakeBallisticOde();
     Ball2 y = kInit;
     double t = 0.0;
-    for (size_t i = 0; i < kStep; ++i) {
+    for (size_t i = 0; i < kSteps; ++i) {
       y = lob::RungeKuttaStep(t, y, kDt, ode);
       t += kDt;
     }
