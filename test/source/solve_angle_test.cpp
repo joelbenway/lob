@@ -464,6 +464,58 @@ TEST_F(SolveAngleELRTest, FireToTargetAzimuthTerminalReturnsNaN) {
   const auto kResidual = lob::detail::FireToTargetAzimuth(
       ctx, kTargetRange, lob::RadiansT(0.0), lob::SolveStep);
   EXPECT_TRUE(kResidual.IsNaN());
+  const auto kDensityResidual = lob::detail::FireToTargetAzimuth(
+      ctx, kTargetRange, lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  EXPECT_TRUE(kDensityResidual.IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, FireToTargetStallOnRangeCrossingReturnsNaN) {
+  constexpr double kLowBc = 0.05;
+  constexpr uint16_t kLowVelocityFps = 100U;
+  constexpr double kHeadwindMph = 100.0;
+  constexpr double kHeadwindDeg = 180.0;
+  constexpr uint16_t kCoarseStepIn = 7200U;
+  constexpr lob::FeetT kShortRange(50.0);
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kLowBc);
+  LobBuilderInitialVelocityFps(&builder, kLowVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, 0.0);
+  LobBuilderWindSpeedMph(&builder, kHeadwindMph);
+  LobBuilderWindHeadingDeg(&builder, kHeadwindDeg);
+  LobBuilderStepSize(&builder, kCoarseStepIn);
+  LobContext stall_ctx{};
+  LobBuilderBuild(&builder, &stall_ctx);
+  ASSERT_EQ(stall_ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+  stall_ctx.minimum_speed = 0U;
+
+  const auto kResidual =
+      lob::detail::FireToTarget(stall_ctx, kShortRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  EXPECT_TRUE(kResidual.IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, FireToTargetOvershootMaxTimeReturnsNaN) {
+  constexpr uint16_t kCoarseStepIn = 7200U;
+  constexpr double kShortMaxTimeSec = 0.01;
+  constexpr lob::FeetT kMidStepRange(300.0);
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBC);
+  LobBuilderInitialVelocityFps(&builder, kTestMuzzleVelocity);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngle);
+  LobBuilderStepSize(&builder, kCoarseStepIn);
+  LobContext coarse_ctx{};
+  LobBuilderBuild(&builder, &coarse_ctx);
+  ASSERT_EQ(coarse_ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+  coarse_ctx.max_time = kShortMaxTimeSec;
+
+  const auto kResidual =
+      lob::detail::FireToTarget(coarse_ctx, kMidStepRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  EXPECT_TRUE(kResidual.IsNaN());
 }
 
 TEST_F(SolveAngleELRTest, SolveAngleAzimuthImplAngleOORReturnsNaN) {

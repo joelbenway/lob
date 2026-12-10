@@ -125,6 +125,33 @@ TEST(SolveStepELRTests, ComputeStepTargetBehindReturnsStepSize) {
   EXPECT_GT(s2.P().X().Value(), kBeforeX2.Value());
 }
 
+TEST(SolveStepELRTests, SolveStepClampsNegativeVx) {
+  constexpr uint16_t kLowVelocityFps = 600U;
+  constexpr double kHeadwindMph = 100.0;
+  constexpr double kHeadwindDeg = 180.0;
+  constexpr double kFarTargetFt = 1000.0;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBC);
+  LobBuilderInitialVelocityFps(&builder, kLowVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngle);
+  LobBuilderWindSpeedMph(&builder, kHeadwindMph);
+  LobBuilderWindHeadingDeg(&builder, kHeadwindDeg);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  ASSERT_EQ(ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+
+  lob::TrajectoryStateT s(lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+                          lob::CartesianT<lob::FpsT>(
+                              lob::FpsT(1.0), lob::FpsT(0.0), lob::FpsT(0.0)));
+  lob::spline::CurveView curve(lob::spline::kKnots.data(), &ctx.drags[0]);
+  lob::SolveStep(ctx, &s, &curve, lob::FeetT(kFarTargetFt));
+  EXPECT_EQ(s.V().X().Value(), 0.0);
+  EXPECT_EQ(s.V().Y().Value(), 0.0);
+  EXPECT_EQ(s.V().Z().Value(), 0.0);
+}
+
 TEST(SolveStepELRTests, SolveStepELRClampsNegativeVx) {
   constexpr uint16_t kLowVelocityFps = 600U;
   constexpr double kHeadwindMph = 100.0;
@@ -202,6 +229,19 @@ TEST(TrajectoryStepperTests, ClampsNegativeVxInLapseMode) {
                               lob::FpsT(1.0), lob::FpsT(0.0), lob::FpsT(0.0)));
   lob::TrajectoryStepper stepper(ctx, lob::DensityMode::kLapse);
   stepper.Step(&s);
+  EXPECT_EQ(s.V().X().Value(), 0.0);
+  EXPECT_EQ(s.V().Y().Value(), 0.0);
+  EXPECT_EQ(s.V().Z().Value(), 0.0);
+}
+
+TEST(TrajectoryStepperTests, ZeroInitialVxRemainsStalled) {
+  constexpr uint16_t kOneYardStepIn = 36U;
+  const LobContext kCtx = BuildContext(kOneYardStepIn);
+  lob::TrajectoryStateT s(lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+                          lob::CartesianT<lob::FpsT>(lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper(kCtx, lob::DensityMode::kFixed);
+  stepper.Step(&s);
+  EXPECT_EQ(s.P().X().Value(), 0.0);
   EXPECT_EQ(s.V().X().Value(), 0.0);
   EXPECT_EQ(s.V().Y().Value(), 0.0);
   EXPECT_EQ(s.V().Z().Value(), 0.0);

@@ -113,29 +113,57 @@ inline bool IsTerminal(const TrajectoryStateT& s, const LobContext& ctx,
          (s.V().X() <= minimum_speed && s.V().Magnitude() <= minimum_speed);
 }
 
-inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
-                          FeetT impact_height, RadiansT launch_angle,
-                          DensityMode mode) {
-  TrajectoryStateT s = MakeInitialState(ctx, launch_angle);
+inline TrajectoryStateT MakeTerminalState() noexcept {
+  return {CartesianT<FeetT>(FeetT(NaN())), CartesianT<FpsT>(FpsT(0.0))};
+}
+
+inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
+                                          const TrajectoryStateT& initial,
+                                          FeetT range, DensityMode mode) {
+  TrajectoryStateT s = initial;
   const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
   TrajectoryStepper stepper(ctx, mode);
   TrajectoryStateT s_prev = s;
   while (s.P().X() < range) {
     if (IsTerminal(s, ctx, kMinimumSpeed)) {
-      return FeetT(NaN());
+      return MakeTerminalState();
     }
     s_prev = s;
     stepper.Step(&s);
   }
   if (s.V().X() <= FpsT(0)) {
-    return FeetT(NaN());
+    return MakeTerminalState();
   }
   const TrajectoryStateT kAtTarget = stepper.InterpolateAt(s_prev, s, range);
   if (kAtTarget.TOF() > SecT(ctx.max_time) ||
       (kAtTarget.V().X() <= kMinimumSpeed &&
        kAtTarget.V().Magnitude() < kMinimumSpeed)) {
-    return FeetT(NaN());
+    return MakeTerminalState();
   }
+  return kAtTarget;
+}
+
+template <typename StepFunc>
+inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
+                                          const TrajectoryStateT& initial,
+                                          FeetT range, StepFunc step) {
+  TrajectoryStateT s = initial;
+  const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
+  spline::CurveView drag_curve(spline::kKnots.data(), &ctx.drags[0]);
+  while (s.P().X() < range) {
+    if (IsTerminal(s, ctx, kMinimumSpeed)) {
+      return MakeTerminalState();
+    }
+    step(ctx, &s, &drag_curve, range);
+  }
+  return s;
+}
+
+inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
+                          FeetT impact_height, RadiansT launch_angle,
+                          DensityMode mode) {
+  const TrajectoryStateT kAtTarget =
+      FireStateToTarget(ctx, MakeInitialState(ctx, launch_angle), range, mode);
   return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
 }
 
@@ -143,16 +171,9 @@ template <typename StepFunc>
 inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
                           FeetT impact_height, RadiansT launch_angle,
                           StepFunc step) {
-  TrajectoryStateT s = MakeInitialState(ctx, launch_angle);
-  const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
-  spline::CurveView drag_curve(spline::kKnots.data(), &ctx.drags[0]);
-  while (s.P().X() < range) {
-    if (IsTerminal(s, ctx, kMinimumSpeed)) {
-      return FeetT(NaN());
-    }
-    step(ctx, &s, &drag_curve, range);
-  }
-  return s.P().Y() - FeetT(ctx.optic_height) - impact_height;
+  const TrajectoryStateT kAtTarget =
+      FireStateToTarget(ctx, MakeInitialState(ctx, launch_angle), range, step);
+  return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
 }
 
 template <typename FireFunc>
@@ -208,42 +229,17 @@ inline TrajectoryStateT MakeInitialStateAzimuth(
 
 inline FeetT FireToTargetAzimuth(const LobContext& ctx, FeetT range,
                                  RadiansT launch_azimuth, DensityMode mode) {
-  TrajectoryStateT s = MakeInitialStateAzimuth(ctx, launch_azimuth);
-  const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
-  TrajectoryStepper stepper(ctx, mode);
-  TrajectoryStateT s_prev = s;
-  while (s.P().X() < range) {
-    if (IsTerminal(s, ctx, kMinimumSpeed)) {
-      return FeetT(NaN());
-    }
-    s_prev = s;
-    stepper.Step(&s);
-  }
-  if (s.V().X() <= FpsT(0)) {
-    return FeetT(NaN());
-  }
-  const TrajectoryStateT kAtTarget = stepper.InterpolateAt(s_prev, s, range);
-  if (kAtTarget.TOF() > SecT(ctx.max_time) ||
-      (kAtTarget.V().X() <= kMinimumSpeed &&
-       kAtTarget.V().Magnitude() < kMinimumSpeed)) {
-    return FeetT(NaN());
-  }
+  const TrajectoryStateT kAtTarget = FireStateToTarget(
+      ctx, MakeInitialStateAzimuth(ctx, launch_azimuth), range, mode);
   return kAtTarget.P().Z() - FeetT(ctx.optic_offset);
 }
 
 template <typename StepFunc>
 inline FeetT FireToTargetAzimuth(const LobContext& ctx, FeetT range,
                                  RadiansT launch_azimuth, StepFunc step) {
-  TrajectoryStateT s = MakeInitialStateAzimuth(ctx, launch_azimuth);
-  const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
-  spline::CurveView drag_curve(spline::kKnots.data(), &ctx.drags[0]);
-  while (s.P().X() < range) {
-    if (IsTerminal(s, ctx, kMinimumSpeed)) {
-      return FeetT(NaN());
-    }
-    step(ctx, &s, &drag_curve, range);
-  }
-  return s.P().Z() - FeetT(ctx.optic_offset);
+  const TrajectoryStateT kAtTarget = FireStateToTarget(
+      ctx, MakeInitialStateAzimuth(ctx, launch_azimuth), range, step);
+  return kAtTarget.P().Z() - FeetT(ctx.optic_offset);
 }
 
 inline MoaT SolveAngleAzimuthImpl(const LobContext& ctx, FeetT range,
