@@ -130,9 +130,15 @@ inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
     }
     s_prev = s;
     stepper.Step(&s);
+    if (s.V().X() <= FpsT(0)) {
+      break;
+    }
   }
   TrajectoryStateT at_target;
   if (s.V().X() <= FpsT(0)) {
+    if (range > s_prev.P().X() + stepper.StepSize()) {
+      return MakeTerminalState();
+    }
     at_target = s_prev;
     if (!stepper.StepToTarget(&at_target, range)) {
       return MakeTerminalState();

@@ -208,12 +208,25 @@ bool TrajectoryStepper::StepToTarget(TrajectoryStateT* ps,
                                      FeetT target_x) noexcept {
   assert(ps != nullptr);
   assert(stage_ > 0U);
+  constexpr double kMaxRecoveryStepFt = 3.0;
   const double kSpan = target_x.Value() - ps->P().X().Value();
   if (!(kSpan > 0.0)) {
     return true;
   }
-  const detail::Deriv6& d0 = next_is_one_ ? hist0_ : hist1_;
-  return StepRK4(ps, d0, kSpan);
+  const auto kSubsteps =
+      static_cast<uint32_t>(std::ceil(kSpan / kMaxRecoveryStepFt));
+  const double kSubStep = kSpan / static_cast<double>(kSubsteps);
+  detail::Deriv6 d0 = next_is_one_ ? hist0_ : hist1_;
+  for (uint32_t i = 0U; i < kSubsteps; ++i) {
+    if (i > 0U) {
+      d0 = mode_ == DensityMode::kLapse ? DsDxELR6(*pctx_, *ps, &curve_)
+                                        : DsDx6(*pctx_, *ps, &curve_);
+    }
+    if (!StepRK4(ps, d0, kSubStep)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void TrajectoryStepper::Step(TrajectoryStateT* ps) noexcept {

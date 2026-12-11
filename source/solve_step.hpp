@@ -42,6 +42,8 @@ class TrajectoryStepper {
 
   bool StepToTarget(TrajectoryStateT* ps, FeetT target_x) noexcept;
 
+  FeetT StepSize() const noexcept { return FeetT(step_size_ft_); }
+
  private:
   bool StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
                double step_ft) noexcept;

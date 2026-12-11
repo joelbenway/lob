@@ -509,6 +509,54 @@ TEST_F(SolveAngleELRTest, FireToTargetCoarseStepStallResolvesOnlyBeforeStop) {
   EXPECT_TRUE(kPastStop.IsNaN());
 }
 
+TEST_F(SolveAngleELRTest, SolveAngleAzimuthRecoversWithinStalledCoarseStep) {
+  constexpr uint16_t kVelocityFps = 60U;
+  constexpr double kSteepUphillDeg = 80.0;
+  constexpr double kLargeMaxTimeSec = 100.0;
+  constexpr uint16_t kMediumCoarseStepIn =
+      804U;  // 67 ft; stalled k4 stops ~55.83 ft
+  constexpr uint16_t kHugeCoarseStepIn = 7200U;  // 600 ft
+  constexpr lob::FeetT kReachableBeforeStop(56.0);
+  constexpr lob::FeetT kJustPastStop(58.0);
+  constexpr lob::FeetT kBeyondMediumStep(90.0);
+  constexpr double kAzimuthTolMoa = 1e-3;
+
+  // Zero-drag 60 fps shot at 80 deg uphill stops at ~56.81 ft.
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBC);
+  LobBuilderInitialVelocityFps(&builder, kVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, 0.0);
+  LobBuilderRangeAngleDeg(&builder, kSteepUphillDeg);
+  LobBuilderMaximumTime(&builder, kLargeMaxTimeSec);
+  LobBuilderMinimumSpeed(&builder, 0U);
+  LobBuilderStepSize(&builder, kMediumCoarseStepIn);
+  LobContext medium_ctx{};
+  LobBuilderBuild(&builder, &medium_ctx);
+  ASSERT_EQ(medium_ctx.error, kLobErrorNone);
+  LobBuilderStepSize(&builder, kHugeCoarseStepIn);
+  LobContext huge_ctx{};
+  LobBuilderBuild(&builder, &huge_ctx);
+  ASSERT_EQ(huge_ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+  medium_ctx.drag_coeff = 0.0;
+  huge_ctx.drag_coeff = 0.0;
+
+  // 56 ft is reachable (< 56.81 ft) and within the 67 ft step even though the
+  // stalled RK4 startup step only advanced X to ~55.83 ft.
+  const lob::MoaT kAzReachable =
+      lob::SolveAngleAzimuth(medium_ctx, kReachableBeforeStop);
+  EXPECT_FALSE(kAzReachable.IsNaN());
+  EXPECT_NEAR(kAzReachable.Value(), 0.0, kAzimuthTolMoa);
+
+  // 90 ft is beyond the 67 ft coarse step and must stay rejected.
+  EXPECT_TRUE(lob::SolveAngleAzimuth(medium_ctx, kBeyondMediumStep).IsNaN());
+
+  // 58 ft is beyond the 56.81 ft stop inside the 600 ft step; substepping
+  // recovery must detect the stop and reject it instead of returning 0 MOA.
+  EXPECT_TRUE(lob::SolveAngleAzimuth(huge_ctx, kJustPastStop).IsNaN());
+}
+
 TEST_F(SolveAngleELRTest, FireToTargetOvershootMaxTimeReturnsNaN) {
   constexpr uint16_t kCoarseStepIn = 7200U;
   constexpr double kShortMaxTimeSec = 0.01;
