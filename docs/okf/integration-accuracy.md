@@ -26,23 +26,21 @@ The step is not a suggestion the library second-guesses. It is never
 widened automatically, in either direction. If a caller asks for a
 coarser step, that is their call, and it is a call they can get wrong.
 
-Two details make the stepping behave. The final step is shortened to
-land exactly on the requested range instead of overshooting it and
-reporting a position past the target. A shot that stops making down-range
-progress before reaching the requested range can leave the solver in a
-repeating state rather than terminating cleanly.
+Two details make the stepping behave. When a requested range falls inside a
+step, cubic Hermite dense output evaluates the state at the exact requested
+range without shortening the uniform step grid or overshooting the target. A
+shot that stops making down-range progress before reaching the requested range
+can leave the solver in a repeating state rather than terminating cleanly.
 
 ## What a smaller step buys
 
-For smooth trajectories, Heun's global integration error is typically
-proportional to the square of the step size, while work is roughly
-inversely proportional to step size. Halving the step typically reduces
-truncation error by about four times and doubles work, until an error
-floor or knot effects dominate.
-
-Returns diminish. Past some point the error is no longer dominated by
-the integration and shrinking the step buys nothing but time, and where
-that point falls depends on the trajectory rather than on the solver.
+For smooth trajectories, AB3's global integration error decreases rapidly as
+step size shrinks ($O(h^3)$ across smooth spline segments, bounded locally at
+$C^1$ drag-spline knots), while work is roughly inversely proportional to step
+size — at one right-hand-side evaluation per steady-state step, half the cost
+of Heun. Returns diminish once the error is no longer dominated by the
+integration and shrinking the step buys nothing but time, and where that point
+falls depends on the trajectory rather than on the solver.
 
 ## Why fixed rather than adaptive
 
@@ -94,12 +92,12 @@ than an assumption about it. Where the comparison shows no meaningful
 change, that is recorded as a limit of what the step size can be held
 responsible for, which is a more useful statement than a single number.
 
-The method choice is benchmarked separately, at matched accuracy: each
-candidate method is run at the step size that reaches a common error
-target, so the comparison is between methods rather than between
-arbitrary settings. That is what establishes the choice of a
-second-order step over a higher-order one, which
-[Heun Integration](heun-integration.md) argues from the literature.
+The method choice is benchmarked separately in `benchmark/ode.cpp` and
+tracked via Cachegrind instruction counts in `benchmark/cachegrind/lob_bench.cpp`,
+comparing candidate methods on accuracy and per-step cost. That is what
+establishes the choice of 1-eval fixed-step third-order Adams-Bashforth over
+multi-evaluation one-step methods, as explained in
+[Adams-Bashforth Integration](adams-bashforth-integration.md).
 
 ## Limitations
 
@@ -114,8 +112,8 @@ second-order step over a higher-order one, which
 
 ## Related
 
-- [Heun Integration](heun-integration.md): why this order of accuracy
-  and not another.
+- [Adams-Bashforth Integration](adams-bashforth-integration.md): why this
+  multistep method and not another.
 - [Point-Mass Model](point-mass-model.md): the equations being stepped
   and why the step is measured in distance.
 - [Cubic Hermite Splines](cubic-hermite-splines.md): the smoothness the

@@ -8,7 +8,7 @@ exclude: [SKILL.md]
 Welcome to the technical reference for **lob**.
 
 This reference documents the complete architecture, physical models, numerical integration routines, and design decisions behind lob:
-- **Ballistic Physics:** Point-mass trajectory integration, 1976 Standard Atmosphere, supersonic drag tables, Heun second-order integration, and environmental corrections (wind, Coriolis, spin drift, aerodynamic jump).
+- **Ballistic Physics:** Point-mass trajectory integration, 1976 Standard Atmosphere, supersonic drag tables, Adams-Bashforth 3 (AB3) multistep integration, and environmental corrections (wind, Coriolis, spin drift, aerodynamic jump).
 - **Numerical Methods:** Cubic Hermite spline interpolation, step size and truncation error bounds, and shared forward/inverse zero solvers.
 - **Software Architecture:** Pure C ABI narrow waist, zero dynamic heap allocation, strong unit typing, and builder configurations.
 
@@ -39,7 +39,7 @@ For the full C API reference, including every function signature, error code, an
 - [Strong Unit Types](strong-unit-types.md)
 - [No Dynamic Allocation](no-dynamic-allocation.md)
 - [Builder Pattern](builder-pattern.md)
-- [Heun Integration](heun-integration.md)
+- [Adams-Bashforth Integration](adams-bashforth-integration.md)
 - [Performance Posture](performance-posture.md)
 - [Shared Angle Solver](shared-angle-solver.md)
 - [Angle Solver Mechanics](angle-solver.md)

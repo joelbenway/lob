@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+#include "ode.hpp"
+
 #include <benchmark/benchmark.h>
 
 #include <cmath>
 #include <cstddef>
-
-#include "ode.hpp"
 
 namespace benchmark {
 namespace {
@@ -18,9 +18,7 @@ struct Ball2 {
   Ball2 operator+(const Ball2& r) const {
     return {x + r.x, y + r.y, vx + r.vx, vy + r.vy};
   }
-  Ball2 operator*(double s) const {
-    return {x * s, y * s, vx * s, vy * s};
-  }
+  Ball2 operator*(double s) const { return {x * s, y * s, vx * s, vy * s}; }
 };
 
 constexpr double kG = 32.174;
@@ -39,8 +37,8 @@ auto MakeBallisticOde() {
 
 // Reference: RK4 at dt=1e-5 (100k steps), computed once at startup
 Ball2 Reference() {
-  constexpr double kDt = 1e-5;
-  constexpr auto kSteps = static_cast<size_t>(kTFinal / kDt);
+  constexpr size_t kSteps = 100000U;
+  constexpr double kDt = kTFinal / static_cast<double>(kSteps);
   Ball2 y = kInit;
   double t = 0.0;
   for (size_t i = 0; i < kSteps; ++i) {
@@ -56,13 +54,13 @@ const Ball2& Ref() {
 }
 
 void EulerStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-4;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
+  constexpr size_t kSteps = 10000U;
+  constexpr double kDt = kTFinal / static_cast<double>(kSteps);
   for (auto _ : state) {
     auto ode = MakeBallisticOde();
     Ball2 y = kInit;
     double t = 0.0;
-    for (size_t i = 0; i < kStep; ++i) {
+    for (size_t i = 0; i < kSteps; ++i) {
       y = lob::EulerStep(t, y, kDt, ode);
       t += kDt;
     }
@@ -74,13 +72,13 @@ void EulerStepBM(benchmark::State& state) {
 }
 
 void HeunStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-3;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
+  constexpr size_t kSteps = 1000U;
+  constexpr double kDt = kTFinal / static_cast<double>(kSteps);
   for (auto _ : state) {
     auto ode = MakeBallisticOde();
     Ball2 y = kInit;
     double t = 0.0;
-    for (size_t i = 0; i < kStep; ++i) {
+    for (size_t i = 0; i < kSteps; ++i) {
       y = lob::HeunStep(t, y, kDt, ode);
       t += kDt;
     }
@@ -91,14 +89,44 @@ void HeunStepBM(benchmark::State& state) {
   }
 }
 
+void RunAdamsBashforthBM(benchmark::State& state, size_t steps) {
+  const double kDt = kTFinal / static_cast<double>(steps);
+  for (auto _ : state) {
+    auto ode = MakeBallisticOde();
+    Ball2 f_prev2{};
+    Ball2 f_prev1{};
+    double t = 0.0;
+    Ball2 y = lob::AdamsBashforthStart(t, kInit, kDt, ode, &f_prev2, &f_prev1);
+    t += kDt + kDt;
+    for (size_t i = 2; i < steps; ++i) {
+      y = lob::AdamsBashforthStep(t, y, kDt, ode, &f_prev2, &f_prev1);
+      t += kDt;
+    }
+    benchmark::DoNotOptimize(y);
+    const auto& ref = Ref();
+    const double kErr = std::hypot(y.x - ref.x, y.y - ref.y);
+    state.counters["error_ft"] = kErr;
+  }
+}
+
+void AdamsBashforthStepBM(benchmark::State& state) {
+  constexpr size_t kSteps = 1000U;
+  RunAdamsBashforthBM(state, kSteps);
+}
+
+void AdamsBashforthStepMatchedErrBM(benchmark::State& state) {
+  constexpr size_t kSteps = 200U;
+  RunAdamsBashforthBM(state, kSteps);
+}
+
 void RungeKuttaStepBM(benchmark::State& state) {
-  constexpr double kDt = 1e-2;
-  constexpr auto kStep = static_cast<size_t>(kTFinal / kDt);
+  constexpr size_t kSteps = 100U;
+  constexpr double kDt = kTFinal / static_cast<double>(kSteps);
   for (auto _ : state) {
     auto ode = MakeBallisticOde();
     Ball2 y = kInit;
     double t = 0.0;
-    for (size_t i = 0; i < kStep; ++i) {
+    for (size_t i = 0; i < kSteps; ++i) {
       y = lob::RungeKuttaStep(t, y, kDt, ode);
       t += kDt;
     }
@@ -113,6 +141,8 @@ void RungeKuttaStepBM(benchmark::State& state) {
 
 BENCHMARK(EulerStepBM);
 BENCHMARK(HeunStepBM);
+BENCHMARK(AdamsBashforthStepBM);
+BENCHMARK(AdamsBashforthStepMatchedErrBM);
 BENCHMARK(RungeKuttaStepBM);
 
 }  // namespace benchmark

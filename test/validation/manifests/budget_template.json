@@ -142,7 +142,7 @@
         "source": "floors.json C1-ICAO floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13508662353245882,
+        "value": 0.13523340976365716,
         "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
       },
       "eta_ref": "unknown"
@@ -499,7 +499,7 @@
         "source": "floors.json C5-uniform floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13508662353245882,
+        "value": 0.13523340976365716,
         "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
       },
       "eta_ref": "unknown"
@@ -966,7 +966,7 @@
         "source": "floors.json C8-Litz floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13508662353245882,
+        "value": 0.13523340976365716,
         "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
       },
       "eta_ref": "unknown"
@@ -1306,7 +1306,7 @@
         "source": "floors.json C6-scaled floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13508662353245882,
+        "value": 0.13523340976365716,
         "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
       },
       "eta_ref": "unknown"

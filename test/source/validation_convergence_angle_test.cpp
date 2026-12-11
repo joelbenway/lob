@@ -10,13 +10,10 @@
 #include <cmath>
 #include <cstdint>
 
-#include "cartesian.hpp"
 #include "eng_units.hpp"
 #include "lob/lob.h"
-#include "ode.hpp"
 #include "solve_angle.hpp"
 #include "solve_step.hpp"
-#include "splines.hpp"
 
 namespace tests {
 namespace {
@@ -48,19 +45,9 @@ LobContext BuildC1CContext() {
 
 lob::FeetT FireResidual(const LobContext& ctx, const lob::MoaT& angle,
                         const lob::FeetT& range) {
-  const double kAngleRad =
-      lob::RadiansT(angle).Value() +
-      lob::RadiansT(lob::MoaT(ctx.aerodynamic_jump)).Value();
-  lob::TrajectoryStateT s(
-      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
-      lob::CartesianT<lob::FpsT>(lob::FpsT(ctx.velocity) * std::cos(kAngleRad),
-                                 lob::FpsT(ctx.velocity) * std::sin(kAngleRad),
-                                 lob::FpsT(0.0)));
-  lob::spline::CurveView curve(lob::spline::kKnots.data(), &ctx.drags[0]);
-  while (s.P().X() < range) {
-    lob::SolveStep(ctx, &s, &curve, range);
-  }
-  return s.P().Y() - lob::FeetT(ctx.optic_height);
+  return lob::detail::FireToTarget(ctx, range, lob::FeetT(0.0),
+                                   lob::RadiansT(angle),
+                                   lob::DensityMode::kFixed);
 }
 
 }  // namespace

@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "eng_units.hpp"
 #include "helpers.hpp"
 #include "lob/lob.h"
@@ -11,6 +13,57 @@
 #include "splines.hpp"
 
 namespace lob {
+
+enum class DensityMode : uint8_t {
+  kFixed = 0,
+  kLapse = 1,
+};
+
+namespace detail {
+struct Deriv6 {
+  double dy{0.0};
+  double dz{0.0};
+  double dvx{0.0};
+  double dvy{0.0};
+  double dvz{0.0};
+  double dtof{0.0};
+};
+}  // namespace detail
+
+class TrajectoryStepper {
+ public:
+  TrajectoryStepper(const LobContext& ctx, DensityMode mode) noexcept;
+
+  void Step(TrajectoryStateT* ps) noexcept;
+
+  TrajectoryStateT InterpolateAt(const TrajectoryStateT& s_prev,
+                                 const TrajectoryStateT& s_curr,
+                                 FeetT target_x) noexcept;
+
+  bool StepToTarget(TrajectoryStateT* ps, FeetT target_x) noexcept;
+
+  FeetT StepSize() const noexcept { return FeetT(step_size_ft_); }
+
+ private:
+  bool StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
+               double step_ft) noexcept;
+
+  void StepStartup(TrajectoryStateT* ps, const detail::Deriv6& d0) noexcept;
+
+  const LobContext* pctx_;
+  spline::CurveView curve_;
+  double step_size_ft_;
+  double w0_;
+  double w1_;
+  double w2_;
+  detail::Deriv6 hist0_{};
+  detail::Deriv6 hist1_{};
+  detail::Deriv6 cached_end_{};
+  DensityMode mode_;
+  uint8_t stage_{0};
+  bool next_is_one_{false};
+  bool has_cached_end_{false};
+};
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,
                spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));

@@ -95,23 +95,9 @@ TEST_F(SolveAngleELRTest, FastInverseAngleMonotonicInResidual) {
 lob::FeetT FireAndMeasureImpact(const LobContext& ctx,
                                 const lob::MoaT& launch_angle,
                                 const lob::FeetT& range) {
-  const double kAngleRad =
-      lob::RadiansT(launch_angle).Value() +
-      lob::RadiansT(lob::MoaT(ctx.aerodynamic_jump)).Value();
-  lob::TrajectoryStateT s(
-      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
-      lob::CartesianT<lob::FpsT>(lob::FpsT(ctx.velocity) * std::cos(kAngleRad),
-                                 lob::FpsT(ctx.velocity) * std::sin(kAngleRad),
-                                 lob::FpsT(0.0)));
-  lob::spline::CurveView curve(lob::spline::kKnots.data(), &ctx.drags[0]);
-  while (s.P().X() < range) {
-    if (s.V().X() <= lob::FpsT(0) || s.TOF() >= lob::SecT(ctx.max_time) ||
-        s.V().Magnitude() <= lob::FpsT(ctx.minimum_speed)) {
-      return lob::FeetT(lob::NaN());
-    }
-    lob::SolveStep(ctx, &s, &curve, range);
-  }
-  return s.P().Y() - lob::FeetT(ctx.optic_height);
+  return lob::detail::FireToTarget(ctx, range, lob::FeetT(0.0),
+                                   lob::RadiansT(launch_angle),
+                                   lob::DensityMode::kFixed);
 }
 
 TEST_F(SolveAngleELRTest, SolveAngleELRConvergesFromZeroSeed) {
@@ -463,6 +449,133 @@ TEST_F(SolveAngleELRTest, FireToTargetAzimuthTerminalReturnsNaN) {
   ctx.minimum_speed = kTerminalMinimumSpeed;
   const auto kResidual = lob::detail::FireToTargetAzimuth(
       ctx, kTargetRange, lob::RadiansT(0.0), lob::SolveStep);
+  EXPECT_TRUE(kResidual.IsNaN());
+  const auto kDensityResidual = lob::detail::FireToTargetAzimuth(
+      ctx, kTargetRange, lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  EXPECT_TRUE(kDensityResidual.IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, FireToTargetCoarseStepStallResolvesOnlyBeforeStop) {
+  constexpr double kLowBc = 0.05;
+  constexpr uint16_t kLowVelocityFps = 60U;
+  constexpr double kSteepUphillDeg = 80.0;
+  constexpr double kHeadwindMph = 100.0;
+  constexpr double kHeadwindDeg = 180.0;
+  constexpr uint16_t kCoarseStepIn = 7200U;
+  constexpr uint16_t kFineStepIn = 12U;
+  constexpr lob::FeetT kReachableRange(10.0);
+  constexpr lob::FeetT kPastStopRange(90.0);
+  constexpr double kResidualTolFt = 1e-3;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kLowBc);
+  LobBuilderInitialVelocityFps(&builder, kLowVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, 0.0);
+  LobBuilderRangeAngleDeg(&builder, kSteepUphillDeg);
+  LobBuilderWindSpeedMph(&builder, kHeadwindMph);
+  LobBuilderWindHeadingDeg(&builder, kHeadwindDeg);
+  LobBuilderStepSize(&builder, kCoarseStepIn);
+  LobContext stall_ctx{};
+  LobBuilderBuild(&builder, &stall_ctx);
+  ASSERT_EQ(stall_ctx.error, kLobErrorNone);
+  LobBuilderStepSize(&builder, kFineStepIn);
+  LobContext fine_ctx{};
+  LobBuilderBuild(&builder, &fine_ctx);
+  ASSERT_EQ(fine_ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+  stall_ctx.minimum_speed = 0U;
+  fine_ctx.minimum_speed = 0U;
+
+  // Target before the true stopping point inside a stalled coarse step must
+  // still resolve accurately without using a zeroed endpoint derivative.
+  const auto kCoarseReachable =
+      lob::detail::FireToTarget(stall_ctx, kReachableRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  const auto kFineReachable =
+      lob::detail::FireToTarget(fine_ctx, kReachableRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  EXPECT_FALSE(kCoarseReachable.IsNaN());
+  EXPECT_NEAR(kCoarseReachable.Value(), kFineReachable.Value(), kResidualTolFt);
+
+  // Target beyond the stopping point (still within the coarse step's X advance)
+  // must stay rejected.
+  const auto kFinePastStop =
+      lob::detail::FireToTarget(fine_ctx, kPastStopRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  ASSERT_TRUE(kFinePastStop.IsNaN());
+  const auto kPastStop =
+      lob::detail::FireToTarget(stall_ctx, kPastStopRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  EXPECT_TRUE(kPastStop.IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, SolveAngleAzimuthRecoversWithinStalledCoarseStep) {
+  constexpr uint16_t kVelocityFps = 60U;
+  constexpr double kSteepUphillDeg = 80.0;
+  constexpr double kLargeMaxTimeSec = 100.0;
+  constexpr uint16_t kMediumCoarseStepIn =
+      804U;  // 67 ft; stalled k4 stops ~55.83 ft
+  constexpr uint16_t kHugeCoarseStepIn = 7200U;  // 600 ft
+  constexpr lob::FeetT kReachableBeforeStop(56.0);
+  constexpr lob::FeetT kJustPastStop(58.0);
+  constexpr lob::FeetT kBeyondMediumStep(90.0);
+  constexpr double kAzimuthTolMoa = 1e-3;
+
+  // Zero-drag 60 fps shot at 80 deg uphill stops at ~56.81 ft.
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBC);
+  LobBuilderInitialVelocityFps(&builder, kVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, 0.0);
+  LobBuilderRangeAngleDeg(&builder, kSteepUphillDeg);
+  LobBuilderMaximumTime(&builder, kLargeMaxTimeSec);
+  LobBuilderMinimumSpeed(&builder, 0U);
+  LobBuilderStepSize(&builder, kMediumCoarseStepIn);
+  LobContext medium_ctx{};
+  LobBuilderBuild(&builder, &medium_ctx);
+  ASSERT_EQ(medium_ctx.error, kLobErrorNone);
+  LobBuilderStepSize(&builder, kHugeCoarseStepIn);
+  LobContext huge_ctx{};
+  LobBuilderBuild(&builder, &huge_ctx);
+  ASSERT_EQ(huge_ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+  medium_ctx.drag_coeff = 0.0;
+  huge_ctx.drag_coeff = 0.0;
+
+  // 56 ft is reachable (< 56.81 ft) and within the 67 ft step even though the
+  // stalled RK4 startup step only advanced X to ~55.83 ft.
+  const lob::MoaT kAzReachable =
+      lob::SolveAngleAzimuth(medium_ctx, kReachableBeforeStop);
+  EXPECT_FALSE(kAzReachable.IsNaN());
+  EXPECT_NEAR(kAzReachable.Value(), 0.0, kAzimuthTolMoa);
+
+  // 90 ft is beyond the 67 ft coarse step and must stay rejected.
+  EXPECT_TRUE(lob::SolveAngleAzimuth(medium_ctx, kBeyondMediumStep).IsNaN());
+
+  // 58 ft is beyond the 56.81 ft stop inside the 600 ft step; substepping
+  // recovery must detect the stop and reject it instead of returning 0 MOA.
+  EXPECT_TRUE(lob::SolveAngleAzimuth(huge_ctx, kJustPastStop).IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, FireToTargetOvershootMaxTimeReturnsNaN) {
+  constexpr uint16_t kCoarseStepIn = 7200U;
+  constexpr double kShortMaxTimeSec = 0.01;
+  constexpr lob::FeetT kMidStepRange(300.0);
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBC);
+  LobBuilderInitialVelocityFps(&builder, kTestMuzzleVelocity);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngle);
+  LobBuilderStepSize(&builder, kCoarseStepIn);
+  LobContext coarse_ctx{};
+  LobBuilderBuild(&builder, &coarse_ctx);
+  ASSERT_EQ(coarse_ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+  coarse_ctx.max_time = kShortMaxTimeSec;
+
+  const auto kResidual =
+      lob::detail::FireToTarget(coarse_ctx, kMidStepRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
   EXPECT_TRUE(kResidual.IsNaN());
 }
 
