@@ -72,10 +72,16 @@ First, one cheap forward pass establishes two things at once: how much
 the shot misses by at every range, and whether it can reach those ranges
 at all. Then, for each range, that miss is fed into the closed-form
 correction as a starting guess. Because the correction is derived from
-the geometry, the guess lands very close to the true answer, and the
-ELR iteration normally converges in a step or two rather than searching
-from nothing. `SolveInverseELR` always pays for the lapse-scaled
-iteration; `SolveInverse` stops at the guess and reports it.
+the geometry, the guess lands very close to the true answer. As
+`SolveInverseELR` steps down a table of increasing ranges, it also tracks
+a stack-only sliding window of the smooth discrepancy
+`δ(R) = θ_ELR(R) - θ_cheap(R)` (anchored at `δ(0) = 0`) and extrapolates
+`δ(R_i)` quadratically onto the cheap angle before calling `SolveAngleELR`.
+Every row is still solved and verified to `0.01 MOA`, but the continuation
+seed and safeguarded Secant updates typically converge in one or two
+flights even across extreme long-range tables. `SolveInverseELR` always
+pays for the lapse-scaled verification; `SolveInverse` stops at the cheap
+guess and reports it.
 
 ## Truncation, not fabrication
 

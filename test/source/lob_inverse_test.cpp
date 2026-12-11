@@ -239,7 +239,7 @@ TEST(LobELRInverseTest, SolveInverseELRStopsWhenRefinementFails) {
   constexpr size_t kNumRanges = 5;
   constexpr size_t kNumRefined = 4;
   const std::array<uint32_t, kNumRanges> kRanges = {3000U, 6000U, 9000U, 12000U,
-                                                    15000U};
+                                                    16500U};
   std::array<LobOutput, kNumRanges> cheap{};
   ASSERT_EQ(LobSolveInverse(&ctx, kRanges.data(), cheap.data(), cheap.size()),
             cheap.size());
@@ -464,6 +464,14 @@ void ExpectInverseStopsAtLaunch(const lob::Context& ctx, uint32_t range_a,
   }
 }
 
+void ExpectSingleElrMatchesBatch(const lob::Context& ctx, uint32_t range_ft,
+                                 double batch_elevation, double tol_moa) {
+  lob::Output single{};
+  ASSERT_EQ(lob::SolveInverseELR(ctx, range_ft, &single), 1U);
+  EXPECT_NEAR(batch_elevation, single.elevation, tol_moa)
+      << "range=" << range_ft;
+}
+
 }  // namespace
 
 TEST_F(LobInverseTest, SolveInverseAndELRStopWhenMinimumThresholdMetAtLaunch) {
@@ -501,6 +509,55 @@ TEST_F(LobInverseTest, SolveInverseAndELRStopWhenMinimumThresholdMetAtLaunch) {
   for (const lob::Context& ctx : kContexts) {
     ExpectInverseStopsAtLaunch(ctx, kRangeYd100, kRangeYd300);
   }
+}
+
+TEST(LobELRInverseTest, ContinuationTableMatchesIndependentPerRangeSolves) {
+  constexpr double kTestBC = 0.436;
+  constexpr uint16_t kTestMuzzleVelocity = 3100U;
+  constexpr double kTestZeroAngle = 6.11;
+  constexpr double kAngleTolMoa = 0.01;
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .InitialVelocityFps(kTestMuzzleVelocity)
+                                .ZeroAngleMOA(kTestZeroAngle)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  constexpr size_t kNumRanges = 9;
+  const std::array<uint32_t, kNumRanges> kRanges = {
+      900U, 1800U, 3000U, 4500U, 6000U, 7500U, 9000U, 10500U, 12000U};
+  std::array<lob::Output, kNumRanges> batch{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, kRanges, &batch), kNumRanges);
+
+  for (size_t i = 0; i < kNumRanges; ++i) {
+    ExpectSingleElrMatchesBatch(kCtx, kRanges.at(i), batch.at(i).elevation,
+                                kAngleTolMoa);
+  }
+}
+
+TEST(LobELRInverseTest, SparseNonUniformTableMatchesIndependentSolves) {
+  constexpr double kTestBC = 0.436;
+  constexpr uint16_t kTestMuzzleVelocity = 3100U;
+  constexpr double kTestZeroAngle = 6.11;
+  constexpr double kAngleTolMoa = 0.01;
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .InitialVelocityFps(kTestMuzzleVelocity)
+                                .ZeroAngleMOA(kTestZeroAngle)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  const std::array<uint32_t, 2> kTwoPointGap = {30U, 6000U};
+  std::array<lob::Output, 2> two_out{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, kTwoPointGap, &two_out), 2U);
+  ExpectSingleElrMatchesBatch(kCtx, kTwoPointGap.at(1), two_out.at(1).elevation,
+                              kAngleTolMoa);
+
+  const std::array<uint32_t, 3> kThreePointGap = {100U, 200U, 12000U};
+  std::array<lob::Output, 3> three_out{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, kThreePointGap, &three_out), 3U);
+  ExpectSingleElrMatchesBatch(kCtx, kThreePointGap.at(2),
+                              three_out.at(2).elevation, kAngleTolMoa);
 }
 
 }  // namespace tests

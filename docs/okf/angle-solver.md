@@ -91,17 +91,29 @@ angle out to the range, and return the residual `f`. The
 [Adams-Bashforth](adams-bashforth-integration.md) integrator supplies the step, against the
 [drag curve](drag-model.md) the context already carries.
 
-**One geometric step.** Correct the angle in closed form. If the shot
-at range `R` landed `f` too low, raise elevation by approximately
-`atan(f / R)`:
+**Geometric first step, then safeguarded Secant.** On the first iteration,
+correct the angle in closed form. If the shot at range `R` landed `f` too low,
+raise elevation by approximately `atan(f / R)`:
 
 ```text
 θ_next = atan( tan(θ) - f / R )
 ```
 
-This is the flat-fire correction, and it is why the iteration
-converges quickly: it already accounts for most of the error, and each
-pass only has to trim the remainder.
+This flat-fire correction already accounts for most of the error, so a good
+seed often settles on that first pass. On subsequent iterations, two evaluated
+points `(θ_prev, f_prev)` and `(θ, f)` are available, so the solver takes a
+Secant step using the measured trajectory sensitivity `s = (f - f_prev) / (θ - θ_prev)`:
+
+```text
+θ_next = θ - f / s
+```
+
+Because `s` captures the actual drag, arc-length, and lapse-rate coupling at
+range rather than the frozen vacuum derivative `R sec²(θ)`, convergence
+upgrades from linear to superlinear (`p ≈ 1.618`). Whenever the measured slope
+is degenerate, falls outside `[0.25, 4.0]` of `R sec²(θ)`, or would step
+outside the launch-angle bounds, the update falls back to the closed-form
+geometric step.
 
 **Settle or give up.** Repeat until the angle stops moving by more than
 the tolerance, then return. The search is bounded to a physically
@@ -136,12 +148,14 @@ better than "zero" about where the answer lies.
   the closed-form answer to the simplest possible version of the problem,
   so it is a principled place to start. It is clamped to the search bounds
   before use.
-- **Inverse seeds from the forward solve.** A forward solve already
-  reports how far the shot lands off at that range. Applying the same
-  one geometric step to the zero angle with that error corrects the
-  zero into a near-miss guess for the target. The cheap
-  `SolveInverse` stops there; `SolveInverseELR` hands that guess to
-  the lapse-scaled iteration, which then refines it.
+- **Inverse seeds from the forward solve and continuation.** A forward solve
+  already reports how far the shot lands off at that range. Applying the same
+  one geometric step to the zero angle with that error corrects the zero into a
+  near-miss guess for the target. The cheap `SolveInverse` stops there;
+  `SolveInverseELR` adds quadratically extrapolated ELR discrepancy `δ(R)` from
+  prior rows (see [Inverse Solving](inverse-solving.md)) and hands that warm
+  seed to the lapse-scaled iteration, falling back to the raw cheap seed if an
+  extrapolated seed fails to converge.
 
 One subtlety is deliberately inside the trajectory rather than at each
 call site: aerodynamic jump is added to the launch angle when the
@@ -158,7 +172,9 @@ Just as the vertical zero angle $\theta$ converges the trajectory to cross the o
 f_z(φ) = Z_at_range(φ) - optic_offset
 ```
 
-`BuildZeroAzimuth` solves for $\phi$ using the same `FastInverseAngle` iteration shape, with elevation fixed at $\theta + \text{aerodynamic\_jump}$.
+`BuildZeroAzimuth` solves for $\phi$ through the same shared geometric-first
+and safeguarded Secant search, with elevation fixed at
+$\theta + \text{aerodynamic\_jump}$.
 
 - **Convergence with lateral offset:** When the optic is offset laterally (e.g., $1.5\text{ in}$ to the right, $Z = -0.125\text{ ft}$), the bore must angle towards the right ($\phi < 0$) by approximately $\operatorname{atan}(\text{optic\_offset} / R_0)$ so that the trajectory intersects the sight plane at $R_0$.
 - **Convergence in wind:** If zeroing in crosswind, Coriolis, or sheared wind, `BuildZeroAzimuth` absorbs the lateral drift at $R_0$, matching real-world zeroing practice where the shooter dials the windage turret dead-on at the zero range.

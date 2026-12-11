@@ -320,22 +320,34 @@ size_t LobSolveInverseELR(const LobContext* pctx, const uint32_t* pranges,
   }
   const size_t kCheapSolves = LobSolveInverse(pctx, pranges, pouts, size);
   const MoaT kZeroAngle = MoaT(pctx->zero_angle);
+  detail::DeltaContinuation continuation;
   for (size_t i = 0; i < kCheapSolves; i++) {
     if (pouts[i].range == 0) {
       continue;
     }
-    // Seed represents the mechanical launch angle from the cheap answer.
-    // SolveAngleELR adds aerodynamic_jump internally during trajectory
-    // evaluation. Deflection keeps the cheap geometric hold-off; only the
-    // elevation is re-solved here.
+    // Seed combines the cheap geometric angle with extrapolated ELR delta(R)
+    // from prior rows. SolveAngleELR adds aerodynamic_jump internally during
+    // trajectory evaluation. Deflection keeps the cheap geometric hold-off;
+    // only the elevation is re-solved here.
+    const auto kRangeFt = static_cast<double>(pouts[i].range);
+    const double kCheapElevation = pouts[i].elevation;
+    const double kPredictedDelta = continuation.Predict(kRangeFt);
+    const RadiansT kCheapSeed =
+        RadiansT(MoaT(pctx->zero_angle + kCheapElevation));
+    const RadiansT kRawSeed =
+        RadiansT(MoaT(pctx->zero_angle + kCheapElevation + kPredictedDelta));
     const RadiansT kSeed =
-        RadiansT(MoaT(pctx->zero_angle + pouts[i].elevation));
-    const MoaT kTheta =
-        SolveAngleELR(*pctx, FeetT(pouts[i].range), FeetT(0.0), kSeed);
-    if (kTheta.IsNaN()) {
+        std::max(constant::kMinAngle, std::min(constant::kMaxAngle, kRawSeed));
+    MoaT theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kSeed);
+    if (theta.IsNaN() && std::abs(kPredictedDelta) > 0.0) {
+      theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kCheapSeed);
+    }
+    if (theta.IsNaN()) {
       return i;
     }
-    pouts[i].elevation = (kTheta - kZeroAngle).Value();
+    const double kElrElevation = (theta - kZeroAngle).Value();
+    pouts[i].elevation = kElrElevation;
+    continuation.Record(kRangeFt, kElrElevation - kCheapElevation);
   }
   return kCheapSolves;
 }
