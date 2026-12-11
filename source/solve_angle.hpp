@@ -131,16 +131,21 @@ inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
     s_prev = s;
     stepper.Step(&s);
   }
+  TrajectoryStateT at_target;
   if (s.V().X() <= FpsT(0)) {
+    at_target = s_prev;
+    if (!stepper.StepToTarget(&at_target, range)) {
+      return MakeTerminalState();
+    }
+  } else {
+    at_target = stepper.InterpolateAt(s_prev, s, range);
+  }
+  if (at_target.TOF() > SecT(ctx.max_time) ||
+      (at_target.V().X() <= kMinimumSpeed &&
+       at_target.V().Magnitude() < kMinimumSpeed)) {
     return MakeTerminalState();
   }
-  const TrajectoryStateT kAtTarget = stepper.InterpolateAt(s_prev, s, range);
-  if (kAtTarget.TOF() > SecT(ctx.max_time) ||
-      (kAtTarget.V().X() <= kMinimumSpeed &&
-       kAtTarget.V().Magnitude() < kMinimumSpeed)) {
-    return MakeTerminalState();
-  }
-  return kAtTarget;
+  return at_target;
 }
 
 template <typename StepFunc>

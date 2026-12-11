@@ -174,10 +174,10 @@ TrajectoryStepper::TrajectoryStepper(const LobContext& ctx,
       w2_(step_size_ft_ * kAdamsBashforthPrev2Weight),
       mode_(mode) {}
 
-void TrajectoryStepper::StepStartup(TrajectoryStateT* ps,
-                                    const detail::Deriv6& d0) noexcept {
+bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
+                                double step_ft) noexcept {
   const TrajectoryStateT k1 = DerivToState(d0);
-  const FeetT kStep(step_size_ft_);
+  const FeetT kStep(step_ft);
   bool stage_stalled = false;
   auto eval = [&](FeetT, const TrajectoryStateT& s) noexcept {
     if (s.V().X() <= FpsT(0)) {
@@ -189,12 +189,31 @@ void TrajectoryStepper::StepStartup(TrajectoryStateT* ps,
                                         : DsDx(*pctx_, s, &curve_);
   };
   *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep, eval);
+  if (stage_stalled || ps->V().X() <= FpsT(0)) {
+    ps->V(FpsT(0));
+    return false;
+  }
+  return true;
+}
+
+void TrajectoryStepper::StepStartup(TrajectoryStateT* ps,
+                                    const detail::Deriv6& d0) noexcept {
+  (void)StepRK4(ps, d0, step_size_ft_);
   (next_is_one_ ? hist1_ : hist0_) = d0;
   next_is_one_ = !next_is_one_;
   ++stage_;
-  if (stage_stalled || ps->V().X() <= FpsT(0)) {
-    ps->V(FpsT(0));
+}
+
+bool TrajectoryStepper::StepToTarget(TrajectoryStateT* ps,
+                                     FeetT target_x) noexcept {
+  assert(ps != nullptr);
+  assert(stage_ > 0U);
+  const double kSpan = target_x.Value() - ps->P().X().Value();
+  if (!(kSpan > 0.0)) {
+    return true;
   }
+  const detail::Deriv6& d0 = next_is_one_ ? hist0_ : hist1_;
+  return StepRK4(ps, d0, kSpan);
 }
 
 void TrajectoryStepper::Step(TrajectoryStateT* ps) noexcept {

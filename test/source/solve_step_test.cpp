@@ -331,6 +331,22 @@ TEST(TrajectoryStepperTests, InterpolateAtClampsOutOfRangeX) {
   EXPECT_DOUBLE_EQ(kAbove.P().Y().Value(), s.P().Y().Value());
 }
 
+TEST(TrajectoryStepperTests, StepToTargetNonPositiveSpanIsNoOp) {
+  constexpr uint16_t kOneYardStepIn = 36U;
+  const LobContext kCtx = BuildContext(kOneYardStepIn);
+  const double kAngle = lob::RadiansT(lob::MoaT(kCtx.zero_angle)).Value();
+  lob::TrajectoryStateT s(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kCtx.velocity) * std::cos(kAngle),
+                                 lob::FpsT(kCtx.velocity) * std::sin(kAngle),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper(kCtx, lob::DensityMode::kFixed);
+  stepper.Step(&s);
+  const double kBeforeX = s.P().X().Value();
+  EXPECT_TRUE(stepper.StepToTarget(&s, lob::FeetT(kBeforeX)));
+  EXPECT_DOUBLE_EQ(s.P().X().Value(), kBeforeX);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

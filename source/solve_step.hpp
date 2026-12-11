@@ -40,7 +40,12 @@ class TrajectoryStepper {
                                  const TrajectoryStateT& s_curr,
                                  FeetT target_x) noexcept;
 
+  bool StepToTarget(TrajectoryStateT* ps, FeetT target_x) noexcept;
+
  private:
+  bool StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
+               double step_ft) noexcept;
+
   void StepStartup(TrajectoryStateT* ps, const detail::Deriv6& d0) noexcept;
 
   const LobContext* pctx_;
