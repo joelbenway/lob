@@ -1,3 +1,7 @@
+## 0.16.3
+
+- Upgrade the shared angle solver to safeguarded Secant iteration and add quadratic continuation seeding in `SolveInverseELR`.
+
 ## 0.16.2
 
 - Replace Heun trajectory integration with 1-eval third-order Adams-Bashforth and cubic Hermite dense output (~20-29% fewer solver instructions).

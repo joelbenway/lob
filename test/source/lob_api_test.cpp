@@ -28,7 +28,7 @@ TEST(LobAPITest, Version) {
   EXPECT_EQ(2, dot_count) << version_string;
 }
 
-TEST(LobAPITest, VersionIs0162) { EXPECT_STREQ(lob::Version(), "0.16.2"); }
+TEST(LobAPITest, VersionIs0163) { EXPECT_STREQ(lob::Version(), "0.16.3"); }
 
 TEST(LobELRForwardTest, SolveELRRejectsInvalidArguments) {
   const uint32_t kRangeFt = 300U;
