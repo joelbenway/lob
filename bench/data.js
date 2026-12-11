@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796790963029,
+  "lastUpdate": 1796961618065,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -1757,6 +1757,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr",
             "value": 1177156.98,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5106ef115d3ff85cade666d30a395cf04e7fdad2",
+          "message": "Merge pull request #65 from joelbenway/perf-ab3-integrator\n\nperf(solver): replace Heun with 1-eval Adams-Bashforth + cubic Hermite dense output",
+          "timestamp": "2026-12-10T21:53:09-06:00",
+          "tree_id": "2f5f02ff532c8e153845fc7364049fb161ee46ea",
+          "url": "https://github.com/joelbenway/lob/commit/5106ef115d3ff85cade666d30a395cf04e7fdad2"
+        },
+        "date": 1796961617595,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 720,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1957,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 5214.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2890.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31092.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 196793.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 211621.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 197889.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 855224.98,
             "unit": "Ir/op"
           }
         ]
