@@ -28,7 +28,13 @@ TEST(LobAPITest, Version) {
   EXPECT_EQ(2, dot_count) << version_string;
 }
 
-TEST(LobAPITest, VersionIs0163) { EXPECT_STREQ(lob::Version(), "0.16.3"); }
+#ifndef LOB_PROJECT_VERSION
+#error "LOB_PROJECT_VERSION must be defined by CMake"
+#endif
+
+TEST(LobAPITest, VersionMatchesProjectVersion) {
+  EXPECT_STREQ(lob::Version(), LOB_PROJECT_VERSION);
+}
 
 TEST(LobELRForwardTest, SolveELRRejectsInvalidArguments) {
   const uint32_t kRangeFt = 300U;

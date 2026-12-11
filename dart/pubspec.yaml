@@ -6,7 +6,7 @@ name: lob
 description: >-
   Exterior ballistics calculation library (G1-G8, custom drag curves, ELR,
   wind profiles, Coriolis, spin drift).
-version: 0.16.3
+publish_to: none # version stamped from CMakeLists.txt by dart/tool/stage.py
 repository: https://github.com/joelbenway/lob/tree/master/dart
 homepage: https://github.com/joelbenway/lob
 issue_tracker: https://github.com/joelbenway/lob/issues

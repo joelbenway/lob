@@ -120,22 +120,24 @@ def verify_changelog_version(changelog: Path, expected_version: str) -> None:
         )
 
 
-def verify_pubspec_version(pubspec: Path, expected_version: str) -> None:
-    """Ensure pubspec.yaml version matches PROJECT_VERSION."""
-    content = pubspec.read_text(encoding="utf-8")
-    match = re.search(
-        r"^version:\s*(\S+)\s*$",
+def render_pubspec(src: Path, version: str) -> str:
+    """Render staged pubspec.yaml with version stamped from CMakeLists.txt."""
+    content = src.read_text(encoding="utf-8")
+    if re.search(r"^version:\s*", content, flags=re.MULTILINE):
+        raise ValueError(
+            f"{src} must not hardcode a version field; "
+            "version is sourced from CMakeLists.txt"
+        )
+    stamped, count = re.subn(
+        r"^publish_to:\s*none(?:\s+#.*)?\s*$",
+        f"version: {version}",
         content,
+        count=1,
         flags=re.MULTILINE,
     )
-    if match is None:
-        raise ValueError(f"Could not find version field in {pubspec}")
-    actual = match.group(1)
-    if actual != expected_version:
-        raise ValueError(
-            f"{pubspec} version is {actual!r}, "
-            f"expected {expected_version} from CMakeLists.txt"
-        )
+    if count != 1:
+        raise ValueError(f"Could not find 'publish_to: none' in {src}")
+    return stamped
 
 
 def verify_abi_version(
@@ -164,21 +166,6 @@ def verify_abi_version(
             f"{abi_file} expects ABI {actual_major}.{actual_minor}, "
             f"expected {expected_major}.{expected_minor} from CMakeLists.txt"
         )
-
-
-def stamp_pubspec(src: Path, dst: Path, version: str) -> None:
-    """Copy pubspec.yaml to dst with version stamped from CMakeLists.txt."""
-    content = src.read_text(encoding="utf-8")
-    stamped, count = re.subn(
-        r"^version:\s*\S+\s*$",
-        f"version: {version}",
-        content,
-        count=1,
-        flags=re.MULTILINE,
-    )
-    if count != 1:
-        raise ValueError(f"Could not stamp version field in {src}")
-    dst.write_text(stamped, encoding="utf-8")
 
 
 def render_version_hpp(template_path: Path, dst: Path, version: str) -> None:
@@ -217,7 +204,7 @@ def stage_package(repo_root: Path, wasm_path: Path, out_dir: Path) -> None:
     cmake_lists = repo_root / "CMakeLists.txt"
 
     version, major, minor, _ = read_cmake_version(cmake_lists)
-    verify_pubspec_version(dart_dir / "pubspec.yaml", version)
+    staged_pubspec = render_pubspec(dart_dir / "pubspec.yaml", version)
     verify_changelog_version(dart_dir / "CHANGELOG.md", version)
     verify_abi_version(dart_dir / "lib" / "src" / "abi_version.dart", major, minor)
 
@@ -234,7 +221,7 @@ def stage_package(repo_root: Path, wasm_path: Path, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # Top-level package files.
-    stamp_pubspec(dart_dir / "pubspec.yaml", out_dir / "pubspec.yaml", version)
+    (out_dir / "pubspec.yaml").write_text(staged_pubspec, encoding="utf-8")
     shutil.copy2(repo_root / "COPYING.md", out_dir / "LICENSE")
     for name in ("README.md", "CHANGELOG.md", "analysis_options.yaml", ".pubignore"):
         shutil.copy2(dart_dir / name, out_dir / name)
