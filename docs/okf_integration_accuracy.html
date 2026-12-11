@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.1</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.2</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -152,7 +152,7 @@ $(function(){initNavTree('okf_integration_accuracy.html',''); initResizable(true
 <div class="okf-neighborhood-graph">
   <div class="okf-graph-caption">Topic Map &bull; Prerequisites &amp; Related Concepts</div>
  </p><div class="dotgraph">
-<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_13.svg" width="692" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_13.svg" width="739" height="110"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <p>  
 </div>
 </p>
@@ -163,11 +163,10 @@ Integration Accuracy and Step Size</h1>
 The knob</h2>
 <p>Accuracy is not a guarantee lob makes; it is a parameter the caller controls. The step is expressed in down-range inches, and the default is a deliberately coarse grid that is fast and, over the range lob is validated against, good enough. A caller who needs more can ask for a finer step, and lob will spend the time.</p>
 <p>The step is not a suggestion the library second-guesses. It is never widened automatically, in either direction. If a caller asks for a coarser step, that is their call, and it is a call they can get wrong.</p>
-<p>Two details make the stepping behave. The final step is shortened to land exactly on the requested range instead of overshooting it and reporting a position past the target. A shot that stops making down-range progress before reaching the requested range can leave the solver in a repeating state rather than terminating cleanly.</p>
+<p>Two details make the stepping behave. When a requested range falls inside a step, cubic Hermite dense output evaluates the state at the exact requested range without shortening the uniform step grid or overshooting the target. A shot that stops making down-range progress before reaching the requested range can leave the solver in a repeating state rather than terminating cleanly.</p>
 <h2><a class="anchor" id="autotoc_md74"></a>
 What a smaller step buys</h2>
-<p>For smooth trajectories, Heun's global integration error is typically proportional to the square of the step size, while work is roughly inversely proportional to step size. Halving the step typically reduces truncation error by about four times and doubles work, until an error floor or knot effects dominate.</p>
-<p>Returns diminish. Past some point the error is no longer dominated by the integration and shrinking the step buys nothing but time, and where that point falls depends on the trajectory rather than on the solver.</p>
+<p>For smooth trajectories, AB3's global integration error decreases rapidly as step size shrinks ($O(h^3)$ across smooth spline segments, bounded locally at $C^1$ drag-spline knots), while work is roughly inversely proportional to step size — at one right-hand-side evaluation per steady-state step, half the cost of Heun. Returns diminish once the error is no longer dominated by the integration and shrinking the step buys nothing but time, and where that point falls depends on the trajectory rather than on the solver.</p>
 <h2><a class="anchor" id="autotoc_md75"></a>
 Why fixed rather than adaptive</h2>
 <p>An adaptive integrator estimates its own error and grows or shrinks the step to hit a target. lob does not, and the reason is that adaptivity has a cost that is not obvious from the outside.</p>
@@ -181,7 +180,7 @@ Where the guidance stops</h2>
 What backs it</h2>
 <p>The accuracy claims are measured against registered reference trajectories rather than asserted. Those checks confirm that the default step reproduces the reference trajectories within reporting granularity for the six registered cases and their listed ranges. The convergence checks require successive step-size differences to decrease or reach their numerical floor for the tested cases and channels; they do not measure error against the reference trajectories.</p>
 <p>The step-size question is settled by paired experiments rather than argument: the same trajectory solved at two step sizes, compared, so that the measured sensitivity is a property of the trajectory rather than an assumption about it. Where the comparison shows no meaningful change, that is recorded as a limit of what the step size can be held responsible for, which is a more useful statement than a single number.</p>
-<p>The method choice is benchmarked separately, at matched accuracy: each candidate method is run at the step size that reaches a common error target, so the comparison is between methods rather than between arbitrary settings. That is what establishes the choice of a second-order step over a higher-order one, which <a class="el" href="okf_heun_integration.html">Heun Integration</a> argues from the literature.</p>
+<p>The method choice is benchmarked separately in <code>benchmark/ode.cpp</code> and tracked via Cachegrind instruction counts in <code>benchmark/cachegrind/lob_bench.cpp</code>, comparing candidate methods on accuracy and per-step cost. That is what establishes the choice of 1-eval fixed-step third-order Adams-Bashforth over multi-evaluation one-step methods, as explained in <a class="el" href="okf_adams_bashforth_integration.html">Adams-Bashforth Integration</a>.</p>
 <h2><a class="anchor" id="autotoc_md78"></a>
 Limitations</h2>
 <ul>
@@ -191,7 +190,7 @@ Limitations</h2>
 <h2><a class="anchor" id="autotoc_md79"></a>
 Related</h2>
 <ul>
-<li><a class="el" href="okf_heun_integration.html">Heun Integration</a>: why this order of accuracy and not another.</li>
+<li><a class="el" href="okf_adams_bashforth_integration.html">Adams-Bashforth Integration</a>: why this multistep method and not another.</li>
 <li><a class="el" href="okf_point_mass_model.html">Point-Mass Model</a>: the equations being stepped and why the step is measured in distance.</li>
 <li><a class="el" href="okf_cubic_hermite_splines.html">Cubic Hermite Splines</a>: the smoothness the integrator is relying on. </li>
 </ul>

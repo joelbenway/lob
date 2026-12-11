@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.1</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.2</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -152,11 +152,11 @@ $(function(){initNavTree('okf_design_decisions.html',''); initResizable(true); }
 <div class="okf-neighborhood-graph">
   <div class="okf-graph-caption">Topic Map &bull; Prerequisites &amp; Related Concepts</div>
  </p><div class="dotgraph">
-<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_10.svg" width="406" height="520"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_11.svg" width="422" height="520"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <p>  
 </div>
 </p>
-<h1><a class="anchor" id="autotoc_md57"></a>
+<h1><a class="anchor" id="autotoc_md58"></a>
 Design Decisions</h1>
 <p>lob's shape is a set of deliberate trade-offs, each recorded on its own page. Claims here are qualitative: exact sizes, tolerances, and measured figures live in the code and tests, where the compiler and CI keep them honest.</p>
 <ul>
@@ -165,7 +165,7 @@ Design Decisions</h1>
 <li><a class="el" href="okf_strong_unit_types.html">Strong unit types</a>: wrong units fail to compile.</li>
 <li><a class="el" href="okf_no_dynamic_allocation.html">No dynamic allocation</a>: suit targets that forbid the heap.</li>
 <li><a class="el" href="okf_builder_pattern.html">Builder pattern</a>: name what you know; the rest is defaulted and validated.</li>
-<li><a class="el" href="okf_heun_integration.html">Heun integration</a>: second-order steps, per BRL experience.</li>
+<li><a class="el" href="okf_adams_bashforth_integration.html">Adams-Bashforth integration</a>: 1-eval third-order multistep steps with cubic Hermite dense output.</li>
 <li><a class="el" href="okf_performance_posture.html">Performance posture</a>: speed from modeling, measured per trajectory.</li>
 <li><a class="el" href="okf_shared_angle_solver.html">Shared angle solver</a>: one routine serves zero and inverse alike. </li>
 </ul>

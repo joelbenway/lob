@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.1</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.2</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -152,21 +152,21 @@ $(function(){initNavTree('okf_bc_bands_worked_example.html',''); initResizable(t
 <div class="okf-neighborhood-graph">
   <div class="okf-graph-caption">Topic Map &bull; Prerequisites &amp; Related Concepts</div>
  </p><div class="dotgraph">
-<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_5.svg" width="490" height="155"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_6.svg" width="490" height="155"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <p>  
 </div>
 </p>
-<h1><a class="anchor" id="autotoc_md30"></a>
+<h1><a class="anchor" id="autotoc_md31"></a>
 BC Bands Worked Example</h1>
 <p>A concrete example of <a class="el" href="okf_bc_velocity_band_transformation.html">BC/Velocity-Band Transformation</a>, using coefficients that are also used by the test suite so the result is checkable.</p>
-<h2><a class="anchor" id="autotoc_md31"></a>
+<h2><a class="anchor" id="autotoc_md32"></a>
 The measurements</h2>
 <p>A bullet measured at three velocities, each with a G7-referenced coefficient that rises as velocity increases (from 0.20 at 2000 fps to 0.40 at 3000 fps).</p>
 <div class="fragment"><div class="line">2000 fps  -&gt;  BC 0.20</div>
 <div class="line">2500 fps  -&gt;  BC 0.30</div>
 <div class="line">3000 fps  -&gt;  BC 0.40</div>
 </div><!-- fragment --><p>Read the low coefficient at low speed correctly. A coefficient is a divisor, so the low-speed measurement means <em>more</em> drag than the reference bullet, not less. The bullet is losing more speed early and saving it late, which is what a low-drag superbullet does.</p>
-<h2><a class="anchor" id="autotoc_md32"></a>
+<h2><a class="anchor" id="autotoc_md33"></a>
 The resulting curve</h2>
 <p>Below the slowest band the curve is the reference divided by the first coefficient. Between bands it is the smooth interpolation. Above the fastest band it is the reference divided by the last coefficient.</p>
 <div class="image">
@@ -174,7 +174,7 @@ The resulting curve</h2>
 <div class="caption">
 Reference drag curve against the curve transformed from velocity bands</div></div>
 <p>The visible features are the ones <a class="el" href="okf_bc_velocity_band_transformation.html">the transformation</a> promises: the curve is smooth everywhere, with no kinks at the measured Mach numbers, and outside the measured range it runs parallel to the reference curve, shifted by the edge coefficient.</p>
-<h2><a class="anchor" id="autotoc_md33"></a>
+<h2><a class="anchor" id="autotoc_md34"></a>
 Building the context</h2>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;array&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;cassert&gt;</span></div>
@@ -217,12 +217,12 @@ Building the context</h2>
 <div class="ttc" id="astructlob_1_1Context_html"><div class="ttname"><a href="structlob_1_1Context.html">lob::Context</a></div><div class="ttdoc">Structure of parameters consumed by the solver.</div><div class="ttdef"><b>Definition</b> lob.hpp:123</div></div>
 <div class="ttc" id="astructlob_1_1Context_html_afa1af60aaa2a463c43ddf65be7d942e6"><div class="ttname"><a href="structlob_1_1Context.html#afa1af60aaa2a463c43ddf65be7d942e6">lob::Context::error</a></div><div class="ttdeci">ErrorT error</div><div class="ttdoc">Error status after build.</div><div class="ttdef"><b>Definition</b> lob.hpp:146</div></div>
 </div><!-- fragment --><p>Note that the reference curve here is G7 rather than G1. The reference is independent of the transformation, and any of the standard curves can be transformed.</p>
-<h2><a class="anchor" id="autotoc_md34"></a>
+<h2><a class="anchor" id="autotoc_md35"></a>
 What changes relative to a single coefficient</h2>
 <p>The comparison worth making is against using the middle coefficient for the whole flight. That produces a proportionally scaled curve, which is the wrong <em>shape</em> rather than merely the wrong size.</p>
 <p>Because the bands say the bullet is draggier than the reference at low speed and slipperier at high speed, the trajectory drops less early and more late than the single-coefficient baseline. At short range the bands-based solution is the flatter one; at long range it is the steeper one. A single coefficient that happens to match at one range is simultaneously optimistic at another, and the bands remove that trade-off rather than relocating it.</p>
 <p>This is the entire reason to supply bands. Not a better constant, a better shape.</p>
-<h2><a class="anchor" id="autotoc_md35"></a>
+<h2><a class="anchor" id="autotoc_md36"></a>
 Related</h2>
 <ul>
 <li><a class="el" href="okf_bc_velocity_band_transformation.html">BC/Velocity-Band Transformation</a>: the method and its edge cases.</li>

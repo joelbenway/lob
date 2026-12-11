@@ -9,5 +9,5 @@ var searchData=
   ['ydtom_6',['YdToM',['../group__api__cpp.html#gab8e3ebf6eb29680475637802ab71265e',1,'lob']]],
   ['ydtom_7',['ydToM',['../group__api__js.html#gaeb9609b3f3c5a6c1b889bff2443a9fc1',1,'ydToM():&#160;index.mjs'],['../group__api__dart.html#gab65a0ae38a839e8ae33ad6d186fc60cb',1,'lob_dart.ydToM()']]],
   ['you_8',['Edges the API handles for you',['../okf_inverse_solving.html#autotoc_md85',1,'']]],
-  ['your_20first_20forward_20solve_9',['Your first forward solve',['../okf_getting_started.html#autotoc_md65',1,'']]]
+  ['your_20first_20forward_20solve_9',['Your first forward solve',['../okf_getting_started.html#autotoc_md66',1,'']]]
 ];

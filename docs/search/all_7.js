@@ -16,12 +16,12 @@ var searchData=
   ['gate_13',['gate',['../okf_solver_input_state_machine.html#autotoc_md120',1,'Atmosphere gate'],['../okf_solver_input_state_machine.html#autotoc_md116',1,'Drag source gate'],['../okf_solver_input_state_machine.html#autotoc_md117',1,'Projectile detail gate'],['../okf_solver_input_state_machine.html#autotoc_md122',1,'Shot geometry and Earth gate'],['../okf_solver_input_state_machine.html#autotoc_md123',1,'Solver controls gate'],['../okf_solver_input_state_machine.html#autotoc_md121',1,'Wind gate'],['../okf_solver_input_state_machine.html#autotoc_md118',1,'Zero gate']]],
   ['gating_14',['Coverage and gating',['../okf_validation.html#autotoc_md143',1,'']]],
   ['geometry_20and_20earth_20gate_15',['Shot geometry and Earth gate',['../okf_solver_input_state_machine.html#autotoc_md122',1,'']]],
-  ['go_20next_16',['Where to go next',['../okf_getting_started.html#autotoc_md69',1,'']]],
+  ['go_20next_16',['Where to go next',['../okf_getting_started.html#autotoc_md70',1,'']]],
   ['gravity_17',['Gravity',['../group__api__cpp.html#ga678840e09a95b34161f4463dfe73c046',1,'lob']]],
   ['gravity_18',['gravity',['../structLobContext.html#a958dbdacdb002c6d2e2f34ae78194212',1,'LobContext::gravity'],['../structlob_1_1Context.html#a6fac645ee61e14d3f4fafacae68ce4b6',1,'lob::Context::gravity']]],
   ['gtograin_19',['GToGrain',['../group__api__cpp.html#ga1d8bdef94d55dafc1178beba1cfc90e3',1,'lob']]],
   ['gtograin_20',['gToGrain',['../group__api__js.html#gaee3a5b4a0e5ccbc7bc2356c7ffa12f40',1,'gToGrain():&#160;index.mjs'],['../group__api__dart.html#ga29f129593fcde80afbbfdfd9ceb05465',1,'lob_dart.gToGrain()']]],
   ['guidance_20for_20language_20bindings_20and_20integrators_21',['Guidance for Language Bindings and Integrators',['../okf_abi_compatibility.html#autotoc_md9',1,'']]],
   ['guidance_20stops_22',['Where the guidance stops',['../okf_integration_accuracy.html#autotoc_md76',1,'']]],
-  ['guides_20workflows_23',['Guides Workflows',['../okf_guides.html',1,'Guides &amp; Workflows'],['../okf_guides.html#autotoc_md70',1,'Guides &amp; Workflows']]]
+  ['guides_20workflows_23',['Guides Workflows',['../okf_guides.html',1,'Guides &amp; Workflows'],['../okf_guides.html#autotoc_md71',1,'Guides &amp; Workflows']]]
 ];

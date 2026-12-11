@@ -111,7 +111,7 @@ var searchData=
   ['knone_108',['kNone',['../group__api__cpp.html#gga7da6daf158000ec72c4f3099a205705fa35c3ace1970663a16e5c65baa5941b13',1,'lob']]],
   ['knoselengthoor_109',['kNoseLengthOOR',['../group__api__cpp.html#gga7da6daf158000ec72c4f3099a205705faaf6eea9645ecfd05efdd85c2fc7a3f65',1,'lob']]],
   ['knotformed_110',['kNotFormed',['../group__api__cpp.html#gga7da6daf158000ec72c4f3099a205705fa2ffd5265e7f702dd063b78f72a14e8c6',1,'lob']]],
-  ['knots_111',['Knots',['../okf_cubic_hermite_splines.html#autotoc_md51',1,'']]],
+  ['knots_111',['Knots',['../okf_cubic_hermite_splines.html#autotoc_md52',1,'']]],
   ['knowing_20about_20the_20contents_112',['What is worth knowing about the contents',['../okf_solver_context.html#autotoc_md112',1,'']]],
   ['kntomph_113',['KnToMph',['../group__api__cpp.html#ga2394f77c85277e7e57e1eac8a735fe53',1,'lob']]],
   ['kntomph_114',['knToMph',['../group__api__js.html#gaaa5eec96571c66b067bf1e7c9801ab81',1,'knToMph():&#160;index.mjs'],['../group__api__dart.html#gabae772d3f081bed344f6ff7eed34b596',1,'lob_dart.knToMph()']]],

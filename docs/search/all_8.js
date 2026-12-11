@@ -7,12 +7,11 @@ var searchData=
   ['headingdeg_4',['headingDeg',['../classlob__dart_1_1WindPoint.html#a9a1d2fc8d57b1caeea9eb5c2af641ad6',1,'lob_dart::WindPoint']]],
   ['height_5fft_5',['height_ft',['../structLobWindPoint.html#ac74f50d92f32a23c897adace68b583c2',1,'LobWindPoint::height_ft'],['../classlob__ballistics_1_1__api_1_1WindPoint.html#a16120514a5dd878e38f4962dfe58b207',1,'lob_ballistics._api.WindPoint.height_ft']]],
   ['heightft_6',['heightFt',['../classlob__dart_1_1WindPoint.html#a622a6139b59c8854e957746a353fde6a',1,'lob_dart::WindPoint']]],
-  ['hermite_20splines_7',['Hermite Splines',['../okf_cubic_hermite_splines.html',1,'Cubic Hermite Splines'],['../okf_cubic_hermite_splines.html#autotoc_md47',1,'Cubic Hermite Splines']]],
-  ['heun_20integration_8',['Heun Integration',['../okf_heun_integration.html',1,'Heun Integration'],['../okf_heun_integration.html#autotoc_md71',1,'Heun Integration']]],
-  ['how_20it_20works_9',['How it works',['../okf_angle_solver.html#autotoc_md13',1,'']]],
-  ['how_20the_20solver_20uses_20the_20curve_10',['How the solver uses the curve',['../okf_drag_model.html#autotoc_md61',1,'']]],
-  ['how_20the_20work_20is_20avoided_11',['How the work is avoided',['../okf_inverse_solving.html#autotoc_md83',1,'']]],
-  ['hpp_12',['C++ API (lob.hpp)',['../group__api__cpp.html',1,'']]],
-  ['humidity_13',['Humidity',['../okf_atmospheric_model.html#autotoc_md22',1,'']]],
-  ['humidityoor_14',['humidityOor',['../group__api__dart.html#gga6f7930f6393854e1dd20e80e60244ff4a068f84eefc7e243ed21fc4fbb324f6b5',1,'lob_dart']]]
+  ['hermite_20splines_7',['Hermite Splines',['../okf_cubic_hermite_splines.html',1,'Cubic Hermite Splines'],['../okf_cubic_hermite_splines.html#autotoc_md48',1,'Cubic Hermite Splines']]],
+  ['how_20it_20works_8',['How it works',['../okf_angle_solver.html#autotoc_md14',1,'']]],
+  ['how_20the_20solver_20uses_20the_20curve_9',['How the solver uses the curve',['../okf_drag_model.html#autotoc_md62',1,'']]],
+  ['how_20the_20work_20is_20avoided_10',['How the work is avoided',['../okf_inverse_solving.html#autotoc_md83',1,'']]],
+  ['hpp_11',['C++ API (lob.hpp)',['../group__api__cpp.html',1,'']]],
+  ['humidity_12',['Humidity',['../okf_atmospheric_model.html#autotoc_md23',1,'']]],
+  ['humidityoor_13',['humidityOor',['../group__api__dart.html#gga6f7930f6393854e1dd20e80e60244ff4a068f84eefc7e243ed21fc4fbb324f6b5',1,'lob_dart']]]
 ];

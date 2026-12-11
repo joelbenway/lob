@@ -1,52 +1,52 @@
 var okf_concepts =
 [
-    [ "Concepts", "okf_concepts.html#autotoc_md46", null ],
+    [ "Concepts", "okf_concepts.html#autotoc_md47", null ],
     [ "Atmospheric Model", "okf_atmospheric_model.html", [
-      [ "Atmospheric Model", "okf_atmospheric_model.html#autotoc_md19", [
-        [ "The standard atmosphere as a backbone", "okf_atmospheric_model.html#autotoc_md20", null ],
-        [ "Making the best of imperfect inputs", "okf_atmospheric_model.html#autotoc_md21", null ],
-        [ "Humidity", "okf_atmospheric_model.html#autotoc_md22", null ],
-        [ "From atmosphere to solver", "okf_atmospheric_model.html#autotoc_md23", null ],
-        [ "Limitations", "okf_atmospheric_model.html#autotoc_md24", null ],
-        [ "Related", "okf_atmospheric_model.html#autotoc_md25", null ]
+      [ "Atmospheric Model", "okf_atmospheric_model.html#autotoc_md20", [
+        [ "The standard atmosphere as a backbone", "okf_atmospheric_model.html#autotoc_md21", null ],
+        [ "Making the best of imperfect inputs", "okf_atmospheric_model.html#autotoc_md22", null ],
+        [ "Humidity", "okf_atmospheric_model.html#autotoc_md23", null ],
+        [ "From atmosphere to solver", "okf_atmospheric_model.html#autotoc_md24", null ],
+        [ "Limitations", "okf_atmospheric_model.html#autotoc_md25", null ],
+        [ "Related", "okf_atmospheric_model.html#autotoc_md26", null ]
       ] ]
     ] ],
     [ "Ballistic Coefficient", "okf_ballistic_coefficient.html", [
-      [ "Ballistic Coefficient", "okf_ballistic_coefficient.html#autotoc_md26", [
-        [ "Standard curves", "okf_ballistic_coefficient.html#autotoc_md27", null ],
-        [ "One coefficient, or several", "okf_ballistic_coefficient.html#autotoc_md28", null ],
-        [ "Related", "okf_ballistic_coefficient.html#autotoc_md29", null ]
+      [ "Ballistic Coefficient", "okf_ballistic_coefficient.html#autotoc_md27", [
+        [ "Standard curves", "okf_ballistic_coefficient.html#autotoc_md28", null ],
+        [ "One coefficient, or several", "okf_ballistic_coefficient.html#autotoc_md29", null ],
+        [ "Related", "okf_ballistic_coefficient.html#autotoc_md30", null ]
       ] ]
     ] ],
     [ "BC/Velocity-Band Transformation", "okf_bc_velocity_band_transformation.html", [
-      [ "BC/Velocity-Band Transformation", "okf_bc_velocity_band_transformation.html#autotoc_md36", [
-        [ "The problem with switching", "okf_bc_velocity_band_transformation.html#autotoc_md37", null ],
-        [ "What the caller supplies", "okf_bc_velocity_band_transformation.html#autotoc_md38", null ],
-        [ "Building the curve", "okf_bc_velocity_band_transformation.html#autotoc_md39", null ],
-        [ "Why this interpolation", "okf_bc_velocity_band_transformation.html#autotoc_md40", null ],
-        [ "The constant case", "okf_bc_velocity_band_transformation.html#autotoc_md41", null ],
-        [ "Limitations", "okf_bc_velocity_band_transformation.html#autotoc_md42", null ],
-        [ "Related", "okf_bc_velocity_band_transformation.html#autotoc_md43", null ]
+      [ "BC/Velocity-Band Transformation", "okf_bc_velocity_band_transformation.html#autotoc_md37", [
+        [ "The problem with switching", "okf_bc_velocity_band_transformation.html#autotoc_md38", null ],
+        [ "What the caller supplies", "okf_bc_velocity_band_transformation.html#autotoc_md39", null ],
+        [ "Building the curve", "okf_bc_velocity_band_transformation.html#autotoc_md40", null ],
+        [ "Why this interpolation", "okf_bc_velocity_band_transformation.html#autotoc_md41", null ],
+        [ "The constant case", "okf_bc_velocity_band_transformation.html#autotoc_md42", null ],
+        [ "Limitations", "okf_bc_velocity_band_transformation.html#autotoc_md43", null ],
+        [ "Related", "okf_bc_velocity_band_transformation.html#autotoc_md44", null ]
       ] ]
     ] ],
     [ "Cubic Hermite Splines", "okf_cubic_hermite_splines.html", [
-      [ "Cubic Hermite Splines", "okf_cubic_hermite_splines.html#autotoc_md47", [
-        [ "Why a spline at all", "okf_cubic_hermite_splines.html#autotoc_md48", null ],
-        [ "What the representation is", "okf_cubic_hermite_splines.html#autotoc_md49", null ],
-        [ "The tangent rule", "okf_cubic_hermite_splines.html#autotoc_md50", null ],
-        [ "Knots", "okf_cubic_hermite_splines.html#autotoc_md51", null ],
-        [ "Evaluation", "okf_cubic_hermite_splines.html#autotoc_md52", null ],
-        [ "Why not linear interpolation", "okf_cubic_hermite_splines.html#autotoc_md53", null ],
-        [ "What backs it", "okf_cubic_hermite_splines.html#autotoc_md54", null ],
-        [ "Related", "okf_cubic_hermite_splines.html#autotoc_md55", null ]
+      [ "Cubic Hermite Splines", "okf_cubic_hermite_splines.html#autotoc_md48", [
+        [ "Why a spline at all", "okf_cubic_hermite_splines.html#autotoc_md49", null ],
+        [ "What the representation is", "okf_cubic_hermite_splines.html#autotoc_md50", null ],
+        [ "The tangent rule", "okf_cubic_hermite_splines.html#autotoc_md51", null ],
+        [ "Knots", "okf_cubic_hermite_splines.html#autotoc_md52", null ],
+        [ "Evaluation", "okf_cubic_hermite_splines.html#autotoc_md53", null ],
+        [ "Why not linear interpolation", "okf_cubic_hermite_splines.html#autotoc_md54", null ],
+        [ "What backs it", "okf_cubic_hermite_splines.html#autotoc_md55", null ],
+        [ "Related", "okf_cubic_hermite_splines.html#autotoc_md56", null ]
       ] ]
     ] ],
     [ "Drag Model", "okf_drag_model.html", [
-      [ "Drag Model", "okf_drag_model.html#autotoc_md58", [
-        [ "What a drag curve means", "okf_drag_model.html#autotoc_md59", null ],
-        [ "Four ways to describe a bullet's drag", "okf_drag_model.html#autotoc_md60", null ],
-        [ "How the solver uses the curve", "okf_drag_model.html#autotoc_md61", null ],
-        [ "Related", "okf_drag_model.html#autotoc_md62", null ]
+      [ "Drag Model", "okf_drag_model.html#autotoc_md59", [
+        [ "What a drag curve means", "okf_drag_model.html#autotoc_md60", null ],
+        [ "Four ways to describe a bullet's drag", "okf_drag_model.html#autotoc_md61", null ],
+        [ "How the solver uses the curve", "okf_drag_model.html#autotoc_md62", null ],
+        [ "Related", "okf_drag_model.html#autotoc_md63", null ]
       ] ]
     ] ],
     [ "Integration Accuracy and Step Size", "okf_integration_accuracy.html", [
