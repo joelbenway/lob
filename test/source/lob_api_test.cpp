@@ -953,6 +953,30 @@ TEST(LobAPITest, InteriorSpeedDipTerminatesWithoutEmittingBelowMinimumSpeed) {
   EXPECT_GE(dip_outs[0].velocity, kMidMinSpeed - 1U);
 }
 
+TEST(LobApiTest, BuilderSelfAssignment) {
+  lob::Builder builder;
+  builder.BallisticCoefficientPsi(0.436).InitialVelocityFps(3100U).ZeroAngleMOA(
+      6.11);
+  const lob::Context kExpected = builder.Build();
+  ASSERT_EQ(kExpected.error, lob::ErrorT::kNone);
+
+  lob::Builder& copy_ref = builder;
+  builder = copy_ref;
+  const lob::Context kAfterCopy = builder.Build();
+  EXPECT_EQ(kAfterCopy.error, kExpected.error);
+  EXPECT_DOUBLE_EQ(kAfterCopy.drag_coeff, kExpected.drag_coeff);
+  EXPECT_EQ(kAfterCopy.velocity, kExpected.velocity);
+  EXPECT_DOUBLE_EQ(kAfterCopy.zero_angle, kExpected.zero_angle);
+
+  lob::Builder& move_ref = builder;
+  builder = std::move(move_ref);
+  const lob::Context kAfterMove = builder.Build();
+  EXPECT_EQ(kAfterMove.error, kExpected.error);
+  EXPECT_DOUBLE_EQ(kAfterMove.drag_coeff, kExpected.drag_coeff);
+  EXPECT_EQ(kAfterMove.velocity, kExpected.velocity);
+  EXPECT_DOUBLE_EQ(kAfterMove.zero_angle, kExpected.zero_angle);
+}
+
 }  // namespace tests
 
 // This file is part of lob.
