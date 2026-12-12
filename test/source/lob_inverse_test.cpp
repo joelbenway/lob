@@ -251,6 +251,30 @@ TEST(LobELRInverseTest, SolveInverseELRStopsWhenRefinementFails) {
   }
 }
 
+TEST(LobELRInverseTest, SolveInverseELRStopsWhenFirstRangeRefinementFails) {
+  constexpr double kTestBC = 0.436;
+  constexpr uint16_t kTestMuzzleVelocity = 3100U;
+  constexpr double kTestZeroAngle = 6.11;
+  constexpr uint32_t kUnrefinableRangeFt = 16500U;
+
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .InitialVelocityFps(kTestMuzzleVelocity)
+                                .ZeroAngleMOA(kTestZeroAngle)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  lob::Output fwd{};
+  ASSERT_EQ(lob::Solve(kCtx, kUnrefinableRangeFt, &fwd), 1U);
+  ASSERT_EQ(fwd.range, kUnrefinableRangeFt);
+
+  lob::Output cheap{};
+  ASSERT_EQ(lob::SolveInverse(kCtx, kUnrefinableRangeFt, &cheap), 1U);
+
+  lob::Output elr{};
+  EXPECT_EQ(lob::SolveInverseELR(kCtx, kUnrefinableRangeFt, &elr), 0U);
+}
+
 TEST(LobELRInverseTest, SolveInverseELRStopsAtUnreachableRange) {
   const double kWeakBC = 0.05;
   const uint16_t kWeakVelocityFps = 500U;

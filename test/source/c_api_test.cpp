@@ -27,6 +27,43 @@ void ExpectWindTailZeroed(const LobContext& ctx) {
   }
 }
 
+LobContext BuildValidSolveContext() {
+  constexpr double kTestBc = 0.436;
+  constexpr uint16_t kTestVelocityFps = 3100U;
+  constexpr double kTestZeroAngleMoa = 6.11;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBc);
+  LobBuilderInitialVelocityFps(&builder, kTestVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngleMoa);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  LobBuilderDestroy(&builder);
+  return ctx;
+}
+
+void ExpectAllSolversReturnZero(const LobContext& ctx) {
+  constexpr uint32_t kRange = 300U;
+  LobOutput out{};
+  EXPECT_EQ(LobSolve(&ctx, &kRange, &out, 1U), 0U);
+  EXPECT_EQ(LobSolveELR(&ctx, &kRange, &out, 1U), 0U);
+  EXPECT_EQ(LobSolveInverse(&ctx, &kRange, &out, 1U), 0U);
+  EXPECT_EQ(LobSolveInverseELR(&ctx, &kRange, &out, 1U), 0U);
+}
+
+void ExpectSolversStopAtLaunch(const LobContext& ctx) {
+  constexpr uint32_t kRange = 300U;
+  LobOutput out{};
+  EXPECT_EQ(LobSolve(&ctx, &kRange, &out, 1U), 1U);
+  EXPECT_EQ(out.range, 0U);
+  EXPECT_DOUBLE_EQ(out.time_of_flight, 0.0);
+
+  out = {};
+  EXPECT_EQ(LobSolveELR(&ctx, &kRange, &out, 1U), 1U);
+  EXPECT_EQ(out.range, 0U);
+  EXPECT_DOUBLE_EQ(out.time_of_flight, 0.0);
+}
+
 }  // namespace
 
 TEST(LobCAPITest, BuilderNullptrReturnsNullptr) {
@@ -127,6 +164,51 @@ TEST(LobCAPITest, SolveFunctionsNullptrReturnsZero) {
   EXPECT_EQ(LobSolveInverse(&kCtx, nullptr, &out, 1U), 0U);
   EXPECT_EQ(LobSolveInverse(&kCtx, &kRange, nullptr, 1U), 0U);
   EXPECT_EQ(LobSolveInverse(&kCtx, &kRange, &out, 0U), 0U);
+}
+
+TEST(LobCAPITest, SolveFunctionsRejectIndividualContextFieldGuards) {
+  constexpr uint32_t kRange = 300U;
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+  const LobContext kValidCtx = BuildValidSolveContext();
+  ASSERT_EQ(kValidCtx.error, kLobErrorNone);
+
+  LobContext error_ctx = kValidCtx;
+  error_ctx.error = kLobErrorBallisticCoefficientRequired;
+  ExpectAllSolversReturnZero(error_ctx);
+
+  LobContext zero_vel_ctx = kValidCtx;
+  zero_vel_ctx.velocity = 0U;
+  ExpectAllSolversReturnZero(zero_vel_ctx);
+
+  LobOutput out{};
+  LobContext zero_sos_ctx = kValidCtx;
+  zero_sos_ctx.speed_of_sound = 0.0;
+  EXPECT_EQ(LobSolve(&zero_sos_ctx, &kRange, &out, 1U), 0U);
+  EXPECT_EQ(LobSolveELR(&zero_sos_ctx, &kRange, &out, 1U), 0U);
+
+  LobContext neg_sos_ctx = kValidCtx;
+  neg_sos_ctx.speed_of_sound = -1.0;
+  EXPECT_EQ(LobSolve(&neg_sos_ctx, &kRange, &out, 1U), 0U);
+  EXPECT_EQ(LobSolveELR(&neg_sos_ctx, &kRange, &out, 1U), 0U);
+
+  LobContext nan_angle_ctx = kValidCtx;
+  nan_angle_ctx.zero_angle = kNaN;
+  ExpectAllSolversReturnZero(nan_angle_ctx);
+}
+
+TEST(LobCAPITest, SteepOrStalledLaunchAngleStopsAtLaunch) {
+  constexpr double kSteepLaunchMoa = 89.0 * 60.0;
+  constexpr double kStalledLaunchMoa = 91.0 * 60.0;
+  const LobContext kBaseCtx = BuildValidSolveContext();
+  ASSERT_EQ(kBaseCtx.error, kLobErrorNone);
+
+  LobContext steep_ctx = kBaseCtx;
+  steep_ctx.zero_angle = kSteepLaunchMoa;
+  ExpectSolversStopAtLaunch(steep_ctx);
+
+  LobContext stalled_ctx = kBaseCtx;
+  stalled_ctx.zero_angle = kStalledLaunchMoa;
+  ExpectSolversStopAtLaunch(stalled_ctx);
 }
 
 TEST(LobCAPITest, BuilderDestroyNullptrIsNoOp) { LobBuilderDestroy(nullptr); }
