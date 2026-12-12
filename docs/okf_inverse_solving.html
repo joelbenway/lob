@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.2</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.3</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -152,7 +152,7 @@ $(function(){initNavTree('okf_inverse_solving.html',''); initResizable(true); })
 <div class="okf-neighborhood-graph">
   <div class="okf-graph-caption">Topic Map &bull; Prerequisites &amp; Related Concepts</div>
  </p><div class="dotgraph">
-<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_14.svg" width="612" height="176"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<iframe scrolling="no" frameborder="0" src="dot_inline_dotgraph_14.svg" width="588" height="166"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <p>  
 </div>
 </p>
@@ -173,7 +173,7 @@ Four ways to ask</h2>
 <h2><a class="anchor" id="autotoc_md83"></a>
 How the work is avoided</h2>
 <p>The pipeline is what makes the ELR inverse affordable across a whole table of ranges.</p>
-<p>First, one cheap forward pass establishes two things at once: how much the shot misses by at every range, and whether it can reach those ranges at all. Then, for each range, that miss is fed into the closed-form correction as a starting guess. Because the correction is derived from the geometry, the guess lands very close to the true answer, and the ELR iteration normally converges in a step or two rather than searching from nothing. <code>SolveInverseELR</code> always pays for the lapse-scaled iteration; <code>SolveInverse</code> stops at the guess and reports it.</p>
+<p>First, one cheap forward pass establishes two things at once: how much the shot misses by at every range, and whether it can reach those ranges at all. Then, for each range, that miss is fed into the closed-form correction as a starting guess. Because the correction is derived from the geometry, the guess lands very close to the true answer. As <code>SolveInverseELR</code> steps down a table of increasing ranges, it also tracks a stack-only sliding window of the smooth discrepancy <code>δ(R) = θ_ELR(R) - θ_cheap(R)</code> (anchored at <code>δ(0) = 0</code>) and extrapolates <code>δ(R_i)</code> quadratically onto the cheap angle before calling <code>SolveAngleELR</code>. Every nonzero row uses a <code>0.01 MOA</code> angular-step stopping tolerance, while the continuation seed and safeguarded Secant updates typically converge in one or two flights even across extreme long-range tables. <code>SolveInverseELR</code> always pays for the lapse-scaled verification; <code>SolveInverse</code> stops at the cheap guess and reports it.</p>
 <h2><a class="anchor" id="autotoc_md84"></a>
 Truncation, not fabrication</h2>
 <p>The cheap and ELR operations agree on what to do when a range cannot be reached, and the agreement is intentional.</p>

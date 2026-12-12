@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 08:08:43</td>
+            <td class="headerValue">2026-12-12 15:22:06</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">98.0&nbsp;%</td>
@@ -108,41 +108,41 @@
 <span id="L16"><span class="lineNum">      16</span>                 :              :             : class CartesianT {</span>
 <span id="L17"><span class="lineNum">      17</span>                 :              :             :  public:</span>
 <span id="L18"><span class="lineNum">      18</span>                 :              :<span class="tlaGNC">           2 :   constexpr CartesianT() = default;</span></span>
-<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">    10421707 :   constexpr CartesianT(T x, T y, T z)</span></span>
-<span id="L20"><span class="lineNum">      20</span>                 :              :<span class="tlaGNC">    10421707 :       : x_(std::move(x)), y_(std::move(y)), z_(std::move(z)) {}</span></span>
-<span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">        1918 :   constexpr explicit CartesianT(T value) : x_(value), y_(value), z_(value) {}</span></span>
+<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">    11325295 :   constexpr CartesianT(T x, T y, T z)</span></span>
+<span id="L20"><span class="lineNum">      20</span>                 :              :<span class="tlaGNC">    11325295 :       : x_(std::move(x)), y_(std::move(y)), z_(std::move(z)) {}</span></span>
+<span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">        1952 :   constexpr explicit CartesianT(T value) : x_(value), y_(value), z_(value) {}</span></span>
 <span id="L22"><span class="lineNum">      22</span>                 :              :             :   constexpr CartesianT(const CartesianT&amp; other) = default;</span>
 <span id="L23"><span class="lineNum">      23</span>                 :              :             :   constexpr CartesianT(CartesianT&amp;&amp; other) noexcept = default;</span>
 <span id="L24"><span class="lineNum">      24</span>                 :              :             :   ~CartesianT() = default;</span>
-<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">     1236572 :   constexpr CartesianT&amp; operator=(const CartesianT&amp; rhs) {</span></span>
-<span id="L26"><span class="lineNum">      26</span>         [<span class="tlaGBC" title="Branch 0 was taken 1236572 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">     1236572 :     if (this != &amp;rhs) {</span></span>
-<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">     1236572 :       x_ = rhs.x_;</span></span>
-<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">     1236572 :       y_ = rhs.y_;</span></span>
-<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">     1236572 :       z_ = rhs.z_;</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">     1465954 :   constexpr CartesianT&amp; operator=(const CartesianT&amp; rhs) {</span></span>
+<span id="L26"><span class="lineNum">      26</span>         [<span class="tlaGBC" title="Branch 0 was taken 1465954 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">     1465954 :     if (this != &amp;rhs) {</span></span>
+<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">     1465954 :       x_ = rhs.x_;</span></span>
+<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">     1465954 :       y_ = rhs.y_;</span></span>
+<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">     1465954 :       z_ = rhs.z_;</span></span>
 <span id="L30"><span class="lineNum">      30</span>                 :              :             :     }</span>
-<span id="L31"><span class="lineNum">      31</span>                 :              :<span class="tlaGNC">     1236572 :     return *this;</span></span>
+<span id="L31"><span class="lineNum">      31</span>                 :              :<span class="tlaGNC">     1465954 :     return *this;</span></span>
 <span id="L32"><span class="lineNum">      32</span>                 :              :             :   }</span>
-<span id="L33"><span class="lineNum">      33</span>                 :              :<span class="tlaGNC">     3421721 :   constexpr CartesianT&amp; operator=(CartesianT&amp;&amp; rhs) noexcept {</span></span>
-<span id="L34"><span class="lineNum">      34</span>         [<span class="tlaGBC" title="Branch 0 was taken 3421721 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">     3421721 :     if (this != &amp;rhs) {</span></span>
-<span id="L35"><span class="lineNum">      35</span>                 :              :<span class="tlaGNC">     3421721 :       x_ = rhs.x_;</span></span>
-<span id="L36"><span class="lineNum">      36</span>                 :              :<span class="tlaGNC">     3421721 :       y_ = rhs.y_;</span></span>
-<span id="L37"><span class="lineNum">      37</span>                 :              :<span class="tlaGNC">     3421721 :       z_ = rhs.z_;</span></span>
-<span id="L38"><span class="lineNum">      38</span>                 :              :<span class="tlaGNC">     3421721 :       rhs.x_ = static_cast&lt;T&gt;(0);</span></span>
-<span id="L39"><span class="lineNum">      39</span>                 :              :<span class="tlaGNC">     3421721 :       rhs.y_ = static_cast&lt;T&gt;(0);</span></span>
-<span id="L40"><span class="lineNum">      40</span>                 :              :<span class="tlaGNC">     3421721 :       rhs.z_ = static_cast&lt;T&gt;(0);</span></span>
+<span id="L33"><span class="lineNum">      33</span>                 :              :<span class="tlaGNC">     3721943 :   constexpr CartesianT&amp; operator=(CartesianT&amp;&amp; rhs) noexcept {</span></span>
+<span id="L34"><span class="lineNum">      34</span>         [<span class="tlaGBC" title="Branch 0 was taken 3721943 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">     3721943 :     if (this != &amp;rhs) {</span></span>
+<span id="L35"><span class="lineNum">      35</span>                 :              :<span class="tlaGNC">     3721943 :       x_ = rhs.x_;</span></span>
+<span id="L36"><span class="lineNum">      36</span>                 :              :<span class="tlaGNC">     3721943 :       y_ = rhs.y_;</span></span>
+<span id="L37"><span class="lineNum">      37</span>                 :              :<span class="tlaGNC">     3721943 :       z_ = rhs.z_;</span></span>
+<span id="L38"><span class="lineNum">      38</span>                 :              :<span class="tlaGNC">     3721943 :       rhs.x_ = static_cast&lt;T&gt;(0);</span></span>
+<span id="L39"><span class="lineNum">      39</span>                 :              :<span class="tlaGNC">     3721943 :       rhs.y_ = static_cast&lt;T&gt;(0);</span></span>
+<span id="L40"><span class="lineNum">      40</span>                 :              :<span class="tlaGNC">     3721943 :       rhs.z_ = static_cast&lt;T&gt;(0);</span></span>
 <span id="L41"><span class="lineNum">      41</span>                 :              :             :     }</span>
-<span id="L42"><span class="lineNum">      42</span>                 :              :<span class="tlaGNC">     3421721 :     return *this;</span></span>
+<span id="L42"><span class="lineNum">      42</span>                 :              :<span class="tlaGNC">     3721943 :     return *this;</span></span>
 <span id="L43"><span class="lineNum">      43</span>                 :              :             :   }</span>
 <span id="L44"><span class="lineNum">      44</span>                 :              :             : </span>
 <span id="L45"><span class="lineNum">      45</span>                 :              :             :   // Arithmetic operators</span>
-<span id="L46"><span class="lineNum">      46</span>                 :              :<span class="tlaGNC">       50187 :   constexpr CartesianT operator+(const CartesianT&amp; rhs) const {</span></span>
-<span id="L47"><span class="lineNum">      47</span>                 :              :<span class="tlaGNC">       50187 :     return CartesianT{x_ + rhs.x_, y_ + rhs.y_, z_ + rhs.z_};</span></span>
+<span id="L46"><span class="lineNum">      46</span>                 :              :<span class="tlaGNC">       51139 :   constexpr CartesianT operator+(const CartesianT&amp; rhs) const {</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :              :<span class="tlaGNC">       51139 :     return CartesianT{x_ + rhs.x_, y_ + rhs.y_, z_ + rhs.z_};</span></span>
 <span id="L48"><span class="lineNum">      48</span>                 :              :             :   }</span>
 <span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">           4 :   constexpr CartesianT operator+(const T&amp; rhs) const {</span></span>
 <span id="L50"><span class="lineNum">      50</span>                 :              :<span class="tlaGNC">           4 :     return CartesianT{x_ + rhs, y_ + rhs, z_ + rhs};</span></span>
 <span id="L51"><span class="lineNum">      51</span>                 :              :             :   }</span>
-<span id="L52"><span class="lineNum">      52</span>                 :              :<span class="tlaGNC">     3441825 :   constexpr CartesianT operator-(const CartesianT&amp; rhs) const {</span></span>
-<span id="L53"><span class="lineNum">      53</span>                 :              :<span class="tlaGNC">     3441825 :     return CartesianT{x_ - rhs.x_, y_ - rhs.y_, z_ - rhs.z_};</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :              :<span class="tlaGNC">     3742419 :   constexpr CartesianT operator-(const CartesianT&amp; rhs) const {</span></span>
+<span id="L53"><span class="lineNum">      53</span>                 :              :<span class="tlaGNC">     3742419 :     return CartesianT{x_ - rhs.x_, y_ - rhs.y_, z_ - rhs.z_};</span></span>
 <span id="L54"><span class="lineNum">      54</span>                 :              :             :   }</span>
 <span id="L55"><span class="lineNum">      55</span>                 :              :<span class="tlaGNC">           1 :   constexpr CartesianT operator-(const T&amp; rhs) const {</span></span>
 <span id="L56"><span class="lineNum">      56</span>                 :              :<span class="tlaGNC">           1 :     return CartesianT{x_ - rhs, y_ - rhs, z_ - rhs};</span></span>
@@ -150,15 +150,15 @@
 <span id="L58"><span class="lineNum">      58</span>                 :              :<span class="tlaGNC">           2 :   constexpr CartesianT operator*(const CartesianT&amp; rhs) const {</span></span>
 <span id="L59"><span class="lineNum">      59</span>                 :              :<span class="tlaGNC">           2 :     return CartesianT{x_ * rhs.x_, y_ * rhs.y_, z_ * rhs.z_};</span></span>
 <span id="L60"><span class="lineNum">      60</span>                 :              :             :   }</span>
-<span id="L61"><span class="lineNum">      61</span>                 :              :<span class="tlaGNC">       43011 :   constexpr CartesianT operator*(const T&amp; rhs) const {</span></span>
-<span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">       43011 :     return CartesianT{x_ * rhs, y_ * rhs, z_ * rhs};</span></span>
+<span id="L61"><span class="lineNum">      61</span>                 :              :<span class="tlaGNC">       43827 :   constexpr CartesianT operator*(const T&amp; rhs) const {</span></span>
+<span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">       43827 :     return CartesianT{x_ * rhs, y_ * rhs, z_ * rhs};</span></span>
 <span id="L63"><span class="lineNum">      63</span>                 :              :             :   }</span>
 <span id="L64"><span class="lineNum">      64</span>                 :              :             :   template &lt;typename U = T, std::enable_if_t&lt;!std::is_same&lt;U, double&gt;::value &amp;&amp;</span>
 <span id="L65"><span class="lineNum">      65</span>                 :              :             :                                                  !std::is_same&lt;U, float&gt;::value,</span>
 <span id="L66"><span class="lineNum">      66</span>                 :              :             :                                              int&gt; = 0&gt;</span>
-<span id="L67"><span class="lineNum">      67</span>                 :              :<span class="tlaGNC">     1720911 :   constexpr CartesianT operator*(double rhs) const {</span></span>
-<span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">     1720911 :     return CartesianT{T(x_.Value() * rhs), T(y_.Value() * rhs),</span></span>
-<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">     1720911 :                       T(z_.Value() * rhs)};</span></span>
+<span id="L67"><span class="lineNum">      67</span>                 :              :<span class="tlaGNC">     1871208 :   constexpr CartesianT operator*(double rhs) const {</span></span>
+<span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">     1871208 :     return CartesianT{T(x_.Value() * rhs), T(y_.Value() * rhs),</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">     1871208 :                       T(z_.Value() * rhs)};</span></span>
 <span id="L70"><span class="lineNum">      70</span>                 :              :             :   }</span>
 <span id="L71"><span class="lineNum">      71</span>                 :              :<span class="tlaGNC">           1 :   constexpr CartesianT operator/(const CartesianT&amp; rhs) const {</span></span>
 <span id="L72"><span class="lineNum">      72</span>                 :              :<span class="tlaGNC">           1 :     return CartesianT{x_ / rhs.x_, y_ / rhs.y_, z_ / rhs.z_};</span></span>
@@ -174,12 +174,12 @@
 <span id="L82"><span class="lineNum">      82</span>                 :              :             :                       T(z_.Value() / rhs)};</span>
 <span id="L83"><span class="lineNum">      83</span>                 :              :             :   }</span>
 <span id="L84"><span class="lineNum">      84</span>                 :              :             : </span>
-<span id="L85"><span class="lineNum">      85</span>                 :              :<span class="tlaGNC">    22716983 :   constexpr T X() const { return x_; }</span></span>
-<span id="L86"><span class="lineNum">      86</span>                 :              :<span class="tlaGNC">    15206326 :   constexpr T Y() const { return y_; }</span></span>
-<span id="L87"><span class="lineNum">      87</span>                 :              :<span class="tlaGNC">    12024248 :   constexpr T Z() const { return z_; }</span></span>
-<span id="L88"><span class="lineNum">      88</span>                 :              :<span class="tlaGNC">     3441823 :   constexpr void X(const T&amp; x_in) { x_ = x_in; }</span></span>
-<span id="L89"><span class="lineNum">      89</span>                 :              :<span class="tlaGNC">     3441823 :   constexpr void Y(const T&amp; y_in) { y_ = y_in; }</span></span>
-<span id="L90"><span class="lineNum">      90</span>                 :              :<span class="tlaGNC">     1720912 :   constexpr void Z(const T&amp; z_in) { z_ = z_in; }</span></span>
+<span id="L85"><span class="lineNum">      85</span>                 :              :<span class="tlaGNC">    24817709 :   constexpr T X() const { return x_; }</span></span>
+<span id="L86"><span class="lineNum">      86</span>                 :              :<span class="tlaGNC">    16591356 :   constexpr T Y() const { return y_; }</span></span>
+<span id="L87"><span class="lineNum">      87</span>                 :              :<span class="tlaGNC">    13075813 :   constexpr T Z() const { return z_; }</span></span>
+<span id="L88"><span class="lineNum">      88</span>                 :              :<span class="tlaGNC">     3742417 :   constexpr void X(const T&amp; x_in) { x_ = x_in; }</span></span>
+<span id="L89"><span class="lineNum">      89</span>                 :              :<span class="tlaGNC">     3742417 :   constexpr void Y(const T&amp; y_in) { y_ = y_in; }</span></span>
+<span id="L90"><span class="lineNum">      90</span>                 :              :<span class="tlaGNC">     1871209 :   constexpr void Z(const T&amp; z_in) { z_ = z_in; }</span></span>
 <span id="L91"><span class="lineNum">      91</span>                 :              :             : </span>
 <span id="L92"><span class="lineNum">      92</span>                 :              :<span class="tlaGNC">           3 :   constexpr T Magnitude() const {</span></span>
 <span id="L93"><span class="lineNum">      93</span>                 :              :<span class="tlaGNC">           3 :     return std::sqrt((x_ * x_) + (y_ * y_) + (z_ * z_));</span></span>
@@ -196,9 +196,9 @@
 <span id="L104"><span class="lineNum">     104</span>                 :              :             : }</span>
 <span id="L105"><span class="lineNum">     105</span>                 :              :             : </span>
 <span id="L106"><span class="lineNum">     106</span>                 :              :             : template &lt;&gt;</span>
-<span id="L107"><span class="lineNum">     107</span>                 :              :<span class="tlaGNC">     4542896 : constexpr FpsT CartesianT&lt;FpsT&gt;::Magnitude() const {</span></span>
-<span id="L108"><span class="lineNum">     108</span>                 :              :<span class="tlaGNC">     9085792 :   return FpsT(std::sqrt((x_.Value() * x_.Value()) + (y_.Value() * y_.Value()) +</span></span>
-<span id="L109"><span class="lineNum">     109</span>                 :              :<span class="tlaGNC">     4542896 :                         (z_.Value() * z_.Value())));</span></span>
+<span id="L107"><span class="lineNum">     107</span>                 :              :<span class="tlaGNC">     4878954 : constexpr FpsT CartesianT&lt;FpsT&gt;::Magnitude() const {</span></span>
+<span id="L108"><span class="lineNum">     108</span>                 :              :<span class="tlaGNC">     9757908 :   return FpsT(std::sqrt((x_.Value() * x_.Value()) + (y_.Value() * y_.Value()) +</span></span>
+<span id="L109"><span class="lineNum">     109</span>                 :              :<span class="tlaGNC">     4878954 :                         (z_.Value() * z_.Value())));</span></span>
 <span id="L110"><span class="lineNum">     110</span>                 :              :             : }</span>
 <span id="L111"><span class="lineNum">     111</span>                 :              :             : </span>
 <span id="L112"><span class="lineNum">     112</span>                 :              :             : }  // namespace lob</span>

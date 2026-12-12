@@ -37,12 +37,12 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 08:08:43</td>
+            <td class="headerValue">2026-12-12 15:22:06</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">99.4&nbsp;%</td>
+            <td class="headerCovTableEntry">359</td>
             <td class="headerCovTableEntry">357</td>
-            <td class="headerCovTableEntry">355</td>
           </tr>
           <tr>
             <td class="headerItem">Legend:</td>
@@ -110,15 +110,15 @@
 <span id="L18"><span class="lineNum">      18</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
 <span id="L19"><span class="lineNum">      19</span>                 :              :             : class StrongT {</span>
 <span id="L20"><span class="lineNum">      20</span>                 :              :             :  public:</span>
-<span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">    86153478 :   constexpr explicit StrongT(T value) : value_(value) {}</span></span>
+<span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">    93241087 :   constexpr explicit StrongT(T value) : value_(value) {}</span></span>
 <span id="L22"><span class="lineNum">      22</span>                 :              :             :   template &lt;E OtherUnit&gt;</span>
-<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">     1720977 :   constexpr explicit StrongT(const StrongT&lt;E, OtherUnit, T&gt;&amp; other,</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">     1871274 :   constexpr explicit StrongT(const StrongT&lt;E, OtherUnit, T&gt;&amp; other,</span></span>
 <span id="L24"><span class="lineNum">      24</span>                 :              :             :                              const StrongT&lt;E, OtherUnit, T&gt;&amp; conversion_factor)</span>
-<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">     1720977 :       : value_(other.Value() * conversion_factor.Value()) {</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">     1871274 :       : value_(other.Value() * conversion_factor.Value()) {</span></span>
 <span id="L26"><span class="lineNum">      26</span>                 :              :             :     static_assert(std::is_same&lt;E, decltype(OtherUnit)&gt;::value,</span>
 <span id="L27"><span class="lineNum">      27</span>                 :              :             :                   &quot;Units must share the same enum type&quot;);</span>
 <span id="L28"><span class="lineNum">      28</span>                 :              :             :     static_assert(U != OtherUnit, &quot;Units must be of different types&quot;);</span>
-<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">     1720977 :   }</span></span>
+<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">     1871274 :   }</span></span>
 <span id="L30"><span class="lineNum">      30</span>                 :              :             :   template &lt;E OtherUnit&gt;</span>
 <span id="L31"><span class="lineNum">      31</span>                 :              :<span class="tlaGNC">         253 :   constexpr explicit StrongT(const StrongT&lt;E, OtherUnit, T&gt;&amp; other,</span></span>
 <span id="L32"><span class="lineNum">      32</span>                 :              :             :                              const StrongT&amp; conversion_factor)</span>
@@ -130,17 +130,17 @@
 <span id="L38"><span class="lineNum">      38</span>                 :              :             :   constexpr StrongT(const StrongT&amp; other) = default;</span>
 <span id="L39"><span class="lineNum">      39</span>                 :              :             :   constexpr StrongT(StrongT&amp;&amp; other) noexcept = default;</span>
 <span id="L40"><span class="lineNum">      40</span>                 :              :             :   ~StrongT() = default;</span>
-<span id="L41"><span class="lineNum">      41</span>                 :              :<span class="tlaGNC">    23538548 :   constexpr StrongT&amp; operator=(const StrongT&amp; rhs) {</span></span>
-<span id="L42"><span class="lineNum">      42</span>         [<span class="tlaGBC" title="Branch 0 was taken 23538548 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">    23538548 :     if (this != &amp;rhs) {</span></span>
-<span id="L43"><span class="lineNum">      43</span>                 :              :<span class="tlaGNC">    23538548 :       value_ = rhs.value_;</span></span>
+<span id="L41"><span class="lineNum">      41</span>                 :              :<span class="tlaGNC">    25960551 :   constexpr StrongT&amp; operator=(const StrongT&amp; rhs) {</span></span>
+<span id="L42"><span class="lineNum">      42</span>         [<span class="tlaGBC" title="Branch 0 was taken 25960551 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">    25960551 :     if (this != &amp;rhs) {</span></span>
+<span id="L43"><span class="lineNum">      43</span>                 :              :<span class="tlaGNC">    25960551 :       value_ = rhs.value_;</span></span>
 <span id="L44"><span class="lineNum">      44</span>                 :              :             :     }</span>
-<span id="L45"><span class="lineNum">      45</span>                 :              :<span class="tlaGNC">    23538548 :     return *this;</span></span>
+<span id="L45"><span class="lineNum">      45</span>                 :              :<span class="tlaGNC">    25960551 :     return *this;</span></span>
 <span id="L46"><span class="lineNum">      46</span>                 :              :             :   }</span>
-<span id="L47"><span class="lineNum">      47</span>                 :              :<span class="tlaGNC">    12200235 :   constexpr StrongT&amp; operator=(StrongT&amp;&amp; rhs) noexcept {</span></span>
-<span id="L48"><span class="lineNum">      48</span>         [<span class="tlaGBC" title="Branch 0 was taken 12200235 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">    12200235 :     if (this != &amp;rhs) {</span></span>
-<span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">    12200235 :       value_ = rhs.value_;</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :              :<span class="tlaGNC">    13232680 :   constexpr StrongT&amp; operator=(StrongT&amp;&amp; rhs) noexcept {</span></span>
+<span id="L48"><span class="lineNum">      48</span>         [<span class="tlaGBC" title="Branch 0 was taken 13232680 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">    13232680 :     if (this != &amp;rhs) {</span></span>
+<span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">    13232680 :       value_ = rhs.value_;</span></span>
 <span id="L50"><span class="lineNum">      50</span>                 :              :             :     }</span>
-<span id="L51"><span class="lineNum">      51</span>                 :              :<span class="tlaGNC">    12200235 :     return *this;</span></span>
+<span id="L51"><span class="lineNum">      51</span>                 :              :<span class="tlaGNC">    13232680 :     return *this;</span></span>
 <span id="L52"><span class="lineNum">      52</span>                 :              :             :   }</span>
 <span id="L53"><span class="lineNum">      53</span>                 :              :             : </span>
 <span id="L54"><span class="lineNum">      54</span>                 :              :             :   // Conversion operators</span>
@@ -151,29 +151,29 @@
 <span id="L59"><span class="lineNum">      59</span>                 :              :             :   constexpr operator StrongT&lt;E, Other, T&gt;() const;</span>
 <span id="L60"><span class="lineNum">      60</span>                 :              :             : </span>
 <span id="L61"><span class="lineNum">      61</span>                 :              :             :   // Arithmetic operators</span>
-<span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">     5565902 :   constexpr StrongT operator+(const StrongT&amp; rhs) const {</span></span>
-<span id="L63"><span class="lineNum">      63</span>                 :              :<span class="tlaGNC">     5565902 :     return StrongT(value_ + rhs.value_);</span></span>
+<span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">     6002278 :   constexpr StrongT operator+(const StrongT&amp; rhs) const {</span></span>
+<span id="L63"><span class="lineNum">      63</span>                 :              :<span class="tlaGNC">     6002278 :     return StrongT(value_ + rhs.value_);</span></span>
 <span id="L64"><span class="lineNum">      64</span>                 :              :             :   }</span>
-<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">    15858984 :   constexpr StrongT operator-(const StrongT&amp; rhs) const {</span></span>
-<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">    15858984 :     return StrongT(value_ - rhs.value_);</span></span>
+<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">    17182329 :   constexpr StrongT operator-(const StrongT&amp; rhs) const {</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">    17182329 :     return StrongT(value_ - rhs.value_);</span></span>
 <span id="L67"><span class="lineNum">      67</span>                 :              :             :   }</span>
-<span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">      130361 :   constexpr StrongT operator*(const StrongT&amp; rhs) const {</span></span>
-<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">      130361 :     return StrongT(value_ * rhs.value_);</span></span>
+<span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">      132809 :   constexpr StrongT operator*(const StrongT&amp; rhs) const {</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">      132809 :     return StrongT(value_ * rhs.value_);</span></span>
 <span id="L70"><span class="lineNum">      70</span>                 :              :             :   }</span>
-<span id="L71"><span class="lineNum">      71</span>                 :              :<span class="tlaGNC">       74619 :   constexpr StrongT operator/(const StrongT&amp; rhs) const {</span></span>
-<span id="L72"><span class="lineNum">      72</span>                 :              :<span class="tlaGNC">       74619 :     return StrongT(value_ / rhs.value_);</span></span>
+<span id="L71"><span class="lineNum">      71</span>                 :              :<span class="tlaGNC">       68377 :   constexpr StrongT operator/(const StrongT&amp; rhs) const {</span></span>
+<span id="L72"><span class="lineNum">      72</span>                 :              :<span class="tlaGNC">       68377 :     return StrongT(value_ / rhs.value_);</span></span>
 <span id="L73"><span class="lineNum">      73</span>                 :              :             :   }</span>
-<span id="L74"><span class="lineNum">      74</span>                 :              :<span class="tlaGNC">     3535787 :   constexpr StrongT operator+(const T&amp; rhs) const {</span></span>
-<span id="L75"><span class="lineNum">      75</span>                 :              :<span class="tlaGNC">     3535787 :     return StrongT(value_ + rhs);</span></span>
+<span id="L74"><span class="lineNum">      74</span>                 :              :<span class="tlaGNC">     3828351 :   constexpr StrongT operator+(const T&amp; rhs) const {</span></span>
+<span id="L75"><span class="lineNum">      75</span>                 :              :<span class="tlaGNC">     3828351 :     return StrongT(value_ + rhs);</span></span>
 <span id="L76"><span class="lineNum">      76</span>                 :              :             :   }</span>
-<span id="L77"><span class="lineNum">      77</span>                 :              :<span class="tlaGNC">        1098 :   constexpr StrongT operator-(const T&amp; rhs) const {</span></span>
-<span id="L78"><span class="lineNum">      78</span>                 :              :<span class="tlaGNC">        1098 :     return StrongT(value_ - rhs);</span></span>
+<span id="L77"><span class="lineNum">      77</span>                 :              :<span class="tlaGNC">         876 :   constexpr StrongT operator-(const T&amp; rhs) const {</span></span>
+<span id="L78"><span class="lineNum">      78</span>                 :              :<span class="tlaGNC">         876 :     return StrongT(value_ - rhs);</span></span>
 <span id="L79"><span class="lineNum">      79</span>                 :              :             :   }</span>
-<span id="L80"><span class="lineNum">      80</span>                 :              :<span class="tlaGNC">    10578615 :   constexpr StrongT operator*(const T&amp; rhs) const {</span></span>
-<span id="L81"><span class="lineNum">      81</span>                 :              :<span class="tlaGNC">    10578615 :     return StrongT(value_ * rhs);</span></span>
+<span id="L80"><span class="lineNum">      80</span>                 :              :<span class="tlaGNC">    11462924 :   constexpr StrongT operator*(const T&amp; rhs) const {</span></span>
+<span id="L81"><span class="lineNum">      81</span>                 :              :<span class="tlaGNC">    11462924 :     return StrongT(value_ * rhs);</span></span>
 <span id="L82"><span class="lineNum">      82</span>                 :              :             :   }</span>
-<span id="L83"><span class="lineNum">      83</span>                 :              :<span class="tlaGNC">        8334 :   constexpr StrongT operator/(const T&amp; rhs) const {</span></span>
-<span id="L84"><span class="lineNum">      84</span>                 :              :<span class="tlaGNC">        8334 :     return StrongT(value_ / rhs);</span></span>
+<span id="L83"><span class="lineNum">      83</span>                 :              :<span class="tlaGNC">        8479 :   constexpr StrongT operator/(const T&amp; rhs) const {</span></span>
+<span id="L84"><span class="lineNum">      84</span>                 :              :<span class="tlaGNC">        8479 :     return StrongT(value_ / rhs);</span></span>
 <span id="L85"><span class="lineNum">      85</span>                 :              :             :   }</span>
 <span id="L86"><span class="lineNum">      86</span>                 :              :             : </span>
 <span id="L87"><span class="lineNum">      87</span>                 :              :             :   // Modulo operator</span>
@@ -209,9 +209,9 @@
 <span id="L117"><span class="lineNum">     117</span>                 :              :<span class="tlaGNC">           1 :     value_ -= rhs;</span></span>
 <span id="L118"><span class="lineNum">     118</span>                 :              :<span class="tlaGNC">           1 :     return *this;</span></span>
 <span id="L119"><span class="lineNum">     119</span>                 :              :             :   }</span>
-<span id="L120"><span class="lineNum">     120</span>                 :              :<span class="tlaGNC">      281405 :   constexpr StrongT&amp; operator*=(const T&amp; rhs) {</span></span>
-<span id="L121"><span class="lineNum">     121</span>                 :              :<span class="tlaGNC">      281405 :     value_ *= rhs;</span></span>
-<span id="L122"><span class="lineNum">     122</span>                 :              :<span class="tlaGNC">      281405 :     return *this;</span></span>
+<span id="L120"><span class="lineNum">     120</span>                 :              :<span class="tlaGNC">      257315 :   constexpr StrongT&amp; operator*=(const T&amp; rhs) {</span></span>
+<span id="L121"><span class="lineNum">     121</span>                 :              :<span class="tlaGNC">      257315 :     value_ *= rhs;</span></span>
+<span id="L122"><span class="lineNum">     122</span>                 :              :<span class="tlaGNC">      257315 :     return *this;</span></span>
 <span id="L123"><span class="lineNum">     123</span>                 :              :             :   }</span>
 <span id="L124"><span class="lineNum">     124</span>                 :              :<span class="tlaGNC">           1 :   constexpr StrongT&amp; operator/=(const T&amp; rhs) {</span></span>
 <span id="L125"><span class="lineNum">     125</span>                 :              :<span class="tlaGNC">           1 :     value_ /= rhs;</span></span>
@@ -245,17 +245,17 @@
 <span id="L153"><span class="lineNum">     153</span>                 :              :<span class="tlaGNC">           2 :   constexpr bool operator!=(const StrongT&amp; rhs) const {</span></span>
 <span id="L154"><span class="lineNum">     154</span>                 :              :<span class="tlaGNC">           2 :     return !AreEqual(value_, rhs.value_);</span></span>
 <span id="L155"><span class="lineNum">     155</span>                 :              :             :   }</span>
-<span id="L156"><span class="lineNum">     156</span>                 :              :<span class="tlaGNC">      733603 :   constexpr bool operator&lt;(const StrongT&amp; rhs) const {</span></span>
-<span id="L157"><span class="lineNum">     157</span>                 :              :<span class="tlaGNC">      733603 :     return value_ &lt; rhs.value_;</span></span>
+<span id="L156"><span class="lineNum">     156</span>                 :              :<span class="tlaGNC">      839746 :   constexpr bool operator&lt;(const StrongT&amp; rhs) const {</span></span>
+<span id="L157"><span class="lineNum">     157</span>                 :              :<span class="tlaGNC">      839746 :     return value_ &lt; rhs.value_;</span></span>
 <span id="L158"><span class="lineNum">     158</span>                 :              :             :   }</span>
-<span id="L159"><span class="lineNum">     159</span>                 :              :<span class="tlaGNC">      318094 :   constexpr bool operator&gt;(const StrongT&amp; rhs) const {</span></span>
-<span id="L160"><span class="lineNum">     160</span>                 :              :<span class="tlaGNC">      318094 :     return value_ &gt; rhs.value_;</span></span>
+<span id="L159"><span class="lineNum">     159</span>                 :              :<span class="tlaGNC">      293492 :   constexpr bool operator&gt;(const StrongT&amp; rhs) const {</span></span>
+<span id="L160"><span class="lineNum">     160</span>                 :              :<span class="tlaGNC">      293492 :     return value_ &gt; rhs.value_;</span></span>
 <span id="L161"><span class="lineNum">     161</span>                 :              :             :   }</span>
-<span id="L162"><span class="lineNum">     162</span>                 :              :<span class="tlaGNC">     7632527 :   constexpr bool operator&lt;=(const StrongT&amp; rhs) const {</span></span>
-<span id="L163"><span class="lineNum">     163</span>                 :              :<span class="tlaGNC">     7632527 :     return value_ &lt;= rhs.value_;</span></span>
+<span id="L162"><span class="lineNum">     162</span>                 :              :<span class="tlaGNC">     8336132 :   constexpr bool operator&lt;=(const StrongT&amp; rhs) const {</span></span>
+<span id="L163"><span class="lineNum">     163</span>                 :              :<span class="tlaGNC">     8336132 :     return value_ &lt;= rhs.value_;</span></span>
 <span id="L164"><span class="lineNum">     164</span>                 :              :             :   }</span>
-<span id="L165"><span class="lineNum">     165</span>                 :              :<span class="tlaGNC">     2805864 :   constexpr bool operator&gt;=(const StrongT&amp; rhs) const {</span></span>
-<span id="L166"><span class="lineNum">     166</span>                 :              :<span class="tlaGNC">     2805864 :     return value_ &gt;= rhs.value_;</span></span>
+<span id="L165"><span class="lineNum">     165</span>                 :              :<span class="tlaGNC">     2992358 :   constexpr bool operator&gt;=(const StrongT&amp; rhs) const {</span></span>
+<span id="L166"><span class="lineNum">     166</span>                 :              :<span class="tlaGNC">     2992358 :     return value_ &gt;= rhs.value_;</span></span>
 <span id="L167"><span class="lineNum">     167</span>                 :              :             :   }</span>
 <span id="L168"><span class="lineNum">     168</span>                 :              :             : </span>
 <span id="L169"><span class="lineNum">     169</span>                 :              :             :   // Specialized std functions</span>
@@ -321,39 +321,39 @@
 <span id="L229"><span class="lineNum">     229</span>                 :              :             :   }</span>
 <span id="L230"><span class="lineNum">     230</span>                 :              :             : </span>
 <span id="L231"><span class="lineNum">     231</span>                 :              :             :   template &lt;typename TT = T&gt;</span>
-<span id="L232"><span class="lineNum">     232</span>                 :              :<span class="tlaGNC">       41004 :   constexpr auto IsNaN() const -&gt;</span></span>
+<span id="L232"><span class="lineNum">     232</span>                 :              :<span class="tlaGNC">       41361 :   constexpr auto IsNaN() const -&gt;</span></span>
 <span id="L233"><span class="lineNum">     233</span>                 :              :             :       typename std::enable_if_t&lt;std::is_floating_point&lt;TT&gt;::value, bool&gt; {</span>
-<span id="L234"><span class="lineNum">     234</span>                 :              :<span class="tlaGNC">       41004 :     return IsNan(value_);</span></span>
+<span id="L234"><span class="lineNum">     234</span>                 :              :<span class="tlaGNC">       41361 :     return IsNan(value_);</span></span>
 <span id="L235"><span class="lineNum">     235</span>                 :              :             :   }</span>
 <span id="L236"><span class="lineNum">     236</span>                 :              :             :   template &lt;typename TT = T&gt;</span>
 <span id="L237"><span class="lineNum">     237</span>                 :              :             :   constexpr auto IsNaN() const -&gt;</span>
 <span id="L238"><span class="lineNum">     238</span>                 :              :             :       typename std::enable_if_t&lt;!std::is_floating_point&lt;TT&gt;::value, bool&gt; {</span>
 <span id="L239"><span class="lineNum">     239</span>                 :              :             :     return false;</span>
 <span id="L240"><span class="lineNum">     240</span>                 :              :             :   }</span>
-<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">     1722370 :   constexpr StrongT Inverse() const { return StrongT(T(1) / value_); }</span></span>
-<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">    64385912 :   constexpr T Value() const { return value_; }</span></span>
-<span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">     1722560 :   constexpr float Float() const { return static_cast&lt;float&gt;(value_); }</span></span>
-<span id="L244"><span class="lineNum">     244</span>                 :              :<span class="tlaGNC">        8220 :   constexpr uint32_t U32() const {</span></span>
-<span id="L245"><span class="lineNum">     245</span>   [<span class="tlaGBC" title="Branch 0 was taken 8048 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 172 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 167 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 7881 times"> + </span> :      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">        8220 :     if (IsNaN() || value_ &lt;= 0) {</span></span>
-<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 339 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 7881 times"> + </span>] [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> F </span>]
-<span id="L246"><span class="lineNum">     246</span>                 :              :<span class="tlaGNC">         339 :       return 0U;</span></span>
+<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">     1872676 :   constexpr StrongT Inverse() const { return StrongT(T(1) / value_); }</span></span>
+<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">    69639539 :   constexpr T Value() const { return value_; }</span></span>
+<span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">     1872867 :   constexpr float Float() const { return static_cast&lt;float&gt;(value_); }</span></span>
+<span id="L244"><span class="lineNum">     244</span>                 :              :<span class="tlaGNC">        8270 :   constexpr uint32_t U32() const {</span></span>
+<span id="L245"><span class="lineNum">     245</span>   [<span class="tlaGBC" title="Branch 0 was taken 8073 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 197 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 167 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 7906 times"> + </span> :      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">        8270 :     if (IsNaN() || value_ &lt;= 0) {</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 364 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 7906 times"> + </span>] [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> F </span>]
+<span id="L246"><span class="lineNum">     246</span>                 :              :<span class="tlaGNC">         364 :       return 0U;</span></span>
 <span id="L247"><span class="lineNum">     247</span>                 :              :             :     }</span>
-<span id="L248"><span class="lineNum">     248</span>                 :              :<span class="tlaGNC">        7881 :     const double kRounded = std::round(value_);</span></span>
-<span id="L249"><span class="lineNum">     249</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 7880 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">        7881 :     if (kRounded &gt;= static_cast&lt;double&gt;(std::numeric_limits&lt;uint32_t&gt;::max())) {</span></span>
+<span id="L248"><span class="lineNum">     248</span>                 :              :<span class="tlaGNC">        7906 :     const double kRounded = std::round(value_);</span></span>
+<span id="L249"><span class="lineNum">     249</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 7905 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">        7906 :     if (kRounded &gt;= static_cast&lt;double&gt;(std::numeric_limits&lt;uint32_t&gt;::max())) {</span></span>
 <span id="L250"><span class="lineNum">     250</span>                 :              :<span class="tlaGNC">           1 :       return std::numeric_limits&lt;uint32_t&gt;::max();</span></span>
 <span id="L251"><span class="lineNum">     251</span>                 :              :             :     }</span>
-<span id="L252"><span class="lineNum">     252</span>                 :              :<span class="tlaGNC">        7880 :     return static_cast&lt;uint32_t&gt;(kRounded);</span></span>
+<span id="L252"><span class="lineNum">     252</span>                 :              :<span class="tlaGNC">        7905 :     return static_cast&lt;uint32_t&gt;(kRounded);</span></span>
 <span id="L253"><span class="lineNum">     253</span>                 :              :             :   }</span>
-<span id="L254"><span class="lineNum">     254</span>                 :              :<span class="tlaGNC">        7082 :   constexpr uint16_t U16() const {</span></span>
-<span id="L255"><span class="lineNum">     255</span>   [<span class="tlaGBC" title="Branch 0 was taken 5612 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1470 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 5607 times"> + </span> :      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">        7082 :     if (IsNaN() || value_ &lt;= 0) {</span></span>
-<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 1475 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 5607 times"> + </span>] [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> F </span>]
-<span id="L256"><span class="lineNum">     256</span>                 :              :<span class="tlaGNC">        1475 :       return 0U;</span></span>
+<span id="L254"><span class="lineNum">     254</span>                 :              :<span class="tlaGNC">        7125 :   constexpr uint16_t U16() const {</span></span>
+<span id="L255"><span class="lineNum">     255</span>   [<span class="tlaGBC" title="Branch 0 was taken 5646 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1479 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 5641 times"> + </span> :      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">        7125 :     if (IsNaN() || value_ &lt;= 0) {</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 1484 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 5641 times"> + </span>] [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> F </span>]
+<span id="L256"><span class="lineNum">     256</span>                 :              :<span class="tlaGNC">        1484 :       return 0U;</span></span>
 <span id="L257"><span class="lineNum">     257</span>                 :              :             :     }</span>
-<span id="L258"><span class="lineNum">     258</span>                 :              :<span class="tlaGNC">        5607 :     const double kRounded = std::round(value_);</span></span>
-<span id="L259"><span class="lineNum">     259</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 5605 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">        5607 :     if (kRounded &gt;= static_cast&lt;double&gt;(std::numeric_limits&lt;uint16_t&gt;::max())) {</span></span>
+<span id="L258"><span class="lineNum">     258</span>                 :              :<span class="tlaGNC">        5641 :     const double kRounded = std::round(value_);</span></span>
+<span id="L259"><span class="lineNum">     259</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 5639 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">        5641 :     if (kRounded &gt;= static_cast&lt;double&gt;(std::numeric_limits&lt;uint16_t&gt;::max())) {</span></span>
 <span id="L260"><span class="lineNum">     260</span>                 :              :<span class="tlaGNC">           2 :       return std::numeric_limits&lt;uint16_t&gt;::max();</span></span>
 <span id="L261"><span class="lineNum">     261</span>                 :              :             :     }</span>
-<span id="L262"><span class="lineNum">     262</span>                 :              :<span class="tlaGNC">        5605 :     return static_cast&lt;uint16_t&gt;(kRounded);</span></span>
+<span id="L262"><span class="lineNum">     262</span>                 :              :<span class="tlaGNC">        5639 :     return static_cast&lt;uint16_t&gt;(kRounded);</span></span>
 <span id="L263"><span class="lineNum">     263</span>                 :              :             :   }</span>
 <span id="L264"><span class="lineNum">     264</span>                 :              :             : </span>
 <span id="L265"><span class="lineNum">     265</span>                 :              :             :  private:</span>
@@ -419,8 +419,8 @@
 <span id="L325"><span class="lineNum">     325</span>                 :              :             : </span>
 <span id="L326"><span class="lineNum">     326</span>                 :              :             : template &lt;&gt;</span>
 <span id="L327"><span class="lineNum">     327</span>                 :              :             : template &lt;&gt;</span>
-<span id="L328"><span class="lineNum">     328</span>                 :              :<span class="tlaGNC">        7505 : constexpr DegreesT::operator RadiansT() const {</span></span>
-<span id="L329"><span class="lineNum">     329</span>                 :              :<span class="tlaGNC">        7505 :   return RadiansT(Value() * convert::kRadiansPerDegree);</span></span>
+<span id="L328"><span class="lineNum">     328</span>                 :              :<span class="tlaGNC">        7559 : constexpr DegreesT::operator RadiansT() const {</span></span>
+<span id="L329"><span class="lineNum">     329</span>                 :              :<span class="tlaGNC">        7559 :   return RadiansT(Value() * convert::kRadiansPerDegree);</span></span>
 <span id="L330"><span class="lineNum">     330</span>                 :              :             : }</span>
 <span id="L331"><span class="lineNum">     331</span>                 :              :             : </span>
 <span id="L332"><span class="lineNum">     332</span>                 :              :             : template &lt;&gt;</span>
@@ -449,8 +449,8 @@
 <span id="L355"><span class="lineNum">     355</span>                 :              :             : </span>
 <span id="L356"><span class="lineNum">     356</span>                 :              :             : template &lt;&gt;</span>
 <span id="L357"><span class="lineNum">     357</span>                 :              :             : template &lt;&gt;</span>
-<span id="L358"><span class="lineNum">     358</span>                 :              :<span class="tlaGNC">        3138 : constexpr RadiansT::operator MoaT() const {</span></span>
-<span id="L359"><span class="lineNum">     359</span>                 :              :<span class="tlaGNC">        3138 :   return MoaT(Value() * convert::kMoaPerRadian);</span></span>
+<span id="L358"><span class="lineNum">     358</span>                 :              :<span class="tlaGNC">        3211 : constexpr RadiansT::operator MoaT() const {</span></span>
+<span id="L359"><span class="lineNum">     359</span>                 :              :<span class="tlaGNC">        3211 :   return MoaT(Value() * convert::kMoaPerRadian);</span></span>
 <span id="L360"><span class="lineNum">     360</span>                 :              :             : }</span>
 <span id="L361"><span class="lineNum">     361</span>                 :              :             : </span>
 <span id="L362"><span class="lineNum">     362</span>                 :              :             : template &lt;&gt;</span>
@@ -473,8 +473,8 @@
 <span id="L379"><span class="lineNum">     379</span>                 :              :             : </span>
 <span id="L380"><span class="lineNum">     380</span>                 :              :             : template &lt;&gt;</span>
 <span id="L381"><span class="lineNum">     381</span>                 :              :             : template &lt;&gt;</span>
-<span id="L382"><span class="lineNum">     382</span>                 :              :<span class="tlaGNC">        4063 : constexpr MoaT::operator RadiansT() const {</span></span>
-<span id="L383"><span class="lineNum">     383</span>                 :              :<span class="tlaGNC">        4063 :   return RadiansT(Value() / convert::kMoaPerRadian);</span></span>
+<span id="L382"><span class="lineNum">     382</span>                 :              :<span class="tlaGNC">        4261 : constexpr MoaT::operator RadiansT() const {</span></span>
+<span id="L383"><span class="lineNum">     383</span>                 :              :<span class="tlaGNC">        4261 :   return RadiansT(Value() / convert::kMoaPerRadian);</span></span>
 <span id="L384"><span class="lineNum">     384</span>                 :              :             : }</span>
 <span id="L385"><span class="lineNum">     385</span>                 :              :             : </span>
 <span id="L386"><span class="lineNum">     386</span>                 :              :             : template &lt;&gt;</span>
@@ -521,8 +521,8 @@
 <span id="L427"><span class="lineNum">     427</span>                 :              :             : </span>
 <span id="L428"><span class="lineNum">     428</span>                 :              :             : template &lt;&gt;</span>
 <span id="L429"><span class="lineNum">     429</span>                 :              :             : template &lt;&gt;</span>
-<span id="L430"><span class="lineNum">     430</span>                 :              :<span class="tlaGNC">        6583 : constexpr IphyT::operator MoaT() const {</span></span>
-<span id="L431"><span class="lineNum">     431</span>                 :              :<span class="tlaGNC">        6583 :   return MoaT(Value() / convert::kIphyPerMoa);</span></span>
+<span id="L430"><span class="lineNum">     430</span>                 :              :<span class="tlaGNC">        6608 : constexpr IphyT::operator MoaT() const {</span></span>
+<span id="L431"><span class="lineNum">     431</span>                 :              :<span class="tlaGNC">        6608 :   return MoaT(Value() / convert::kIphyPerMoa);</span></span>
 <span id="L432"><span class="lineNum">     432</span>                 :              :             : }</span>
 <span id="L433"><span class="lineNum">     433</span>                 :              :             : </span>
 <span id="L434"><span class="lineNum">     434</span>                 :              :             : template &lt;&gt;</span>
@@ -614,8 +614,8 @@
 <span id="L520"><span class="lineNum">     520</span>                 :              :             : </span>
 <span id="L521"><span class="lineNum">     521</span>                 :              :             : template &lt;&gt;</span>
 <span id="L522"><span class="lineNum">     522</span>                 :              :             : template &lt;&gt;</span>
-<span id="L523"><span class="lineNum">     523</span>                 :              :<span class="tlaGNC">        1159 : constexpr InchT::operator FeetT() const {</span></span>
-<span id="L524"><span class="lineNum">     524</span>                 :              :<span class="tlaGNC">        1159 :   return FeetT(Value() / convert::kInchPerFoot);</span></span>
+<span id="L523"><span class="lineNum">     523</span>                 :              :<span class="tlaGNC">        1179 : constexpr InchT::operator FeetT() const {</span></span>
+<span id="L524"><span class="lineNum">     524</span>                 :              :<span class="tlaGNC">        1179 :   return FeetT(Value() / convert::kInchPerFoot);</span></span>
 <span id="L525"><span class="lineNum">     525</span>                 :              :             : }</span>
 <span id="L526"><span class="lineNum">     526</span>                 :              :             : </span>
 <span id="L527"><span class="lineNum">     527</span>                 :              :             : template &lt;&gt;</span>
@@ -638,8 +638,8 @@
 <span id="L544"><span class="lineNum">     544</span>                 :              :             : </span>
 <span id="L545"><span class="lineNum">     545</span>                 :              :             : template &lt;&gt;</span>
 <span id="L546"><span class="lineNum">     546</span>                 :              :             : template &lt;&gt;</span>
-<span id="L547"><span class="lineNum">     547</span>                 :              :<span class="tlaGNC">        1560 : constexpr YardT::operator FeetT() const {</span></span>
-<span id="L548"><span class="lineNum">     548</span>                 :              :<span class="tlaGNC">        1560 :   return FeetT(Value() * convert::kFeetPerYard);</span></span>
+<span id="L547"><span class="lineNum">     547</span>                 :              :<span class="tlaGNC">        1599 : constexpr YardT::operator FeetT() const {</span></span>
+<span id="L548"><span class="lineNum">     548</span>                 :              :<span class="tlaGNC">        1599 :   return FeetT(Value() * convert::kFeetPerYard);</span></span>
 <span id="L549"><span class="lineNum">     549</span>                 :              :             : }</span>
 <span id="L550"><span class="lineNum">     550</span>                 :              :             : </span>
 <span id="L551"><span class="lineNum">     551</span>                 :              :             : template &lt;&gt;</span>
@@ -691,8 +691,8 @@
 <span id="L597"><span class="lineNum">     597</span>                 :              :             : </span>
 <span id="L598"><span class="lineNum">     598</span>                 :              :             : template &lt;&gt;</span>
 <span id="L599"><span class="lineNum">     599</span>                 :              :             : template &lt;&gt;</span>
-<span id="L600"><span class="lineNum">     600</span>                 :              :<span class="tlaGNC">        9345 : constexpr FeetT::operator InchT() const {</span></span>
-<span id="L601"><span class="lineNum">     601</span>                 :              :<span class="tlaGNC">        9345 :   return InchT(Value() * convert::kInchPerFoot);</span></span>
+<span id="L600"><span class="lineNum">     600</span>                 :              :<span class="tlaGNC">        9409 : constexpr FeetT::operator InchT() const {</span></span>
+<span id="L601"><span class="lineNum">     601</span>                 :              :<span class="tlaGNC">        9409 :   return InchT(Value() * convert::kInchPerFoot);</span></span>
 <span id="L602"><span class="lineNum">     602</span>                 :              :             : }</span>
 <span id="L603"><span class="lineNum">     603</span>                 :              :             : </span>
 <span id="L604"><span class="lineNum">     604</span>                 :              :             : template &lt;&gt;</span>
@@ -800,8 +800,8 @@
 <span id="L706"><span class="lineNum">     706</span>                 :              :             : </span>
 <span id="L707"><span class="lineNum">     707</span>                 :              :             : template &lt;&gt;</span>
 <span id="L708"><span class="lineNum">     708</span>                 :              :             : template &lt;&gt;</span>
-<span id="L709"><span class="lineNum">     709</span>                 :              :<span class="tlaGNC">        4147 : constexpr LbsT::operator SlugT() const {</span></span>
-<span id="L710"><span class="lineNum">     710</span>                 :              :<span class="tlaGNC">        4147 :   return SlugT(Value() / convert::kLbsPerSlug);</span></span>
+<span id="L709"><span class="lineNum">     709</span>                 :              :<span class="tlaGNC">        4172 : constexpr LbsT::operator SlugT() const {</span></span>
+<span id="L710"><span class="lineNum">     710</span>                 :              :<span class="tlaGNC">        4172 :   return SlugT(Value() / convert::kLbsPerSlug);</span></span>
 <span id="L711"><span class="lineNum">     711</span>                 :              :             : }</span>
 <span id="L712"><span class="lineNum">     712</span>                 :              :             : </span>
 <span id="L713"><span class="lineNum">     713</span>                 :              :             : template &lt;&gt;</span>
@@ -930,8 +930,8 @@
 <span id="L836"><span class="lineNum">     836</span>                 :              :             : </span>
 <span id="L837"><span class="lineNum">     837</span>                 :              :             : template &lt;&gt;</span>
 <span id="L838"><span class="lineNum">     838</span>                 :              :             : template &lt;&gt;</span>
-<span id="L839"><span class="lineNum">     839</span>                 :              :<span class="tlaGNC">        5994 : constexpr DegFT::operator DegRT() const {</span></span>
-<span id="L840"><span class="lineNum">     840</span>                 :              :<span class="tlaGNC">        5994 :   return DegRT(Value() - convert::kAbsoluteZeroDegF);</span></span>
+<span id="L839"><span class="lineNum">     839</span>                 :              :<span class="tlaGNC">        6030 : constexpr DegFT::operator DegRT() const {</span></span>
+<span id="L840"><span class="lineNum">     840</span>                 :              :<span class="tlaGNC">        6030 :   return DegRT(Value() - convert::kAbsoluteZeroDegF);</span></span>
 <span id="L841"><span class="lineNum">     841</span>                 :              :             : }</span>
 <span id="L842"><span class="lineNum">     842</span>                 :              :             : </span>
 <span id="L843"><span class="lineNum">     843</span>                 :              :             : template &lt;&gt;</span>
@@ -1019,8 +1019,8 @@
 <span id="L925"><span class="lineNum">     925</span>                 :              :             : </span>
 <span id="L926"><span class="lineNum">     926</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
 <span id="L927"><span class="lineNum">     927</span>                 :              :             : // NOLINTNEXTLINE(cert-dcl58-cpp, readability-identifier-naming)</span>
-<span id="L928"><span class="lineNum">     928</span>                 :              :<span class="tlaGNC">       25217 : constexpr bool isnan(const lob::StrongT&lt;E, U, T&gt;&amp; st) {</span></span>
-<span id="L929"><span class="lineNum">     929</span>                 :              :<span class="tlaGNC">       25217 :   return isnan(st.Value());</span></span>
+<span id="L928"><span class="lineNum">     928</span>                 :              :<span class="tlaGNC">       25371 : constexpr bool isnan(const lob::StrongT&lt;E, U, T&gt;&amp; st) {</span></span>
+<span id="L929"><span class="lineNum">     929</span>                 :              :<span class="tlaGNC">       25371 :   return isnan(st.Value());</span></span>
 <span id="L930"><span class="lineNum">     930</span>                 :              :             : }</span>
 <span id="L931"><span class="lineNum">     931</span>                 :              :             : </span>
 <span id="L932"><span class="lineNum">     932</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
@@ -1057,8 +1057,8 @@
 <span id="L963"><span class="lineNum">     963</span>                 :              :             : </span>
 <span id="L964"><span class="lineNum">     964</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
 <span id="L965"><span class="lineNum">     965</span>                 :              :             : // NOLINTNEXTLINE(cert-dcl58-cpp, readability-identifier-naming)</span>
-<span id="L966"><span class="lineNum">     966</span>                 :              :<span class="tlaGNC">         990 : constexpr lob::StrongT&lt;E, U, T&gt; tan(const lob::StrongT&lt;E, U, T&gt;&amp; st) {</span></span>
-<span id="L967"><span class="lineNum">     967</span>                 :              :<span class="tlaGNC">         990 :   return lob::StrongT&lt;E, U, T&gt;(std::tan(st.Value()));</span></span>
+<span id="L966"><span class="lineNum">     966</span>                 :              :<span class="tlaGNC">         768 : constexpr lob::StrongT&lt;E, U, T&gt; tan(const lob::StrongT&lt;E, U, T&gt;&amp; st) {</span></span>
+<span id="L967"><span class="lineNum">     967</span>                 :              :<span class="tlaGNC">         768 :   return lob::StrongT&lt;E, U, T&gt;(std::tan(st.Value()));</span></span>
 <span id="L968"><span class="lineNum">     968</span>                 :              :             : }</span>
 <span id="L969"><span class="lineNum">     969</span>                 :              :             : </span>
 <span id="L970"><span class="lineNum">     970</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
@@ -1075,22 +1075,22 @@
 <span id="L981"><span class="lineNum">     981</span>                 :              :             : </span>
 <span id="L982"><span class="lineNum">     982</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
 <span id="L983"><span class="lineNum">     983</span>                 :              :             : // NOLINTNEXTLINE(cert-dcl58-cpp, readability-identifier-naming)</span>
-<span id="L984"><span class="lineNum">     984</span>                 :              :<span class="tlaGNC">        1030 : constexpr lob::StrongT&lt;E, U, T&gt; atan(const lob::StrongT&lt;E, U, T&gt;&amp; st) {</span></span>
-<span id="L985"><span class="lineNum">     985</span>                 :              :<span class="tlaGNC">        1030 :   return lob::StrongT&lt;E, U, T&gt;(std::atan(st.Value()));</span></span>
+<span id="L984"><span class="lineNum">     984</span>                 :              :<span class="tlaGNC">         808 : constexpr lob::StrongT&lt;E, U, T&gt; atan(const lob::StrongT&lt;E, U, T&gt;&amp; st) {</span></span>
+<span id="L985"><span class="lineNum">     985</span>                 :              :<span class="tlaGNC">         808 :   return lob::StrongT&lt;E, U, T&gt;(std::atan(st.Value()));</span></span>
 <span id="L986"><span class="lineNum">     986</span>                 :              :             : }</span>
 <span id="L987"><span class="lineNum">     987</span>                 :              :             : </span>
 <span id="L988"><span class="lineNum">     988</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
 <span id="L989"><span class="lineNum">     989</span>                 :              :             : // NOLINTNEXTLINE(cert-dcl58-cpp, readability-identifier-naming)</span>
-<span id="L990"><span class="lineNum">     990</span>                 :              :<span class="tlaGNC">         616 : constexpr lob::StrongT&lt;E, U, T&gt; min(const lob::StrongT&lt;E, U, T&gt;&amp; a,</span></span>
+<span id="L990"><span class="lineNum">     990</span>                 :              :<span class="tlaGNC">         700 : constexpr lob::StrongT&lt;E, U, T&gt; min(const lob::StrongT&lt;E, U, T&gt;&amp; a,</span></span>
 <span id="L991"><span class="lineNum">     991</span>                 :              :             :                                     const lob::StrongT&lt;E, U, T&gt;&amp; b) {</span>
-<span id="L992"><span class="lineNum">     992</span>                 :              :<span class="tlaGNC">         616 :   return lob::StrongT&lt;E, U, T&gt;(std::min(a.Value(), b.Value()));</span></span>
+<span id="L992"><span class="lineNum">     992</span>                 :              :<span class="tlaGNC">         700 :   return lob::StrongT&lt;E, U, T&gt;(std::min(a.Value(), b.Value()));</span></span>
 <span id="L993"><span class="lineNum">     993</span>                 :              :             : }</span>
 <span id="L994"><span class="lineNum">     994</span>                 :              :             : </span>
 <span id="L995"><span class="lineNum">     995</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
 <span id="L996"><span class="lineNum">     996</span>                 :              :             : // NOLINTNEXTLINE(cert-dcl58-cpp, readability-identifier-naming)</span>
-<span id="L997"><span class="lineNum">     997</span>                 :              :<span class="tlaGNC">         749 : constexpr lob::StrongT&lt;E, U, T&gt; max(const lob::StrongT&lt;E, U, T&gt;&amp; a,</span></span>
+<span id="L997"><span class="lineNum">     997</span>                 :              :<span class="tlaGNC">         833 : constexpr lob::StrongT&lt;E, U, T&gt; max(const lob::StrongT&lt;E, U, T&gt;&amp; a,</span></span>
 <span id="L998"><span class="lineNum">     998</span>                 :              :             :                                     const lob::StrongT&lt;E, U, T&gt;&amp; b) {</span>
-<span id="L999"><span class="lineNum">     999</span>                 :              :<span class="tlaGNC">         749 :   return lob::StrongT&lt;E, U, T&gt;(std::max(a.Value(), b.Value()));</span></span>
+<span id="L999"><span class="lineNum">     999</span>                 :              :<span class="tlaGNC">         833 :   return lob::StrongT&lt;E, U, T&gt;(std::max(a.Value(), b.Value()));</span></span>
 <span id="L1000"><span class="lineNum">    1000</span>                 :              :             : }</span>
 <span id="L1001"><span class="lineNum">    1001</span>                 :              :             : </span>
 <span id="L1002"><span class="lineNum">    1002</span>                 :              :             : }  // namespace std</span>

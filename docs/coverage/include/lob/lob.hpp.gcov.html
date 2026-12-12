@@ -37,12 +37,12 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 08:08:43</td>
+            <td class="headerValue">2026-12-12 15:22:06</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">139</td>
-            <td class="headerCovTableEntry">139</td>
+            <td class="headerCovTableEntry">140</td>
+            <td class="headerCovTableEntry">140</td>
           </tr>
           <tr>
             <td class="headerItem">Legend:</td>
@@ -329,10 +329,10 @@
 <span id="L237"><span class="lineNum">     237</span>                 :              :             :  */</span>
 <span id="L238"><span class="lineNum">     238</span>                 :              :             : class Builder {</span>
 <span id="L239"><span class="lineNum">     239</span>                 :              :             :  public:</span>
-<span id="L240"><span class="lineNum">     240</span>                 :              :<span class="tlaGNC">         623 :   Builder() : builder_{} {</span></span>
-<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">         623 :     ::LobBuilderInit(&amp;builder_);</span></span>
-<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">         623 :   }  ///&lt; @brief Default constructor</span></span>
-<span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">        1431 :   ~Builder() { ::LobBuilderDestroy(&amp;builder_); }  ///&lt; @brief Destructor</span></span>
+<span id="L240"><span class="lineNum">     240</span>                 :              :<span class="tlaGNC">         625 :   Builder() : builder_{} {</span></span>
+<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">         625 :     ::LobBuilderInit(&amp;builder_);</span></span>
+<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">         625 :   }  ///&lt; @brief Default constructor</span></span>
+<span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">        1433 :   ~Builder() { ::LobBuilderDestroy(&amp;builder_); }  ///&lt; @brief Destructor</span></span>
 <span id="L244"><span class="lineNum">     244</span>                 :              :             : </span>
 <span id="L245"><span class="lineNum">     245</span>                 :              :<span class="tlaGNC">         807 :   Builder(const Builder&amp; other) : builder_{} {  ///&lt; @brief Copy constructor</span></span>
 <span id="L246"><span class="lineNum">     246</span>                 :              :<span class="tlaGNC">         807 :     ::LobBuilderCopy(&amp;builder_, &amp;other.builder_);</span></span>
@@ -365,9 +365,9 @@
 <span id="L273"><span class="lineNum">     273</span>                 :              :             :    * @param value The ballistic coefficient value.</span>
 <span id="L274"><span class="lineNum">     274</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L275"><span class="lineNum">     275</span>                 :              :             :    */</span>
-<span id="L276"><span class="lineNum">     276</span>                 :              :<span class="tlaGNC">         691 :   Builder&amp; BallisticCoefficientPsi(double value) {</span></span>
-<span id="L277"><span class="lineNum">     277</span>                 :              :<span class="tlaGNC">         691 :     ::LobBuilderBallisticCoefficientPsi(&amp;builder_, value);</span></span>
-<span id="L278"><span class="lineNum">     278</span>                 :              :<span class="tlaGNC">         691 :     return *this;</span></span>
+<span id="L276"><span class="lineNum">     276</span>                 :              :<span class="tlaGNC">         693 :   Builder&amp; BallisticCoefficientPsi(double value) {</span></span>
+<span id="L277"><span class="lineNum">     277</span>                 :              :<span class="tlaGNC">         693 :     ::LobBuilderBallisticCoefficientPsi(&amp;builder_, value);</span></span>
+<span id="L278"><span class="lineNum">     278</span>                 :              :<span class="tlaGNC">         693 :     return *this;</span></span>
 <span id="L279"><span class="lineNum">     279</span>                 :              :             :   }</span>
 <span id="L280"><span class="lineNum">     280</span>                 :              :             : </span>
 <span id="L281"><span class="lineNum">     281</span>                 :              :             :   /**</span>
@@ -653,9 +653,9 @@
 <span id="L561"><span class="lineNum">     561</span>                 :              :             :    * @param value The initial velocity in fps.</span>
 <span id="L562"><span class="lineNum">     562</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L563"><span class="lineNum">     563</span>                 :              :             :    */</span>
-<span id="L564"><span class="lineNum">     564</span>                 :              :<span class="tlaGNC">         993 :   Builder&amp; InitialVelocityFps(uint16_t value) {</span></span>
-<span id="L565"><span class="lineNum">     565</span>                 :              :<span class="tlaGNC">         993 :     ::LobBuilderInitialVelocityFps(&amp;builder_, value);</span></span>
-<span id="L566"><span class="lineNum">     566</span>                 :              :<span class="tlaGNC">         993 :     return *this;</span></span>
+<span id="L564"><span class="lineNum">     564</span>                 :              :<span class="tlaGNC">         995 :   Builder&amp; InitialVelocityFps(uint16_t value) {</span></span>
+<span id="L565"><span class="lineNum">     565</span>                 :              :<span class="tlaGNC">         995 :     ::LobBuilderInitialVelocityFps(&amp;builder_, value);</span></span>
+<span id="L566"><span class="lineNum">     566</span>                 :              :<span class="tlaGNC">         995 :     return *this;</span></span>
 <span id="L567"><span class="lineNum">     567</span>                 :              :             :   }</span>
 <span id="L568"><span class="lineNum">     568</span>                 :              :             : </span>
 <span id="L569"><span class="lineNum">     569</span>                 :              :             :   /**</span>
@@ -699,9 +699,9 @@
 <span id="L607"><span class="lineNum">     607</span>                 :              :             :    * @param value The zero angle in MOA.</span>
 <span id="L608"><span class="lineNum">     608</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L609"><span class="lineNum">     609</span>                 :              :             :    */</span>
-<span id="L610"><span class="lineNum">     610</span>                 :              :<span class="tlaGNC">         406 :   Builder&amp; ZeroAngleMOA(double value) {</span></span>
-<span id="L611"><span class="lineNum">     611</span>                 :              :<span class="tlaGNC">         406 :     ::LobBuilderZeroAngleMOA(&amp;builder_, value);</span></span>
-<span id="L612"><span class="lineNum">     612</span>                 :              :<span class="tlaGNC">         406 :     return *this;</span></span>
+<span id="L610"><span class="lineNum">     610</span>                 :              :<span class="tlaGNC">         408 :   Builder&amp; ZeroAngleMOA(double value) {</span></span>
+<span id="L611"><span class="lineNum">     611</span>                 :              :<span class="tlaGNC">         408 :     ::LobBuilderZeroAngleMOA(&amp;builder_, value);</span></span>
+<span id="L612"><span class="lineNum">     612</span>                 :              :<span class="tlaGNC">         408 :     return *this;</span></span>
 <span id="L613"><span class="lineNum">     613</span>                 :              :             :   }</span>
 <span id="L614"><span class="lineNum">     614</span>                 :              :             : </span>
 <span id="L615"><span class="lineNum">     615</span>                 :              :             :   /**</span>
@@ -1007,11 +1007,11 @@
 <span id="L915"><span class="lineNum">     915</span>                 :              :             :    * @brief Builds the Context object with the configured parameters.</span>
 <span id="L916"><span class="lineNum">     916</span>                 :              :             :    * @return The constructed Context object.</span>
 <span id="L917"><span class="lineNum">     917</span>                 :              :             :    */</span>
-<span id="L918"><span class="lineNum">     918</span>                 :              :<span class="tlaGNC">        1416 :   Context Build() {</span></span>
-<span id="L919"><span class="lineNum">     919</span>                 :              :<span class="tlaGNC">        1416 :     Context result{};</span></span>
+<span id="L918"><span class="lineNum">     918</span>                 :              :<span class="tlaGNC">        1418 :   Context Build() {</span></span>
+<span id="L919"><span class="lineNum">     919</span>                 :              :<span class="tlaGNC">        1418 :     Context result{};</span></span>
 <span id="L920"><span class="lineNum">     920</span>                 :              :             :     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L921"><span class="lineNum">     921</span>                 :              :<span class="tlaGNC">        1416 :     ::LobBuilderBuild(&amp;builder_, reinterpret_cast&lt;::LobContext*&gt;(&amp;result));</span></span>
-<span id="L922"><span class="lineNum">     922</span>                 :              :<span class="tlaGNC">        1416 :     return result;</span></span>
+<span id="L921"><span class="lineNum">     921</span>                 :              :<span class="tlaGNC">        1418 :     ::LobBuilderBuild(&amp;builder_, reinterpret_cast&lt;::LobContext*&gt;(&amp;result));</span></span>
+<span id="L922"><span class="lineNum">     922</span>                 :              :<span class="tlaGNC">        1418 :     return result;</span></span>
 <span id="L923"><span class="lineNum">     923</span>                 :              :             :   }</span>
 <span id="L924"><span class="lineNum">     924</span>                 :              :             : </span>
 <span id="L925"><span class="lineNum">     925</span>                 :              :             :  private:</span>
@@ -1199,12 +1199,12 @@
 <span id="L1107"><span class="lineNum">    1107</span>                 :              :             :  * @return The number of successful solutions.</span>
 <span id="L1108"><span class="lineNum">    1108</span>                 :              :             :  */</span>
 <span id="L1109"><span class="lineNum">    1109</span>                 :              :             : template &lt;size_t N&gt;</span>
-<span id="L1110"><span class="lineNum">    1110</span>                 :              :<span class="tlaGNC">           9 : inline size_t SolveInverseELR(const Context&amp; ctx,</span></span>
+<span id="L1110"><span class="lineNum">    1110</span>                 :              :<span class="tlaGNC">          12 : inline size_t SolveInverseELR(const Context&amp; ctx,</span></span>
 <span id="L1111"><span class="lineNum">    1111</span>                 :              :             :                               const std::array&lt;uint32_t, N&gt;&amp; ranges,</span>
 <span id="L1112"><span class="lineNum">    1112</span>                 :              :             :                               std::array&lt;Output, N&gt;* pouts) {</span>
 <span id="L1113"><span class="lineNum">    1113</span>                 :              :             :   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L1114"><span class="lineNum">    1114</span>                 :              :<span class="tlaGNC">           9 :   return ::LobSolveInverseELR(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx),</span></span>
-<span id="L1115"><span class="lineNum">    1115</span>                 :              :<span class="tlaGNC">           9 :                               ranges.data(), pouts-&gt;data(), N);</span></span>
+<span id="L1114"><span class="lineNum">    1114</span>                 :              :<span class="tlaGNC">          12 :   return ::LobSolveInverseELR(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx),</span></span>
+<span id="L1115"><span class="lineNum">    1115</span>                 :              :<span class="tlaGNC">          12 :                               ranges.data(), pouts-&gt;data(), N);</span></span>
 <span id="L1116"><span class="lineNum">    1116</span>                 :              :             : }</span>
 <span id="L1117"><span class="lineNum">    1117</span>                 :              :             : </span>
 <span id="L1118"><span class="lineNum">    1118</span>                 :              :             : /**</span>
@@ -1215,11 +1215,11 @@
 <span id="L1123"><span class="lineNum">    1123</span>                 :              :             :  * @param pout Pointer to an output where results will be stored.</span>
 <span id="L1124"><span class="lineNum">    1124</span>                 :              :             :  * @return The number of successful solutions (0 or 1).</span>
 <span id="L1125"><span class="lineNum">    1125</span>                 :              :             :  */</span>
-<span id="L1126"><span class="lineNum">    1126</span>                 :              :<span class="tlaGNC">           1 : inline size_t SolveInverseELR(const Context&amp; ctx, uint32_t range,</span></span>
+<span id="L1126"><span class="lineNum">    1126</span>                 :              :<span class="tlaGNC">          12 : inline size_t SolveInverseELR(const Context&amp; ctx, uint32_t range,</span></span>
 <span id="L1127"><span class="lineNum">    1127</span>                 :              :             :                               Output* pout) {</span>
 <span id="L1128"><span class="lineNum">    1128</span>                 :              :             :   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L1129"><span class="lineNum">    1129</span>                 :              :<span class="tlaGNC">           1 :   return ::LobSolveInverseELR(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx),</span></span>
-<span id="L1130"><span class="lineNum">    1130</span>                 :              :<span class="tlaGNC">           1 :                               &amp;range, pout, 1);</span></span>
+<span id="L1129"><span class="lineNum">    1129</span>                 :              :<span class="tlaGNC">          12 :   return ::LobSolveInverseELR(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx),</span></span>
+<span id="L1130"><span class="lineNum">    1130</span>                 :              :<span class="tlaGNC">          12 :                               &amp;range, pout, 1);</span></span>
 <span id="L1131"><span class="lineNum">    1131</span>                 :              :             : }</span>
 <span id="L1132"><span class="lineNum">    1132</span>                 :              :             : </span>
 <span id="L1133"><span class="lineNum">    1133</span>                 :              :             : /**</span>
