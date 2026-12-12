@@ -93,7 +93,7 @@ jobs:
 
     - name: Process coverage info
       run: nix develop --command bash -c
-        "cmake --build build/coverage -t coverage"
+        'SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" cmake --build build/coverage -t coverage'
 
     - name: Write MC/DC step summary
       run: nix develop --command cmake

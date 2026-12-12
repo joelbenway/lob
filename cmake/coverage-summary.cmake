@@ -97,17 +97,26 @@ foreach(_line IN LISTS _records)
     set(_cur_mch "${CMAKE_MATCH_1}")
   elseif(_in_file
          AND _line MATCHES
-             "^MCDC:([0-9]+),([0-9]+),([tf]),([0-9]+),([0-9]+),([0-9]+)$")
+             "^MCDC:([0-9]+),([0-9]+),([tf]),([0-9]+),([0-9]+),(.*)$")
     set(_mc_line "${CMAKE_MATCH_1}")
     set(_mc_size "${CMAKE_MATCH_2}")
     set(_mc_sense "${CMAKE_MATCH_3}")
     set(_mc_cov "${CMAKE_MATCH_4}")
-    set(_mc_term "${CMAKE_MATCH_6}")
+    set(_mc_term "${CMAKE_MATCH_5}")
+    set(_mc_expr "${CMAKE_MATCH_6}")
     if(_mc_cov EQUAL 0)
-      string(
-        APPEND
-        _cur_uncovered
-        "  - line ${_mc_line}: term ${_mc_term}/${_mc_size} = ${_mc_sense}\n")
+      if(NOT _mc_expr STREQUAL "" AND NOT _mc_expr MATCHES "^[0-9]+$")
+        string(
+          APPEND
+          _cur_uncovered
+          "  - line ${_mc_line}: term ${_mc_term}/${_mc_size} = ${_mc_sense} (${_mc_expr})\n"
+        )
+      else()
+        string(
+          APPEND
+          _cur_uncovered
+          "  - line ${_mc_line}: term ${_mc_term}/${_mc_size} = ${_mc_sense}\n")
+      endif()
     endif()
   elseif(_in_file AND _line STREQUAL "end_of_record")
     math(EXPR _file_count "${_file_count} + 1")
