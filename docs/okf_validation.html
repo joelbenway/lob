@@ -182,6 +182,7 @@ Signal versus noise</h2>
 <h2><a class="anchor" id="autotoc_md143"></a>
 Coverage and gating</h2>
 <p>Continuous integration runs linting, sanitizers, coverage, and the test suite across several operating systems and both shared and static builds, plus a benchmark that tracks instruction counts for all four solver operations — <code>solve_basic</code>, <code>solve_elr</code>, <code>solve_inverse</code>, and <code>solve_inverse_elr</code> — so a change to any path shows up as a regression rather than as a surprise later.</p>
+<p>Coverage instrumentation runs with GCC <code>-fcondition-coverage</code> and LCOV 2.x to collect line, function, branch, and Modified Condition/Decision Coverage (MC/DC) data across <code>include/lob/</code> and <code>source/</code>. On pushes to <code>master</code>, the generated HTML report is published alongside this reference as the <a href="coverage/index.html">MC/DC coverage report</a>.</p>
 <p>The test suite mirrors the source layout, so an area that gains a production file is expected to gain matching tests.</p>
 <h2><a class="anchor" id="autotoc_md144"></a>
 What is still unproven</h2>
@@ -191,6 +192,7 @@ What is still unproven</h2>
 <p><b>Input uncertainties are absent.</b> Every number in the uncertainty budget is waiting on a human to supply the evidence behind an input.</p>
 <p><b>Every claim is marked provisional.</b> The curated claim rows carry a pending sign-off, and the long-range and field cells are explicitly unclaimed rather than provisionally claimed.</p>
 <p><b>Performance is tracked, not gated.</b> Instruction counts are monitored for regression, but there is no performance budget that fails a build.</p>
+<p><b>MC/DC is published, not gated.</b> Modified Condition/Decision Coverage is measured and published in the <a href="coverage/index.html">MC/DC coverage report</a>, but CI does not yet enforce a 100% MC/DC gate while remaining condition gaps are closed.</p>
 <p>That list is the accurate summary of what lob knows about itself. A caller deciding whether to trust it for a given job should read it, and decide against their own tolerance. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

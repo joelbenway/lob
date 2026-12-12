@@ -1,0 +1,1 @@
+.genhtml-wrapped --legend -q --branch-coverage --rc mcdc_coverage=1 --ignore-errors inconsistent,inconsistent /home/runner/work/lob/lob/build/coverage/coverage.info -p /home/runner/work/lob/lob -o /home/runner/work/lob/lob/build/coverage/coverage_html

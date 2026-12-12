@@ -1,0 +1,475 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage.info - source/boatright.hpp</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory source">source</a> - boatright.hpp<span style="font-size: 80%;"> (source / <a href="boatright.hpp.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">198</td>
+            <td class="headerCovTableEntry">198</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-12 08:08:43</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">35</td>
+            <td class="headerCovTableEntry">35</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Legend:</td>
+            <td class="headerValueLeg">            Lines:&nbsp&nbsp&nbsp&nbsp
+            <span class="coverLegendCov">hit</span>
+            <span class="coverLegendNoCov">not hit</span>
+            <br>Branches:
+            <span class="coverLegendCov">+</span> taken
+            <span class="coverLegendNoCov">-</span> not taken
+            <span class="coverLegendNoCov">#</span> not executed
+            <br>MC/DC:&nbsp&nbsp&nbsp
+            <span class="coverLegendCov">T</span> 'true' sensitized
+            <span class="coverLegendNoCov">t</span> 'true' not sensitized
+            <span class="coverLegendCov">F</span> 'false' sensitized
+            <span class="coverLegendNoCov">f</span> 'false' not sensitized
+</td>
+            <td></td>
+            <td class="headerItem">Branches:</td>
+            <td class="headerCovTableEntryLo">53.1&nbsp;%</td>
+            <td class="headerCovTableEntry">98</td>
+            <td class="headerCovTableEntry">52</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="headerItem">MC/DC:</td>
+            <td class="headerCovTableEntryMed">81.2&nbsp;%</td>
+            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">13</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">             Branch data      MC/DC data    Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>                 :              :             : // Copyright (c) 2025  Joel Benway</span>
+<span id="L2"><span class="lineNum">       2</span>                 :              :             : // SPDX-License-Identifier: GPL-3.0-or-later</span>
+<span id="L3"><span class="lineNum">       3</span>                 :              :             : // Please see end of file for extended copyright information</span>
+<span id="L4"><span class="lineNum">       4</span>                 :              :             : </span>
+<span id="L5"><span class="lineNum">       5</span>                 :              :             : #pragma once</span>
+<span id="L6"><span class="lineNum">       6</span>                 :              :             : </span>
+<span id="L7"><span class="lineNum">       7</span>                 :              :             : #include &lt;cassert&gt;</span>
+<span id="L8"><span class="lineNum">       8</span>                 :              :             : #include &lt;cmath&gt;</span>
+<span id="L9"><span class="lineNum">       9</span>                 :              :             : #include &lt;cstdint&gt;</span>
+<span id="L10"><span class="lineNum">      10</span>                 :              :             : </span>
+<span id="L11"><span class="lineNum">      11</span>                 :              :             : #include &quot;calc.hpp&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>                 :              :             : #include &quot;constants.hpp&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>                 :              :             : #include &quot;eng_units.hpp&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>                 :              :             : #include &quot;gauss_legendre.hpp&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>                 :              :             : </span>
+<span id="L16"><span class="lineNum">      16</span>                 :              :             : namespace lob {</span>
+<span id="L17"><span class="lineNum">      17</span>                 :              :             : namespace boatright {</span>
+<span id="L18"><span class="lineNum">      18</span>                 :              :             : </span>
+<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">          31 : inline PsiT CalculateDynamicPressure(LbsPerCuFtT air_density, FpsT velocity) {</span></span>
+<span id="L20"><span class="lineNum">      20</span>         [<span class="tlaGBC" title="Branch 0 was taken 31 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          31 :   const double kRho = air_density.Value() * SlugT(LbsT(1)).Value();</span></span>
+<span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">          31 :   const double kQ = kRho / 2 * velocity.Value() * velocity.Value();</span></span>
+<span id="L22"><span class="lineNum">      22</span>                 :              :<span class="tlaGNC">          31 :   const double kSqInPerSqFt = (InchT(FeetT(1)) * InchT(FeetT(1))).Value();</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">          31 :   return PsiT(kQ / kSqInPerSqFt);</span></span>
+<span id="L24"><span class="lineNum">      24</span>                 :              :             : }</span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :             : </span>
+<span id="L26"><span class="lineNum">      26</span>                 :              :<span class="tlaGNC">          47 : inline CaliberT CalculateRadiusOfTangentOgive(CaliberT ogive_length,</span></span>
+<span id="L27"><span class="lineNum">      27</span>                 :              :             :                                               CaliberT meplat_diameter) {</span>
+<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">          47 :   const auto kLN = ogive_length;</span></span>
+<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">          47 :   const auto kDM = meplat_diameter;</span></span>
+<span id="L30"><span class="lineNum">      30</span>                 :              :<span class="tlaGNC">          47 :   const double kD = (1.0 - kDM.Value()) / 2.0;</span></span>
+<span id="L31"><span class="lineNum">      31</span> [<span class="tlaGBC" title="Branch 0 was taken 40 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>][<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span> :              :<span class="tlaGNC">          47 :   return (kLN * kLN + kD * kD) / (1 - kDM.Value());</span></span>
+<span class="lineNum">        </span>    <span class="tlaGBC" title="Branch 2 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span><span class="tlaGBC" title="Branch 4 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 5 was not taken"> - </span>]
+<span id="L32"><span class="lineNum">      32</span>                 :              :             : }</span>
+<span id="L33"><span class="lineNum">      33</span>                 :              :             : </span>
+<span id="L34"><span class="lineNum">      34</span>                 :              :<span class="tlaGNC">          42 : inline CaliberT CalculateFullNoseLength(CaliberT ogive_length,</span></span>
+<span id="L35"><span class="lineNum">      35</span>                 :              :             :                                         CaliberT meplat_diameter,</span>
+<span id="L36"><span class="lineNum">      36</span>                 :              :             :                                         CaliberT radius_of_tangent,</span>
+<span id="L37"><span class="lineNum">      37</span>                 :              :             :                                         double ogive_rtr) {</span>
+<span id="L38"><span class="lineNum">      38</span>         [<span class="tlaGBC" title="Branch 0 was taken 35 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          42 :   const auto kLFT = std::sqrt(radius_of_tangent - 0.25);</span></span>
+<span class="lineNum">        </span>   [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span><span class="tlaGBC" title="Branch 2 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span>]
+<span id="L39"><span class="lineNum">      39</span>         [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          42 :   const auto kLFC = ogive_length / (1 - meplat_diameter.Value());</span></span>
+<span id="L40"><span class="lineNum">      40</span>                 :              :<span class="tlaGNC">          42 :   return (kLFT * ogive_rtr) + (kLFC * (1 - ogive_rtr));</span></span>
+<span id="L41"><span class="lineNum">      41</span>                 :              :             : }</span>
+<span id="L42"><span class="lineNum">      42</span>                 :              :             : </span>
+<span id="L43"><span class="lineNum">      43</span>                 :              :<span class="tlaGNC">         320 : inline SqInT CalculateOgiveCrossSectionalArea(InchT x, InchT rho,</span></span>
+<span id="L44"><span class="lineNum">      44</span>                 :              :             :                                               double alpha) {</span>
+<span id="L45"><span class="lineNum">      45</span>                 :              :<span class="tlaGNC">         320 :   const auto kA = rho * rho;</span></span>
+<span id="L46"><span class="lineNum">      46</span>                 :              :<span class="tlaGNC">         320 :   const auto kB = (rho * std::cos(alpha)) - x;</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :              :<span class="tlaGNC">         320 :   const auto kC = rho * std::sin(alpha);</span></span>
+<span id="L48"><span class="lineNum">      48</span>         [<span class="tlaGBC" title="Branch 0 was taken 320 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">         320 :   assert(kA &gt; (kB * kB) &amp;&amp; &quot;Domain error&quot;);</span></span>
+<span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">         320 :   const auto kY = std::sqrt(kA - (kB * kB)) - kC;</span></span>
+<span id="L50"><span class="lineNum">      50</span>                 :              :<span class="tlaGNC">         320 :   return SqInT(kPi * kY.Value() * kY.Value());</span></span>
+<span id="L51"><span class="lineNum">      51</span>                 :              :             : }</span>
+<span id="L52"><span class="lineNum">      52</span>                 :              :             : </span>
+<span id="L53"><span class="lineNum">      53</span>                 :              :<span class="tlaGNC">          40 : inline double CalculateOgiveVolume(InchT diameter, InchT ogive_length,</span></span>
+<span id="L54"><span class="lineNum">      54</span>                 :              :             :                                    InchT full_ogive_length,</span>
+<span id="L55"><span class="lineNum">      55</span>                 :              :             :                                    InchT ogive_radius) {</span>
+<span id="L56"><span class="lineNum">      56</span>                 :              :<span class="tlaGNC">          40 :   const InchT kR = diameter / 2.0;</span></span>
+<span id="L57"><span class="lineNum">      57</span>                 :              :<span class="tlaGNC">          40 :   const InchT kLo = full_ogive_length;</span></span>
+<span id="L58"><span class="lineNum">      58</span>                 :              :<span class="tlaGNC">          40 :   const InchT kRho = ogive_radius;</span></span>
+<span id="L59"><span class="lineNum">      59</span>                 :              :             : </span>
+<span id="L60"><span class="lineNum">      60</span>                 :              :             :   const double kAlpha =</span>
+<span id="L61"><span class="lineNum">      61</span>                 :              :<span class="tlaGNC">          40 :       std::acos(std::sqrt(kR * kR + kLo * kLo).Value() / (kRho * 2.0).Value()) -</span></span>
+<span id="L62"><span class="lineNum">      62</span>         [<span class="tlaGBC" title="Branch 0 was taken 40 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          40 :       std::atan(kR / kLo).Value();</span></span>
+<span id="L63"><span class="lineNum">      63</span>                 :              :             : </span>
+<span id="L64"><span class="lineNum">      64</span>                 :              :<span class="tlaGNC">          40 :   const InchT kA = full_ogive_length - ogive_length;</span></span>
+<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">          40 :   const InchT kB = full_ogive_length;</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">          80 :   return IntegrateGaussLegendre(kA.Value(), kB.Value(), [&amp;](double x) {</span></span>
+<span id="L67"><span class="lineNum">      67</span>         [<span class="tlaGBC" title="Branch 0 was taken 320 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">         320 :     return CalculateOgiveCrossSectionalArea(InchT(x), kRho, kAlpha).Value();</span></span>
+<span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">          80 :   });</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :              :             : }</span>
+<span id="L70"><span class="lineNum">      70</span>                 :              :             : </span>
+<span id="L71"><span class="lineNum">      71</span>                 :              :<span class="tlaGNC">          38 : inline double CalculateFrustrumVolume(InchT d1, InchT d2, InchT length) {</span></span>
+<span id="L72"><span class="lineNum">      72</span>                 :              :<span class="tlaGNC">          38 :   const double kR1 = d1.Value() / 2;</span></span>
+<span id="L73"><span class="lineNum">      73</span>                 :              :<span class="tlaGNC">          38 :   const double kR2 = d2.Value() / 2;</span></span>
+<span id="L74"><span class="lineNum">      74</span>                 :              :<span class="tlaGNC">          38 :   const double kL = length.Value();</span></span>
+<span id="L75"><span class="lineNum">      75</span>                 :              :<span class="tlaGNC">          38 :   return (kL * kPi / 3 * ((kR1 * kR1) + (kR1 * kR2) + (kR2 * kR2)));</span></span>
+<span id="L76"><span class="lineNum">      76</span>                 :              :             : }</span>
+<span id="L77"><span class="lineNum">      77</span>                 :              :             : </span>
+<span id="L78"><span class="lineNum">      78</span>                 :              :<span class="tlaGNC">          36 : inline double CalculateCylinderVolume(InchT diameter, InchT length) {</span></span>
+<span id="L79"><span class="lineNum">      79</span>                 :              :<span class="tlaGNC">          36 :   const double kR = diameter.Value() / 2.0;</span></span>
+<span id="L80"><span class="lineNum">      80</span>                 :              :<span class="tlaGNC">          36 :   return kR * kR * kPi * length.Value();</span></span>
+<span id="L81"><span class="lineNum">      81</span>                 :              :             : }</span>
+<span id="L82"><span class="lineNum">      82</span>                 :              :             : </span>
+<span id="L83"><span class="lineNum">      83</span>                 :              :<span class="tlaGNC">          36 : inline double CalculateAverageDensity(InchT diameter, InchT length,</span></span>
+<span id="L84"><span class="lineNum">      84</span>                 :              :             :                                       InchT ogive_length,</span>
+<span id="L85"><span class="lineNum">      85</span>                 :              :             :                                       InchT ogive_full_length,</span>
+<span id="L86"><span class="lineNum">      86</span>                 :              :             :                                       InchT ogive_radius, InchT base_diameter,</span>
+<span id="L87"><span class="lineNum">      87</span>                 :              :             :                                       InchT tail_length, GrainT mass) {</span>
+<span id="L88"><span class="lineNum">      88</span>                 :              :<span class="tlaGNC">          36 :   const double kOgiveVolume = CalculateOgiveVolume(</span></span>
+<span id="L89"><span class="lineNum">      89</span>                 :              :             :       diameter, ogive_length, ogive_full_length, ogive_radius);</span>
+<span id="L90"><span class="lineNum">      90</span>                 :              :             : </span>
+<span id="L91"><span class="lineNum">      91</span>                 :              :             :   const double kBodyVolume =</span>
+<span id="L92"><span class="lineNum">      92</span>                 :              :<span class="tlaGNC">          36 :       CalculateCylinderVolume(diameter, length - ogive_length - tail_length);</span></span>
+<span id="L93"><span class="lineNum">      93</span>                 :              :             : </span>
+<span id="L94"><span class="lineNum">      94</span>                 :              :             :   const double kTailVolume =</span>
+<span id="L95"><span class="lineNum">      95</span>                 :              :<span class="tlaGNC">          36 :       CalculateFrustrumVolume(diameter, base_diameter, tail_length);</span></span>
+<span id="L96"><span class="lineNum">      96</span>                 :              :             : </span>
+<span id="L97"><span class="lineNum">      97</span>                 :              :<span class="tlaGNC">          36 :   const double kRho = mass.Value() / (kOgiveVolume + kBodyVolume + kTailVolume);</span></span>
+<span id="L98"><span class="lineNum">      98</span>                 :              :<span class="tlaGNC">          36 :   return kRho;</span></span>
+<span id="L99"><span class="lineNum">      99</span>                 :              :             : }</span>
+<span id="L100"><span class="lineNum">     100</span>                 :              :             : </span>
+<span id="L101"><span class="lineNum">     101</span>                 :              :<span class="tlaGNC">          36 : inline double CalculateAverageDensity(InchT diameter, CaliberT length,</span></span>
+<span id="L102"><span class="lineNum">     102</span>                 :              :             :                                       CaliberT ogive_length,</span>
+<span id="L103"><span class="lineNum">     103</span>                 :              :             :                                       CaliberT ogive_full_length,</span>
+<span id="L104"><span class="lineNum">     104</span>                 :              :             :                                       CaliberT ogive_radius,</span>
+<span id="L105"><span class="lineNum">     105</span>                 :              :             :                                       CaliberT base_diameter,</span>
+<span id="L106"><span class="lineNum">     106</span>                 :              :             :                                       CaliberT tail_length, GrainT mass) {</span>
+<span id="L107"><span class="lineNum">     107</span>                 :              :<span class="tlaGNC">          36 :   const InchT kL(length, diameter);</span></span>
+<span id="L108"><span class="lineNum">     108</span>                 :              :<span class="tlaGNC">          36 :   const InchT kLN(ogive_length, diameter);</span></span>
+<span id="L109"><span class="lineNum">     109</span>                 :              :<span class="tlaGNC">          36 :   const InchT kLFN(ogive_full_length, diameter);</span></span>
+<span id="L110"><span class="lineNum">     110</span>                 :              :<span class="tlaGNC">          36 :   const InchT kR(ogive_radius, diameter);</span></span>
+<span id="L111"><span class="lineNum">     111</span>                 :              :<span class="tlaGNC">          36 :   const InchT kDB(base_diameter, diameter);</span></span>
+<span id="L112"><span class="lineNum">     112</span>                 :              :<span class="tlaGNC">          36 :   const InchT kLBT(tail_length, diameter);</span></span>
+<span id="L113"><span class="lineNum">     113</span>         [<span class="tlaGBC" title="Branch 0 was taken 36 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          72 :   return CalculateAverageDensity(diameter, kL, kLN, kLFN, kR, kDB, kLBT, mass);</span></span>
+<span id="L114"><span class="lineNum">     114</span>                 :              :             : }</span>
+<span id="L115"><span class="lineNum">     115</span>                 :              :             : </span>
+<span id="L116"><span class="lineNum">     116</span>                 :              :<span class="tlaGNC">          36 : inline double CalculateCoefficientOfLift(CaliberT full_ogive_length,</span></span>
+<span id="L117"><span class="lineNum">     117</span>                 :              :             :                                          MachT velocity) {</span>
+<span id="L118"><span class="lineNum">     118</span>         [<span class="tlaGBC" title="Branch 0 was taken 36 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          36 :   const double kB = std::sqrt((velocity * velocity) - 1).Value();</span></span>
+<span id="L119"><span class="lineNum">     119</span>                 :              :<span class="tlaGNC">          36 :   const double kNum1 = 1.974;</span></span>
+<span id="L120"><span class="lineNum">     120</span>                 :              :<span class="tlaGNC">          36 :   const double kNum2 = 0.921;</span></span>
+<span id="L121"><span class="lineNum">     121</span>                 :              :<span class="tlaGNC">          36 :   return kNum1 + (kNum2 * (kB / full_ogive_length.Value()));</span></span>
+<span id="L122"><span class="lineNum">     122</span>                 :              :             : }</span>
+<span id="L123"><span class="lineNum">     123</span>                 :              :             : </span>
+<span id="L124"><span class="lineNum">     124</span>                 :              :<span class="tlaGNC">          33 : inline double CalculateCLBoattailAdjustmentFactor(PmsiT g7) {</span></span>
+<span id="L125"><span class="lineNum">     125</span>                 :              :<span class="tlaGNC">          33 :   const double kBoattailAdjustmentFactor = std::sqrt(0.2720 / g7.Value());</span></span>
+<span id="L126"><span class="lineNum">     126</span>                 :              :<span class="tlaGNC">          33 :   return kBoattailAdjustmentFactor;</span></span>
+<span id="L127"><span class="lineNum">     127</span>                 :              :             : }</span>
+<span id="L128"><span class="lineNum">     128</span>                 :              :             : </span>
+<span id="L129"><span class="lineNum">     129</span>                 :              :<span class="tlaGNC">          36 : inline double CalculateInertialRatio(InchT caliber, CaliberT length,</span></span>
+<span id="L130"><span class="lineNum">     130</span>                 :              :             :                                      CaliberT ogive_length,</span>
+<span id="L131"><span class="lineNum">     131</span>                 :              :             :                                      CaliberT full_ogive_length, GrainT mass,</span>
+<span id="L132"><span class="lineNum">     132</span>                 :              :             :                                      double average_density) {</span>
+<span id="L133"><span class="lineNum">     133</span>         [<span class="tlaGBC" title="Branch 0 was taken 36 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          36 :   const auto kLL = length - ogive_length + full_ogive_length;</span></span>
+<span id="L134"><span class="lineNum">     134</span>                 :              :<span class="tlaGNC">          36 :   const auto kH = full_ogive_length.Value() / kLL.Value();</span></span>
+<span id="L135"><span class="lineNum">     135</span>                 :              :<span class="tlaGNC">          36 :   const double kCal = caliber.Value();</span></span>
+<span id="L136"><span class="lineNum">     136</span>                 :              :<span class="tlaGNC">          36 :   const double kH2 = kH * kH;</span></span>
+<span id="L137"><span class="lineNum">     137</span>                 :              :<span class="tlaGNC">          36 :   const double kH3 = kH2 * kH;</span></span>
+<span id="L138"><span class="lineNum">     138</span>                 :              :<span class="tlaGNC">          36 :   const double kH4 = kH2 * kH2;</span></span>
+<span id="L139"><span class="lineNum">     139</span>                 :              :<span class="tlaGNC">          72 :   const GrainT kWtCalc = GrainT(kPi / 4 * average_density * kCal * kCal * kCal *</span></span>
+<span id="L140"><span class="lineNum">     140</span>                 :              :<span class="tlaGNC">          36 :                                 kLL.Value() * (1 - 2 * kH / 3));</span></span>
+<span id="L141"><span class="lineNum">     141</span>                 :              :             :   const double kF1 =</span>
+<span id="L142"><span class="lineNum">     142</span>                 :              :<span class="tlaGNC">          36 :       15 - (12 * kH) +</span></span>
+<span id="L143"><span class="lineNum">     143</span>         [<span class="tlaGBC" title="Branch 0 was taken 36 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          36 :       ((kLL * kLL).Value() *</span></span>
+<span id="L144"><span class="lineNum">     144</span>                 :              :<span class="tlaGNC">          36 :        (60 - (160 * kH) + (180 * kH2) - (96 * kH3) + (19 * kH4)) /</span></span>
+<span id="L145"><span class="lineNum">     145</span>                 :              :<span class="tlaGNC">          36 :        (3 - (2 * kH)));</span></span>
+<span id="L146"><span class="lineNum">     146</span>                 :              :             :   const double kIyOverIx =</span>
+<span id="L147"><span class="lineNum">     147</span>         [<span class="tlaGBC" title="Branch 0 was taken 36 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          36 :       std::pow(mass / kWtCalc, 0.894).Value() * kF1 / (30 * (1 - (4 * kH / 5)));</span></span>
+<span id="L148"><span class="lineNum">     148</span>                 :              :<span class="tlaGNC">          36 :   return kIyOverIx;</span></span>
+<span id="L149"><span class="lineNum">     149</span>                 :              :             : }</span>
+<span id="L150"><span class="lineNum">     150</span>                 :              :             : </span>
+<span id="L151"><span class="lineNum">     151</span>                 :              :<span class="tlaGNC">          31 : inline HzT CalculateSpinRate(FpsT velocity, InchPerTwistT twist) {</span></span>
+<span id="L152"><span class="lineNum">     152</span>                 :              :<span class="tlaGNC">          31 :   const double kInchesPerFoot = InchT(FeetT(1)).Value();</span></span>
+<span id="L153"><span class="lineNum">     153</span>                 :              :<span class="tlaGNC">          31 :   return HzT(kInchesPerFoot * velocity.Value() / std::abs(twist.Value()));</span></span>
+<span id="L154"><span class="lineNum">     154</span>                 :              :             : }</span>
+<span id="L155"><span class="lineNum">     155</span>                 :              :             : </span>
+<span id="L156"><span class="lineNum">     156</span>                 :              :<span class="tlaGNC">          31 : inline double CalculateAspectRatio(CaliberT length, CaliberT full_ogive_length,</span></span>
+<span id="L157"><span class="lineNum">     157</span>                 :              :             :                                    CaliberT tail_length,</span>
+<span id="L158"><span class="lineNum">     158</span>                 :              :             :                                    CaliberT base_diameter) {</span>
+<span id="L159"><span class="lineNum">     159</span>                 :              :             :   const double kAR =</span>
+<span id="L160"><span class="lineNum">     160</span>                 :              :<span class="tlaGNC">          31 :       length.Value() -</span></span>
+<span id="L161"><span class="lineNum">     161</span>                 :              :<span class="tlaGNC">          31 :       ((2.0 / 3.0) * (full_ogive_length.Value() +</span></span>
+<span id="L162"><span class="lineNum">     162</span>                 :              :<span class="tlaGNC">          31 :                       (tail_length.Value() * (1.0 - base_diameter.Value()))));</span></span>
+<span id="L163"><span class="lineNum">     163</span>                 :              :<span class="tlaGNC">          31 :   return kAR;</span></span>
+<span id="L164"><span class="lineNum">     164</span>                 :              :             : }</span>
+<span id="L165"><span class="lineNum">     165</span>                 :              :             : </span>
+<span id="L166"><span class="lineNum">     166</span>                 :              :<span class="tlaGNC">          31 : inline double CalculateYawDragCoefficient(MachT speed,</span></span>
+<span id="L167"><span class="lineNum">     167</span>                 :              :             :                                           double coefficient_of_lift,</span>
+<span id="L168"><span class="lineNum">     168</span>                 :              :             :                                           double aspect_ratio) {</span>
+<span id="L169"><span class="lineNum">     169</span>                 :              :<span class="tlaGNC">          31 :   const double kCLSquared = coefficient_of_lift * coefficient_of_lift;</span></span>
+<span id="L170"><span class="lineNum">     170</span>                 :              :             :   const double kCDa =</span>
+<span id="L171"><span class="lineNum">     171</span>                 :              :<span class="tlaGNC">          31 :       1.33 * (1.41 - 0.18 * speed.Value()) *</span></span>
+<span id="L172"><span class="lineNum">     172</span>                 :              :<span class="tlaGNC">          31 :       (9.825 - 3.95 * speed.Value() +</span></span>
+<span id="L173"><span class="lineNum">     173</span>                 :              :<span class="tlaGNC">          31 :        (0.1458 * speed.Value() - 0.1594) * kCLSquared * aspect_ratio);</span></span>
+<span id="L174"><span class="lineNum">     174</span>                 :              :<span class="tlaGNC">          31 :   return kCDa;</span></span>
+<span id="L175"><span class="lineNum">     175</span>                 :              :             : }</span>
+<span id="L176"><span class="lineNum">     176</span>                 :              :             : </span>
+<span id="L177"><span class="lineNum">     177</span>                 :              :<span class="tlaGNC">          36 : inline double CalculateEpicyclicRatio(double stability) {</span></span>
+<span id="L178"><span class="lineNum">     178</span>                 :              :<span class="tlaGNC">          36 :   const double kSg = std::abs(stability);</span></span>
+<span id="L179"><span class="lineNum">     179</span>                 :              :<span class="tlaGNC">          36 :   const double kR = (2 * (kSg + std::sqrt(kSg * (kSg - 1)))) - 1;</span></span>
+<span id="L180"><span class="lineNum">     180</span>                 :              :<span class="tlaGNC">          36 :   return kR;</span></span>
+<span id="L181"><span class="lineNum">     181</span>                 :              :             : }</span>
+<span id="L182"><span class="lineNum">     182</span>                 :              :             : </span>
+<span id="L183"><span class="lineNum">     183</span>                 :              :<span class="tlaGNC">          31 : inline uint16_t CalculateNutationCyclesNeeded(double epicyclic_ratio) {</span></span>
+<span id="L184"><span class="lineNum">     184</span>                 :              :<span class="tlaGNC">          31 :   const auto kN =</span></span>
+<span id="L185"><span class="lineNum">     185</span>                 :              :<span class="tlaGNC">          31 :       static_cast&lt;uint16_t&gt;(std::floor((epicyclic_ratio - 1) / 4) + 1);</span></span>
+<span id="L186"><span class="lineNum">     186</span>                 :              :<span class="tlaGNC">          31 :   return kN;</span></span>
+<span id="L187"><span class="lineNum">     187</span>                 :              :             : }</span>
+<span id="L188"><span class="lineNum">     188</span>                 :              :             : </span>
+<span id="L189"><span class="lineNum">     189</span>                 :              :<span class="tlaGNC">          31 : inline HzT CalculateGyroscopicRateSum(HzT spin_rate, double inertial_ratio) {</span></span>
+<span id="L190"><span class="lineNum">     190</span>                 :              :<span class="tlaGNC">          31 :   return spin_rate / inertial_ratio;</span></span>
+<span id="L191"><span class="lineNum">     191</span>                 :              :             : }</span>
+<span id="L192"><span class="lineNum">     192</span>                 :              :             : </span>
+<span id="L193"><span class="lineNum">     193</span>                 :              :<span class="tlaGNC">          31 : inline HzT CalculateGyroscopicRateF2(HzT gyroscopic_rate_sum,</span></span>
+<span id="L194"><span class="lineNum">     194</span>                 :              :             :                                      double epicyclic_ratio) {</span>
+<span id="L195"><span class="lineNum">     195</span>                 :              :<span class="tlaGNC">          31 :   return gyroscopic_rate_sum / (epicyclic_ratio + 1);</span></span>
+<span id="L196"><span class="lineNum">     196</span>                 :              :             : }</span>
+<span id="L197"><span class="lineNum">     197</span>                 :              :             : </span>
+<span id="L198"><span class="lineNum">     198</span>                 :              :<span class="tlaGNC">          31 : inline SecT CalculateFirstNutationPeriod(HzT f1, HzT f2) {</span></span>
+<span id="L199"><span class="lineNum">     199</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 31 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">          31 :   assert(f1 &gt; f2);</span></span>
+<span id="L200"><span class="lineNum">     200</span>                 :              :<span class="tlaGNC">          31 :   const SecT kTn(1 / (f1.Value() - f2.Value()));</span></span>
+<span id="L201"><span class="lineNum">     201</span>                 :              :<span class="tlaGNC">          31 :   return kTn;</span></span>
+<span id="L202"><span class="lineNum">     202</span>                 :              :             : }</span>
+<span id="L203"><span class="lineNum">     203</span>                 :              :             : </span>
+<span id="L204"><span class="lineNum">     204</span>                 :              :<span class="tlaGNC">          31 : inline double CalculateCrosswindAngleGamma(MphT zwind, FpsT velocity) {</span></span>
+<span id="L205"><span class="lineNum">     205</span>         [<span class="tlaGBC" title="Branch 0 was taken 31 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          31 :   const double kGamma = FpsT(zwind).Value() / velocity.Value();</span></span>
+<span id="L206"><span class="lineNum">     206</span>                 :              :<span class="tlaGNC">          31 :   return kGamma;</span></span>
+<span id="L207"><span class="lineNum">     207</span>                 :              :             : }</span>
+<span id="L208"><span class="lineNum">     208</span>                 :              :             : </span>
+<span id="L209"><span class="lineNum">     209</span>                 :              :<span class="tlaGNC">          31 : inline double CalculateZeroYawDragCoefficientOfDrag(double cd_ref, GrainT mass,</span></span>
+<span id="L210"><span class="lineNum">     210</span>                 :              :             :                                                     InchT diameter, PmsiT bc) {</span>
+<span id="L211"><span class="lineNum">     211</span>         [<span class="tlaGBC" title="Branch 0 was taken 31 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          31 :   const double kCD0 = cd_ref * (LbsT(mass).Value() /</span></span>
+<span id="L212"><span class="lineNum">     212</span>                 :              :<span class="tlaGNC">          31 :                                 (diameter * diameter).Value() / bc.Value());</span></span>
+<span id="L213"><span class="lineNum">     213</span>                 :              :<span class="tlaGNC">          31 :   return kCD0;</span></span>
+<span id="L214"><span class="lineNum">     214</span>                 :              :             : }</span>
+<span id="L215"><span class="lineNum">     215</span>                 :              :             : </span>
+<span id="L216"><span class="lineNum">     216</span>                 :              :<span class="tlaGNC">          26 : inline double CalculateYawDragAdjustment(double gamma, double r, double cda) {</span></span>
+<span id="L217"><span class="lineNum">     217</span>                 :              :<span class="tlaGNC">          26 :   const double kEpicyclicSwerveMagnitude = gamma * r / (r - 1);</span></span>
+<span id="L218"><span class="lineNum">     218</span>                 :              :<span class="tlaGNC">          26 :   const double kAdjustment =</span></span>
+<span id="L219"><span class="lineNum">     219</span>                 :              :<span class="tlaGNC">          26 :       kEpicyclicSwerveMagnitude * kEpicyclicSwerveMagnitude * cda;</span></span>
+<span id="L220"><span class="lineNum">     220</span>                 :              :<span class="tlaGNC">          26 :   return kAdjustment;</span></span>
+<span id="L221"><span class="lineNum">     221</span>                 :              :             : }</span>
+<span id="L222"><span class="lineNum">     222</span>                 :              :             : </span>
+<span id="L223"><span class="lineNum">     223</span>                 :              :<span class="tlaGNC">          26 : inline double CalculateVerticalPitch(double gamma, double r, double n) {</span></span>
+<span id="L224"><span class="lineNum">     224</span>                 :              :<span class="tlaGNC">          26 :   const double kPitch = gamma * (((r * r) - 1) / (n * 2 * kPi * r)) *</span></span>
+<span id="L225"><span class="lineNum">     225</span>                 :              :<span class="tlaGNC">          26 :                         (1 - std::cos(n * 2 * kPi / (r - 1)));</span></span>
+<span id="L226"><span class="lineNum">     226</span>                 :              :<span class="tlaGNC">          26 :   return kPitch;</span></span>
+<span id="L227"><span class="lineNum">     227</span>                 :              :             : }</span>
+<span id="L228"><span class="lineNum">     228</span>                 :              :             : </span>
+<span id="L229"><span class="lineNum">     229</span>                 :              :<span class="tlaGNC">          26 : inline double CalculateVerticalImpulse(InchPerTwistT twist, uint16_t n, SecT tn,</span></span>
+<span id="L230"><span class="lineNum">     230</span>                 :              :             :                                        PsiT q, SqInT s, double cl, double cd,</span>
+<span id="L231"><span class="lineNum">     231</span>                 :              :             :                                        double pitch) {</span>
+<span id="L232"><span class="lineNum">     232</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 24 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          26 :   const double kSign = twist.Value() &lt; 0 ? -1.0 : 1.0;</span></span>
+<span id="L233"><span class="lineNum">     233</span>                 :              :<span class="tlaGNC">          26 :   const double kJv = kSign * (n * tn.Value()) * (q.Value() * s.Value()) *</span></span>
+<span id="L234"><span class="lineNum">     234</span>                 :              :<span class="tlaGNC">          26 :                      (cl + cd) * std::sin(pitch);</span></span>
+<span id="L235"><span class="lineNum">     235</span>                 :              :<span class="tlaGNC">          26 :   return kJv;</span></span>
+<span id="L236"><span class="lineNum">     236</span>                 :              :             : }</span>
+<span id="L237"><span class="lineNum">     237</span>                 :              :             : </span>
+<span id="L238"><span class="lineNum">     238</span>                 :              :<span class="tlaGNC">          31 : inline double CalculateMagnitudeOfMomentum(GrainT mass, FpsT velocity) {</span></span>
+<span id="L239"><span class="lineNum">     239</span>                 :              :             :   const double kMOM =</span>
+<span id="L240"><span class="lineNum">     240</span>         [<span class="tlaGBC" title="Branch 0 was taken 31 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          31 :       LbsT(mass).Value() / kStandardGravityFtPerSecSq * velocity.Value();</span></span>
+<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">          31 :   return kMOM;</span></span>
+<span id="L242"><span class="lineNum">     242</span>                 :              :             : }</span>
+<span id="L243"><span class="lineNum">     243</span>                 :              :             : </span>
+<span id="L244"><span class="lineNum">     244</span>                 :              :<span class="tlaGNC">           7 : inline MoaT CalculateAerodynamicJump(</span></span>
+<span id="L245"><span class="lineNum">     245</span>                 :              :             :     InchT diameter, InchT meplat_diameter, InchT base_diameter, InchT length,</span>
+<span id="L246"><span class="lineNum">     246</span>                 :              :             :     InchT ogive_length, InchT tail_length, double ogive_rtr, GrainT mass,</span>
+<span id="L247"><span class="lineNum">     247</span>                 :              :             :     FpsT velocity, double stability, InchPerTwistT twist, FpsT zwind,</span>
+<span id="L248"><span class="lineNum">     248</span>                 :              :             :     LbsPerCuFtT air_density, FpsT speed_of_sound, PmsiT bc, double cd_ref) {</span>
+<span id="L249"><span class="lineNum">     249</span>   [<span class="tlaGBC" title="Branch 0 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 2 times"> + </span> : [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>][<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;3&quot; was sensitized"> T </span> :<span class="tlaGNC">           7 :   if (ogive_rtr &lt;= 0.0 || ogive_rtr &gt; 1.0 || !std::isfinite(ogive_rtr)) {</span></span>
+<span class="lineNum">        </span>    <span class="tlaGBC" title="Branch 4 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 5 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 6 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 7 was taken 2 times"> + </span>]  <span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;3&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; in group &quot;3&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; in group &quot;3&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;2&quot; in group &quot;3&quot; was sensitized"> T </span> 
+<span class="lineNum">        </span>                            <span class="tlaGBC" title="False sense of expression &quot;2&quot; in group &quot;3&quot; was sensitized"> F </span>]
+<span id="L250"><span class="lineNum">     250</span>                 :              :<span class="tlaGNC">           5 :     return MoaT(NaN());</span></span>
+<span id="L251"><span class="lineNum">     251</span>                 :              :             :   }</span>
+<span id="L252"><span class="lineNum">     252</span>                 :              :<span class="tlaGNC">           2 :   const CaliberT kDM(meplat_diameter, diameter.Inverse());</span></span>
+<span id="L253"><span class="lineNum">     253</span>                 :              :<span class="tlaGNC">           2 :   const CaliberT kDB(base_diameter, diameter.Inverse());</span></span>
+<span id="L254"><span class="lineNum">     254</span>                 :              :<span class="tlaGNC">           2 :   const CaliberT kL(length, diameter.Inverse());</span></span>
+<span id="L255"><span class="lineNum">     255</span>                 :              :<span class="tlaGNC">           2 :   const CaliberT kLN(ogive_length, diameter.Inverse());</span></span>
+<span id="L256"><span class="lineNum">     256</span>                 :              :<span class="tlaGNC">           2 :   const CaliberT kLBT(tail_length, diameter.Inverse());</span></span>
+<span id="L257"><span class="lineNum">     257</span>                 :              :<span class="tlaGNC">           2 :   const auto kRTR(ogive_rtr);</span></span>
+<span id="L258"><span class="lineNum">     258</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const CaliberT kRT = boatright::CalculateRadiusOfTangentOgive(kLN, kDM);</span></span>
+<span id="L259"><span class="lineNum">     259</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const CaliberT kLFN = boatright::CalculateFullNoseLength(kLN, kDM, kRT, kRTR);</span></span>
+<span id="L260"><span class="lineNum">     260</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const PsiT kQ = boatright::CalculateDynamicPressure(air_density, velocity);</span></span>
+<span id="L261"><span class="lineNum">     261</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const SqInT kS = CalculateProjectileReferenceArea(diameter);</span></span>
+<span id="L262"><span class="lineNum">     262</span>                 :              :<span class="tlaGNC">           2 :   const auto kAR = boatright::CalculateAspectRatio(kL, kLFN, kLBT, kDB);</span></span>
+<span id="L263"><span class="lineNum">     263</span>                 :              :<span class="tlaGNC">           2 :   const auto kM = lob::MachT(velocity, speed_of_sound.Inverse());</span></span>
+<span id="L264"><span class="lineNum">     264</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kCL = boatright::CalculateCoefficientOfLift(kLFN, kM);</span></span>
+<span id="L265"><span class="lineNum">     265</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kCDa = boatright::CalculateYawDragCoefficient(kM, kCL, kAR);</span></span>
+<span id="L266"><span class="lineNum">     266</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kRho = boatright::CalculateAverageDensity(</span></span>
+<span class="lineNum">        </span>   [<span class="tlaUNC" title="Branch 0 was not executed"> # </span><span class="tlaUNC" title="Branch 1 was not executed"> # </span><span class="tlaUNC" title="Branch 2 was not executed"> # </span><span class="tlaUNC" title="Branch 3 was not executed"> # </span>]
+<span id="L267"><span class="lineNum">     267</span>                 :              :             :       diameter, kL, kLN, kLFN, kRT / kRTR, kDB, kLBT, mass);</span>
+<span id="L268"><span class="lineNum">     268</span>                 :              :             :   const auto kIyOverIx =</span>
+<span id="L269"><span class="lineNum">     269</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :       boatright::CalculateInertialRatio(diameter, kL, kLN, kLFN, mass, kRho);</span></span>
+<span id="L270"><span class="lineNum">     270</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kP = boatright::CalculateSpinRate(velocity, twist);</span></span>
+<span id="L271"><span class="lineNum">     271</span>                 :              :<span class="tlaGNC">           2 :   const auto kR = boatright::CalculateEpicyclicRatio(stability);</span></span>
+<span id="L272"><span class="lineNum">     272</span>                 :              :<span class="tlaGNC">           2 :   const auto kN = boatright::CalculateNutationCyclesNeeded(kR);</span></span>
+<span id="L273"><span class="lineNum">     273</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kF1F2Sum = boatright::CalculateGyroscopicRateSum(kP, kIyOverIx);</span></span>
+<span id="L274"><span class="lineNum">     274</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kF2 = boatright::CalculateGyroscopicRateF2(kF1F2Sum, kR);</span></span>
+<span id="L275"><span class="lineNum">     275</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kTn = boatright::CalculateFirstNutationPeriod(kF1F2Sum - kF2, kF2);</span></span>
+<span id="L276"><span class="lineNum">     276</span>                 :              :             :   const auto kGamma =</span>
+<span id="L277"><span class="lineNum">     277</span>   [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span><span class="tlaGBC" title="Branch 2 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :       boatright::CalculateCrosswindAngleGamma(MphT(zwind), velocity);</span></span>
+<span id="L278"><span class="lineNum">     278</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kCD0 = boatright::CalculateZeroYawDragCoefficientOfDrag(</span></span>
+<span id="L279"><span class="lineNum">     279</span>                 :              :             :       cd_ref, mass, diameter, bc);</span>
+<span id="L280"><span class="lineNum">     280</span>                 :              :             :   const auto kCDAdjustment =</span>
+<span id="L281"><span class="lineNum">     281</span>                 :              :<span class="tlaGNC">           2 :       boatright::CalculateYawDragAdjustment(kGamma, kR, kCDa);</span></span>
+<span id="L282"><span class="lineNum">     282</span>                 :              :<span class="tlaGNC">           2 :   const auto kCD = kCD0 + kCDAdjustment;</span></span>
+<span id="L283"><span class="lineNum">     283</span>                 :              :<span class="tlaGNC">           2 :   const auto kPitch = boatright::CalculateVerticalPitch(kGamma, kR, kN);</span></span>
+<span id="L284"><span class="lineNum">     284</span>                 :              :<span class="tlaGNC">           2 :   const auto kJv = boatright::CalculateVerticalImpulse(twist, kN, kTn, kQ, kS,</span></span>
+<span id="L285"><span class="lineNum">     285</span>                 :              :             :                                                        kCL, kCD, kPitch);</span>
+<span id="L286"><span class="lineNum">     286</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   const auto kMOM = boatright::CalculateMagnitudeOfMomentum(mass, velocity);</span></span>
+<span id="L287"><span class="lineNum">     287</span>                 :              :<span class="tlaGNC">           2 :   const auto kJump = -1 * kJv / kMOM;</span></span>
+<span id="L288"><span class="lineNum">     288</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   return MoaT(RadiansT(kJump));</span></span>
+<span id="L289"><span class="lineNum">     289</span>                 :              :             : }</span>
+<span id="L290"><span class="lineNum">     290</span>                 :              :             : </span>
+<span id="L291"><span class="lineNum">     291</span>                 :              :<span class="tlaGNC">          39 : inline double CalculateKV(FpsT initial_velocity, FpsT target_velocity) {</span></span>
+<span id="L292"><span class="lineNum">     292</span>                 :              :<span class="tlaGNC">          39 :   return std::log(target_velocity.Value() / initial_velocity.Value());</span></span>
+<span id="L293"><span class="lineNum">     293</span>                 :              :             : }</span>
+<span id="L294"><span class="lineNum">     294</span>                 :              :             : </span>
+<span id="L295"><span class="lineNum">     295</span>                 :              :<span class="tlaGNC">          34 : inline double CalculateKOmega(InchT diameter, SecT supersonic_time) {</span></span>
+<span id="L296"><span class="lineNum">     296</span>                 :              :<span class="tlaGNC">          34 :   const double kA = 0.585;</span></span>
+<span id="L297"><span class="lineNum">     297</span>                 :              :<span class="tlaGNC">          34 :   const double kB = 0.0321;</span></span>
+<span id="L298"><span class="lineNum">     298</span>                 :              :<span class="tlaGNC">          34 :   return -1 * (kA + kB / diameter.Value()) * supersonic_time.Value();</span></span>
+<span id="L299"><span class="lineNum">     299</span>                 :              :             : }</span>
+<span id="L300"><span class="lineNum">     300</span>                 :              :             : </span>
+<span id="L301"><span class="lineNum">     301</span>                 :              :<span class="tlaGNC">          33 : inline RadiansT CalculateYawOfRepose(FpsT initial_velocity, InchPerTwistT twist,</span></span>
+<span id="L302"><span class="lineNum">     302</span>                 :              :             :                                      double inertial_ratio,</span>
+<span id="L303"><span class="lineNum">     303</span>                 :              :             :                                      double epicyclic_ratio, double komega,</span>
+<span id="L304"><span class="lineNum">     304</span>                 :              :             :                                      double kv) {</span>
+<span id="L305"><span class="lineNum">     305</span>                 :              :<span class="tlaGNC">          33 :   const double kSum = komega + kv;</span></span>
+<span id="L306"><span class="lineNum">     306</span>                 :              :<span class="tlaGNC">          33 :   const double kFeetPerTurn = twist.Value() / 12.0;</span></span>
+<span id="L307"><span class="lineNum">     307</span>                 :              :             : </span>
+<span id="L308"><span class="lineNum">     308</span>                 :              :<span class="tlaGNC">          33 :   const double kNumerator = -1 * kStandardGravityFtPerSecSq * kFeetPerTurn *</span></span>
+<span id="L309"><span class="lineNum">     309</span>                 :              :<span class="tlaGNC">          33 :                             inertial_ratio * (epicyclic_ratio + 1.0) *</span></span>
+<span id="L310"><span class="lineNum">     310</span>                 :              :<span class="tlaGNC">          33 :                             (std::exp(-kSum) - 1.0);</span></span>
+<span id="L311"><span class="lineNum">     311</span>                 :              :             :   const double kDenominator =</span>
+<span id="L312"><span class="lineNum">     312</span>                 :              :<span class="tlaGNC">          33 :       (initial_velocity * initial_velocity).Value() * kSum;</span></span>
+<span id="L313"><span class="lineNum">     313</span>         [<span class="tlaGBC" title="Branch 0 was taken 33 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">          33 :   assert(!AreEqual(kDenominator, 0.0) &amp;&amp; &quot;Denominator must not be zero.&quot;);</span></span>
+<span id="L314"><span class="lineNum">     314</span>                 :              :<span class="tlaGNC">          33 :   return RadiansT(kNumerator / kDenominator);</span></span>
+<span id="L315"><span class="lineNum">     315</span>                 :              :             : }</span>
+<span id="L316"><span class="lineNum">     316</span>                 :              :             : </span>
+<span id="L317"><span class="lineNum">     317</span>                 :              :<span class="tlaGNC">          33 : inline double CalculatePotentialDragForce(InchT diameter,</span></span>
+<span id="L318"><span class="lineNum">     318</span>                 :              :             :                                           LbsPerCuFtT air_density,</span>
+<span id="L319"><span class="lineNum">     319</span>                 :              :             :                                           FpsT target_velocity) {</span>
+<span id="L320"><span class="lineNum">     320</span>   [<span class="tlaGBC" title="Branch 0 was taken 33 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span><span class="tlaGBC" title="Branch 2 was taken 33 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span>]:              :<span class="tlaGNC">          33 :   const auto kS = SqFtT(CalculateProjectileReferenceArea(diameter));</span></span>
+<span id="L321"><span class="lineNum">     321</span>                 :              :<span class="tlaGNC">          33 :   const double kQTS = kS.Value() *</span></span>
+<span id="L322"><span class="lineNum">     322</span>                 :              :<span class="tlaGNC">          33 :                       ((air_density.Value() / kStandardGravityFtPerSecSq) / 2) *</span></span>
+<span id="L323"><span class="lineNum">     323</span>                 :              :<span class="tlaGNC">          33 :                       target_velocity.Value() * target_velocity.Value();</span></span>
+<span id="L324"><span class="lineNum">     324</span>                 :              :<span class="tlaGNC">          33 :   return kQTS;  // Lbs of force</span></span>
+<span id="L325"><span class="lineNum">     325</span>                 :              :             : }</span>
+<span id="L326"><span class="lineNum">     326</span>                 :              :             : </span>
+<span id="L327"><span class="lineNum">     327</span>                 :              :<span class="tlaGNC">          33 : inline double CalculateCoefficientOfLiftAtT(double cl0, FpsT initial_velocity,</span></span>
+<span id="L328"><span class="lineNum">     328</span>                 :              :             :                                             SecT supersonic_time) {</span>
+<span id="L329"><span class="lineNum">     329</span>                 :              :<span class="tlaGNC">          33 :   const double kV = initial_velocity.Value() / 2600.0;</span></span>
+<span id="L330"><span class="lineNum">     330</span>                 :              :<span class="tlaGNC">          33 :   const double kA = kV * kV;</span></span>
+<span id="L331"><span class="lineNum">     331</span>                 :              :<span class="tlaGNC">          33 :   const double kB = 1.430 / supersonic_time.Value();</span></span>
+<span id="L332"><span class="lineNum">     332</span>                 :              :<span class="tlaGNC">          33 :   const double kExponent = -0.3711 * kA * kB;</span></span>
+<span id="L333"><span class="lineNum">     333</span>                 :              :<span class="tlaGNC">          33 :   return cl0 * std::exp(kExponent);</span></span>
+<span id="L334"><span class="lineNum">     334</span>                 :              :             : }</span>
+<span id="L335"><span class="lineNum">     335</span>                 :              :             : </span>
+<span id="L336"><span class="lineNum">     336</span>                 :              :<span class="tlaGNC">          33 : inline double CalculateSpinDriftScaleFactor(double potential_drag_force,</span></span>
+<span id="L337"><span class="lineNum">     337</span>                 :              :             :                                             RadiansT yaw_of_repose,</span>
+<span id="L338"><span class="lineNum">     338</span>                 :              :             :                                             double coefficent_of_lift,</span>
+<span id="L339"><span class="lineNum">     339</span>                 :              :             :                                             GrainT mass) {</span>
+<span id="L340"><span class="lineNum">     340</span>                 :              :<span class="tlaGNC">          66 :   const double kNumerator = 0.388132 * potential_drag_force *</span></span>
+<span id="L341"><span class="lineNum">     341</span>                 :              :<span class="tlaGNC">          33 :                             yaw_of_repose.Value() * coefficent_of_lift;</span></span>
+<span id="L342"><span class="lineNum">     342</span>         [<span class="tlaGBC" title="Branch 0 was taken 33 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">          33 :   return kNumerator / LbsT(mass).Value();</span></span>
+<span id="L343"><span class="lineNum">     343</span>                 :              :             : }</span>
+<span id="L344"><span class="lineNum">     344</span>                 :              :             : </span>
+<span id="L345"><span class="lineNum">     345</span>                 :              :<span class="tlaGNC">           5 : inline InchT CalculateSpinDrift(double scale_factor, InchT drop) {</span></span>
+<span id="L346"><span class="lineNum">     346</span>                 :              :<span class="tlaGNC">           5 :   return drop * scale_factor;</span></span>
+<span id="L347"><span class="lineNum">     347</span>                 :              :             : }</span>
+<span id="L348"><span class="lineNum">     348</span>                 :              :             : </span>
+<span id="L349"><span class="lineNum">     349</span>                 :              :             : }  // namespace boatright</span>
+<span id="L350"><span class="lineNum">     350</span>                 :              :             : }  // namespace lob</span>
+<span id="L351"><span class="lineNum">     351</span>                 :              :             : </span>
+<span id="L352"><span class="lineNum">     352</span>                 :              :             : // This file is part of lob.</span>
+<span id="L353"><span class="lineNum">     353</span>                 :              :             : //</span>
+<span id="L354"><span class="lineNum">     354</span>                 :              :             : // lob is free software: you can redistribute it and/or modify it under the</span>
+<span id="L355"><span class="lineNum">     355</span>                 :              :             : // terms of the GNU General Public License as published by the Free Software</span>
+<span id="L356"><span class="lineNum">     356</span>                 :              :             : // Foundation, either version 3 of the License, or (at your option) any later</span>
+<span id="L357"><span class="lineNum">     357</span>                 :              :             : // version.</span>
+<span id="L358"><span class="lineNum">     358</span>                 :              :             : //</span>
+<span id="L359"><span class="lineNum">     359</span>                 :              :             : // lob is distributed in the hope that it will be useful, but WITHOUT ANY</span>
+<span id="L360"><span class="lineNum">     360</span>                 :              :             : // WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR</span>
+<span id="L361"><span class="lineNum">     361</span>                 :              :             : // A PARTICULAR PURPOSE. See the GNU General Public License for more details.</span>
+<span id="L362"><span class="lineNum">     362</span>                 :              :             : //</span>
+<span id="L363"><span class="lineNum">     363</span>                 :              :             : // You should have received a copy of the GNU General Public License along with</span>
+<span id="L364"><span class="lineNum">     364</span>                 :              :             : // lob. If not, see &lt;https://www.gnu.org/licenses/&gt;.</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.3-beta</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

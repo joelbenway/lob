@@ -1,0 +1,480 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage.info - source/solve_step.cpp</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory source">source</a> - solve_step.cpp<span style="font-size: 80%;"> (source / <a href="solve_step.cpp.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">226</td>
+            <td class="headerCovTableEntry">226</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-12 08:08:43</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">28</td>
+            <td class="headerCovTableEntry">28</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Legend:</td>
+            <td class="headerValueLeg">            Lines:&nbsp&nbsp&nbsp&nbsp
+            <span class="coverLegendCov">hit</span>
+            <span class="coverLegendNoCov">not hit</span>
+            <br>Branches:
+            <span class="coverLegendCov">+</span> taken
+            <span class="coverLegendNoCov">-</span> not taken
+            <span class="coverLegendNoCov">#</span> not executed
+            <br>MC/DC:&nbsp&nbsp&nbsp
+            <span class="coverLegendCov">T</span> 'true' sensitized
+            <span class="coverLegendNoCov">t</span> 'true' not sensitized
+            <span class="coverLegendCov">F</span> 'false' sensitized
+            <span class="coverLegendNoCov">f</span> 'false' not sensitized
+</td>
+            <td></td>
+            <td class="headerItem">Branches:</td>
+            <td class="headerCovTableEntryMed">81.1&nbsp;%</td>
+            <td class="headerCovTableEntry">90</td>
+            <td class="headerCovTableEntry">73</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="headerItem">MC/DC:</td>
+            <td class="headerCovTableEntryMed">84.1&nbsp;%</td>
+            <td class="headerCovTableEntry">82</td>
+            <td class="headerCovTableEntry">69</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">             Branch data      MC/DC data    Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>                 :              :             : // Copyright (c) 2025  Joel Benway</span>
+<span id="L2"><span class="lineNum">       2</span>                 :              :             : // SPDX-License-Identifier: GPL-3.0-or-later</span>
+<span id="L3"><span class="lineNum">       3</span>                 :              :             : // Please see end of file for extended copyright information</span>
+<span id="L4"><span class="lineNum">       4</span>                 :              :             : </span>
+<span id="L5"><span class="lineNum">       5</span>                 :              :             : #include &quot;solve_step.hpp&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>                 :              :             : </span>
+<span id="L7"><span class="lineNum">       7</span>                 :              :             : #include &lt;algorithm&gt;</span>
+<span id="L8"><span class="lineNum">       8</span>                 :              :             : #include &lt;cassert&gt;</span>
+<span id="L9"><span class="lineNum">       9</span>                 :              :             : #include &lt;cmath&gt;</span>
+<span id="L10"><span class="lineNum">      10</span>                 :              :             : #include &lt;cstdint&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>                 :              :             : </span>
+<span id="L12"><span class="lineNum">      12</span>                 :              :             : #include &quot;cartesian.hpp&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>                 :              :             : #include &quot;constants.hpp&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>                 :              :             : #include &quot;eng_units.hpp&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>                 :              :             : #include &quot;lob/lob.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>                 :              :             : #include &quot;ode.hpp&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>                 :              :             : #include &quot;splines.hpp&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>                 :              :             : #include &quot;wind.hpp&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>                 :              :             : </span>
+<span id="L20"><span class="lineNum">      20</span>                 :              :             : namespace lob {</span>
+<span id="L21"><span class="lineNum">      21</span>                 :              :             : namespace {</span>
+<span id="L22"><span class="lineNum">      22</span>                 :              :<span class="tlaGNC">      269688 : inline double GetDimensionlessAltitude(const LobContext&amp; ctx,</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :              :             :                                        const TrajectoryStateT&amp; s) noexcept {</span>
+<span id="L24"><span class="lineNum">      24</span>                 :              :             :   const double kGDotR =</span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">      269688 :       (s.P().X().Value() * ctx.gravity.x) + (s.P().Y().Value() * ctx.gravity.y);</span></span>
+<span id="L26"><span class="lineNum">      26</span>                 :              :<span class="tlaGNC">      269688 :   return -ctx.k_lapse * kGDotR;</span></span>
+<span id="L27"><span class="lineNum">      27</span>                 :              :             : }</span>
+<span id="L28"><span class="lineNum">      28</span>                 :              :             : </span>
+<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">      269688 : inline double GetScaledDragCoeff(const LobContext&amp; ctx, double u) noexcept {</span></span>
+<span id="L30"><span class="lineNum">      30</span>                 :              :<span class="tlaGNC">      269688 :   constexpr double kAlpha =</span></span>
+<span id="L31"><span class="lineNum">      31</span>                 :              :             :       (isa::kHydrostaticExponent - 1.0) / (2.0 * isa::kHydrostaticExponent);</span>
+<span id="L32"><span class="lineNum">      32</span>                 :              :<span class="tlaGNC">      269688 :   const double kDensityRatio = 1.0 - (u * (1.0 - (kAlpha * u)));</span></span>
+<span id="L33"><span class="lineNum">      33</span>                 :              :<span class="tlaGNC">      269688 :   return ctx.drag_coeff * kDensityRatio;</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :              :             : }</span>
+<span id="L35"><span class="lineNum">      35</span>                 :              :             : </span>
+<span id="L36"><span class="lineNum">      36</span>                 :              :<span class="tlaGNC">      269688 : inline FpsT GetScaledSpeedOfSound(const LobContext&amp; ctx, double u) noexcept {</span></span>
+<span id="L37"><span class="lineNum">      37</span>                 :              :<span class="tlaGNC">      269688 :   constexpr double kBeta = 1.0 / (2.0 * isa::kHydrostaticExponent);</span></span>
+<span id="L38"><span class="lineNum">      38</span>                 :              :<span class="tlaGNC">      269688 :   const double kSpeedOfSoundRatio = 1.0 - (kBeta * u);</span></span>
+<span id="L39"><span class="lineNum">      39</span>                 :              :<span class="tlaGNC">      269688 :   return FpsT(ctx.speed_of_sound * kSpeedOfSoundRatio);</span></span>
+<span id="L40"><span class="lineNum">      40</span>                 :              :             : }</span>
+<span id="L41"><span class="lineNum">      41</span>                 :              :             : </span>
+<span id="L42"><span class="lineNum">      42</span>                 :              :<span class="tlaGNC">     1720911 : inline MachT GetMach(const TrajectoryStateT&amp; s, FpsT speed_of_sound) noexcept {</span></span>
+<span id="L43"><span class="lineNum">      43</span>                 :              :<span class="tlaGNC">     1720911 :   return MachT(s.V().Magnitude(), speed_of_sound.Inverse());</span></span>
+<span id="L44"><span class="lineNum">      44</span>                 :              :             : }</span>
+<span id="L45"><span class="lineNum">      45</span>                 :              :             : </span>
+<span id="L46"><span class="lineNum">      46</span>                 :              :<span class="tlaGNC">     1720911 : inline double GetCd(spline::CurveView* pcurve, MachT mach,</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :              :             :                     double drag_coeff) noexcept {</span>
+<span id="L48"><span class="lineNum">      48</span>                 :              :<span class="tlaGNC">     1720911 :   return pcurve-&gt;Eval(mach) * drag_coeff;</span></span>
+<span id="L49"><span class="lineNum">      49</span>                 :              :             : }</span>
+<span id="L50"><span class="lineNum">      50</span>                 :              :             : </span>
+<span id="L51"><span class="lineNum">      51</span>                 :              :<span class="tlaGNC">     1720911 : inline CartesianT&lt;FpsT&gt; GetDvDt(const LobContext&amp; ctx,</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :              :             :                                 const TrajectoryStateT&amp; s,</span>
+<span id="L53"><span class="lineNum">      53</span>                 :              :             :                                 const CartesianT&lt;FpsT&gt;&amp; wind,</span>
+<span id="L54"><span class="lineNum">      54</span>                 :              :             :                                 double cd) noexcept {</span>
+<span id="L55"><span class="lineNum">      55</span>                 :              :<span class="tlaGNC">     1720911 :   const FpsT kScalarVelocity = (s.V() - wind).Magnitude();</span></span>
+<span id="L56"><span class="lineNum">      56</span>                 :              :<span class="tlaGNC">     1720911 :   const double kScale = -cd * kScalarVelocity.Value();</span></span>
+<span id="L57"><span class="lineNum">      57</span>                 :              :<span class="tlaGNC">     1720911 :   CartesianT&lt;FpsT&gt; dv_dt = (s.V() - wind) * kScale;</span></span>
+<span id="L58"><span class="lineNum">      58</span>                 :              :<span class="tlaGNC">     3441822 :   dv_dt.X(dv_dt.X() - s.V().Y() * ctx.coriolis.cos_l_sin_a -</span></span>
+<span id="L59"><span class="lineNum">      59</span>                 :              :<span class="tlaGNC">     3441822 :           s.V().Z() * ctx.coriolis.sin_l);</span></span>
+<span id="L60"><span class="lineNum">      60</span>                 :              :<span class="tlaGNC">     3441822 :   dv_dt.Y(dv_dt.Y() + s.V().X() * ctx.coriolis.cos_l_sin_a +</span></span>
+<span id="L61"><span class="lineNum">      61</span>                 :              :<span class="tlaGNC">     3441822 :           s.V().Z() * ctx.coriolis.cos_l_cos_a);</span></span>
+<span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">     3441822 :   dv_dt.Z(dv_dt.Z() + s.V().X() * ctx.coriolis.sin_l -</span></span>
+<span id="L63"><span class="lineNum">      63</span>                 :              :<span class="tlaGNC">     3441822 :           s.V().Y() * ctx.coriolis.cos_l_cos_a);</span></span>
+<span id="L64"><span class="lineNum">      64</span>                 :              :<span class="tlaGNC">     1720911 :   dv_dt.X(dv_dt.X() + ctx.gravity.x);</span></span>
+<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">     1720911 :   dv_dt.Y(dv_dt.Y() + ctx.gravity.y);</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">     1720911 :   return dv_dt;</span></span>
+<span id="L67"><span class="lineNum">      67</span>                 :              :             : }</span>
+<span id="L68"><span class="lineNum">      68</span>                 :              :             : </span>
+<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">     1720912 : inline detail::Deriv6 DsDxCore6(const LobContext&amp; ctx,</span></span>
+<span id="L70"><span class="lineNum">      70</span>                 :              :             :                                 const TrajectoryStateT&amp; s,</span>
+<span id="L71"><span class="lineNum">      71</span>                 :              :             :                                 spline::CurveView* pcurve, double drag_coeff,</span>
+<span id="L72"><span class="lineNum">      72</span>                 :              :             :                                 FpsT speed_of_sound) noexcept {</span>
+<span id="L73"><span class="lineNum">      73</span>                 :              :<span class="tlaGNC">     1720912 :   const FpsT kVx = s.V().X();</span></span>
+<span id="L74"><span class="lineNum">      74</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1720911 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1720912 :   if (kVx &lt;= FpsT(0)) {</span></span>
+<span id="L75"><span class="lineNum">      75</span>                 :              :<span class="tlaGNC">           1 :     return {};</span></span>
+<span id="L76"><span class="lineNum">      76</span>                 :              :             :   }</span>
+<span id="L77"><span class="lineNum">      77</span>                 :              :<span class="tlaGNC">     1720911 :   const double kDtDx = 1.0 / kVx.Value();</span></span>
+<span id="L78"><span class="lineNum">      78</span>                 :              :<span class="tlaGNC">     1720911 :   const CartesianT&lt;FpsT&gt; kWind = GetWind(ctx, s);</span></span>
+<span id="L79"><span class="lineNum">      79</span>                 :              :<span class="tlaGNC">     1720911 :   const MachT kMach = GetMach(s, speed_of_sound);</span></span>
+<span id="L80"><span class="lineNum">      80</span>                 :              :<span class="tlaGNC">     1720911 :   const double kCd = GetCd(pcurve, kMach, drag_coeff);</span></span>
+<span id="L81"><span class="lineNum">      81</span>                 :              :<span class="tlaGNC">     1720911 :   const CartesianT&lt;FpsT&gt; kDvDt = GetDvDt(ctx, s, kWind, kCd);</span></span>
+<span id="L82"><span class="lineNum">      82</span>                 :              :<span class="tlaGNC">     3441822 :   return {s.V().Y().Value() * kDtDx, s.V().Z().Value() * kDtDx,</span></span>
+<span id="L83"><span class="lineNum">      83</span>                 :              :<span class="tlaGNC">     3441822 :           kDvDt.X().Value() * kDtDx, kDvDt.Y().Value() * kDtDx,</span></span>
+<span id="L84"><span class="lineNum">      84</span>                 :              :<span class="tlaGNC">     6883644 :           kDvDt.Z().Value() * kDtDx, kDtDx};</span></span>
+<span id="L85"><span class="lineNum">      85</span>                 :              :             : }</span>
+<span id="L86"><span class="lineNum">      86</span>                 :              :             : </span>
+<span id="L87"><span class="lineNum">      87</span>                 :              :<span class="tlaGNC">     1441218 : inline detail::Deriv6 DsDx6(const LobContext&amp; ctx, const TrajectoryStateT&amp; s,</span></span>
+<span id="L88"><span class="lineNum">      88</span>                 :              :             :                             spline::CurveView* pcurve) noexcept {</span>
+<span id="L89"><span class="lineNum">      89</span>                 :              :<span class="tlaGNC">     1441218 :   return DsDxCore6(ctx, s, pcurve, ctx.drag_coeff, FpsT(ctx.speed_of_sound));</span></span>
+<span id="L90"><span class="lineNum">      90</span>                 :              :             : }</span>
+<span id="L91"><span class="lineNum">      91</span>                 :              :             : </span>
+<span id="L92"><span class="lineNum">      92</span>                 :              :<span class="tlaGNC">      268951 : inline detail::Deriv6 DsDxELR6(const LobContext&amp; ctx, const TrajectoryStateT&amp; s,</span></span>
+<span id="L93"><span class="lineNum">      93</span>                 :              :             :                                spline::CurveView* pcurve) noexcept {</span>
+<span id="L94"><span class="lineNum">      94</span>                 :              :<span class="tlaGNC">      268951 :   const double kU = GetDimensionlessAltitude(ctx, s);</span></span>
+<span id="L95"><span class="lineNum">      95</span>                 :              :<span class="tlaGNC">      268951 :   const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);</span></span>
+<span id="L96"><span class="lineNum">      96</span>                 :              :<span class="tlaGNC">      268951 :   const FpsT kScaledSpeedOfSound = GetScaledSpeedOfSound(ctx, kU);</span></span>
+<span id="L97"><span class="lineNum">      97</span>                 :              :<span class="tlaGNC">      268951 :   return DsDxCore6(ctx, s, pcurve, kScaledDragCoeff, kScaledSpeedOfSound);</span></span>
+<span id="L98"><span class="lineNum">      98</span>                 :              :             : }</span>
+<span id="L99"><span class="lineNum">      99</span>                 :              :             : </span>
+<span id="L100"><span class="lineNum">     100</span>                 :              :<span class="tlaGNC">       14323 : inline TrajectoryStateT DerivToState(const detail::Deriv6&amp; d) noexcept {</span></span>
+<span id="L101"><span class="lineNum">     101</span>                 :              :<span class="tlaGNC">       14323 :   return {CartesianT&lt;FeetT&gt;(FeetT(1.0), FeetT(d.dy), FeetT(d.dz)),</span></span>
+<span id="L102"><span class="lineNum">     102</span>                 :              :<span class="tlaGNC">       14323 :           CartesianT&lt;FpsT&gt;(FpsT(d.dvx), FpsT(d.dvy), FpsT(d.dvz)),</span></span>
+<span id="L103"><span class="lineNum">     103</span>                 :              :<span class="tlaGNC">       14323 :           SecT(d.dtof)};</span></span>
+<span id="L104"><span class="lineNum">     104</span>                 :              :             : }</span>
+<span id="L105"><span class="lineNum">     105</span>                 :              :             : </span>
+<span id="L106"><span class="lineNum">     106</span>                 :              :<span class="tlaGNC">       10745 : inline TrajectoryStateT DsDxCore(const LobContext&amp; ctx,</span></span>
+<span id="L107"><span class="lineNum">     107</span>                 :              :             :                                  const TrajectoryStateT&amp; s,</span>
+<span id="L108"><span class="lineNum">     108</span>                 :              :             :                                  spline::CurveView* pcurve, double drag_coeff,</span>
+<span id="L109"><span class="lineNum">     109</span>                 :              :             :                                  FpsT speed_of_sound) noexcept {</span>
+<span id="L110"><span class="lineNum">     110</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 10743 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">       10745 :   if (s.V().X() &lt;= FpsT(0)) {</span></span>
+<span id="L111"><span class="lineNum">     111</span>                 :              :<span class="tlaGNC">           2 :     return {CartesianT&lt;FeetT&gt;(FeetT(0)), CartesianT&lt;FpsT&gt;(FpsT(0))};</span></span>
+<span id="L112"><span class="lineNum">     112</span>                 :              :             :   }</span>
+<span id="L113"><span class="lineNum">     113</span>                 :              :<span class="tlaGNC">       10743 :   return DerivToState(DsDxCore6(ctx, s, pcurve, drag_coeff, speed_of_sound));</span></span>
+<span id="L114"><span class="lineNum">     114</span>                 :              :             : }</span>
+<span id="L115"><span class="lineNum">     115</span>                 :              :             : </span>
+<span id="L116"><span class="lineNum">     116</span>                 :              :<span class="tlaGNC">       10008 : TrajectoryStateT DsDx(const LobContext&amp; ctx, const TrajectoryStateT&amp; s,</span></span>
+<span id="L117"><span class="lineNum">     117</span>                 :              :             :                       spline::CurveView* pcurve) noexcept {</span>
+<span id="L118"><span class="lineNum">     118</span>                 :              :<span class="tlaGNC">       10008 :   return DsDxCore(ctx, s, pcurve, ctx.drag_coeff, FpsT(ctx.speed_of_sound));</span></span>
+<span id="L119"><span class="lineNum">     119</span>                 :              :             : }</span>
+<span id="L120"><span class="lineNum">     120</span>                 :              :             : </span>
+<span id="L121"><span class="lineNum">     121</span>                 :              :<span class="tlaGNC">         737 : TrajectoryStateT DsDxELR(const LobContext&amp; ctx, const TrajectoryStateT&amp; s,</span></span>
+<span id="L122"><span class="lineNum">     122</span>                 :              :             :                          spline::CurveView* pcurve) noexcept {</span>
+<span id="L123"><span class="lineNum">     123</span>                 :              :<span class="tlaGNC">         737 :   const double kU = GetDimensionlessAltitude(ctx, s);</span></span>
+<span id="L124"><span class="lineNum">     124</span>                 :              :<span class="tlaGNC">         737 :   const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);</span></span>
+<span id="L125"><span class="lineNum">     125</span>                 :              :<span class="tlaGNC">         737 :   const FpsT kScaledSpeedOfSound = GetScaledSpeedOfSound(ctx, kU);</span></span>
+<span id="L126"><span class="lineNum">     126</span>                 :              :<span class="tlaGNC">         737 :   return DsDxCore(ctx, s, pcurve, kScaledDragCoeff, kScaledSpeedOfSound);</span></span>
+<span id="L127"><span class="lineNum">     127</span>                 :              :             : }</span>
+<span id="L128"><span class="lineNum">     128</span>                 :              :             : </span>
+<span id="L129"><span class="lineNum">     129</span>                 :              :<span class="tlaGNC">        1780 : inline FeetT ResolveStepSize(const LobContext&amp; ctx) noexcept {</span></span>
+<span id="L130"><span class="lineNum">     130</span>         [<span class="tlaGBC" title="Branch 0 was taken 1308 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 472 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">        1780 :   return ctx.step_size == 0 ? FeetT(YardT(1))</span></span>
+<span id="L131"><span class="lineNum">     131</span>                 :              :<span class="tlaGNC">        1780 :                             : static_cast&lt;FeetT&gt;(InchT(ctx.step_size));</span></span>
+<span id="L132"><span class="lineNum">     132</span>                 :              :             : }</span>
+<span id="L133"><span class="lineNum">     133</span>                 :              :             : </span>
+<span id="L134"><span class="lineNum">     134</span>                 :              :<span class="tlaGNC">           9 : inline FeetT ComputeStep(const LobContext&amp; ctx, const TrajectoryStateT&amp; s,</span></span>
+<span id="L135"><span class="lineNum">     135</span>                 :              :             :                          FeetT target_x) noexcept {</span>
+<span id="L136"><span class="lineNum">     136</span>                 :              :<span class="tlaGNC">           9 :   const FeetT kStepSize = ResolveStepSize(ctx);</span></span>
+<span id="L137"><span class="lineNum">     137</span>         [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          18 :   return target_x &gt; s.P().X() ? std::min(target_x - s.P().X(), kStepSize)</span></span>
+<span id="L138"><span class="lineNum">     138</span>                 :              :<span class="tlaGNC">           2 :                               : kStepSize;</span></span>
+<span id="L139"><span class="lineNum">     139</span>                 :              :             : }</span>
+<span id="L140"><span class="lineNum">     140</span>                 :              :             : </span>
+<span id="L141"><span class="lineNum">     141</span>                 :              :             : struct RawState {</span>
+<span id="L142"><span class="lineNum">     142</span>                 :              :             :   double x;</span>
+<span id="L143"><span class="lineNum">     143</span>                 :              :             :   double y;</span>
+<span id="L144"><span class="lineNum">     144</span>                 :              :             :   double z;</span>
+<span id="L145"><span class="lineNum">     145</span>                 :              :             :   double vx;</span>
+<span id="L146"><span class="lineNum">     146</span>                 :              :             :   double vy;</span>
+<span id="L147"><span class="lineNum">     147</span>                 :              :             :   double vz;</span>
+<span id="L148"><span class="lineNum">     148</span>                 :              :             :   double tof;</span>
+<span id="L149"><span class="lineNum">     149</span>                 :              :             : };</span>
+<span id="L150"><span class="lineNum">     150</span>                 :              :             : </span>
+<span id="L151"><span class="lineNum">     151</span>                 :              :<span class="tlaGNC">     1707144 : inline TrajectoryStateT ToTrajectoryState(const RawState&amp; st) noexcept {</span></span>
+<span id="L152"><span class="lineNum">     152</span>                 :              :<span class="tlaGNC">     1707144 :   return {CartesianT&lt;FeetT&gt;(FeetT(st.x), FeetT(st.y), FeetT(st.z)),</span></span>
+<span id="L153"><span class="lineNum">     153</span>                 :              :<span class="tlaGNC">     1707144 :           CartesianT&lt;FpsT&gt;(FpsT(st.vx), FpsT(st.vy), FpsT(st.vz)),</span></span>
+<span id="L154"><span class="lineNum">     154</span>                 :              :<span class="tlaGNC">     1707144 :           SecT(st.tof)};</span></span>
+<span id="L155"><span class="lineNum">     155</span>                 :              :             : }</span>
+<span id="L156"><span class="lineNum">     156</span>                 :              :             : </span>
+<span id="L157"><span class="lineNum">     157</span>                 :              :<span class="tlaGNC">        3480 : inline double HermiteScalar(double y0, double f0, double y1, double f1,</span></span>
+<span id="L158"><span class="lineNum">     158</span>                 :              :             :                             double h00, double h10, double h01,</span>
+<span id="L159"><span class="lineNum">     159</span>                 :              :             :                             double h11) noexcept {</span>
+<span id="L160"><span class="lineNum">     160</span>                 :              :<span class="tlaGNC">        3480 :   return (((y0 * h00) + (f0 * h10)) + (y1 * h01)) + (f1 * h11);</span></span>
+<span id="L161"><span class="lineNum">     161</span>                 :              :             : }</span>
+<span id="L162"><span class="lineNum">     162</span>                 :              :             : constexpr double kAdamsBashforthCurrWeight = 23.0 / 12.0;</span>
+<span id="L163"><span class="lineNum">     163</span>                 :              :             : constexpr double kAdamsBashforthPrev1Weight = -16.0 / 12.0;</span>
+<span id="L164"><span class="lineNum">     164</span>                 :              :             : constexpr double kAdamsBashforthPrev2Weight = 5.0 / 12.0;</span>
+<span id="L165"><span class="lineNum">     165</span>                 :              :             : }  // namespace</span>
+<span id="L166"><span class="lineNum">     166</span>                 :              :             : </span>
+<span id="L167"><span class="lineNum">     167</span>                 :              :<span class="tlaGNC">        1771 : TrajectoryStepper::TrajectoryStepper(const LobContext&amp; ctx,</span></span>
+<span id="L168"><span class="lineNum">     168</span>                 :              :<span class="tlaGNC">        1771 :                                      DensityMode mode) noexcept</span></span>
+<span id="L169"><span class="lineNum">     169</span>                 :              :<span class="tlaGNC">        1771 :     : pctx_(&amp;ctx),</span></span>
+<span id="L170"><span class="lineNum">     170</span>                 :              :<span class="tlaGNC">        1771 :       curve_(spline::kKnots.data(), &amp;ctx.drags[0]),</span></span>
+<span id="L171"><span class="lineNum">     171</span>                 :              :<span class="tlaGNC">        1771 :       step_size_ft_(ResolveStepSize(ctx).Value()),</span></span>
+<span id="L172"><span class="lineNum">     172</span>                 :              :<span class="tlaGNC">        1771 :       w0_(step_size_ft_ * kAdamsBashforthCurrWeight),</span></span>
+<span id="L173"><span class="lineNum">     173</span>                 :              :<span class="tlaGNC">        1771 :       w1_(step_size_ft_ * kAdamsBashforthPrev1Weight),</span></span>
+<span id="L174"><span class="lineNum">     174</span>                 :              :<span class="tlaGNC">        1771 :       w2_(step_size_ft_ * kAdamsBashforthPrev2Weight),</span></span>
+<span id="L175"><span class="lineNum">     175</span>                 :              :<span class="tlaGNC">        1771 :       mode_(mode) {}</span></span>
+<span id="L176"><span class="lineNum">     176</span>                 :              :             : </span>
+<span id="L177"><span class="lineNum">     177</span>                 :              :<span class="tlaGNC">        3580 : bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6&amp; d0,</span></span>
+<span id="L178"><span class="lineNum">     178</span>                 :              :             :                                 double step_ft) noexcept {</span>
+<span id="L179"><span class="lineNum">     179</span>                 :              :<span class="tlaGNC">        3580 :   const TrajectoryStateT k1 = DerivToState(d0);</span></span>
+<span id="L180"><span class="lineNum">     180</span>                 :              :<span class="tlaGNC">        3580 :   const FeetT kStep(step_ft);</span></span>
+<span id="L181"><span class="lineNum">     181</span>                 :              :<span class="tlaGNC">        3580 :   bool stage_stalled = false;</span></span>
+<span id="L182"><span class="lineNum">     182</span>                 :              :<span class="tlaGNC">       10740 :   auto eval = [&amp;](FeetT, const TrajectoryStateT&amp; s) noexcept {</span></span>
+<span id="L183"><span class="lineNum">     183</span>         [<span class="tlaGBC" title="Branch 0 was taken 13 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 10727 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">       10740 :     if (s.V().X() &lt;= FpsT(0)) {</span></span>
+<span id="L184"><span class="lineNum">     184</span>                 :              :<span class="tlaGNC">          13 :       stage_stalled = true;</span></span>
+<span id="L185"><span class="lineNum">     185</span>                 :              :<span class="tlaGNC">          13 :       return TrajectoryStateT{CartesianT&lt;FeetT&gt;(FeetT(0)),</span></span>
+<span id="L186"><span class="lineNum">     186</span>                 :              :<span class="tlaGNC">          13 :                               CartesianT&lt;FpsT&gt;(FpsT(0))};</span></span>
+<span id="L187"><span class="lineNum">     187</span>                 :              :             :     }</span>
+<span id="L188"><span class="lineNum">     188</span>         [<span class="tlaGBC" title="Branch 0 was taken 733 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 9994 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">       10727 :     return mode_ == DensityMode::kLapse ? DsDxELR(*pctx_, s, &amp;curve_)</span></span>
+<span id="L189"><span class="lineNum">     189</span>                 :              :<span class="tlaGNC">       10727 :                                         : DsDx(*pctx_, s, &amp;curve_);</span></span>
+<span id="L190"><span class="lineNum">     190</span>                 :              :<span class="tlaGNC">        3580 :   };</span></span>
+<span id="L191"><span class="lineNum">     191</span>                 :              :<span class="tlaGNC">        3580 :   *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep, eval);</span></span>
+<span id="L192"><span class="lineNum">     192</span>   [<span class="tlaGBC" title="Branch 0 was taken 3572 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 8 times"> + </span><span class="tlaUNC" title="Branch 2 was not taken"> - </span><span class="tlaGBC" title="Branch 3 was taken 3572 times"> + </span> :      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">        3580 :   if (stage_stalled || ps-&gt;V().X() &lt;= FpsT(0)) {</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 8 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 3572 times"> + </span>] [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> F </span><span class="tlaUNC" title="True sense of expression &quot;1&quot; in group &quot;2&quot; was not sensitized"> t </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> F </span>]
+<span id="L193"><span class="lineNum">     193</span>                 :              :<span class="tlaGNC">           8 :     ps-&gt;V(FpsT(0));</span></span>
+<span id="L194"><span class="lineNum">     194</span>                 :              :<span class="tlaGNC">           8 :     return false;</span></span>
+<span id="L195"><span class="lineNum">     195</span>                 :              :             :   }</span>
+<span id="L196"><span class="lineNum">     196</span>                 :              :<span class="tlaGNC">        3572 :   return true;</span></span>
+<span id="L197"><span class="lineNum">     197</span>                 :              :             : }</span>
+<span id="L198"><span class="lineNum">     198</span>                 :              :             : </span>
+<span id="L199"><span class="lineNum">     199</span>                 :              :<span class="tlaGNC">        3522 : void TrajectoryStepper::StepStartup(TrajectoryStateT* ps,</span></span>
+<span id="L200"><span class="lineNum">     200</span>                 :              :             :                                     const detail::Deriv6&amp; d0) noexcept {</span>
+<span id="L201"><span class="lineNum">     201</span>                 :              :<span class="tlaGNC">        3522 :   (void)StepRK4(ps, d0, step_size_ft_);</span></span>
+<span id="L202"><span class="lineNum">     202</span>         [<span class="tlaGBC" title="Branch 0 was taken 1753 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1769 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">        3522 :   (next_is_one_ ? hist1_ : hist0_) = d0;</span></span>
+<span id="L203"><span class="lineNum">     203</span>                 :              :<span class="tlaGNC">        3522 :   next_is_one_ = !next_is_one_;</span></span>
+<span id="L204"><span class="lineNum">     204</span>                 :              :<span class="tlaGNC">        3522 :   ++stage_;</span></span>
+<span id="L205"><span class="lineNum">     205</span>                 :              :<span class="tlaGNC">        3522 : }</span></span>
+<span id="L206"><span class="lineNum">     206</span>                 :              :             : </span>
+<span id="L207"><span class="lineNum">     207</span>                 :              :<span class="tlaGNC">           5 : bool TrajectoryStepper::StepToTarget(TrajectoryStateT* ps,</span></span>
+<span id="L208"><span class="lineNum">     208</span>                 :              :             :                                      FeetT target_x) noexcept {</span>
+<span id="L209"><span class="lineNum">     209</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">           5 :   assert(ps != nullptr);</span></span>
+<span id="L210"><span class="lineNum">     210</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">           5 :   assert(stage_ &gt; 0U);</span></span>
+<span id="L211"><span class="lineNum">     211</span>                 :              :<span class="tlaGNC">           5 :   constexpr double kMaxRecoveryStepFt = 3.0;</span></span>
+<span id="L212"><span class="lineNum">     212</span>                 :              :<span class="tlaGNC">           5 :   const double kSpan = target_x.Value() - ps-&gt;P().X().Value();</span></span>
+<span id="L213"><span class="lineNum">     213</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 4 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">           5 :   if (!(kSpan &gt; 0.0)) {</span></span>
+<span id="L214"><span class="lineNum">     214</span>                 :              :<span class="tlaGNC">           1 :     return true;</span></span>
+<span id="L215"><span class="lineNum">     215</span>                 :              :             :   }</span>
+<span id="L216"><span class="lineNum">     216</span>                 :              :<span class="tlaGNC">           4 :   const auto kSubsteps =</span></span>
+<span id="L217"><span class="lineNum">     217</span>                 :              :<span class="tlaGNC">           4 :       static_cast&lt;uint32_t&gt;(std::ceil(kSpan / kMaxRecoveryStepFt));</span></span>
+<span id="L218"><span class="lineNum">     218</span>                 :              :<span class="tlaGNC">           4 :   const double kSubStep = kSpan / static_cast&lt;double&gt;(kSubsteps);</span></span>
+<span id="L219"><span class="lineNum">     219</span>         [<span class="tlaGBC" title="Branch 0 was taken 4 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">           4 :   detail::Deriv6 d0 = next_is_one_ ? hist0_ : hist1_;</span></span>
+<span id="L220"><span class="lineNum">     220</span>         [<span class="tlaGBC" title="Branch 0 was taken 58 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          60 :   for (uint32_t i = 0U; i &lt; kSubsteps; ++i) {</span></span>
+<span id="L221"><span class="lineNum">     221</span>         [<span class="tlaGBC" title="Branch 0 was taken 54 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 4 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          58 :     if (i &gt; 0U) {</span></span>
+<span id="L222"><span class="lineNum">     222</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 54 times"> + </span>]:      [<span class="tlaUNC" title="True sense of expression &quot;0&quot; was not sensitized"> t </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         108 :       d0 = mode_ == DensityMode::kLapse ? DsDxELR6(*pctx_, *ps, &amp;curve_)</span></span>
+<span id="L223"><span class="lineNum">     223</span>                 :              :<span class="tlaGNC">          54 :                                         : DsDx6(*pctx_, *ps, &amp;curve_);</span></span>
+<span id="L224"><span class="lineNum">     224</span>                 :              :             :     }</span>
+<span id="L225"><span class="lineNum">     225</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 56 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          58 :     if (!StepRK4(ps, d0, kSubStep)) {</span></span>
+<span id="L226"><span class="lineNum">     226</span>                 :              :<span class="tlaGNC">           2 :       return false;</span></span>
+<span id="L227"><span class="lineNum">     227</span>                 :              :             :     }</span>
+<span id="L228"><span class="lineNum">     228</span>                 :              :             :   }</span>
+<span id="L229"><span class="lineNum">     229</span>                 :              :<span class="tlaGNC">           2 :   return true;</span></span>
+<span id="L230"><span class="lineNum">     230</span>                 :              :             : }</span>
+<span id="L231"><span class="lineNum">     231</span>                 :              :             : </span>
+<span id="L232"><span class="lineNum">     232</span>                 :              :<span class="tlaGNC">     1710088 : void TrajectoryStepper::Step(TrajectoryStateT* ps) noexcept {</span></span>
+<span id="L233"><span class="lineNum">     233</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 1710088 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">     1710088 :   assert(ps != nullptr);</span></span>
+<span id="L234"><span class="lineNum">     234</span>                 :              :<span class="tlaGNC">     1710088 :   constexpr uint8_t kSteadyStage = 2U;</span></span>
+<span id="L235"><span class="lineNum">     235</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1710086 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1710088 :   if (ps-&gt;V().X() &lt;= FpsT(0)) {</span></span>
+<span id="L236"><span class="lineNum">     236</span>                 :              :<span class="tlaGNC">           2 :     ps-&gt;V(FpsT(0));</span></span>
+<span id="L237"><span class="lineNum">     237</span>                 :              :<span class="tlaGNC">           2 :     has_cached_end_ = false;</span></span>
+<span id="L238"><span class="lineNum">     238</span>                 :              :<span class="tlaGNC">        3524 :     return;</span></span>
+<span id="L239"><span class="lineNum">     239</span>                 :              :             :   }</span>
+<span id="L240"><span class="lineNum">     240</span>                 :              :<span class="tlaGNC">     1710086 :   detail::Deriv6 d0 = cached_end_;</span></span>
+<span id="L241"><span class="lineNum">     241</span>         [<span class="tlaGBC" title="Branch 0 was taken 1710053 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 33 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1710086 :   if (!has_cached_end_) {</span></span>
+<span id="L242"><span class="lineNum">     242</span>         [<span class="tlaGBC" title="Branch 0 was taken 268951 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1441102 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     3151155 :     d0 = mode_ == DensityMode::kLapse ? DsDxELR6(*pctx_, *ps, &amp;curve_)</span></span>
+<span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">     1441102 :                                       : DsDx6(*pctx_, *ps, &amp;curve_);</span></span>
+<span id="L244"><span class="lineNum">     244</span>                 :              :             :   }</span>
+<span id="L245"><span class="lineNum">     245</span>                 :              :<span class="tlaGNC">     1710086 :   has_cached_end_ = false;</span></span>
+<span id="L246"><span class="lineNum">     246</span>                 :              :             : </span>
+<span id="L247"><span class="lineNum">     247</span>         [<span class="tlaGBC" title="Branch 0 was taken 3522 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1706564 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1710086 :   if (stage_ &lt; kSteadyStage) {</span></span>
+<span id="L248"><span class="lineNum">     248</span>                 :              :<span class="tlaGNC">        3522 :     StepStartup(ps, d0);</span></span>
+<span id="L249"><span class="lineNum">     249</span>                 :              :<span class="tlaGNC">        3522 :     return;</span></span>
+<span id="L250"><span class="lineNum">     250</span>                 :              :             :   }</span>
+<span id="L251"><span class="lineNum">     251</span>                 :              :             : </span>
+<span id="L252"><span class="lineNum">     252</span>         [<span class="tlaGBC" title="Branch 0 was taken 853257 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 853307 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1706564 :   const detail::Deriv6&amp; d1 = next_is_one_ ? hist0_ : hist1_;</span></span>
+<span id="L253"><span class="lineNum">     253</span>         [<span class="tlaGBC" title="Branch 0 was taken 853257 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 853307 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1706564 :   const detail::Deriv6&amp; d2 = next_is_one_ ? hist1_ : hist0_;</span></span>
+<span id="L254"><span class="lineNum">     254</span>                 :              :<span class="tlaGNC">     1706564 :   RawState next{};</span></span>
+<span id="L255"><span class="lineNum">     255</span>                 :              :<span class="tlaGNC">     1706564 :   next.x = ps-&gt;P().X().Value() + step_size_ft_;</span></span>
+<span id="L256"><span class="lineNum">     256</span>                 :              :<span class="tlaGNC">     1706564 :   next.y =</span></span>
+<span id="L257"><span class="lineNum">     257</span>                 :              :<span class="tlaGNC">     1706564 :       ps-&gt;P().Y().Value() + (((d0.dy * w0_) + (d1.dy * w1_)) + (d2.dy * w2_));</span></span>
+<span id="L258"><span class="lineNum">     258</span>                 :              :<span class="tlaGNC">     1706564 :   next.z =</span></span>
+<span id="L259"><span class="lineNum">     259</span>                 :              :<span class="tlaGNC">     1706564 :       ps-&gt;P().Z().Value() + (((d0.dz * w0_) + (d1.dz * w1_)) + (d2.dz * w2_));</span></span>
+<span id="L260"><span class="lineNum">     260</span>                 :              :<span class="tlaGNC">     1706564 :   next.vx = ps-&gt;V().X().Value() +</span></span>
+<span id="L261"><span class="lineNum">     261</span>                 :              :<span class="tlaGNC">     1706564 :             (((d0.dvx * w0_) + (d1.dvx * w1_)) + (d2.dvx * w2_));</span></span>
+<span id="L262"><span class="lineNum">     262</span>                 :              :<span class="tlaGNC">     1706564 :   next.vy = ps-&gt;V().Y().Value() +</span></span>
+<span id="L263"><span class="lineNum">     263</span>                 :              :<span class="tlaGNC">     1706564 :             (((d0.dvy * w0_) + (d1.dvy * w1_)) + (d2.dvy * w2_));</span></span>
+<span id="L264"><span class="lineNum">     264</span>                 :              :<span class="tlaGNC">     1706564 :   next.vz = ps-&gt;V().Z().Value() +</span></span>
+<span id="L265"><span class="lineNum">     265</span>                 :              :<span class="tlaGNC">     1706564 :             (((d0.dvz * w0_) + (d1.dvz * w1_)) + (d2.dvz * w2_));</span></span>
+<span id="L266"><span class="lineNum">     266</span>                 :              :<span class="tlaGNC">     1706564 :   next.tof = ps-&gt;TOF().Value() +</span></span>
+<span id="L267"><span class="lineNum">     267</span>                 :              :<span class="tlaGNC">     1706564 :              (((d0.dtof * w0_) + (d1.dtof * w1_)) + (d2.dtof * w2_));</span></span>
+<span id="L268"><span class="lineNum">     268</span>         [<span class="tlaGBC" title="Branch 0 was taken 853257 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 853307 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1706564 :   (next_is_one_ ? hist1_ : hist0_) = d0;</span></span>
+<span id="L269"><span class="lineNum">     269</span>                 :              :<span class="tlaGNC">     1706564 :   next_is_one_ = !next_is_one_;</span></span>
+<span id="L270"><span class="lineNum">     270</span>                 :              :             : </span>
+<span id="L271"><span class="lineNum">     271</span>         [<span class="tlaGBC" title="Branch 0 was taken 9 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1706555 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     1706564 :   if (next.vx &lt;= 0.0) {</span></span>
+<span id="L272"><span class="lineNum">     272</span>                 :              :<span class="tlaGNC">           9 :     next.vx = 0.0;</span></span>
+<span id="L273"><span class="lineNum">     273</span>                 :              :<span class="tlaGNC">           9 :     next.vy = 0.0;</span></span>
+<span id="L274"><span class="lineNum">     274</span>                 :              :<span class="tlaGNC">           9 :     next.vz = 0.0;</span></span>
+<span id="L275"><span class="lineNum">     275</span>                 :              :             :   }</span>
+<span id="L276"><span class="lineNum">     276</span>                 :              :<span class="tlaGNC">     1706564 :   *ps = ToTrajectoryState(next);</span></span>
+<span id="L277"><span class="lineNum">     277</span>                 :              :             : }</span>
+<span id="L278"><span class="lineNum">     278</span>                 :              :             : </span>
+<span id="L279"><span class="lineNum">     279</span>                 :              :<span class="tlaGNC">        5145 : TrajectoryStateT TrajectoryStepper::InterpolateAt(</span></span>
+<span id="L280"><span class="lineNum">     280</span>                 :              :             :     const TrajectoryStateT&amp; s_prev, const TrajectoryStateT&amp; s_curr,</span>
+<span id="L281"><span class="lineNum">     281</span>                 :              :             :     FeetT target_x) noexcept {</span>
+<span id="L282"><span class="lineNum">     282</span>                 :              :<span class="tlaGNC">        5145 :   constexpr double kSnapTolFt = 1e-9;</span></span>
+<span id="L283"><span class="lineNum">     283</span>                 :              :<span class="tlaGNC">        5145 :   constexpr double kTwo = 2.0;</span></span>
+<span id="L284"><span class="lineNum">     284</span>                 :              :<span class="tlaGNC">        5145 :   constexpr double kThree = 3.0;</span></span>
+<span id="L285"><span class="lineNum">     285</span>                 :              :<span class="tlaGNC">        5145 :   const double kX0 = s_prev.P().X().Value();</span></span>
+<span id="L286"><span class="lineNum">     286</span>                 :              :<span class="tlaGNC">        5145 :   const double kX1 = s_curr.P().X().Value();</span></span>
+<span id="L287"><span class="lineNum">     287</span>                 :              :<span class="tlaGNC">        5145 :   const double kSpan = kX1 - kX0;</span></span>
+<span id="L288"><span class="lineNum">     288</span>   [<span class="tlaGBC" title="Branch 0 was taken 5145 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span><span class="tlaGBC" title="Branch 2 was taken 4559 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 586 times"> + </span> :      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">        5145 :   if (!(kSpan &gt; 0.0) || std::abs(target_x.Value() - kX1) &lt;= kSnapTolFt) {</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 4559 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 586 times"> + </span>] [<span class="tlaUNC" title="True sense of expression &quot;0&quot; in group &quot;2&quot; was not sensitized"> t </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;2&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; in group &quot;2&quot; was sensitized"> F </span>]
+<span id="L289"><span class="lineNum">     289</span>                 :              :<span class="tlaGNC">        4559 :     return s_curr;</span></span>
+<span id="L290"><span class="lineNum">     290</span>                 :              :             :   }</span>
+<span id="L291"><span class="lineNum">     291</span>         [<span class="tlaGBC" title="Branch 0 was taken 6 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 580 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         586 :   if (std::abs(target_x.Value() - kX0) &lt;= kSnapTolFt) {</span></span>
+<span id="L292"><span class="lineNum">     292</span>                 :              :<span class="tlaGNC">           6 :     return s_prev;</span></span>
+<span id="L293"><span class="lineNum">     293</span>                 :              :             :   }</span>
+<span id="L294"><span class="lineNum">     294</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 580 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">         580 :   assert(stage_ &gt; 0U);</span></span>
+<span id="L295"><span class="lineNum">     295</span>         [<span class="tlaGBC" title="Branch 0 was taken 62 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 518 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         580 :   if (!has_cached_end_) {</span></span>
+<span id="L296"><span class="lineNum">     296</span>                 :              :<span class="tlaGNC">         124 :     cached_end_ = mode_ == DensityMode::kLapse</span></span>
+<span id="L297"><span class="lineNum">     297</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 62 times"> + </span>]:      [<span class="tlaUNC" title="True sense of expression &quot;0&quot; was not sensitized"> t </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          62 :                       ? DsDxELR6(*pctx_, s_curr, &amp;curve_)</span></span>
+<span id="L298"><span class="lineNum">     298</span>                 :              :<span class="tlaGNC">          62 :                       : DsDx6(*pctx_, s_curr, &amp;curve_);</span></span>
+<span id="L299"><span class="lineNum">     299</span>                 :              :<span class="tlaGNC">          62 :     has_cached_end_ = true;</span></span>
+<span id="L300"><span class="lineNum">     300</span>                 :              :             :   }</span>
+<span id="L301"><span class="lineNum">     301</span>         [<span class="tlaGBC" title="Branch 0 was taken 527 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 53 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         580 :   const detail::Deriv6&amp; d0 = next_is_one_ ? hist0_ : hist1_;</span></span>
+<span id="L302"><span class="lineNum">     302</span>                 :              :<span class="tlaGNC">         580 :   const detail::Deriv6&amp; d1 = cached_end_;</span></span>
+<span id="L303"><span class="lineNum">     303</span>                 :              :<span class="tlaGNC">         580 :   const double kClampedX = std::max(kX0, std::min(kX1, target_x.Value()));</span></span>
+<span id="L304"><span class="lineNum">     304</span>                 :              :<span class="tlaGNC">         580 :   const double kTau = (kClampedX - kX0) / kSpan;</span></span>
+<span id="L305"><span class="lineNum">     305</span>                 :              :<span class="tlaGNC">         580 :   const double kOneMinusTau = 1.0 - kTau;</span></span>
+<span id="L306"><span class="lineNum">     306</span>                 :              :<span class="tlaGNC">         580 :   const double kOneMinusTauSq = kOneMinusTau * kOneMinusTau;</span></span>
+<span id="L307"><span class="lineNum">     307</span>                 :              :<span class="tlaGNC">         580 :   const double kTauSq = kTau * kTau;</span></span>
+<span id="L308"><span class="lineNum">     308</span>                 :              :<span class="tlaGNC">         580 :   const double kH00 = (1.0 + (kTwo * kTau)) * kOneMinusTauSq;</span></span>
+<span id="L309"><span class="lineNum">     309</span>                 :              :<span class="tlaGNC">         580 :   const double kH10 = (kTau * kOneMinusTauSq) * kSpan;</span></span>
+<span id="L310"><span class="lineNum">     310</span>                 :              :<span class="tlaGNC">         580 :   const double kH01 = kTauSq * (kThree - (kTwo * kTau));</span></span>
+<span id="L311"><span class="lineNum">     311</span>                 :              :<span class="tlaGNC">         580 :   const double kH11 = (kTauSq * (kTau - 1.0)) * kSpan;</span></span>
+<span id="L312"><span class="lineNum">     312</span>                 :              :<span class="tlaGNC">         580 :   return ToTrajectoryState(</span></span>
+<span id="L313"><span class="lineNum">     313</span>                 :              :             :       {kClampedX,</span>
+<span id="L314"><span class="lineNum">     314</span>                 :              :<span class="tlaGNC">         580 :        HermiteScalar(s_prev.P().Y().Value(), d0.dy, s_curr.P().Y().Value(),</span></span>
+<span id="L315"><span class="lineNum">     315</span>                 :              :<span class="tlaGNC">         580 :                      d1.dy, kH00, kH10, kH01, kH11),</span></span>
+<span id="L316"><span class="lineNum">     316</span>                 :              :<span class="tlaGNC">         580 :        HermiteScalar(s_prev.P().Z().Value(), d0.dz, s_curr.P().Z().Value(),</span></span>
+<span id="L317"><span class="lineNum">     317</span>                 :              :<span class="tlaGNC">         580 :                      d1.dz, kH00, kH10, kH01, kH11),</span></span>
+<span id="L318"><span class="lineNum">     318</span>                 :              :<span class="tlaGNC">         580 :        HermiteScalar(s_prev.V().X().Value(), d0.dvx, s_curr.V().X().Value(),</span></span>
+<span id="L319"><span class="lineNum">     319</span>                 :              :<span class="tlaGNC">         580 :                      d1.dvx, kH00, kH10, kH01, kH11),</span></span>
+<span id="L320"><span class="lineNum">     320</span>                 :              :<span class="tlaGNC">         580 :        HermiteScalar(s_prev.V().Y().Value(), d0.dvy, s_curr.V().Y().Value(),</span></span>
+<span id="L321"><span class="lineNum">     321</span>                 :              :<span class="tlaGNC">         580 :                      d1.dvy, kH00, kH10, kH01, kH11),</span></span>
+<span id="L322"><span class="lineNum">     322</span>                 :              :<span class="tlaGNC">         580 :        HermiteScalar(s_prev.V().Z().Value(), d0.dvz, s_curr.V().Z().Value(),</span></span>
+<span id="L323"><span class="lineNum">     323</span>                 :              :<span class="tlaGNC">         580 :                      d1.dvz, kH00, kH10, kH01, kH11),</span></span>
+<span id="L324"><span class="lineNum">     324</span>                 :              :<span class="tlaGNC">        1160 :        HermiteScalar(s_prev.TOF().Value(), d0.dtof, s_curr.TOF().Value(),</span></span>
+<span id="L325"><span class="lineNum">     325</span>                 :              :<span class="tlaGNC">        1160 :                      d1.dtof, kH00, kH10, kH01, kH11)});</span></span>
+<span id="L326"><span class="lineNum">     326</span>                 :              :             : }</span>
+<span id="L327"><span class="lineNum">     327</span>                 :              :             : </span>
+<span id="L328"><span class="lineNum">     328</span>                 :              :<span class="tlaGNC">           7 : void SolveStep(const LobContext&amp; ctx, TrajectoryStateT* ps,</span></span>
+<span id="L329"><span class="lineNum">     329</span>                 :              :             :                spline::CurveView* pcurve, FeetT target_x) {</span>
+<span id="L330"><span class="lineNum">     330</span>   [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span><span class="tlaGBC" title="Branch 2 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span>]:[<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;1&quot; was not sensitized"> f </span>]:<span class="tlaGNC">           7 :   assert(ps != nullptr &amp;&amp; pcurve != nullptr);</span></span>
+<span id="L331"><span class="lineNum">     331</span>                 :              :<span class="tlaGNC">           7 :   const FeetT kStep = ComputeStep(ctx, *ps, target_x);</span></span>
+<span id="L332"><span class="lineNum">     332</span>                 :              :<span class="tlaGNC">          14 :   auto f = [&amp;](FeetT, const TrajectoryStateT&amp; s) {</span></span>
+<span id="L333"><span class="lineNum">     333</span>                 :              :<span class="tlaGNC">          14 :     return DsDx(ctx, s, pcurve);</span></span>
+<span id="L334"><span class="lineNum">     334</span>                 :              :<span class="tlaGNC">           7 :   };</span></span>
+<span id="L335"><span class="lineNum">     335</span>         [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           7 :   *ps = HeunStep(FeetT(0), *ps, kStep, f);</span></span>
+<span id="L336"><span class="lineNum">     336</span>                 :              :<span class="tlaGNC">           7 :   const FpsT kVx = ps-&gt;V().X();</span></span>
+<span id="L337"><span class="lineNum">     337</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 6 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">           7 :   if (kVx &lt;= FpsT(0)) {</span></span>
+<span id="L338"><span class="lineNum">     338</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           1 :     ps-&gt;V(FpsT(0));</span></span>
+<span id="L339"><span class="lineNum">     339</span>                 :              :<span class="tlaGNC">           1 :     return;</span></span>
+<span id="L340"><span class="lineNum">     340</span>                 :              :             :   }</span>
+<span id="L341"><span class="lineNum">     341</span>                 :              :             : }</span>
+<span id="L342"><span class="lineNum">     342</span>                 :              :             : </span>
+<span id="L343"><span class="lineNum">     343</span>                 :              :<span class="tlaGNC">           2 : void SolveStepELR(const LobContext&amp; ctx, TrajectoryStateT* ps,</span></span>
+<span id="L344"><span class="lineNum">     344</span>                 :              :             :                   spline::CurveView* pcurve, FeetT target_x) {</span>
+<span id="L345"><span class="lineNum">     345</span>   [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span><span class="tlaGBC" title="Branch 2 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span>]:[<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;1&quot; was not sensitized"> f </span>]:<span class="tlaGNC">           2 :   assert(ps != nullptr &amp;&amp; pcurve != nullptr);</span></span>
+<span id="L346"><span class="lineNum">     346</span>                 :              :<span class="tlaGNC">           2 :   const FeetT kStep = ComputeStep(ctx, *ps, target_x);</span></span>
+<span id="L347"><span class="lineNum">     347</span>                 :              :<span class="tlaGNC">           4 :   auto f = [&amp;](FeetT, const TrajectoryStateT&amp; s) {</span></span>
+<span id="L348"><span class="lineNum">     348</span>                 :              :<span class="tlaGNC">           4 :     return DsDxELR(ctx, s, pcurve);</span></span>
+<span id="L349"><span class="lineNum">     349</span>                 :              :<span class="tlaGNC">           2 :   };</span></span>
+<span id="L350"><span class="lineNum">     350</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           2 :   *ps = HeunStep(FeetT(0), *ps, kStep, f);</span></span>
+<span id="L351"><span class="lineNum">     351</span>                 :              :<span class="tlaGNC">           2 :   const FpsT kVx = ps-&gt;V().X();</span></span>
+<span id="L352"><span class="lineNum">     352</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">           2 :   if (kVx &lt;= FpsT(0)) {</span></span>
+<span id="L353"><span class="lineNum">     353</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:              :<span class="tlaGNC">           1 :     ps-&gt;V(FpsT(0));</span></span>
+<span id="L354"><span class="lineNum">     354</span>                 :              :<span class="tlaGNC">           1 :     return;</span></span>
+<span id="L355"><span class="lineNum">     355</span>                 :              :             :   }</span>
+<span id="L356"><span class="lineNum">     356</span>                 :              :             : }</span>
+<span id="L357"><span class="lineNum">     357</span>                 :              :             : </span>
+<span id="L358"><span class="lineNum">     358</span>                 :              :             : }  // namespace lob</span>
+<span id="L359"><span class="lineNum">     359</span>                 :              :             : </span>
+<span id="L360"><span class="lineNum">     360</span>                 :              :             : // This file is part of lob.</span>
+<span id="L361"><span class="lineNum">     361</span>                 :              :             : //</span>
+<span id="L362"><span class="lineNum">     362</span>                 :              :             : // lob is free software: you can redistribute it and/or modify it under the</span>
+<span id="L363"><span class="lineNum">     363</span>                 :              :             : // terms of the GNU General Public License as published by the Free Software</span>
+<span id="L364"><span class="lineNum">     364</span>                 :              :             : // Foundation, either version 3 of the License, or (at your option) any later</span>
+<span id="L365"><span class="lineNum">     365</span>                 :              :             : // version.</span>
+<span id="L366"><span class="lineNum">     366</span>                 :              :             : //</span>
+<span id="L367"><span class="lineNum">     367</span>                 :              :             : // lob is distributed in the hope that it will be useful, but WITHOUT ANY</span>
+<span id="L368"><span class="lineNum">     368</span>                 :              :             : // WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR</span>
+<span id="L369"><span class="lineNum">     369</span>                 :              :             : // A PARTICULAR PURPOSE. See the GNU General Public License for more details.</span>
+<span id="L370"><span class="lineNum">     370</span>                 :              :             : //</span>
+<span id="L371"><span class="lineNum">     371</span>                 :              :             : // You should have received a copy of the GNU General Public License along with</span>
+<span id="L372"><span class="lineNum">     372</span>                 :              :             : // lob. If not, see &lt;https://www.gnu.org/licenses/&gt;.</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.3-beta</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>
