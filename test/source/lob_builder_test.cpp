@@ -2293,6 +2293,211 @@ TEST(LobBuilderTest, UniformWindHeadingBoundsAndNaNDefault) {
   EXPECT_NEAR(kNanHeading.wind_nodes.at(0).z_fps, 0.0, kTol);
 }
 
+TEST(LobBuilderTest, ProjectileNonFiniteAndZeroSpinValidation) {
+  constexpr double kBc = 0.425;
+  constexpr uint16_t kVelocityFps = 2700U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kDiameterIn = 0.308;
+  constexpr double kLengthIn = 1.25;
+  constexpr double kTwistInPerTurn = 10.0;
+  constexpr double kTinyDimIn = 1e-10;
+  constexpr double kHugeMassGrains = 1e300;
+  const double kInf = std::numeric_limits<double>::infinity();
+
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .DiameterInch(kInf)
+                .Build()
+                .error,
+            lob::ErrorT::kDiameterOOR);
+
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .LengthInch(kInf)
+                .Build()
+                .error,
+            lob::ErrorT::kLengthOOR);
+
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .MassGrains(kInf)
+                .Build()
+                .error,
+            lob::ErrorT::kMassOOR);
+
+  const lob::Context kZeroMassCtx = lob::Builder()
+                                        .BallisticCoefficientPsi(kBc)
+                                        .InitialVelocityFps(kVelocityFps)
+                                        .ZeroAngleMOA(kZeroAngleMoa)
+                                        .DiameterInch(kDiameterIn)
+                                        .LengthInch(kLengthIn)
+                                        .MassGrains(0.0)
+                                        .TwistInchesPerTurn(kTwistInPerTurn)
+                                        .Build();
+  ASSERT_EQ(kZeroMassCtx.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kZeroMassCtx.stability_factor));
+
+  const lob::Context kOverflowSgCtx = lob::Builder()
+                                          .BallisticCoefficientPsi(kBc)
+                                          .InitialVelocityFps(kVelocityFps)
+                                          .ZeroAngleMOA(kZeroAngleMoa)
+                                          .DiameterInch(kTinyDimIn)
+                                          .LengthInch(kTinyDimIn)
+                                          .MassGrains(kHugeMassGrains)
+                                          .TwistInchesPerTurn(kTinyDimIn)
+                                          .Build();
+  ASSERT_EQ(kOverflowSgCtx.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kOverflowSgCtx.stability_factor));
+}
+
+TEST(LobBuilderTest, ZeroAngleAzimuthDistanceAndMaxTimeBounds) {
+  constexpr double kBc = 0.436;
+  constexpr uint16_t kVelocityFps = 3100U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kShortZeroDistYds = 0.1;
+  constexpr double kNegOpticOffsetIn = -12.0;
+  constexpr double kNegZeroAngleDeg = -46.0;
+  constexpr double kMoaPerDeg = 60.0;
+  constexpr double kNegZeroDistanceYds = -100.0;
+  const double kInf = std::numeric_limits<double>::infinity();
+
+  // Positive geometric zero azimuth (> +45 deg) via negative lateral offset
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .ZeroDistanceYds(kShortZeroDistYds)
+                .OpticLateralOffsetInches(kNegOpticOffsetIn)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroAngleOOR);
+
+  // Non-finite zero azimuth
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .ZeroAzimuthMOA(kInf)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroAngleOOR);
+
+  // Explicit zero angle with non-positive zero distance zeroes azimuth
+  const lob::Context kNegDistWithAngle =
+      lob::Builder()
+          .BallisticCoefficientPsi(kBc)
+          .InitialVelocityFps(kVelocityFps)
+          .ZeroAngleMOA(kZeroAngleMoa)
+          .ZeroDistanceYds(kNegZeroDistanceYds)
+          .Build();
+  ASSERT_EQ(kNegDistWithAngle.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kNegDistWithAngle.zero_azimuth, 0.0);
+
+  // Non-finite and negative OOR zero angle
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kInf)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroAngleOOR);
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kNegZeroAngleDeg * kMoaPerDeg)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroAngleOOR);
+
+  // Non-finite zero distance without explicit zero angle
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroDistanceYds(kInf)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroDistanceOOR);
+
+  // Non-finite max time
+  EXPECT_EQ(lob::Builder()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .MaximumTime(kInf)
+                .Build()
+                .error,
+            lob::ErrorT::kMaximumTimeOOR);
+}
+
+TEST(LobBuilderTest, CoupledZeroingExplicitAzimuthMaxIterAndAzimuthFirst) {
+  // Explicit zero azimuth skips coupled refinement while solving elevation
+  constexpr double kBcExplicit = 0.436;
+  constexpr uint16_t kVelExplicitFps = 3000U;
+  constexpr double kZeroDistExplicitYds = 100.0;
+  constexpr double kExplicitAzimuthMoa = 1.5;
+  constexpr double kCrosswindMph = 10.0;
+  constexpr double kCrosswindHeadingDeg = 90.0;
+  const lob::Context kExplicitAzCtx = lob::Builder()
+                                          .BallisticCoefficientPsi(kBcExplicit)
+                                          .InitialVelocityFps(kVelExplicitFps)
+                                          .ZeroDistanceYds(kZeroDistExplicitYds)
+                                          .ZeroAzimuthMOA(kExplicitAzimuthMoa)
+                                          .WindSpeedMph(kCrosswindMph)
+                                          .WindHeadingDeg(kCrosswindHeadingDeg)
+                                          .Build();
+  ASSERT_EQ(kExplicitAzCtx.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kExplicitAzCtx.zero_azimuth, kExplicitAzimuthMoa);
+
+  // Strong crosswind + steep drop hits coupled loop limit (4 iterations)
+  constexpr double kBcCoupled = 0.15;
+  constexpr uint16_t kVelCoupledFps = 600U;
+  constexpr double kZeroDistCoupledYds = 900.0;
+  constexpr uint32_t kZeroDistCoupledFt = 2700U;
+  constexpr double kStrongCrosswindMph = 150.0;
+  constexpr double kCoupledResidualTolIn = 0.2;
+  const lob::Context kMaxIterCtx = lob::Builder()
+                                       .BallisticCoefficientPsi(kBcCoupled)
+                                       .InitialVelocityFps(kVelCoupledFps)
+                                       .ZeroDistanceYds(kZeroDistCoupledYds)
+                                       .WindSpeedMph(kStrongCrosswindMph)
+                                       .WindHeadingDeg(kCrosswindHeadingDeg)
+                                       .Build();
+  ASSERT_EQ(kMaxIterCtx.error, lob::ErrorT::kNone);
+  lob::Output max_iter_out{};
+  ASSERT_EQ(lob::Solve(kMaxIterCtx, kZeroDistCoupledFt, &max_iter_out), 1U);
+  EXPECT_NEAR(max_iter_out.elevation, 0.0, kCoupledResidualTolIn);
+  EXPECT_NEAR(max_iter_out.deflection, 0.0, kCoupledResidualTolIn);
+
+  // Azimuth converges within tolerance while elevation continues refining
+  constexpr double kBcSteep = 0.30;
+  constexpr uint16_t kVelSteepFps = 300U;
+  constexpr double kZeroDistSteepYds = 500.0;
+  constexpr uint32_t kZeroDistSteepFt = 1500U;
+  constexpr double kLargeOpticOffsetIn = -17000.0;
+  constexpr double kTinyCrosswindMph = 0.002;
+  constexpr double kStrictResidualTolIn = 0.05;
+  const lob::Context kAzFirstCtx =
+      lob::Builder()
+          .BallisticCoefficientPsi(kBcSteep)
+          .InitialVelocityFps(kVelSteepFps)
+          .ZeroDistanceYds(kZeroDistSteepYds)
+          .OpticLateralOffsetInches(kLargeOpticOffsetIn)
+          .WindSpeedMph(kTinyCrosswindMph)
+          .WindHeadingDeg(kCrosswindHeadingDeg)
+          .Build();
+  ASSERT_EQ(kAzFirstCtx.error, lob::ErrorT::kNone);
+  lob::Output az_first_out{};
+  ASSERT_EQ(lob::Solve(kAzFirstCtx, kZeroDistSteepFt, &az_first_out), 1U);
+  EXPECT_NEAR(az_first_out.elevation, 0.0, kStrictResidualTolIn);
+  EXPECT_NEAR(az_first_out.deflection, 0.0, kStrictResidualTolIn);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

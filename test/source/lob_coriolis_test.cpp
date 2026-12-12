@@ -5,8 +5,10 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -414,6 +416,31 @@ TEST_F(LobCoriolisTestFixture, SouthernHemisphereCoriolisDeflectionWest) {
   VerifySolutionDifferences(solutions1, solutions2,
                             kExpectedElevationDifference,
                             kExpectedDeflectionDifference, kInchError);
+}
+
+TEST_F(LobCoriolisTestFixture, AzimuthAndLatitudeBoundsAndPartialInputs) {
+  ASSERT_NE(puut, nullptr);
+  constexpr double kBelowMinAzimuthDeg = -361.0;
+  constexpr double kBelowMinLatitudeDeg = -91.0;
+  constexpr double kValidAzimuthDeg = 45.0;
+  const double kInf = std::numeric_limits<double>::infinity();
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+  EXPECT_EQ(puut->AzimuthDeg(kInf).Build().error, lob::ErrorT::kAzimuthOOR);
+  EXPECT_EQ(puut->AzimuthDeg(kBelowMinAzimuthDeg).Build().error,
+            lob::ErrorT::kAzimuthOOR);
+
+  puut->AzimuthDeg(kNaN);
+  EXPECT_EQ(puut->LatitudeDeg(kInf).Build().error, lob::ErrorT::kLatitudeOOR);
+  EXPECT_EQ(puut->LatitudeDeg(kBelowMinLatitudeDeg).Build().error,
+            lob::ErrorT::kLatitudeOOR);
+
+  const lob::Context kAzimuthOnly =
+      puut->LatitudeDeg(kNaN).AzimuthDeg(kValidAzimuthDeg).Build();
+  ASSERT_EQ(kAzimuthOnly.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kAzimuthOnly.coriolis.sin_l, 0.0);
+  EXPECT_DOUBLE_EQ(kAzimuthOnly.coriolis.cos_l_sin_a, 0.0);
+  EXPECT_DOUBLE_EQ(kAzimuthOnly.coriolis.cos_l_cos_a, 0.0);
 }
 
 }  // namespace tests

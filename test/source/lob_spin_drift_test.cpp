@@ -460,6 +460,101 @@ TEST_F(LobSpinTestFixture, LitzSpinDriftFallbackWhenBulletGeometryOmitted) {
   EXPECT_GT(solutions.at(1).deflection, 0.0);
 }
 
+TEST_F(LobSpinTestFixture, BoatrightValidationAndPartialGeometryFallbacks) {
+  ASSERT_NE(puut, nullptr);
+  constexpr double kInvalidOgiveRtRHigh = 1.5;
+  constexpr double kBarrelTwist = 11.0;
+  const double kInf = std::numeric_limits<double>::infinity();
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+  EXPECT_EQ(puut->OgiveRtR(kInvalidOgiveRtRHigh).Build().error,
+            lob::ErrorT::kOgiveRtROOR);
+  puut->OgiveRtR(kNaN);
+
+  const lob::Context kZeroTwist = puut->TwistInchesPerTurn(0.0).Build();
+  ASSERT_EQ(kZeroTwist.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kZeroTwist.stability_factor));
+  EXPECT_TRUE(std::isnan(kZeroTwist.spindrift_factor));
+
+  const lob::Context kInfTwist = puut->TwistInchesPerTurn(kInf).Build();
+  ASSERT_EQ(kInfTwist.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kInfTwist.stability_factor));
+  EXPECT_TRUE(std::isnan(kInfTwist.spindrift_factor));
+
+  puut->TwistInchesPerTurn(kBarrelTwist);
+
+  const lob::Context kMissingBase =
+      puut->MeplatDiameterInch(kMeplatDiameter).Build();
+  ASSERT_EQ(kMissingBase.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kMissingBase.spindrift_factor));
+
+  const lob::Context kMissingNose =
+      puut->BaseDiameterInch(kBaseDiameter).Build();
+  ASSERT_EQ(kMissingNose.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kMissingNose.spindrift_factor));
+
+  const lob::Context kMissingTail = puut->NoseLengthInch(kOgiveLength).Build();
+  ASSERT_EQ(kMissingTail.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kMissingTail.spindrift_factor));
+
+  const lob::Context kMissingRtR = puut->TailLengthInch(kTailLength).Build();
+  ASSERT_EQ(kMissingRtR.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kMissingRtR.spindrift_factor));
+
+  const lob::Context kComplete = puut->OgiveRtR(kRtR).Build();
+  ASSERT_EQ(kComplete.error, lob::ErrorT::kNone);
+  EXPECT_FALSE(std::isnan(kComplete.spindrift_factor));
+  EXPECT_GT(kComplete.spindrift_factor, 0.0);
+}
+
+TEST_F(LobSpinTestFixture, BoatrightTransonicVelocitySkipsIntegral) {
+  ASSERT_NE(puut, nullptr);
+  constexpr double kBarrelTwist = 11.0;
+  constexpr uint16_t kTransonicVelocityFps = 1200U;
+  const lob::Context kContext = puut->TwistInchesPerTurn(kBarrelTwist)
+                                    .InitialVelocityFps(kTransonicVelocityFps)
+                                    .MeplatDiameterInch(kMeplatDiameter)
+                                    .BaseDiameterInch(kBaseDiameter)
+                                    .NoseLengthInch(kOgiveLength)
+                                    .TailLengthInch(kTailLength)
+                                    .OgiveRtR(kRtR)
+                                    .Build();
+  ASSERT_EQ(kContext.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kContext.spindrift_factor, 0.0);
+}
+
+TEST_F(LobSpinTestFixture,
+       BoatrightWithCustomTableAndNativeSplineUsesDirectCd) {
+  ASSERT_NE(puut, nullptr);
+  constexpr double kBarrelTwist = 11.0;
+  constexpr double kWindSpeedMph = 10.0;
+  constexpr double kWindHeadingDeg = 90.0;
+  constexpr float kMaxMach = 5.0F;
+  constexpr float kConstCd = 0.25F;
+  const std::array<float, 2> kMachs = {0.0F, kMaxMach};
+  const std::array<float, 2> kDrags = {kConstCd, kConstCd};
+
+  puut->TwistInchesPerTurn(kBarrelTwist)
+      .MeplatDiameterInch(kMeplatDiameter)
+      .BaseDiameterInch(kBaseDiameter)
+      .NoseLengthInch(kOgiveLength)
+      .TailLengthInch(kTailLength)
+      .OgiveRtR(kRtR)
+      .WindSpeedMph(kWindSpeedMph)
+      .WindHeadingDeg(kWindHeadingDeg);
+
+  const lob::Context kCustomCtx = puut->MachVsDragTable(kMachs, kDrags).Build();
+  ASSERT_EQ(kCustomCtx.error, lob::ErrorT::kNone);
+  EXPECT_FALSE(std::isnan(kCustomCtx.spindrift_factor));
+  EXPECT_FALSE(std::isnan(kCustomCtx.aerodynamic_jump));
+
+  const lob::Context kNativeCtx =
+      puut->SplineCoefficients(kCustomCtx.drags).Build();
+  ASSERT_EQ(kNativeCtx.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kNativeCtx.spindrift_factor, kCustomCtx.spindrift_factor);
+  EXPECT_DOUBLE_EQ(kNativeCtx.aerodynamic_jump, kCustomCtx.aerodynamic_jump);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

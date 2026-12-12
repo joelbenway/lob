@@ -221,6 +221,51 @@ TEST(LobCAPITest, BuilderCopyNullptrIsNoOp) {
   LobBuilderInit(&dst);
   LobBuilderCopy(&dst, nullptr);
   LobBuilderCopy(nullptr, nullptr);
+  LobBuilderDestroy(&dst);
+  LobBuilderDestroy(&builder);
+}
+
+TEST(LobCAPITest, BuilderCopySelfIsNoOp) {
+  constexpr double kTestBc = 0.436;
+  constexpr uint16_t kTestVelocityFps = 3100U;
+  constexpr double kTestZeroAngleMoa = 6.11;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBc);
+  LobBuilderInitialVelocityFps(&builder, kTestVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngleMoa);
+
+  LobContext before{};
+  LobBuilderBuild(&builder, &before);
+  ASSERT_EQ(before.error, kLobErrorNone);
+
+  LobBuilderCopy(&builder, &builder);
+
+  LobContext after{};
+  LobBuilderBuild(&builder, &after);
+  LobBuilderDestroy(&builder);
+  ASSERT_EQ(after.error, kLobErrorNone);
+  EXPECT_EQ(after.velocity, before.velocity);
+  EXPECT_DOUBLE_EQ(after.zero_angle, before.zero_angle);
+  EXPECT_DOUBLE_EQ(after.drag_coeff, before.drag_coeff);
+}
+
+TEST(LobCAPITest, BuilderBuildNullResultIsNoOp) {
+  constexpr double kTestBc = 0.436;
+  constexpr uint16_t kTestVelocityFps = 3100U;
+  constexpr double kTestZeroAngleMoa = 6.11;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kTestBc);
+  LobBuilderInitialVelocityFps(&builder, kTestVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngleMoa);
+
+  LobBuilderBuild(&builder, nullptr);
+
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  LobBuilderDestroy(&builder);
+  EXPECT_EQ(ctx.error, kLobErrorNone);
 }
 
 TEST(LobCAPITest, WindProfileCapacityConstant) {
