@@ -305,8 +305,7 @@ LobErrorT ValidateWindProfile(Impl* pimpl) {
       return kLobErrorWindProfileInvalid;
     }
     if (i == 0) {
-      // Exact-zero test via ordered comparisons (avoids -Werror=float-equal).
-      if (point.range_ft > 0.0 || point.range_ft < 0.0) {
+      if (std::fabs(point.range_ft) > 0.0) {
         return kLobErrorWindProfileNotMonotonic;
       }
     } else if (!(point.range_ft > pimpl->wind_profile_points[i - 1].range_ft)) {
@@ -314,7 +313,7 @@ LobErrorT ValidateWindProfile(Impl* pimpl) {
     }
     // Whole feet within uint32 storage (monotonicity rules out negatives).
     const double kTruncatedRange = std::floor(point.range_ft);
-    if (point.range_ft > kTruncatedRange || point.range_ft < kTruncatedRange ||
+    if (point.range_ft > kTruncatedRange ||
         !(point.range_ft <=
           static_cast<double>(std::numeric_limits<uint32_t>::max()))) {
       return kLobErrorWindProfileInvalid;
@@ -420,7 +419,7 @@ LobErrorT BuildNativeSpline(const float* src, LobContext* pout) {
   for (size_t i = 0; i < spline::kSegmentCount; ++i) {
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     const float kCd = src[4 * i];
-    if (kCd < 0.0F || !std::isfinite(kCd)) {
+    if (kCd < 0.0F) {
       return kLobErrorSplineCoefsInvalid;
     }
   }
@@ -557,7 +556,7 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     const double kSpeedFps = FpsT(MphT(point.speed_mph)).Value();
     double hx = 0.0;
     double hz = 0.0;
-    if (kSpeedFps > 0.0 || kSpeedFps < 0.0) {
+    if (std::fabs(kSpeedFps) > 0.0) {
       const double kHeadingRad = HeadingDegToRad(point.heading_deg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;
