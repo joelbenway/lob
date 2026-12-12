@@ -5,6 +5,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 
 #include "cartesian.hpp"
@@ -13,6 +14,10 @@
 #include "ode.hpp"
 
 namespace lob {
+
+inline bool HasWindShear(double exponent) noexcept {
+  return std::fabs(exponent) > 0.0;
+}
 
 CartesianT<FpsT> GetWind(const LobContext& ctx, const TrajectoryStateT& s,
                          size_t count) noexcept;
@@ -24,8 +29,7 @@ inline CartesianT<FpsT> GetWind(const LobContext& ctx,
   if (kCount == 0) {
     return {FpsT(0.0), FpsT(0.0), FpsT(0.0)};
   }
-  const bool kShear =
-      ctx.wind_shear_exponent > 0.0 || ctx.wind_shear_exponent < 0.0;
+  const bool kShear = HasWindShear(ctx.wind_shear_exponent);
   if (kCount == 1 && !kShear) {
     return {FpsT(pnodes[0].x_fps), FpsT(pnodes[0].y_fps),
             FpsT(pnodes[0].z_fps)};
