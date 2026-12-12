@@ -131,8 +131,41 @@ endif()
 
 # ---- Protect repository root, ancestors, and source trees ----
 
+function(_resolve_path path out_var)
+  get_filename_component(_cur "${path}" ABSOLUTE)
+  set(_tail "")
+  while(NOT EXISTS "${_cur}")
+    get_filename_component(_parent "${_cur}" DIRECTORY)
+    if(_parent STREQUAL _cur)
+      break()
+    endif()
+    get_filename_component(_leaf "${_cur}" NAME)
+    if(_tail STREQUAL "")
+      set(_tail "${_leaf}")
+    else()
+      set(_tail "${_leaf}/${_tail}")
+    endif()
+    set(_cur "${_parent}")
+  endwhile()
+  get_filename_component(_real "${_cur}" REALPATH)
+  if(NOT _tail STREQUAL "")
+    if(_real MATCHES "/$")
+      set(_real "${_real}${_tail}")
+    else()
+      set(_real "${_real}/${_tail}")
+    endif()
+  endif()
+  set("${out_var}" "${_real}" PARENT_SCOPE)
+endfunction()
+
 get_filename_component(_resolved_root "${_repo_root}" REALPATH)
-get_filename_component(_resolved_out "${_out_dir}" REALPATH)
+_resolve_path("${_out_dir}" _resolved_out)
+get_filename_component(_resolved_out_parent "${_resolved_out}" DIRECTORY)
+if(_resolved_out_parent STREQUAL _resolved_out)
+  message(
+    FATAL_ERROR
+      "Refusing to stage into filesystem root: ${_resolved_out}")
+endif()
 if(_resolved_out STREQUAL _resolved_root)
   message(
     FATAL_ERROR
@@ -173,6 +206,10 @@ endforeach()
 
 # ---- Assemble self-contained Dart package ----
 
+if((EXISTS "${_out_dir}" OR IS_SYMLINK "${_out_dir}")
+   AND NOT IS_DIRECTORY "${_out_dir}")
+  message(FATAL_ERROR "Refusing to overwrite non-directory path: ${_out_dir}")
+endif()
 file(REMOVE_RECURSE "${_out_dir}")
 file(MAKE_DIRECTORY "${_out_dir}")
 
