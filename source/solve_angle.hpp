@@ -180,13 +180,20 @@ inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
   return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
 }
 
-inline RadiansT ComputeSecantOrGeometricStep(RadiansT theta, FeetT f,
-                                             RadiansT theta_prev, FeetT f_prev,
-                                             FeetT range) noexcept {
+inline bool IsValidLaunchAngle(RadiansT angle) noexcept {
+  return angle >= constant::kMinAngle && angle <= constant::kMaxAngle;
+}
+
+inline RadiansT ComputeSecantOrGeometricStep(
+    RadiansT theta, FeetT f, RadiansT theta_prev, FeetT f_prev, FeetT range,
+    bool* used_secant = nullptr) noexcept {
   constexpr double kMinSecantDeltaFt = 1e-12;
   constexpr double kMinSecantAngleRad = 1e-12;
   constexpr double kMinSlopeRatio = 0.25;
   constexpr double kMaxSlopeRatio = 4.0;
+  if (used_secant != nullptr) {
+    *used_secant = false;
+  }
   const double kDf = (f - f_prev).Value();
   const double kDTheta = (theta - theta_prev).Value();
   if (std::abs(kDf) > kMinSecantDeltaFt &&
@@ -197,8 +204,10 @@ inline RadiansT ComputeSecantOrGeometricStep(RadiansT theta, FeetT f,
     if (kSlope >= kGeoSlope * kMinSlopeRatio &&
         kSlope <= kGeoSlope * kMaxSlopeRatio) {
       const RadiansT kSecantNext(theta.Value() - (f.Value() / kSlope));
-      if (kSecantNext >= constant::kMinAngle &&
-          kSecantNext <= constant::kMaxAngle) {
+      if (IsValidLaunchAngle(kSecantNext)) {
+        if (used_secant != nullptr) {
+          *used_secant = true;
+        }
         return kSecantNext;
       }
     }
@@ -214,23 +223,30 @@ inline MoaT SolveAngleWithFire(FeetT range, RadiansT seed, RadiansT tolerance,
   RadiansT theta_prev(0.0);
   FeetT f = fire(theta);
   FeetT f_prev(0.0);
+  bool allow_secant = false;
   for (size_t iter = 0; iter < kMaxIterations && std::isfinite(f.Value());
        ++iter) {
+    bool used_secant = false;
     const RadiansT kThetaNext =
-        iter == 0
-            ? FastInverseAngle(theta, f, range)
-            : ComputeSecantOrGeometricStep(theta, f, theta_prev, f_prev, range);
-    if (kThetaNext < constant::kMinAngle || kThetaNext > constant::kMaxAngle ||
-        std::isnan(kThetaNext.Value())) {
+        allow_secant ? ComputeSecantOrGeometricStep(theta, f, theta_prev,
+                                                    f_prev, range, &used_secant)
+                     : FastInverseAngle(theta, f, range);
+    if (!IsValidLaunchAngle(kThetaNext)) {
       return MoaT(NaN());
     }
     if (std::abs((kThetaNext - theta).Value()) <= tolerance.Value()) {
       return MoaT(kThetaNext);
     }
+    const FeetT kFNext = fire(kThetaNext);
+    if (!std::isfinite(kFNext.Value()) && used_secant) {
+      allow_secant = false;
+      continue;
+    }
     theta_prev = theta;
     f_prev = f;
     theta = kThetaNext;
-    f = fire(theta);
+    f = kFNext;
+    allow_secant = true;
   }
   return MoaT(NaN());
 }

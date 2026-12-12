@@ -77,11 +77,11 @@ the geometry, the guess lands very close to the true answer. As
 a stack-only sliding window of the smooth discrepancy
 `δ(R) = θ_ELR(R) - θ_cheap(R)` (anchored at `δ(0) = 0`) and extrapolates
 `δ(R_i)` quadratically onto the cheap angle before calling `SolveAngleELR`.
-Every row is still solved and verified to `0.01 MOA`, but the continuation
-seed and safeguarded Secant updates typically converge in one or two
-flights even across extreme long-range tables. `SolveInverseELR` always
-pays for the lapse-scaled verification; `SolveInverse` stops at the cheap
-guess and reports it.
+Every nonzero row uses a `0.01 MOA` angular-step stopping tolerance, while
+the continuation seed and safeguarded Secant updates typically converge in
+one or two flights even across extreme long-range tables. `SolveInverseELR`
+always pays for the lapse-scaled verification; `SolveInverse` stops at the
+cheap guess and reports it.
 
 ## Truncation, not fabrication
 

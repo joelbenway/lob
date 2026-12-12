@@ -686,6 +686,51 @@ TEST_F(SolveAngleELRTest, ComputeSecantOrGeometricStepShallowLowerAndNan) {
                   .IsNaN());
 }
 
+TEST_F(SolveAngleELRTest, SolveAngleWithFireRecoversFromTerminalSecantStep) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kSeed(0.0);
+  constexpr double kKneeRad = 0.03;
+  constexpr double kRootRad = 0.05;
+  constexpr double kTerminalAngleRad = 0.055;
+  constexpr double kLowerSlope = 500.0;
+  constexpr double kUpperSlope = 750.0;
+  constexpr double kKneeResidualFt = -15.0;
+  constexpr double kMoaTol = 0.05;
+
+  size_t nan_evals = 0U;
+  auto fire_with_cutoff = [&](lob::RadiansT angle) -> lob::FeetT {
+    if (angle.Value() > kTerminalAngleRad) {
+      ++nan_evals;
+      return lob::FeetT(lob::NaN());
+    }
+    if (angle.Value() <= kKneeRad) {
+      return lob::FeetT(kKneeResidualFt +
+                        (kLowerSlope * (angle.Value() - kKneeRad)));
+    }
+    return lob::FeetT(kUpperSlope * (angle.Value() - kRootRad));
+  };
+
+  const lob::MoaT kSolved = lob::detail::SolveAngleWithFire(
+      kRange, kSeed, lob::constant::kDefaultAngleTolerance, fire_with_cutoff);
+  ASSERT_FALSE(kSolved.IsNaN());
+  EXPECT_GE(nan_evals, 1U);
+  EXPECT_NEAR(kSolved.Value(), lob::MoaT(lob::RadiansT(kRootRad)).Value(),
+              kMoaTol);
+
+  // If the geometric fallback also hits a terminal state, return NaN cleanly.
+  constexpr double kStrictCutoffRad = 0.04;
+  auto fire_strict_cutoff = [&](lob::RadiansT angle) -> lob::FeetT {
+    if (angle.Value() > kStrictCutoffRad) {
+      return lob::FeetT(lob::NaN());
+    }
+    return lob::FeetT(kKneeResidualFt +
+                      (kLowerSlope * (angle.Value() - kKneeRad)));
+  };
+  const lob::MoaT kUnreachable = lob::detail::SolveAngleWithFire(
+      kRange, kSeed, lob::constant::kDefaultAngleTolerance, fire_strict_cutoff);
+  EXPECT_TRUE(kUnreachable.IsNaN());
+}
+
 TEST_F(SolveAngleELRTest, DeltaContinuationExtrapolatesQuadratic) {
   constexpr double kTol = 1e-9;
   constexpr double kR1 = 300.0;
