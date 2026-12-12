@@ -69,6 +69,18 @@ void ExpectSameSolution(const lob::Context& a, const lob::Context& b) {
   }
 }
 
+void ExpectMaxPointsNodesMatch(const lob::Context& ctx, double step_ft,
+                               double speed_step_mph) {
+  for (size_t i = 0; i < lob::kLobWindPoints; ++i) {
+    EXPECT_EQ(ctx.wind_nodes.at(i).range_ft,
+              static_cast<uint32_t>(i * static_cast<size_t>(step_ft)));
+    EXPECT_DOUBLE_EQ(
+        ctx.wind_nodes.at(i).z_fps,
+        lob::FpsT(lob::MphT(static_cast<double>(i + 1U) * speed_step_mph))
+            .Value());
+  }
+}
+
 }  // namespace
 
 TEST_F(WindProfileBuildFixture, CopiesProfileAndSetsCount) {
@@ -577,6 +589,125 @@ TEST_F(WindProfileBuildFixture, ZeroWindCountSolvesAsCalm) {
   ASSERT_EQ(zeroed.error, lob::ErrorT::kNone);
   zeroed.wind_count = 0;  // hand-packed: nodes still hold wind, count says none
   ExpectSameSolution(zeroed, builder.Build());
+}
+
+TEST_F(WindProfileBuildFixture, RejectsNullProfilePointer) {
+  EXPECT_EQ(ConfiguredBuilder().WindProfile(nullptr, 1U).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+  EXPECT_EQ(ConfiguredBuilder().WindProfile(nullptr, 0U).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+  EXPECT_EQ(ConfiguredBuilder()
+                .WindProfile(nullptr, lob::kLobWindPoints + 1U)
+                .Build()
+                .error,
+            lob::ErrorT::kWindProfileTooLong);
+}
+
+TEST_F(WindProfileBuildFixture, RejectsNegativeFirstRange) {
+  constexpr double kNegativeFirstRangeFt = -10.0;
+  constexpr double kSecondRangeFt = 1500.0;
+  constexpr double kThirdRangeFt = 1000.0;
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+  const std::array<lob::WindPoint, 2> kNegFirst = {{
+      {kNegativeFirstRangeFt, kCrosswindHeadingDeg, kMuzzleWindMph, kNaN},
+      {kSecondRangeFt, kCrosswindHeadingDeg, kWindSpeedMph, kNaN},
+  }};
+  EXPECT_EQ(ConfiguredBuilder().WindProfile(kNegFirst).Build().error,
+            lob::ErrorT::kWindProfileNotMonotonic);
+
+  const std::array<lob::WindPoint, 1> kSingleNeg = {{
+      {kNegativeFirstRangeFt, kCrosswindHeadingDeg, kMuzzleWindMph, kNaN},
+  }};
+  EXPECT_EQ(ConfiguredBuilder().WindProfile(kSingleNeg).Build().error,
+            lob::ErrorT::kWindProfileNotMonotonic);
+
+  const std::array<lob::WindPoint, 3> kDecreasing = {{
+      {0.0, kCrosswindHeadingDeg, kMuzzleWindMph, kNaN},
+      {kSecondRangeFt, kCrosswindHeadingDeg, kWindSpeedMph, kNaN},
+      {kThirdRangeFt, kCrosswindHeadingDeg, kWindSpeedMph, kNaN},
+  }};
+  EXPECT_EQ(ConfiguredBuilder().WindProfile(kDecreasing).Build().error,
+            lob::ErrorT::kWindProfileNotMonotonic);
+}
+
+TEST_F(WindProfileBuildFixture, ZeroAndNegativeProfileWindSpeeds) {
+  constexpr double kStationRangeFt = 1500.0;
+  constexpr double kNegativeSpeedMph = -10.0;
+  constexpr double kOppositeHeadingDeg = 270.0;
+  constexpr double kReversedTailHeadingDeg = 180.0;
+  constexpr double kTol = 1e-12;
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+  // Zero wind speed across profile stations leaves nodes zero and solves calm
+  const std::array<lob::WindPoint, 2> kCalmProfile = {{
+      {0.0, kCrosswindHeadingDeg, 0.0, kNaN},
+      {kStationRangeFt, kTailwindHeadingDeg, 0.0, kNaN},
+  }};
+  const lob::Context kCalmCtx =
+      ConfiguredBuilder().WindProfile(kCalmProfile).Build();
+  ASSERT_EQ(kCalmCtx.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(0).x_fps, 0.0);
+  EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(0).y_fps, 0.0);
+  EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(0).z_fps, 0.0);
+  EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(1).x_fps, 0.0);
+  EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(1).y_fps, 0.0);
+  EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(1).z_fps, 0.0);
+  ExpectSameSolution(kCalmCtx, builder.Build());
+
+  // Negative wind speed reverses direction identically to +speed at +180 deg
+  const std::array<lob::WindPoint, 2> kNegCross = {{
+      {0.0, kCrosswindHeadingDeg, kNegativeSpeedMph, kNaN},
+      {kStationRangeFt, kTailwindHeadingDeg, kNegativeSpeedMph, kNaN},
+  }};
+  const std::array<lob::WindPoint, 2> kOppositeCross = {{
+      {0.0, kOppositeHeadingDeg, kWindSpeedMph, kNaN},
+      {kStationRangeFt, kReversedTailHeadingDeg, kWindSpeedMph, kNaN},
+  }};
+  const lob::Context kNegCtx = ConfiguredBuilder()
+                                   .WindProfile(kNegCross)
+                                   .RangeAngleDeg(kInclineDeg)
+                                   .Build();
+  const lob::Context kOppCtx = ConfiguredBuilder()
+                                   .WindProfile(kOppositeCross)
+                                   .RangeAngleDeg(kInclineDeg)
+                                   .Build();
+  ASSERT_EQ(kNegCtx.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kOppCtx.error, lob::ErrorT::kNone);
+  EXPECT_NEAR(kNegCtx.wind_nodes.at(0).z_fps, kOppCtx.wind_nodes.at(0).z_fps,
+              kTol);
+  EXPECT_NEAR(kNegCtx.wind_nodes.at(1).x_fps, kOppCtx.wind_nodes.at(1).x_fps,
+              kTol);
+  EXPECT_NEAR(kNegCtx.wind_nodes.at(1).y_fps, kOppCtx.wind_nodes.at(1).y_fps,
+              kTol);
+  ExpectSameSolution(kNegCtx, kOppCtx);
+}
+
+TEST_F(WindProfileBuildFixture, MaxPointsProfileFillsAllNodes) {
+  constexpr double kStepFt = 300.0;
+  constexpr double kSpeedStepMph = 2.0;
+  constexpr size_t kSolveCount = 4;
+  constexpr uint32_t kSolveRange0 = 300U;
+  constexpr uint32_t kSolveRange1 = 900U;
+  constexpr uint32_t kSolveRange2 = 1500U;
+  constexpr uint32_t kSolveRange3 = 2100U;
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+  std::array<lob::WindPoint, lob::kLobWindPoints> points{};
+  for (size_t i = 0; i < lob::kLobWindPoints; ++i) {
+    points.at(i) = {static_cast<double>(i) * kStepFt, kCrosswindHeadingDeg,
+                    static_cast<double>(i + 1U) * kSpeedStepMph, kNaN};
+  }
+  const lob::Context kCtx = ConfiguredBuilder().WindProfile(points).Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+  EXPECT_EQ(kCtx.wind_count, lob::kLobWindPoints);
+  ExpectMaxPointsNodesMatch(kCtx, kStepFt, kSpeedStepMph);
+
+  const std::array<uint32_t, kSolveCount> kRanges = {
+      kSolveRange0, kSolveRange1, kSolveRange2, kSolveRange3};
+  std::array<lob::Output, kSolveCount> outs{};
+  EXPECT_EQ(lob::Solve(kCtx, kRanges, &outs), kSolveCount);
+  EXPECT_GT(outs.back().deflection, 0.0);
 }
 
 }  // namespace tests

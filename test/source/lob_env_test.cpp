@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -289,6 +290,144 @@ TEST_F(LobEnvTestFixture, SolveWithWeatherStationData) {
   VerifySolutions(solutions, kExpected,
                   {kVelocityError, kEnergyError, kMoaError, kInchError,
                    kTimeOfFlightError});
+}
+
+TEST_F(LobEnvTestFixture, BelowSeaLevelFiringSiteIncreasesDensityAndSoS) {
+  constexpr double kSeaLevelFt = 0.0;
+  constexpr double kBelowSeaLevelFt = -500.0;
+  constexpr double kAboveSeaLevelFt = 500.0;
+  constexpr uint32_t kTestRangeFt = 3000U;
+
+  lob::Builder default_builder(*puut);
+  const lob::Context kDefaultCtx = default_builder.Build();
+  ASSERT_EQ(kDefaultCtx.error, lob::ErrorT::kNone);
+
+  lob::Builder sea_builder(*puut);
+  const lob::Context kSeaCtx =
+      sea_builder.AltitudeOfFiringSiteFt(kSeaLevelFt).Build();
+  ASSERT_EQ(kSeaCtx.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kSeaCtx.drag_coeff, kDefaultCtx.drag_coeff);
+  EXPECT_DOUBLE_EQ(kSeaCtx.speed_of_sound, kDefaultCtx.speed_of_sound);
+
+  lob::Builder below_builder(*puut);
+  const lob::Context kBelowCtx =
+      below_builder.AltitudeOfFiringSiteFt(kBelowSeaLevelFt).Build();
+  ASSERT_EQ(kBelowCtx.error, lob::ErrorT::kNone);
+  EXPECT_GT(kBelowCtx.drag_coeff, kSeaCtx.drag_coeff);
+  EXPECT_GT(kBelowCtx.speed_of_sound, kSeaCtx.speed_of_sound);
+
+  lob::Builder above_builder(*puut);
+  const lob::Context kAboveCtx =
+      above_builder.AltitudeOfFiringSiteFt(kAboveSeaLevelFt).Build();
+  ASSERT_EQ(kAboveCtx.error, lob::ErrorT::kNone);
+  EXPECT_LT(kAboveCtx.drag_coeff, kSeaCtx.drag_coeff);
+  EXPECT_LT(kAboveCtx.speed_of_sound, kSeaCtx.speed_of_sound);
+
+  lob::Output sea_out{};
+  lob::Output below_out{};
+  ASSERT_EQ(lob::Solve(kSeaCtx, kTestRangeFt, &sea_out), 1U);
+  ASSERT_EQ(lob::Solve(kBelowCtx, kTestRangeFt, &below_out), 1U);
+  EXPECT_LT(below_out.velocity, sea_out.velocity);
+}
+
+TEST_F(LobEnvTestFixture, AltitudeBoundsAndNonFiniteAreRejected) {
+  constexpr double kStrat = lob::isa::kStratosphereAltitudeFt;
+  constexpr double kMarginFt = 1.0;
+  const double kInf = std::numeric_limits<double>::infinity();
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+  // Firing site altitude: open interval (-kStrat, +kStrat), NaN defaults to 0
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(kInf).Build().error,
+            lob::ErrorT::kAltitudeOfFiringSiteOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(-kInf).Build().error,
+            lob::ErrorT::kAltitudeOfFiringSiteOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(-kStrat).Build().error,
+            lob::ErrorT::kAltitudeOfFiringSiteOOR);
+  EXPECT_EQ(lob::Builder(*puut)
+                .AltitudeOfFiringSiteFt(-kStrat - kMarginFt)
+                .Build()
+                .error,
+            lob::ErrorT::kAltitudeOfFiringSiteOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(kStrat).Build().error,
+            lob::ErrorT::kAltitudeOfFiringSiteOOR);
+  EXPECT_EQ(lob::Builder(*puut)
+                .AltitudeOfFiringSiteFt(-kStrat + kMarginFt)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(lob::Builder(*puut)
+                .AltitudeOfFiringSiteFt(kStrat - kMarginFt)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(kNaN).Build().error,
+            lob::ErrorT::kNone);
+
+  // Barometer altitude
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(kInf).Build().error,
+            lob::ErrorT::kAltitudeOfBarometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(-kInf).Build().error,
+            lob::ErrorT::kAltitudeOfBarometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(-kStrat).Build().error,
+            lob::ErrorT::kAltitudeOfBarometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(kStrat).Build().error,
+            lob::ErrorT::kAltitudeOfBarometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(kNaN).Build().error,
+            lob::ErrorT::kNone);
+
+  // Thermometer altitude
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(kInf).Build().error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(-kInf).Build().error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(-kStrat).Build().error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(kStrat).Build().error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(kNaN).Build().error,
+            lob::ErrorT::kNone);
+}
+
+TEST_F(LobEnvTestFixture, HumidityBoundsAndDefaults) {
+  constexpr double kZeroHumidity = 0.0;
+  constexpr double kMaxHumidity = 100.0;
+  constexpr double kBelowMinHumidity = -0.1;
+  constexpr double kAboveMaxHumidity = 100.1;
+  const double kInf = std::numeric_limits<double>::infinity();
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+  const lob::Context kDefaultCtx = lob::Builder(*puut).Build();
+  ASSERT_EQ(kDefaultCtx.error, lob::ErrorT::kNone);
+
+  EXPECT_EQ(lob::Builder(*puut).RelativeHumidityPercent(kInf).Build().error,
+            lob::ErrorT::kHumidityOOR);
+  EXPECT_EQ(lob::Builder(*puut).RelativeHumidityPercent(-kInf).Build().error,
+            lob::ErrorT::kHumidityOOR);
+  EXPECT_EQ(lob::Builder(*puut)
+                .RelativeHumidityPercent(kBelowMinHumidity)
+                .Build()
+                .error,
+            lob::ErrorT::kHumidityOOR);
+  EXPECT_EQ(lob::Builder(*puut)
+                .RelativeHumidityPercent(kAboveMaxHumidity)
+                .Build()
+                .error,
+            lob::ErrorT::kHumidityOOR);
+
+  const lob::Context kDryCtx =
+      lob::Builder(*puut).RelativeHumidityPercent(kZeroHumidity).Build();
+  const lob::Context kSaturatedCtx =
+      lob::Builder(*puut).RelativeHumidityPercent(kMaxHumidity).Build();
+  const lob::Context kNanCtx =
+      lob::Builder(*puut).RelativeHumidityPercent(kNaN).Build();
+  ASSERT_EQ(kDryCtx.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kSaturatedCtx.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kNanCtx.error, lob::ErrorT::kNone);
+
+  EXPECT_DOUBLE_EQ(kNanCtx.drag_coeff, kDefaultCtx.drag_coeff);
+  EXPECT_DOUBLE_EQ(kNanCtx.speed_of_sound, kDefaultCtx.speed_of_sound);
+  EXPECT_LT(kSaturatedCtx.drag_coeff, kDryCtx.drag_coeff);
+  EXPECT_GT(kSaturatedCtx.speed_of_sound, kDryCtx.speed_of_sound);
 }
 
 }  // namespace tests
