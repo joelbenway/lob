@@ -3,7 +3,7 @@
 // Please see end of file for extended copyright information
 
 /// Base64-encoded standalone `lob_standalone.wasm` binary populated by
-/// `dart/tool/stage.py`. Empty in the source repository.
+/// `cmake/stage-dart.cmake`. Empty in the source repository.
 const String lobWasmBase64 = '';
 
 // This file is part of lob.
