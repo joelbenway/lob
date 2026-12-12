@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 
@@ -555,6 +556,245 @@ TEST_F(SolveAngleELRTest, SolveAngleAzimuthRecoversWithinStalledCoarseStep) {
   // 58 ft is beyond the 56.81 ft stop inside the 600 ft step; substepping
   // recovery must detect the stop and reject it instead of returning 0 MOA.
   EXPECT_TRUE(lob::SolveAngleAzimuth(huge_ctx, kJustPastStop).IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, SecantConvergesInFewerFlightsThanFixedPointAtELR) {
+  constexpr lob::FeetT kExtremeRange(13500.0);
+  constexpr double kAngleTolMoa = 0.01;
+  const lob::RadiansT kSeed =
+      lob::EstimateAerodynamicSeed(ctx, kExtremeRange, lob::FeetT(0.0));
+
+  size_t secant_flights = 0U;
+  const lob::MoaT kSecantAngle = lob::detail::SolveAngleWithFire(
+      kExtremeRange, kSeed, lob::constant::kDefaultAngleTolerance,
+      [&](lob::RadiansT launch_angle) {
+        ++secant_flights;
+        return lob::detail::FireToTarget(ctx, kExtremeRange, lob::FeetT(0.0),
+                                         launch_angle,
+                                         lob::DensityMode::kLapse);
+      });
+  ASSERT_FALSE(kSecantAngle.IsNaN());
+
+  size_t fixed_flights = 0U;
+  lob::RadiansT theta = kSeed;
+  lob::FeetT f = lob::detail::FireToTarget(ctx, kExtremeRange, lob::FeetT(0.0),
+                                           theta, lob::DensityMode::kLapse);
+  ++fixed_flights;
+  constexpr size_t kMaxFixedIters = 20U;
+  lob::MoaT fixed_angle(lob::NaN());
+  for (size_t i = 0; i < kMaxFixedIters && std::isfinite(f.Value()); ++i) {
+    const lob::RadiansT kNext = lob::FastInverseAngle(theta, f, kExtremeRange);
+    if (std::abs((kNext - theta).Value()) <=
+        lob::constant::kDefaultAngleTolerance.Value()) {
+      fixed_angle = lob::MoaT(kNext);
+      break;
+    }
+    theta = kNext;
+    f = lob::detail::FireToTarget(ctx, kExtremeRange, lob::FeetT(0.0), theta,
+                                  lob::DensityMode::kLapse);
+    ++fixed_flights;
+  }
+  ASSERT_FALSE(fixed_angle.IsNaN());
+  EXPECT_NEAR(kSecantAngle.Value(), fixed_angle.Value(), kAngleTolMoa);
+  EXPECT_LT(secant_flights, fixed_flights);
+}
+
+TEST_F(SolveAngleELRTest, ComputeSecantOrGeometricStepFallbacks) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kTheta(0.1);
+  constexpr lob::RadiansT kThetaPrev(0.05);
+  constexpr lob::FeetT kResidual(5.0);
+  constexpr double kTol = 1e-12;
+  const lob::RadiansT kGeo = lob::FastInverseAngle(kTheta, kResidual, kRange);
+
+  // Valid slope (~800 ft/rad, within [0.25, 4.0] of geometric slope ~1010).
+  constexpr lob::FeetT kValidPrev(-35.0);
+  const lob::RadiansT kSecant = lob::detail::ComputeSecantOrGeometricStep(
+      kTheta, kResidual, kThetaPrev, kValidPrev, kRange);
+  constexpr double kExpectedSlope = 800.0;
+  EXPECT_NEAR(kSecant.Value(),
+              kTheta.Value() - (kResidual.Value() / kExpectedSlope), kTol);
+
+  // Degenerate dF == 0 falls back to geometric step.
+  EXPECT_DOUBLE_EQ(lob::detail::ComputeSecantOrGeometricStep(
+                       kTheta, kResidual, kThetaPrev, kResidual, kRange)
+                       .Value(),
+                   kGeo.Value());
+
+  // Degenerate dTheta == 0 falls back to geometric step.
+  EXPECT_DOUBLE_EQ(lob::detail::ComputeSecantOrGeometricStep(
+                       kTheta, kResidual, kTheta, kValidPrev, kRange)
+                       .Value(),
+                   kGeo.Value());
+
+  // Slope outside [0.25, 4.0] * geometric slope falls back (negative and
+  // steep).
+  constexpr lob::FeetT kInvertedPrev(50.0);
+  constexpr lob::FeetT kSteepPrev(-500.0);
+  EXPECT_DOUBLE_EQ(lob::detail::ComputeSecantOrGeometricStep(
+                       kTheta, kResidual, kThetaPrev, kInvertedPrev, kRange)
+                       .Value(),
+                   kGeo.Value());
+  EXPECT_DOUBLE_EQ(lob::detail::ComputeSecantOrGeometricStep(
+                       kTheta, kResidual, kThetaPrev, kSteepPrev, kRange)
+                       .Value(),
+                   kGeo.Value());
+
+  // Out-of-bounds secant step (> kMaxAngle) falls back to geometric step.
+  constexpr lob::RadiansT kNearMax(0.75);
+  constexpr lob::RadiansT kNearMaxPrev(0.70);
+  constexpr lob::FeetT kNegResidual(-80.0);
+  constexpr lob::FeetT kNegResidualPrev(-120.0);
+  const lob::RadiansT kGeoNearMax =
+      lob::FastInverseAngle(kNearMax, kNegResidual, kRange);
+  EXPECT_DOUBLE_EQ(
+      lob::detail::ComputeSecantOrGeometricStep(
+          kNearMax, kNegResidual, kNearMaxPrev, kNegResidualPrev, kRange)
+          .Value(),
+      kGeoNearMax.Value());
+}
+
+TEST_F(SolveAngleELRTest, ComputeSecantOrGeometricStepShallowLowerAndNan) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kTheta(0.1);
+  constexpr lob::RadiansT kThetaPrev(0.05);
+  constexpr lob::FeetT kResidual(5.0);
+  const lob::RadiansT kGeo = lob::FastInverseAngle(kTheta, kResidual, kRange);
+
+  constexpr lob::FeetT kShallowPrev(0.0);
+  EXPECT_DOUBLE_EQ(lob::detail::ComputeSecantOrGeometricStep(
+                       kTheta, kResidual, kThetaPrev, kShallowPrev, kRange)
+                       .Value(),
+                   kGeo.Value());
+
+  constexpr lob::RadiansT kNearMin(-0.75);
+  constexpr lob::RadiansT kNearMinPrev(-0.70);
+  constexpr lob::FeetT kPosResidual(80.0);
+  constexpr lob::FeetT kPosResidualPrev(120.0);
+  const lob::RadiansT kGeoNearMin =
+      lob::FastInverseAngle(kNearMin, kPosResidual, kRange);
+  EXPECT_DOUBLE_EQ(
+      lob::detail::ComputeSecantOrGeometricStep(
+          kNearMin, kPosResidual, kNearMinPrev, kPosResidualPrev, kRange)
+          .Value(),
+      kGeoNearMin.Value());
+
+  constexpr lob::FeetT kValidPrev(-35.0);
+  EXPECT_TRUE(lob::detail::ComputeSecantOrGeometricStep(kTheta, kResidual,
+                                                        kThetaPrev, kValidPrev,
+                                                        lob::FeetT(lob::NaN()))
+                  .IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, SolveAngleWithFireRecoversFromTerminalSecantStep) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kSeed(0.0);
+  constexpr double kKneeRad = 0.03;
+  constexpr double kRootRad = 0.05;
+  constexpr double kTerminalAngleRad = 0.055;
+  constexpr double kLowerSlope = 500.0;
+  constexpr double kUpperSlope = 750.0;
+  constexpr double kKneeResidualFt = -15.0;
+  constexpr double kMoaTol = 0.05;
+
+  size_t nan_evals = 0U;
+  auto fire_with_cutoff = [&](lob::RadiansT angle) -> lob::FeetT {
+    if (angle.Value() > kTerminalAngleRad) {
+      ++nan_evals;
+      return lob::FeetT(lob::NaN());
+    }
+    if (angle.Value() <= kKneeRad) {
+      return lob::FeetT(kKneeResidualFt +
+                        (kLowerSlope * (angle.Value() - kKneeRad)));
+    }
+    return lob::FeetT(kUpperSlope * (angle.Value() - kRootRad));
+  };
+
+  const lob::MoaT kSolved = lob::detail::SolveAngleWithFire(
+      kRange, kSeed, lob::constant::kDefaultAngleTolerance, fire_with_cutoff);
+  ASSERT_FALSE(kSolved.IsNaN());
+  EXPECT_GE(nan_evals, 1U);
+  EXPECT_NEAR(kSolved.Value(), lob::MoaT(lob::RadiansT(kRootRad)).Value(),
+              kMoaTol);
+
+  // If the geometric fallback also hits a terminal state, return NaN cleanly.
+  constexpr double kStrictCutoffRad = 0.04;
+  auto fire_strict_cutoff = [&](lob::RadiansT angle) -> lob::FeetT {
+    if (angle.Value() > kStrictCutoffRad) {
+      return lob::FeetT(lob::NaN());
+    }
+    return lob::FeetT(kKneeResidualFt +
+                      (kLowerSlope * (angle.Value() - kKneeRad)));
+  };
+  const lob::MoaT kUnreachable = lob::detail::SolveAngleWithFire(
+      kRange, kSeed, lob::constant::kDefaultAngleTolerance, fire_strict_cutoff);
+  EXPECT_TRUE(kUnreachable.IsNaN());
+}
+
+TEST_F(SolveAngleELRTest, DeltaContinuationExtrapolatesQuadratic) {
+  constexpr double kTol = 1e-9;
+  constexpr double kR1 = 300.0;
+  constexpr double kR2 = 600.0;
+  constexpr double kR3 = 900.0;
+  constexpr double kR4 = 1200.0;
+  constexpr double kLinearCoeff = 1e-4;
+  constexpr double kQuadCoeff = 1e-7;
+  constexpr double kQuadRatioScale = 4.0;
+  lob::detail::DeltaContinuation cont;
+
+  EXPECT_DOUBLE_EQ(cont.Predict(kR1), 0.0);
+
+  auto poly = [=](double r) {
+    return (kLinearCoeff * r) + (kQuadCoeff * r * r);
+  };
+  cont.Record(kR1, poly(kR1));
+  EXPECT_NEAR(cont.Predict(kR2), poly(kR1) * kQuadRatioScale, kTol);
+
+  cont.Record(kR2, poly(kR2));
+  EXPECT_NEAR(cont.Predict(kR3), poly(kR3), kTol);
+
+  cont.Record(kR3, poly(kR3));
+  EXPECT_NEAR(cont.Predict(kR4), poly(kR4), kTol);
+}
+
+TEST_F(SolveAngleELRTest, DeltaContinuationClampsAndGuardsEdges) {
+  constexpr double kR1 = 300.0;
+  constexpr double kR2 = 600.0;
+  constexpr double kWideRange = 6000.0;
+  constexpr double kLargeDelta = 100.0;
+  constexpr double kHugeDelta = 500.0;
+  constexpr double kMaxClampMoa = 300.0;
+
+  lob::detail::DeltaContinuation clamp_pos;
+  clamp_pos.Record(kR1, kLargeDelta);
+  EXPECT_DOUBLE_EQ(clamp_pos.Predict(kR2), kMaxClampMoa);
+
+  lob::detail::DeltaContinuation clamp_neg;
+  clamp_neg.Record(kR1, -kLargeDelta);
+  EXPECT_DOUBLE_EQ(clamp_neg.Predict(kR2), -kMaxClampMoa);
+
+  lob::detail::DeltaContinuation wide_single;
+  wide_single.Record(kR1, 1.0);
+  EXPECT_DOUBLE_EQ(wide_single.Predict(kWideRange), 0.0);
+
+  lob::detail::DeltaContinuation deg_dup;
+  deg_dup.Record(kR1, 1.0);
+  deg_dup.Record(kR1, kHugeDelta);
+  EXPECT_DOUBLE_EQ(deg_dup.Predict(kR2), kMaxClampMoa);
+}
+
+TEST_F(SolveAngleELRTest, DeltaContinuationGuardsNonFiniteAndZeroAnchors) {
+  constexpr double kR1 = 300.0;
+  constexpr double kR2 = 600.0;
+
+  lob::detail::DeltaContinuation deg_single;
+  deg_single.Record(0.0, 1.0);
+  EXPECT_DOUBLE_EQ(deg_single.Predict(kR1), 0.0);
+  EXPECT_DOUBLE_EQ(deg_single.Predict(lob::NaN()), 0.0);
+
+  lob::detail::DeltaContinuation nan_delta;
+  nan_delta.Record(kR1, lob::NaN());
+  EXPECT_DOUBLE_EQ(nan_delta.Predict(kR2), 0.0);
 }
 
 TEST_F(SolveAngleELRTest, FireToTargetOvershootMaxTimeReturnsNaN) {

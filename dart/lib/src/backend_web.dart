@@ -510,7 +510,7 @@ final class _WebLobBackend implements LobBackend {
     if (lobWasmBase64.isEmpty) {
       throw StateError(
         'lob: WebAssembly bytes are not staged; '
-        'run dart/tool/stage.py to build build/dart/',
+        'run cmake/stage-dart.cmake to build build/dart/',
       );
     }
     final wasmBytes = base64Decode(lobWasmBase64);

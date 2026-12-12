@@ -61,7 +61,7 @@ jobs:
     - name: Python lint
       if: always()
       run: nix develop --command bash -c
-        "flake8 --max-line-length=88 python/src python/test .github/scripts dart/tool/stage.py docs/filter_dart.py docs/filter_dart_test.py"
+        "flake8 --max-line-length=88 python/src python/test .github/scripts docs/filter_dart.py docs/filter_dart_test.py"
 
   coverage:
     needs: [lint]
@@ -557,7 +557,7 @@ jobs:
         sdk: stable
 
     - name: Stage Dart package
-      run: python3 dart/tool/stage.py --wasm build/lob-wasm/lob_standalone.wasm --out "$RUNNER_TEMP/lob-dart"
+      run: cmake -DWASM_PATH=build/lob-wasm/lob_standalone.wasm -DOUT_DIR="$RUNNER_TEMP/lob-dart" -P cmake/stage-dart.cmake
 
     - name: Install staged Dart dependencies
       working-directory: ${{ runner.temp }}/lob-dart

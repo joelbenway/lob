@@ -140,13 +140,13 @@ nix develop .#dev --command bash -c "
 
 To test the Web backend (`dart test -p chrome`), generate `dartdoc` (`dart doc`),
 or assemble a self-contained `pub.dev` package, build `lob_standalone.wasm` and
-stage into `build/dart/` with `dart/tool/stage.py`:
+stage into `build/dart/` with `cmake/stage-dart.cmake`:
 
 ```sh
 nix develop .#dev --command bash -c "
   cmake --preset=wasm &&
   cmake --build build/wasm --target lob_wasm_standalone &&
-  python3 dart/tool/stage.py --wasm build/wasm/lob_standalone.wasm --out build/dart &&
+  cmake -DWASM_PATH=build/wasm/lob_standalone.wasm -DOUT_DIR=build/dart -P cmake/stage-dart.cmake &&
   cd build/dart &&
   dart pub get &&
   dart test -p vm &&
@@ -165,7 +165,7 @@ package archive:
 nix develop .#dev --command bash -c '
   tmp=$(mktemp -d)
   trap "rm -rf \"$tmp\"" EXIT
-  python3 dart/tool/stage.py --wasm build/wasm/lob_standalone.wasm --out "$tmp/lob"
+  cmake -DWASM_PATH=build/wasm/lob_standalone.wasm -DOUT_DIR="$tmp/lob" -P cmake/stage-dart.cmake
   (cd "$tmp/lob" && dart pub get && dart pub publish --dry-run)
 '
 ```

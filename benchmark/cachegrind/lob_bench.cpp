@@ -17,6 +17,10 @@ namespace {
 constexpr std::size_t kNumRanges = 7;
 constexpr std::array<std::uint32_t, kNumRanges> kRanges = {
     0U, 300U, 600U, 900U, 1200U, 1500U, 1800U};
+constexpr std::size_t kNumElrRanges = 13;
+constexpr std::array<std::uint32_t, kNumElrRanges> kElrRanges = {
+    300U,  900U,  1500U, 2100U, 2700U, 3300U, 3900U,
+    4500U, 5100U, 5700U, 6300U, 6900U, 7500U};
 
 constexpr double kBC = 0.425;
 constexpr uint16_t kVelocity = 2700U;
@@ -106,7 +110,8 @@ lob::Context BuildBoatright() {
   return kContext;
 }
 
-// Zero-by-distance triggers internal solves; subtract build_basic for the search cost.
+// Zero-by-distance triggers internal solves; subtract build_basic for the
+// search cost.
 lob::Context BuildZeroSearch() {
   const auto kContext = lob::Builder()
                             .BallisticCoefficientPsi(kBC)
@@ -118,7 +123,8 @@ lob::Context BuildZeroSearch() {
   return kContext;
 }
 
-// Exit 3 if the builder bailed early, so a broken chain is never measured silently.
+// Exit 3 if the builder bailed early, so a broken chain is never measured
+// silently.
 int RequireOk(const lob::Context& ctx, const char* what) {
   if (ctx.error != lob::ErrorT::kNone) {
     std::cerr << "FATAL: " << what << " built with error "
@@ -194,13 +200,28 @@ void RunSolveInverseELR(std::uint64_t reps) {
   (void)(sink = acc);
 }
 
+template <lob::Context (*Fn)()>
+void RunSolveInverseELRLong(std::uint64_t reps) {
+  const lob::Context kCtx = Fn();  // setup outside the loop
+  std::array<lob::Output, kNumElrRanges> outputs = {};
+  double acc = 0.0;
+  for (std::uint64_t i = 0; i < reps; ++i) {
+    const std::size_t kSolved =
+        lob::SolveInverseELR(kCtx, kElrRanges, &outputs);
+    acc +=
+        static_cast<double>(kSolved) + outputs.at(kNumElrRanges - 1U).elevation;
+  }
+  static volatile double sink = 0.0;
+  (void)(sink = acc);
+}
+
 struct Case {
   const char* name;
   void (*run)(std::uint64_t);
   lob::Context (*build)();
 };
 
-constexpr std::array<Case, 9> kCases = {{
+constexpr std::array<Case, 10> kCases = {{
     {"build_basic", &RunBuild<&BuildBasic>, &BuildBasic},
     {"build_full", &RunBuild<&BuildFull>, &BuildFull},
     {"build_custom_table", &RunBuild<&BuildCustomTable>, &BuildCustomTable},
@@ -210,6 +231,8 @@ constexpr std::array<Case, 9> kCases = {{
     {"solve_elr", &RunSolveELR<&BuildBasic>, &BuildBasic},
     {"solve_inverse", &RunSolveInverse<&BuildBasic>, &BuildBasic},
     {"solve_inverse_elr", &RunSolveInverseELR<&BuildBasic>, &BuildBasic},
+    {"solve_inverse_elr_long", &RunSolveInverseELRLong<&BuildBasic>,
+     &BuildBasic},
 }};
 
 }  // namespace
@@ -235,8 +258,7 @@ int main(int argc, char** argv) {
   }
 
   if (argc != 3) {
-    std::cerr << "usage: " << argv[0]
-              << " <case> <reps> | --list | --verify\n";
+    std::cerr << "usage: " << argv[0] << " <case> <reps> | --list | --verify\n";
     return 2;
   }
 

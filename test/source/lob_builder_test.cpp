@@ -2011,7 +2011,7 @@ TEST(LobBuilderTest, ZeroAzimuthUnreachableReturnsError) {
   constexpr double kBc = 0.436;
   constexpr uint16_t kVelocityFps = 3100U;
   constexpr double kZeroDistanceYds = 100.0;
-  constexpr double kWindSpeedMph = 5000.0;
+  constexpr double kWindSpeedMph = 10000.0;
   constexpr double kWindHeadingDeg = 90.0;
   const auto kResult = lob::Builder()
                            .BallisticCoefficientPsi(kBc)
@@ -2084,8 +2084,8 @@ TEST(LobBuilderTest, CoupledZeroingRefinedSolveAngleNaNReturnsUnreachable) {
   constexpr double kDiameter = 0.308;
   constexpr double kMassGrains = 168.0;
   constexpr uint16_t kVelocityFps = 400U;
-  constexpr double kZeroDistanceYds = 781.0;
-  constexpr double kWindSpeedMph = 20.0;
+  constexpr double kZeroDistanceYds = 842.0;
+  constexpr double kWindSpeedMph = 100.0;
   constexpr double kWindHeadingDeg = 90.0;
   const auto kCtx = lob::Builder()
                         .BallisticCoefficientPsi(kBc)

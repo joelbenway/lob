@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 
 #include "cartesian.hpp"
 #include "constants.hpp"
@@ -179,27 +180,149 @@ inline FeetT FireToTarget(const LobContext& ctx, FeetT range,
   return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
 }
 
+inline bool IsValidLaunchAngle(RadiansT angle) noexcept {
+  return angle >= constant::kMinAngle && angle <= constant::kMaxAngle;
+}
+
+inline RadiansT ComputeSecantOrGeometricStep(
+    RadiansT theta, FeetT f, RadiansT theta_prev, FeetT f_prev, FeetT range,
+    bool* used_secant = nullptr) noexcept {
+  constexpr double kMinSecantDeltaFt = 1e-12;
+  constexpr double kMinSecantAngleRad = 1e-12;
+  constexpr double kMinSlopeRatio = 0.25;
+  constexpr double kMaxSlopeRatio = 4.0;
+  if (used_secant != nullptr) {
+    *used_secant = false;
+  }
+  const double kDf = (f - f_prev).Value();
+  const double kDTheta = (theta - theta_prev).Value();
+  if (std::abs(kDf) > kMinSecantDeltaFt &&
+      std::abs(kDTheta) > kMinSecantAngleRad) {
+    const double kSlope = kDf / kDTheta;
+    const double kCosTheta = std::cos(theta.Value());
+    const double kGeoSlope = range.Value() / (kCosTheta * kCosTheta);
+    if (kSlope >= kGeoSlope * kMinSlopeRatio &&
+        kSlope <= kGeoSlope * kMaxSlopeRatio) {
+      const RadiansT kSecantNext(theta.Value() - (f.Value() / kSlope));
+      if (IsValidLaunchAngle(kSecantNext)) {
+        if (used_secant != nullptr) {
+          *used_secant = true;
+        }
+        return kSecantNext;
+      }
+    }
+  }
+  return FastInverseAngle(theta, f, range);
+}
+
 template <typename FireFunc>
 inline MoaT SolveAngleWithFire(FeetT range, RadiansT seed, RadiansT tolerance,
                                FireFunc fire) {
   constexpr size_t kMaxIterations = 10;
   RadiansT theta = seed;
+  RadiansT theta_prev(0.0);
   FeetT f = fire(theta);
+  FeetT f_prev(0.0);
+  bool allow_secant = false;
   for (size_t iter = 0; iter < kMaxIterations && std::isfinite(f.Value());
        ++iter) {
-    const RadiansT kThetaNext = FastInverseAngle(theta, f, range);
-    if (kThetaNext < constant::kMinAngle || kThetaNext > constant::kMaxAngle ||
-        std::isnan(kThetaNext.Value())) {
+    bool used_secant = false;
+    const RadiansT kThetaNext =
+        allow_secant ? ComputeSecantOrGeometricStep(theta, f, theta_prev,
+                                                    f_prev, range, &used_secant)
+                     : FastInverseAngle(theta, f, range);
+    if (!IsValidLaunchAngle(kThetaNext)) {
       return MoaT(NaN());
     }
     if (std::abs((kThetaNext - theta).Value()) <= tolerance.Value()) {
       return MoaT(kThetaNext);
     }
+    const FeetT kFNext = fire(kThetaNext);
+    if (!std::isfinite(kFNext.Value()) && used_secant) {
+      allow_secant = false;
+      continue;
+    }
+    theta_prev = theta;
+    f_prev = f;
     theta = kThetaNext;
-    f = fire(theta);
+    f = kFNext;
+    allow_secant = true;
   }
   return MoaT(NaN());
 }
+
+struct DeltaAnchor {
+  double range_ft{0.0};
+  double delta_moa{0.0};
+};
+
+class DeltaContinuation {
+ public:
+  double Predict(double target_range_ft) const noexcept {
+    constexpr double kMinRangeGapFt = 1e-6;
+    constexpr double kMaxDeltaExtrapMoa = 300.0;
+    constexpr double kMaxExtrapRatio = 3.0;
+    if (count_ == 0U || !std::isfinite(target_range_ft) ||
+        target_range_ft <= 0.0) {
+      return 0.0;
+    }
+    double predicted = 0.0;
+    if (count_ == 1U) {
+      const double kR1 = a1_.range_ft;
+      if (!(kR1 > kMinRangeGapFt)) {
+        return 0.0;
+      }
+      const double kRatio = target_range_ft / kR1;
+      if (kRatio < 1.0 || kRatio > kMaxExtrapRatio) {
+        return 0.0;
+      }
+      predicted = a1_.delta_moa * kRatio * kRatio;
+    } else {
+      const double kDr10 = a1_.range_ft - a0_.range_ft;
+      const double kDr21 = a2_.range_ft - a1_.range_ft;
+      const double kDr20 = a2_.range_ft - a0_.range_ft;
+      const double kX2 = target_range_ft - a2_.range_ft;
+      if (!(kDr10 > kMinRangeGapFt) || !(kDr21 > kMinRangeGapFt) ||
+          !(kDr20 > kMinRangeGapFt) || kX2 <= 0.0 ||
+          kX2 > kMaxExtrapRatio * kDr21) {
+        predicted = a2_.delta_moa;
+      } else {
+        const double kD10 = (a1_.delta_moa - a0_.delta_moa) / kDr10;
+        const double kD21 = (a2_.delta_moa - a1_.delta_moa) / kDr21;
+        const double kD210 = (kD21 - kD10) / kDr20;
+        const double kX1 = target_range_ft - a1_.range_ft;
+        predicted = a2_.delta_moa + (kD21 * kX2) + (kD210 * kX2 * kX1);
+      }
+    }
+    if (!std::isfinite(predicted)) {
+      return 0.0;
+    }
+    return std::max(-kMaxDeltaExtrapMoa,
+                    std::min(kMaxDeltaExtrapMoa, predicted));
+  }
+
+  void Record(double range_ft, double delta_moa) noexcept {
+    if (count_ == 0U) {
+      a1_ = {range_ft, delta_moa};
+      count_ = 1U;
+      return;
+    }
+    if (count_ == 1U) {
+      a2_ = {range_ft, delta_moa};
+      count_ = 2U;
+      return;
+    }
+    a0_ = a1_;
+    a1_ = a2_;
+    a2_ = {range_ft, delta_moa};
+  }
+
+ private:
+  DeltaAnchor a0_{0.0, 0.0};
+  DeltaAnchor a1_{0.0, 0.0};
+  DeltaAnchor a2_{0.0, 0.0};
+  uint8_t count_{0U};
+};
 
 template <typename Stepper>
 inline MoaT SolveAngleImpl(const LobContext& ctx, FeetT range,
