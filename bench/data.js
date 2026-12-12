@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797063377992,
+  "lastUpdate": 1797089507779,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -1895,6 +1895,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr",
             "value": 855224.98,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "41190329da4034f38115214dbc96e928df7b22ed",
+          "message": "Merge pull request #66 from joelbenway/perf/inverse-elr-solver\n\nperf(solver): safeguarded Secant root-finding and continuation in SolveInverseELR",
+          "timestamp": "2026-12-12T09:22:06-06:00",
+          "tree_id": "01c7713281bf0a9b8a3cfc4a17ff4fced35381c7",
+          "url": "https://github.com/joelbenway/lob/commit/41190329da4034f38115214dbc96e928df7b22ed"
+        },
+        "date": 1797089506835,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 720,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1957,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 5214.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2890.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31096.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 196793.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 211621.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 197889.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 855970.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 6031655.9,
             "unit": "Ir/op"
           }
         ]
