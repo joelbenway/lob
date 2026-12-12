@@ -92,8 +92,8 @@ bool IsSteepDropOrStalled(const TrajectoryStateT& s) noexcept {
 
 bool IsTerminalAtLaunch(const TrajectoryStateT& s, const LobContext& ctx,
                         FpsT launch_speed, FpsT minimum_speed) noexcept {
-  return launch_speed <= minimum_speed || s.V().Magnitude() <= minimum_speed ||
-         s.TOF() >= SecT(ctx.max_time) || IsSteepDropOrStalled(s);
+  return launch_speed <= minimum_speed || s.TOF() >= SecT(ctx.max_time) ||
+         IsSteepDropOrStalled(s);
 }
 
 bool IsPastTermination(const TrajectoryStateT& s, const LobContext& ctx,
@@ -110,14 +110,12 @@ struct TerminationFlags {
   bool Any() const noexcept { return max_time || min_speed || steep_drop; }
 };
 
-TerminationFlags CheckTermination(const TrajectoryStateT& s_prev,
-                                  const TrajectoryStateT& s_now,
+TerminationFlags CheckTermination(const TrajectoryStateT& s_now,
                                   const LobContext& ctx,
                                   FpsT minimum_speed) noexcept {
   return {
-      s_now.TOF() >= SecT(ctx.max_time) && s_prev.TOF() < SecT(ctx.max_time),
-      s_now.V().Magnitude() <= minimum_speed &&
-          s_prev.V().Magnitude() > minimum_speed,
+      s_now.TOF() >= SecT(ctx.max_time),
+      s_now.V().Magnitude() <= minimum_speed,
       IsSteepDropOrStalled(s_now),
   };
 }
@@ -228,7 +226,7 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
 
     stepper.Step(&s);
 
-    TerminationFlags term = CheckTermination(kS, s, ctx, kMinimumSpeed);
+    TerminationFlags term = CheckTermination(s, ctx, kMinimumSpeed);
     double term_hi_x = s.P().X().Value();
 
     while (index < size && s.P().X() >= FeetT(pranges[index])) {
@@ -236,7 +234,7 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
           stepper.InterpolateAt(kS, s, FeetT(pranges[index]));
       if (IsPastTermination(kAtRange, ctx, kMinimumSpeed)) {
         if (!term.Any()) {
-          term = CheckTermination(kS, kAtRange, ctx, kMinimumSpeed);
+          term = CheckTermination(kAtRange, ctx, kMinimumSpeed);
           term_hi_x = kAtRange.P().X().Value();
         }
         break;
