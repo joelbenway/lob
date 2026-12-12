@@ -138,7 +138,7 @@
       "inherits": "ci-linux",
       "hidden": true,
       "environment": {
-        "LOB_CXX_FLAGS_COVERAGE": "-O0 -g --coverage -fkeep-inline-functions -fkeep-static-functions",
+        "LOB_CXX_FLAGS_COVERAGE": "-O0 -g --coverage -fcondition-coverage -fkeep-inline-functions -fkeep-static-functions",
         "LOB_EXE_LINKER_FLAGS_COVERAGE": "--coverage",
         "LOB_SHARED_LINKER_FLAGS_COVERAGE": "--coverage"
       },
@@ -152,10 +152,7 @@
     },
     {
       "name": "ci-coverage",
-      "inherits": ["coverage-linux", "dev-mode"],
-      "cacheVariables": {
-        "COVERAGE_HTML_COMMAND": ""
-      }
+      "inherits": ["coverage-linux", "dev-mode"]
     },
     {
       "name": "ci-sanitize",

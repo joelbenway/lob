@@ -7,14 +7,16 @@
 # We use variables separate from what CTest uses, because those have
 # customization issues
 set(COVERAGE_TRACE_COMMAND
-    lcov -c -q -o "${PROJECT_BINARY_DIR}/coverage.info" -d
+    lcov -c -q --parallel 0 -o "${PROJECT_BINARY_DIR}/coverage.info" -d
     "${PROJECT_BINARY_DIR}" --include "${PROJECT_SOURCE_DIR}/include/lob/*"
-    --include "${PROJECT_SOURCE_DIR}/source/*"
+    --include "${PROJECT_SOURCE_DIR}/source/*" --branch-coverage --rc
+    mcdc_coverage=1 --ignore-errors mismatch,mismatch,inconsistent,inconsistent
     CACHE STRING
           "; separated command to generate a trace for the 'coverage' target")
 
 set(COVERAGE_HTML_COMMAND
-    genhtml --legend -f -q "${PROJECT_BINARY_DIR}/coverage.info" -p
+    genhtml --legend -q --branch-coverage --rc mcdc_coverage=1 --ignore-errors
+    inconsistent,inconsistent "${PROJECT_BINARY_DIR}/coverage.info" -p
     "${PROJECT_SOURCE_DIR}" -o "${PROJECT_BINARY_DIR}/coverage_html"
     CACHE
       STRING

@@ -93,7 +93,21 @@ jobs:
 
     - name: Process coverage info
       run: nix develop --command bash -c
-        "cmake --build build/coverage -t coverage"
+        'SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" cmake --build build/coverage -t coverage'
+
+    - name: Write MC/DC step summary
+      run: nix develop --command cmake
+        -DCOVERAGE_INFO=build/coverage/coverage.info
+        -DSOURCE_ROOT="$PWD"
+        -DSUMMARY_FILE="$GITHUB_STEP_SUMMARY"
+        -P cmake/coverage-summary.cmake
+
+    - name: Upload coverage HTML report
+      uses: actions/upload-artifact@v7
+      with:
+        name: coverage-html
+        path: build/coverage/coverage_html
+        retention-days: 14
 
     - name: Submit to codecov.io
       uses: codecov/codecov-action@v7
@@ -248,7 +262,7 @@ jobs:
       run: nix build .#lobber
 
   docs:
-    needs: [sanitize, test, wasm]
+    needs: [sanitize, test, wasm, coverage]
 
     runs-on: ubuntu-latest
 
@@ -265,6 +279,12 @@ jobs:
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
+    - name: Download coverage HTML report
+      uses: actions/download-artifact@v8
+      with:
+        name: coverage-html
+        path: build/coverage-html
+
     - name: Build docs
       run: nix develop --command bash -c 
         "cmake -DPROJECT_SOURCE_DIR=$PWD -DPROJECT_BINARY_DIR=$PWD/build
@@ -274,8 +294,9 @@ jobs:
       run: |
         nix build .#lob-wasm --out-link build/lob-wasm
         rm -rf build/site
-        mkdir -p build/site/docs
+        mkdir -p build/site/docs build/site/docs/coverage
         cp -r build/docs/html/. build/site/docs/
+        cp -r build/coverage-html/. build/site/docs/coverage/
         cp -r build/lob-wasm/loblab/. build/site/
         mkdir -p build/site/docs/solver build/site/docs/loblab
         echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=../../"><title>Redirecting...</title></head><body><p>Redirecting to <a href="../../">loblab</a>...</p></body></html>' > build/site/docs/solver/index.html
