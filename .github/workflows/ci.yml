@@ -95,13 +95,6 @@ jobs:
       run: nix develop --command bash -c
         'SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" cmake --build build/coverage -t coverage'
 
-    - name: Write MC/DC step summary
-      run: nix develop --command cmake
-        -DCOVERAGE_INFO=build/coverage/coverage.info
-        -DSOURCE_ROOT="$PWD"
-        -DSUMMARY_FILE="$GITHUB_STEP_SUMMARY"
-        -P cmake/coverage-summary.cmake
-
     - name: Upload coverage HTML report
       uses: actions/upload-artifact@v7
       with:
@@ -109,11 +102,23 @@ jobs:
         path: build/coverage/coverage_html
         retention-days: 14
 
+    - name: Verify and write MC/DC step summary
+      run: nix develop --command cmake
+        -DCOVERAGE_INFO=build/coverage/coverage.info
+        -DSOURCE_ROOT="$PWD"
+        -DSUMMARY_FILE="$GITHUB_STEP_SUMMARY"
+        -DREQUIRE_FULL_MCDC=ON
+        -DREQUIRE_FULL_LINES=ON
+        -P cmake/coverage-summary.cmake
+
+    - name: Prepare Codecov tracefile
+      run: grep -vE '^(BRDA|BRF|BRH):' build/coverage/coverage.info > build/coverage/coverage_codecov.info
+
     - name: Submit to codecov.io
       uses: codecov/codecov-action@v7
       with:
         disable_search: true
-        files: build/coverage/coverage.info
+        files: build/coverage/coverage_codecov.info
         token: ${{ secrets.CODECOV_TOKEN }}
 
   sanitize:
