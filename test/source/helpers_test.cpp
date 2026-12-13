@@ -43,6 +43,8 @@ TEST(HelpersTest, AreEqual) {
   EXPECT_FALSE(lob::AreEqual(kDoubleA, kDoubleC));
   EXPECT_TRUE(lob::AreEqual(kInfinity, kInfinity));
   EXPECT_TRUE(lob::AreEqual(kNaN, kNaN));
+  EXPECT_FALSE(lob::AreEqual(kNaN, 1.0));
+  EXPECT_FALSE(lob::AreEqual(1.0, kNaN));
 }
 
 TEST(HelpersTest, Modulo) {
@@ -91,6 +93,8 @@ TEST(HelpersTest, InfinityNanQuotientFmod) {
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
   EXPECT_TRUE(std::isnan(lob::Modulo(kInfinity, kInfinity)));
   EXPECT_TRUE(std::isnan(lob::Modulo(kNaN, 1.0)));
+  EXPECT_TRUE(std::isnan(lob::Fmod(kNaN, 1.0)));
+  EXPECT_TRUE(std::isnan(lob::Fmod(1.0, kNaN)));
 }
 
 TEST(HelpersTest, FmodSpecialCases) {

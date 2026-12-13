@@ -10,7 +10,8 @@ set(COVERAGE_TRACE_COMMAND
     lcov -c -q --parallel 0 -o "${PROJECT_BINARY_DIR}/coverage.info" -d
     "${PROJECT_BINARY_DIR}" --include "${PROJECT_SOURCE_DIR}/include/lob/*"
     --include "${PROJECT_SOURCE_DIR}/source/*" --branch-coverage --rc
-    mcdc_coverage=1 --ignore-errors mismatch,mismatch,inconsistent,inconsistent
+    mcdc_coverage=1 --rc no_exception_branch=1 --ignore-errors
+    mismatch,mismatch,inconsistent,inconsistent
     CACHE STRING
           "; separated command to generate a trace for the 'coverage' target")
 

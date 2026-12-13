@@ -53,14 +53,14 @@ CartesianT<FpsT> GetWind(const LobContext& ctx, const TrajectoryStateT& s,
       previous_y = kNodeY;
       previous_z = kNodeZ;
     }
-    if (!interpolated && kDownrange > previous_range) {
+    if (!interpolated) {
       wind_x = previous_x;
       wind_y = previous_y;
       wind_z = previous_z;
     }
   }
 
-  if (ctx.wind_shear_exponent > 0.0 || ctx.wind_shear_exponent < 0.0) {
+  if (HasWindShear(ctx.wind_shear_exponent)) {
     constexpr FeetT kMinWindHeightFt(1.0);
     constexpr FeetT kMaxWindHeightFt(300.0);
     const double kGravityY = ctx.gravity.y;

@@ -201,6 +201,9 @@ TEST(IsValidGaussLegendreRuleTest, RejectsBadNode) {
   r.nodes[0] = -kNode;
   r.nodes[1] = kNode;
   EXPECT_FALSE(lob::IsValidGaussLegendreRule(r));
+  r.nodes[0] = 0.0;
+  r.nodes[1] = kNode;
+  EXPECT_FALSE(lob::IsValidGaussLegendreRule(r));
 }
 
 TEST(IsValidGaussLegendreRuleTest, AllowsBoundary) {

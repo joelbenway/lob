@@ -280,13 +280,15 @@ class DeltaContinuation {
     } else {
       const double kDr10 = a1_.range_ft - a0_.range_ft;
       const double kDr21 = a2_.range_ft - a1_.range_ft;
-      const double kDr20 = a2_.range_ft - a0_.range_ft;
       const double kX2 = target_range_ft - a2_.range_ft;
       if (!(kDr10 > kMinRangeGapFt) || !(kDr21 > kMinRangeGapFt) ||
-          !(kDr20 > kMinRangeGapFt) || kX2 <= 0.0 ||
-          kX2 > kMaxExtrapRatio * kDr21) {
+          kX2 <= 0.0 || kX2 > kMaxExtrapRatio * kDr21) {
         predicted = a2_.delta_moa;
       } else {
+        // kDr10 > kMinRangeGapFt and kDr21 > kMinRangeGapFt imply a2 > a1 > a0,
+        // so monotonicity of subtraction guarantees kDr20 >= kDr10 >
+        // kMinRangeGapFt.
+        const double kDr20 = a2_.range_ft - a0_.range_ft;
         const double kD10 = (a1_.delta_moa - a0_.delta_moa) / kDr10;
         const double kD21 = (a2_.delta_moa - a1_.delta_moa) / kDr21;
         const double kD210 = (kD21 - kD10) / kDr20;

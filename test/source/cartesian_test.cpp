@@ -6,6 +6,10 @@
 
 #include <gtest/gtest.h>
 
+#include <utility>
+
+#include "eng_units.hpp"
+
 namespace tests {
 
 TEST(CartesianTypeTests, CartesianTConstructors) {
@@ -87,6 +91,25 @@ TEST(CartesianTypeTests, CartesianTMagnitude) {
   EXPECT_DOUBLE_EQ(kTest1.Magnitude(), kExpectedMagnitude);
   EXPECT_DOUBLE_EQ(kTest2.Magnitude(), kExpectedMagnitude);
   EXPECT_DOUBLE_EQ(kTest3.Magnitude(), kExpectedMagnitude);
+}
+
+TEST(CartesianTest, SelfAssignment) {
+  const lob::FeetT kX(1.5);
+  const lob::FeetT kY(-2.25);
+  const lob::FeetT kZ(3.75);
+  lob::CartesianT<lob::FeetT> vec(kX, kY, kZ);
+
+  const lob::CartesianT<lob::FeetT>& copy_ref = vec;
+  vec = copy_ref;
+  EXPECT_DOUBLE_EQ(vec.X().Value(), kX.Value());
+  EXPECT_DOUBLE_EQ(vec.Y().Value(), kY.Value());
+  EXPECT_DOUBLE_EQ(vec.Z().Value(), kZ.Value());
+
+  lob::CartesianT<lob::FeetT>& move_ref = vec;
+  vec = std::move(move_ref);
+  EXPECT_DOUBLE_EQ(vec.X().Value(), kX.Value());
+  EXPECT_DOUBLE_EQ(vec.Y().Value(), kY.Value());
+  EXPECT_DOUBLE_EQ(vec.Z().Value(), kZ.Value());
 }
 
 }  // namespace tests
