@@ -1,0 +1,12 @@
+name: Setup Nix
+description: Install Nix with GitHub access token
+inputs:
+  github_access_token:
+    description: GitHub token for Nix flake fetches
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: cachix/install-nix-action@v32
+      with:
+        github_access_token: ${{ inputs.github_access_token }}

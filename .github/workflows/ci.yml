@@ -20,48 +20,34 @@ jobs:
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v32
+    - uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Lint
-      run: nix develop --command bash -c
-        "cmake -D FORMAT_COMMAND=clang-format -P cmake/lint.cmake"
-
-    - name: OKF check
-      if: always()
-      run: nix develop --command bash -c
-        "python3 docs/okf_to_doxygen.py --check docs/okf"
-
-    - name: OKF unit tests
-      if: always()
-      run: nix develop --command bash -c
-        "python3 -m unittest discover -s docs -p 'okf_to_doxygen_test.py'"
-
-    - name: Dart Doxygen filter unit tests
-      if: always()
-      run: nix develop --command bash -c
-        "python3 -m unittest discover -s docs -p 'filter_dart_test.py'"
-
-    - name: CLA check unit tests
-      if: always()
-      run: nix develop --command bash -c
-        "python3 -m unittest discover -s .github/scripts -p 'cla_check_test.py'"
-
-    - name: Spell check
-      if: always()
-      run: nix develop --command bash -c
-        "cmake -P cmake/spell.cmake"
-
-    - name: JavaScript lint
-      if: always()
-      run: nix develop --command bash -c
-        "npm ci && npm run lint && npm run format:check"
-
-    - name: Python lint
-      if: always()
-      run: nix develop --command bash -c
-        "flake8 --max-line-length=88 python/src python/test .github/scripts docs/filter_dart.py docs/filter_dart_test.py"
+    - name: Run all lint checks
+      run: |
+        nix develop --command bash -c '
+          failed=0
+          run_check() {
+            local label="$1"
+            shift
+            echo "::group::$label"
+            if ! "$@"; then
+              echo "::error::$label failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+          }
+          run_check "Clang-format" cmake -D FORMAT_COMMAND=clang-format -P cmake/lint.cmake
+          run_check "OKF check" python3 docs/okf_to_doxygen.py --check docs/okf
+          run_check "OKF unit tests" python3 -m unittest discover -s docs -p "okf_to_doxygen_test.py"
+          run_check "Dart Doxygen filter unit tests" python3 -m unittest discover -s docs -p "filter_dart_test.py"
+          run_check "CLA check unit tests" python3 -m unittest discover -s .github/scripts -p "cla_check_test.py"
+          run_check "Spell check" cmake -P cmake/spell.cmake
+          run_check "JavaScript lint" bash -c "npm ci && npm run lint && npm run format:check"
+          run_check "Python lint" flake8 --max-line-length=88 python/src python/test .github/scripts docs/filter_dart.py docs/filter_dart_test.py
+          exit "$failed"
+        '
 
   coverage:
     needs: [lint]
@@ -74,26 +60,18 @@ jobs:
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v32
+    - uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Configure
-      run: nix develop --command bash -c
-        "cmake --preset=ci-coverage"
-
-    - name: Build
-      run: nix develop --command bash -c
-        "cmake --build build/coverage -j \$(nproc)"
-
-    - name: Test
-      working-directory: build/coverage
-      run: nix develop --command bash -c
-        "ctest --output-on-failure --no-tests=error -j \$(nproc)"
-
-    - name: Process coverage info
-      run: nix develop --command bash -c
-        'SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" cmake --build build/coverage -t coverage'
+    - name: Configure, build, test, and process coverage
+      run: |
+        nix develop --command bash -euo pipefail -c '
+          cmake --preset=ci-coverage
+          cmake --build build/coverage -j "$(nproc)"
+          ctest --test-dir build/coverage --output-on-failure --no-tests=error -j "$(nproc)"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" cmake --build build/coverage -t coverage
+        '
 
     - name: Upload coverage HTML report
       uses: actions/upload-artifact@v7
@@ -132,29 +110,19 @@ jobs:
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v32
+    - uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Configure
-      run: nix develop --command bash -c
-        "cmake --preset=ci-sanitize"
-
-    - name: Build
-      run: nix develop --command bash -c
-        "cmake --build build/sanitize -j \$(nproc)"
-
-    - name: Test
-      working-directory: build/sanitize
-      env:
-        ASAN_OPTIONS: "strict_string_checks=1:\
-          detect_stack_use_after_return=1:\
-          check_initialization_order=1:\
-          strict_init_order=1:\
-          detect_leaks=1"
-        UBSAN_OPTIONS: print_stacktrace=1
-      run: nix develop --command bash -c
-        "ctest --output-on-failure --no-tests=error -j \$(nproc)"
+    - name: Configure, build, and test
+      run: |
+        nix develop --command bash -euo pipefail -c '
+          cmake --preset=ci-sanitize
+          cmake --build build/sanitize -j "$(nproc)"
+          ASAN_OPTIONS="strict_string_checks=1:detect_stack_use_after_return=1:check_initialization_order=1:strict_init_order=1:detect_leaks=1" \
+          UBSAN_OPTIONS=print_stacktrace=1 \
+          ctest --test-dir build/sanitize --output-on-failure --no-tests=error -j "$(nproc)"
+        '
 
   test:
     needs: [lint]
@@ -178,27 +146,23 @@ jobs:
 
     - name: Install Nix
       if: matrix.os == 'ubuntu-latest'
-      uses: cachix/install-nix-action@v32
+      uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Configure Ubuntu
+    - name: Configure, build, install, and test (Ubuntu)
       if: matrix.os == 'ubuntu-latest'
-      run: nix develop --command bash -c
-        "cmake --preset=ci-ubuntu
-        -D BUILD_SHARED_LIBS=${{ matrix.shared }}
-        ${{ matrix.type == 'shared' && '-D CMAKE_CXX_CLANG_TIDY= -D CMAKE_CXX_CPPCHECK=' || '' }}
-        -Wno-error=dev"
-
-    - name: Build on Ubuntu
-      if: matrix.os == 'ubuntu-latest'
-      run: nix develop --command bash -c
-        "cmake --build build --config Release -j \$(nproc)"
-
-    - name: Install on Ubuntu
-      if: matrix.os == 'ubuntu-latest'
-      run: nix develop --command bash -c
-        "cmake --install build --config Release --prefix prefix"
+      run: |
+        nix develop --command bash -euo pipefail -c '
+          tidy_args=()
+          if [ "${{ matrix.type }}" = "shared" ]; then
+            tidy_args=(-D CMAKE_CXX_CLANG_TIDY= -D CMAKE_CXX_CPPCHECK=)
+          fi
+          cmake --preset=ci-ubuntu -D BUILD_SHARED_LIBS=${{ matrix.shared }} ${tidy_args[@]+"${tidy_args[@]}"} -Wno-error=dev
+          cmake --build build --config Release -j "$(nproc)"
+          cmake --install build --config Release --prefix prefix
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release -j 4
+        '
 
     - name: Setup MultiToolTask
       if: matrix.os == 'windows-latest'
@@ -231,8 +195,25 @@ jobs:
         -Destination "build\test\Release\lob.dll" -Force
 
     - name: Test
+      if: matrix.os != 'ubuntu-latest'
       working-directory: build
       run: ctest --output-on-failure --no-tests=error -C Release -j 4
+
+  nix:
+    needs: [lint]
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: ./.github/actions/setup-nix
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build and test default flake package
+      run: nix build .#default
 
   wasm:
     needs: [lint]
@@ -243,7 +224,7 @@ jobs:
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v32
+    - uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -259,7 +240,7 @@ jobs:
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
-    - uses: cachix/install-nix-action@v32
+    - uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -280,7 +261,7 @@ jobs:
       
     steps:
     - uses: actions/checkout@v7
-    - uses: cachix/install-nix-action@v32
+    - uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -335,7 +316,7 @@ jobs:
         persist-credentials: false
 
     - name: Install Nix
-      uses: cachix/install-nix-action@v32
+      uses: ./head/.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -389,7 +370,7 @@ jobs:
       with:
         persist-credentials: true
     - name: Install Nix
-      uses: cachix/install-nix-action@v32
+      uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -550,7 +531,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends clang llvm
         fi
 
-    - uses: cachix/install-nix-action@v32
+    - uses: ./.github/actions/setup-nix
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
 
