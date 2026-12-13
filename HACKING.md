@@ -178,6 +178,57 @@ nix develop .#dev --command bash -c "python3 -m unittest discover -s docs -p 'fi
 
 See [dart/README.md](dart/README.md) for package usage documentation.
 
+### Fuzzing
+
+LibFuzzer targets (`fuzz_builder_config` and `fuzz_builder_tables`) build with Clang, ASan, and UBSan using the `ci-fuzz` preset inside the `.#fuzz` Nix shell:
+
+```sh
+nix develop .#fuzz --command bash -c "cmake --preset=ci-fuzz && cmake --build build/fuzz -j \$(nproc)"
+```
+
+To deterministically replay the committed seed corpora with strict sanitizer options (passing individual file paths with `-runs=0` ensures every seed runs without mutating files):
+
+```sh
+nix develop .#fuzz --command bash -c '
+  set -euo pipefail
+  shopt -s nullglob
+  export ASAN_OPTIONS="detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
+  export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1"
+  for t in builder_config builder_tables; do
+    files=(fuzz/corpus/$t/*)
+    ./build/fuzz/fuzz/fuzz_$t -runs=0 -timeout=10 "${files[@]}"
+  done
+'
+```
+
+To run a local fuzzing session against a copy of the seed corpus:
+
+```sh
+nix develop .#fuzz --command bash -c '
+  set -euo pipefail
+  export ASAN_OPTIONS="detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
+  export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1"
+  mkdir -p build/fuzz-work/corpus build/fuzz-work/artifacts
+  cp -a fuzz/corpus/builder_config/. build/fuzz-work/corpus/
+  ./build/fuzz/fuzz/fuzz_builder_config build/fuzz-work/corpus \
+    -max_total_time=60 -timeout=5 -artifact_prefix=build/fuzz-work/artifacts/
+'
+```
+
+To reproduce and minimize a CI crash artifact (`crash-<hash>`, `leak-<hash>`, or `timeout-<hash>`):
+
+```sh
+nix develop .#fuzz --command bash -c '
+  export ASAN_OPTIONS="detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
+  export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1"
+  ./build/fuzz/fuzz/fuzz_<target> path/to/crash-<hash>
+  ./build/fuzz/fuzz/fuzz_<target> -minimize_crash=1 -max_total_time=30 \
+    -exact_artifact_path=minimized_reproducer path/to/crash-<hash>
+'
+```
+
+When fixing a fuzzer finding, add a targeted unit test in `test/source/` as the primary regression guard and commit the minimized reproducer to `fuzz/corpus/<target>/` so the PR `fuzz-replay` job replays it automatically.
+
 ### Developer mode targets
 
 These are targets you may invoke using the build command from above, with an additional `-t <target>` flag:

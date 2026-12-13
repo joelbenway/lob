@@ -1,0 +1,128 @@
+name: Fuzzing
+
+on:
+  # Nightly schedule will be enabled once the initial hardening soak completes.
+  workflow_dispatch:
+    inputs:
+      duration_seconds:
+        description: "Fuzzing duration per target in seconds"
+        required: false
+        type: string
+        default: "300"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [builder_config, builder_tables]
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: cachix/install-nix-action@v32
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Restore cached corpus
+      uses: actions/cache/restore@v4
+      with:
+        path: build/fuzz-cache/${{ matrix.target }}
+        key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+        restore-keys: fuzz-corpus-${{ matrix.target }}-
+
+    - name: Configure
+      run: nix develop .#fuzz --command bash -c
+        "cmake --preset=ci-fuzz"
+
+    - name: Build
+      run: nix develop .#fuzz --command bash -c
+        "cmake --build build/fuzz -j \$(nproc)"
+
+    - name: Prepare working corpus
+      env:
+        FUZZ_TARGET: ${{ matrix.target }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        work="build/fuzz-work/${FUZZ_TARGET}/working_corpus"
+        artifacts="build/fuzz-work/${FUZZ_TARGET}/artifacts"
+        cache="build/fuzz-cache/${FUZZ_TARGET}"
+        rm -rf "$work" "$artifacts"
+        mkdir -p "$work" "$artifacts"
+        if [ -d "$cache" ]; then
+          cached_files=("$cache"/*)
+          if (( ${#cached_files[@]} > 0 )); then
+            cp -a "${cached_files[@]}" "$work/"
+          fi
+        fi
+        seed_files=("fuzz/corpus/${FUZZ_TARGET}"/*)
+        if (( ${#seed_files[@]} == 0 )); then
+          echo "ERROR: no seed corpus files found for ${FUZZ_TARGET}" >&2
+          exit 1
+        fi
+        cp -a "${seed_files[@]}" "$work/"
+
+    - name: Run fuzzer
+      env:
+        FUZZ_TARGET: ${{ matrix.target }}
+        FUZZ_DURATION: ${{ inputs.duration_seconds || '300' }}
+        ASAN_OPTIONS: "detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
+        UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+      run: |
+        nix develop .#fuzz --command bash -c '
+          set -euo pipefail
+          if ! [[ "$FUZZ_DURATION" =~ ^[0-9]+$ ]]; then
+            echo "ERROR: duration_seconds must be a non-negative integer, got: $FUZZ_DURATION" >&2
+            exit 1
+          fi
+          "./build/fuzz/fuzz/fuzz_${FUZZ_TARGET}" \
+            "build/fuzz-work/${FUZZ_TARGET}/working_corpus" \
+            -max_total_time="${FUZZ_DURATION}" \
+            -timeout=5 \
+            -artifact_prefix="build/fuzz-work/${FUZZ_TARGET}/artifacts/" \
+            -print_final_stats=1
+        '
+
+    - name: Upload crash artifacts
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: fuzz-artifacts-${{ matrix.target }}-${{ github.run_id }}
+        path: build/fuzz-work/${{ matrix.target }}/artifacts
+        retention-days: 30
+        if-no-files-found: warn
+
+    - name: Merge corpus
+      if: success()
+      env:
+        FUZZ_TARGET: ${{ matrix.target }}
+        ASAN_OPTIONS: "detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
+        UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+      run: |
+        nix develop .#fuzz --command bash -c '
+          set -euo pipefail
+          work="build/fuzz-work/${FUZZ_TARGET}/working_corpus"
+          merged="build/fuzz-work/${FUZZ_TARGET}/merged_corpus"
+          cache="build/fuzz-cache/${FUZZ_TARGET}"
+          rm -rf "$merged"
+          mkdir -p "$merged"
+          "./build/fuzz/fuzz/fuzz_${FUZZ_TARGET}" -merge=1 "$merged" "$work"
+          rm -rf "$cache"
+          mkdir -p "$cache"
+          cp -a "$merged"/. "$cache/"
+        '
+
+    - name: Save merged corpus
+      if: success()
+      uses: actions/cache/save@v4
+      with:
+        path: build/fuzz-cache/${{ matrix.target }}
+        key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}

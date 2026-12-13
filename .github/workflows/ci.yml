@@ -151,6 +151,45 @@ jobs:
       run: nix develop --command bash -c
         "ctest --output-on-failure --no-tests=error -j \$(nproc)"
 
+  fuzz-replay:
+    needs: [lint]
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: cachix/install-nix-action@v32
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Configure
+      run: nix develop .#fuzz --command bash -c
+        "cmake --preset=ci-fuzz"
+
+    - name: Build
+      run: nix develop .#fuzz --command bash -c
+        "cmake --build build/fuzz -j \$(nproc)"
+
+    - name: Replay seed corpora
+      env:
+        ASAN_OPTIONS: "detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
+        UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+      run: |
+        nix develop .#fuzz --command bash -c '
+          set -euo pipefail
+          shopt -s nullglob
+          for t in builder_config builder_tables; do
+            files=(fuzz/corpus/$t/*)
+            if (( ${#files[@]} == 0 )); then
+              echo "ERROR: no seed corpus files found for $t" >&2
+              exit 1
+            fi
+            ./build/fuzz/fuzz/fuzz_$t -runs=0 -timeout=10 "${files[@]}"
+          done
+        '
+
   test:
     needs: [lint]
 
