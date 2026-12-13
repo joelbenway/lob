@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797089507779,
+  "lastUpdate": 1797193734818,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -1969,6 +1969,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr_long",
             "value": 6031655.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fedb418da6023dd7de45e7171b749449220d64c0",
+          "message": "Merge pull request #68 from joelbenway/ci/mcdc-100\n\ntest(coverage): achieve 100% MC/DC coverage and enforce CI gate (v0.16.4)",
+          "timestamp": "2026-12-13T14:27:55-06:00",
+          "tree_id": "d99b6b21081c796091a74516f7f6f0d2fa72152a",
+          "url": "https://github.com/joelbenway/lob/commit/fedb418da6023dd7de45e7171b749449220d64c0"
+        },
+        "date": 1797193733585,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 695,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1901,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 5189.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2843.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 30965.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 193754.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 208590.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 194850.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 850835.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 6002192.9,
             "unit": "Ir/op"
           }
         ]
