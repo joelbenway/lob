@@ -99,7 +99,7 @@ TEST(CartesianTest, SelfAssignment) {
   const lob::FeetT kZ(3.75);
   lob::CartesianT<lob::FeetT> vec(kX, kY, kZ);
 
-  lob::CartesianT<lob::FeetT>& copy_ref = vec;
+  const lob::CartesianT<lob::FeetT>& copy_ref = vec;
   vec = copy_ref;
   EXPECT_DOUBLE_EQ(vec.X().Value(), kX.Value());
   EXPECT_DOUBLE_EQ(vec.Y().Value(), kY.Value());

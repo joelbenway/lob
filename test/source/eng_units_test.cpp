@@ -635,7 +635,7 @@ TEST(EngUnitsTest, SelfAssignment) {
   constexpr double kInitialValue = 42.5;
   lob::FeetT value(kInitialValue);
 
-  lob::FeetT& copy_ref = value;
+  const lob::FeetT& copy_ref = value;
   value = copy_ref;
   EXPECT_DOUBLE_EQ(value.Value(), kInitialValue);
 

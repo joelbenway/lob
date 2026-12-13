@@ -954,13 +954,18 @@ TEST(LobAPITest, InteriorSpeedDipTerminatesWithoutEmittingBelowMinimumSpeed) {
 }
 
 TEST(LobApiTest, BuilderSelfAssignment) {
+  constexpr double kTestBc = 0.436;
+  constexpr uint16_t kTestVelocity = 3100U;
+  constexpr double kTestZeroMoa = 6.11;
+
   lob::Builder builder;
-  builder.BallisticCoefficientPsi(0.436).InitialVelocityFps(3100U).ZeroAngleMOA(
-      6.11);
+  builder.BallisticCoefficientPsi(kTestBc)
+      .InitialVelocityFps(kTestVelocity)
+      .ZeroAngleMOA(kTestZeroMoa);
   const lob::Context kExpected = builder.Build();
   ASSERT_EQ(kExpected.error, lob::ErrorT::kNone);
 
-  lob::Builder& copy_ref = builder;
+  const lob::Builder& copy_ref = builder;
   builder = copy_ref;
   const lob::Context kAfterCopy = builder.Build();
   EXPECT_EQ(kAfterCopy.error, kExpected.error);
