@@ -37,12 +37,12 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 15:22:06</td>
+            <td class="headerValue">2026-12-13 20:27:55</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">140</td>
-            <td class="headerCovTableEntry">140</td>
+            <td class="headerCovTableEntry">142</td>
+            <td class="headerCovTableEntry">142</td>
           </tr>
           <tr>
             <td class="headerItem">Legend:</td>
@@ -61,18 +61,18 @@
 </td>
             <td></td>
             <td class="headerItem">Branches:</td>
-            <td class="headerCovTableEntryLo">50.0&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">4</td>
-            <td class="headerCovTableEntry">2</td>
+            <td class="headerCovTableEntry">4</td>
           </tr>
           <tr>
             <td></td>
             <td></td>
             <td></td>
             <td class="headerItem">MC/DC:</td>
-            <td class="headerCovTableEntryLo">50.0&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">4</td>
-            <td class="headerCovTableEntry">2</td>
+            <td class="headerCovTableEntry">4</td>
           </tr>
                   <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
                 </table>
@@ -329,14 +329,14 @@
 <span id="L237"><span class="lineNum">     237</span>                 :              :             :  */</span>
 <span id="L238"><span class="lineNum">     238</span>                 :              :             : class Builder {</span>
 <span id="L239"><span class="lineNum">     239</span>                 :              :             :  public:</span>
-<span id="L240"><span class="lineNum">     240</span>                 :              :<span class="tlaGNC">         625 :   Builder() : builder_{} {</span></span>
-<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">         625 :     ::LobBuilderInit(&amp;builder_);</span></span>
-<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">         625 :   }  ///&lt; @brief Default constructor</span></span>
-<span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">        1433 :   ~Builder() { ::LobBuilderDestroy(&amp;builder_); }  ///&lt; @brief Destructor</span></span>
+<span id="L240"><span class="lineNum">     240</span>                 :              :<span class="tlaGNC">         693 :   Builder() : builder_{} {</span></span>
+<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">         693 :     ::LobBuilderInit(&amp;builder_);</span></span>
+<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">         693 :   }  ///&lt; @brief Default constructor</span></span>
+<span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">        1531 :   ~Builder() { ::LobBuilderDestroy(&amp;builder_); }  ///&lt; @brief Destructor</span></span>
 <span id="L244"><span class="lineNum">     244</span>                 :              :             : </span>
-<span id="L245"><span class="lineNum">     245</span>                 :              :<span class="tlaGNC">         807 :   Builder(const Builder&amp; other) : builder_{} {  ///&lt; @brief Copy constructor</span></span>
-<span id="L246"><span class="lineNum">     246</span>                 :              :<span class="tlaGNC">         807 :     ::LobBuilderCopy(&amp;builder_, &amp;other.builder_);</span></span>
-<span id="L247"><span class="lineNum">     247</span>                 :              :<span class="tlaGNC">         807 :   }</span></span>
+<span id="L245"><span class="lineNum">     245</span>                 :              :<span class="tlaGNC">         837 :   Builder(const Builder&amp; other) : builder_{} {  ///&lt; @brief Copy constructor</span></span>
+<span id="L246"><span class="lineNum">     246</span>                 :              :<span class="tlaGNC">         837 :     ::LobBuilderCopy(&amp;builder_, &amp;other.builder_);</span></span>
+<span id="L247"><span class="lineNum">     247</span>                 :              :<span class="tlaGNC">         837 :   }</span></span>
 <span id="L248"><span class="lineNum">     248</span>                 :              :             : </span>
 <span id="L249"><span class="lineNum">     249</span>                 :              :<span class="tlaGNC">           1 :   Builder(Builder&amp;&amp; other) noexcept : builder_{} {  ///&lt; @brief Move constructor</span></span>
 <span id="L250"><span class="lineNum">     250</span>                 :              :<span class="tlaGNC">           1 :     ::LobBuilderCopy(&amp;builder_, &amp;other.builder_);</span></span>
@@ -344,20 +344,20 @@
 <span id="L252"><span class="lineNum">     252</span>                 :              :<span class="tlaGNC">           1 :   }</span></span>
 <span id="L253"><span class="lineNum">     253</span>                 :              :             : </span>
 <span id="L254"><span class="lineNum">     254</span>                 :              :             :   /** @brief Copy assignment operator. */</span>
-<span id="L255"><span class="lineNum">     255</span>                 :              :<span class="tlaGNC">           1 :   Builder&amp; operator=(const Builder&amp; rhs) {</span></span>
-<span id="L256"><span class="lineNum">     256</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">           1 :     if (this != &amp;rhs) {</span></span>
+<span id="L255"><span class="lineNum">     255</span>                 :              :<span class="tlaGNC">           2 :   Builder&amp; operator=(const Builder&amp; rhs) {</span></span>
+<span id="L256"><span class="lineNum">     256</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">           2 :     if (this != &amp;rhs) {</span></span>
 <span id="L257"><span class="lineNum">     257</span>                 :              :<span class="tlaGNC">           1 :       ::LobBuilderCopy(&amp;builder_, &amp;rhs.builder_);</span></span>
 <span id="L258"><span class="lineNum">     258</span>                 :              :             :     }</span>
-<span id="L259"><span class="lineNum">     259</span>                 :              :<span class="tlaGNC">           1 :     return *this;</span></span>
+<span id="L259"><span class="lineNum">     259</span>                 :              :<span class="tlaGNC">           2 :     return *this;</span></span>
 <span id="L260"><span class="lineNum">     260</span>                 :              :             :   }</span>
 <span id="L261"><span class="lineNum">     261</span>                 :              :             : </span>
 <span id="L262"><span class="lineNum">     262</span>                 :              :             :   /** @brief Move assignment operator. */</span>
-<span id="L263"><span class="lineNum">     263</span>                 :              :<span class="tlaGNC">          27 :   Builder&amp; operator=(Builder&amp;&amp; rhs) noexcept {</span></span>
-<span id="L264"><span class="lineNum">     264</span>         [<span class="tlaGBC" title="Branch 0 was taken 27 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaUNC" title="False sense of expression &quot;0&quot; was not sensitized"> f </span>]:<span class="tlaGNC">          27 :     if (this != &amp;rhs) {</span></span>
-<span id="L265"><span class="lineNum">     265</span>                 :              :<span class="tlaGNC">          27 :       ::LobBuilderCopy(&amp;builder_, &amp;rhs.builder_);</span></span>
-<span id="L266"><span class="lineNum">     266</span>                 :              :<span class="tlaGNC">          27 :       ::LobBuilderReset(&amp;rhs.builder_);</span></span>
+<span id="L263"><span class="lineNum">     263</span>                 :              :<span class="tlaGNC">          32 :   Builder&amp; operator=(Builder&amp;&amp; rhs) noexcept {</span></span>
+<span id="L264"><span class="lineNum">     264</span>         [<span class="tlaGBC" title="Branch 0 was taken 31 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          32 :     if (this != &amp;rhs) {</span></span>
+<span id="L265"><span class="lineNum">     265</span>                 :              :<span class="tlaGNC">          31 :       ::LobBuilderCopy(&amp;builder_, &amp;rhs.builder_);</span></span>
+<span id="L266"><span class="lineNum">     266</span>                 :              :<span class="tlaGNC">          31 :       ::LobBuilderReset(&amp;rhs.builder_);</span></span>
 <span id="L267"><span class="lineNum">     267</span>                 :              :             :     }</span>
-<span id="L268"><span class="lineNum">     268</span>                 :              :<span class="tlaGNC">          27 :     return *this;</span></span>
+<span id="L268"><span class="lineNum">     268</span>                 :              :<span class="tlaGNC">          32 :     return *this;</span></span>
 <span id="L269"><span class="lineNum">     269</span>                 :              :             :   }</span>
 <span id="L270"><span class="lineNum">     270</span>                 :              :             : </span>
 <span id="L271"><span class="lineNum">     271</span>                 :              :             :   /**</span>
@@ -365,9 +365,9 @@
 <span id="L273"><span class="lineNum">     273</span>                 :              :             :    * @param value The ballistic coefficient value.</span>
 <span id="L274"><span class="lineNum">     274</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L275"><span class="lineNum">     275</span>                 :              :             :    */</span>
-<span id="L276"><span class="lineNum">     276</span>                 :              :<span class="tlaGNC">         693 :   Builder&amp; BallisticCoefficientPsi(double value) {</span></span>
-<span id="L277"><span class="lineNum">     277</span>                 :              :<span class="tlaGNC">         693 :     ::LobBuilderBallisticCoefficientPsi(&amp;builder_, value);</span></span>
-<span id="L278"><span class="lineNum">     278</span>                 :              :<span class="tlaGNC">         693 :     return *this;</span></span>
+<span id="L276"><span class="lineNum">     276</span>                 :              :<span class="tlaGNC">         754 :   Builder&amp; BallisticCoefficientPsi(double value) {</span></span>
+<span id="L277"><span class="lineNum">     277</span>                 :              :<span class="tlaGNC">         754 :     ::LobBuilderBallisticCoefficientPsi(&amp;builder_, value);</span></span>
+<span id="L278"><span class="lineNum">     278</span>                 :              :<span class="tlaGNC">         754 :     return *this;</span></span>
 <span id="L279"><span class="lineNum">     279</span>                 :              :             :   }</span>
 <span id="L280"><span class="lineNum">     280</span>                 :              :             : </span>
 <span id="L281"><span class="lineNum">     281</span>                 :              :             :   /**</span>
@@ -375,10 +375,10 @@
 <span id="L283"><span class="lineNum">     283</span>                 :              :             :    * @param type The atmosphere reference type.</span>
 <span id="L284"><span class="lineNum">     284</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L285"><span class="lineNum">     285</span>                 :              :             :    */</span>
-<span id="L286"><span class="lineNum">     286</span>                 :              :<span class="tlaGNC">         271 :   Builder&amp; BCAtmosphere(AtmosphereReferenceT type) {</span></span>
-<span id="L287"><span class="lineNum">     287</span>                 :              :<span class="tlaGNC">         271 :     ::LobBuilderBCAtmosphere(&amp;builder_,</span></span>
+<span id="L286"><span class="lineNum">     286</span>                 :              :<span class="tlaGNC">         279 :   Builder&amp; BCAtmosphere(AtmosphereReferenceT type) {</span></span>
+<span id="L287"><span class="lineNum">     287</span>                 :              :<span class="tlaGNC">         279 :     ::LobBuilderBCAtmosphere(&amp;builder_,</span></span>
 <span id="L288"><span class="lineNum">     288</span>                 :              :             :                              static_cast&lt;::LobAtmosphereReferenceT&gt;(type));</span>
-<span id="L289"><span class="lineNum">     289</span>                 :              :<span class="tlaGNC">         271 :     return *this;</span></span>
+<span id="L289"><span class="lineNum">     289</span>                 :              :<span class="tlaGNC">         279 :     return *this;</span></span>
 <span id="L290"><span class="lineNum">     290</span>                 :              :             :   }</span>
 <span id="L291"><span class="lineNum">     291</span>                 :              :             : </span>
 <span id="L292"><span class="lineNum">     292</span>                 :              :             :   /**</span>
@@ -400,10 +400,10 @@
 <span id="L308"><span class="lineNum">     308</span>                 :              :             :    * @param type The drag function type.</span>
 <span id="L309"><span class="lineNum">     309</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L310"><span class="lineNum">     310</span>                 :              :             :    */</span>
-<span id="L311"><span class="lineNum">     311</span>                 :              :<span class="tlaGNC">         266 :   Builder&amp; BCDragFunction(DragFunctionT type) {</span></span>
-<span id="L312"><span class="lineNum">     312</span>                 :              :<span class="tlaGNC">         266 :     ::LobBuilderBCDragFunction(&amp;builder_,</span></span>
+<span id="L311"><span class="lineNum">     311</span>                 :              :<span class="tlaGNC">         290 :   Builder&amp; BCDragFunction(DragFunctionT type) {</span></span>
+<span id="L312"><span class="lineNum">     312</span>                 :              :<span class="tlaGNC">         290 :     ::LobBuilderBCDragFunction(&amp;builder_,</span></span>
 <span id="L313"><span class="lineNum">     313</span>                 :              :             :                                static_cast&lt;::LobDragFunctionT&gt;(type));</span>
-<span id="L314"><span class="lineNum">     314</span>                 :              :<span class="tlaGNC">         266 :     return *this;</span></span>
+<span id="L314"><span class="lineNum">     314</span>                 :              :<span class="tlaGNC">         290 :     return *this;</span></span>
 <span id="L315"><span class="lineNum">     315</span>                 :              :             :   }</span>
 <span id="L316"><span class="lineNum">     316</span>                 :              :             : </span>
 <span id="L317"><span class="lineNum">     317</span>                 :              :             :   /**</span>
@@ -425,9 +425,9 @@
 <span id="L333"><span class="lineNum">     333</span>                 :              :             :    * @param value The diameter in inches.</span>
 <span id="L334"><span class="lineNum">     334</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L335"><span class="lineNum">     335</span>                 :              :             :    */</span>
-<span id="L336"><span class="lineNum">     336</span>                 :              :<span class="tlaGNC">         342 :   Builder&amp; DiameterInch(double value) {</span></span>
-<span id="L337"><span class="lineNum">     337</span>                 :              :<span class="tlaGNC">         342 :     ::LobBuilderDiameterInch(&amp;builder_, value);</span></span>
-<span id="L338"><span class="lineNum">     338</span>                 :              :<span class="tlaGNC">         342 :     return *this;</span></span>
+<span id="L336"><span class="lineNum">     336</span>                 :              :<span class="tlaGNC">         367 :   Builder&amp; DiameterInch(double value) {</span></span>
+<span id="L337"><span class="lineNum">     337</span>                 :              :<span class="tlaGNC">         367 :     ::LobBuilderDiameterInch(&amp;builder_, value);</span></span>
+<span id="L338"><span class="lineNum">     338</span>                 :              :<span class="tlaGNC">         367 :     return *this;</span></span>
 <span id="L339"><span class="lineNum">     339</span>                 :              :             :   }</span>
 <span id="L340"><span class="lineNum">     340</span>                 :              :             : </span>
 <span id="L341"><span class="lineNum">     341</span>                 :              :             :   /**</span>
@@ -435,9 +435,9 @@
 <span id="L343"><span class="lineNum">     343</span>                 :              :             :    * @param value The meplat in inches.</span>
 <span id="L344"><span class="lineNum">     344</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L345"><span class="lineNum">     345</span>                 :              :             :    */</span>
-<span id="L346"><span class="lineNum">     346</span>                 :              :<span class="tlaGNC">          29 :   Builder&amp; MeplatDiameterInch(double value) {</span></span>
-<span id="L347"><span class="lineNum">     347</span>                 :              :<span class="tlaGNC">          29 :     ::LobBuilderMeplatDiameterInch(&amp;builder_, value);</span></span>
-<span id="L348"><span class="lineNum">     348</span>                 :              :<span class="tlaGNC">          29 :     return *this;</span></span>
+<span id="L346"><span class="lineNum">     346</span>                 :              :<span class="tlaGNC">          33 :   Builder&amp; MeplatDiameterInch(double value) {</span></span>
+<span id="L347"><span class="lineNum">     347</span>                 :              :<span class="tlaGNC">          33 :     ::LobBuilderMeplatDiameterInch(&amp;builder_, value);</span></span>
+<span id="L348"><span class="lineNum">     348</span>                 :              :<span class="tlaGNC">          33 :     return *this;</span></span>
 <span id="L349"><span class="lineNum">     349</span>                 :              :             :   }</span>
 <span id="L350"><span class="lineNum">     350</span>                 :              :             : </span>
 <span id="L351"><span class="lineNum">     351</span>                 :              :             :   /**</span>
@@ -445,9 +445,9 @@
 <span id="L353"><span class="lineNum">     353</span>                 :              :             :    * @param value The base diameter in inches.</span>
 <span id="L354"><span class="lineNum">     354</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L355"><span class="lineNum">     355</span>                 :              :             :    */</span>
-<span id="L356"><span class="lineNum">     356</span>                 :              :<span class="tlaGNC">          29 :   Builder&amp; BaseDiameterInch(double value) {</span></span>
-<span id="L357"><span class="lineNum">     357</span>                 :              :<span class="tlaGNC">          29 :     ::LobBuilderBaseDiameterInch(&amp;builder_, value);</span></span>
-<span id="L358"><span class="lineNum">     358</span>                 :              :<span class="tlaGNC">          29 :     return *this;</span></span>
+<span id="L356"><span class="lineNum">     356</span>                 :              :<span class="tlaGNC">          33 :   Builder&amp; BaseDiameterInch(double value) {</span></span>
+<span id="L357"><span class="lineNum">     357</span>                 :              :<span class="tlaGNC">          33 :     ::LobBuilderBaseDiameterInch(&amp;builder_, value);</span></span>
+<span id="L358"><span class="lineNum">     358</span>                 :              :<span class="tlaGNC">          33 :     return *this;</span></span>
 <span id="L359"><span class="lineNum">     359</span>                 :              :             :   }</span>
 <span id="L360"><span class="lineNum">     360</span>                 :              :             : </span>
 <span id="L361"><span class="lineNum">     361</span>                 :              :             :   /**</span>
@@ -455,9 +455,9 @@
 <span id="L363"><span class="lineNum">     363</span>                 :              :             :    * @param value The length in inches.</span>
 <span id="L364"><span class="lineNum">     364</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L365"><span class="lineNum">     365</span>                 :              :             :    */</span>
-<span id="L366"><span class="lineNum">     366</span>                 :              :<span class="tlaGNC">         104 :   Builder&amp; LengthInch(double value) {</span></span>
-<span id="L367"><span class="lineNum">     367</span>                 :              :<span class="tlaGNC">         104 :     ::LobBuilderLengthInch(&amp;builder_, value);</span></span>
-<span id="L368"><span class="lineNum">     368</span>                 :              :<span class="tlaGNC">         104 :     return *this;</span></span>
+<span id="L366"><span class="lineNum">     366</span>                 :              :<span class="tlaGNC">         111 :   Builder&amp; LengthInch(double value) {</span></span>
+<span id="L367"><span class="lineNum">     367</span>                 :              :<span class="tlaGNC">         111 :     ::LobBuilderLengthInch(&amp;builder_, value);</span></span>
+<span id="L368"><span class="lineNum">     368</span>                 :              :<span class="tlaGNC">         111 :     return *this;</span></span>
 <span id="L369"><span class="lineNum">     369</span>                 :              :             :   }</span>
 <span id="L370"><span class="lineNum">     370</span>                 :              :             : </span>
 <span id="L371"><span class="lineNum">     371</span>                 :              :             :   /**</span>
@@ -465,9 +465,9 @@
 <span id="L373"><span class="lineNum">     373</span>                 :              :             :    * @param value The nose length in inches.</span>
 <span id="L374"><span class="lineNum">     374</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L375"><span class="lineNum">     375</span>                 :              :             :    */</span>
-<span id="L376"><span class="lineNum">     376</span>                 :              :<span class="tlaGNC">          29 :   Builder&amp; NoseLengthInch(double value) {</span></span>
-<span id="L377"><span class="lineNum">     377</span>                 :              :<span class="tlaGNC">          29 :     ::LobBuilderNoseLengthInch(&amp;builder_, value);</span></span>
-<span id="L378"><span class="lineNum">     378</span>                 :              :<span class="tlaGNC">          29 :     return *this;</span></span>
+<span id="L376"><span class="lineNum">     376</span>                 :              :<span class="tlaGNC">          33 :   Builder&amp; NoseLengthInch(double value) {</span></span>
+<span id="L377"><span class="lineNum">     377</span>                 :              :<span class="tlaGNC">          33 :     ::LobBuilderNoseLengthInch(&amp;builder_, value);</span></span>
+<span id="L378"><span class="lineNum">     378</span>                 :              :<span class="tlaGNC">          33 :     return *this;</span></span>
 <span id="L379"><span class="lineNum">     379</span>                 :              :             :   }</span>
 <span id="L380"><span class="lineNum">     380</span>                 :              :             : </span>
 <span id="L381"><span class="lineNum">     381</span>                 :              :             :   /**</span>
@@ -475,9 +475,9 @@
 <span id="L383"><span class="lineNum">     383</span>                 :              :             :    * @param value The tail length in inches.</span>
 <span id="L384"><span class="lineNum">     384</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L385"><span class="lineNum">     385</span>                 :              :             :    */</span>
-<span id="L386"><span class="lineNum">     386</span>                 :              :<span class="tlaGNC">          29 :   Builder&amp; TailLengthInch(double value) {</span></span>
-<span id="L387"><span class="lineNum">     387</span>                 :              :<span class="tlaGNC">          29 :     ::LobBuilderTailLengthInch(&amp;builder_, value);</span></span>
-<span id="L388"><span class="lineNum">     388</span>                 :              :<span class="tlaGNC">          29 :     return *this;</span></span>
+<span id="L386"><span class="lineNum">     386</span>                 :              :<span class="tlaGNC">          33 :   Builder&amp; TailLengthInch(double value) {</span></span>
+<span id="L387"><span class="lineNum">     387</span>                 :              :<span class="tlaGNC">          33 :     ::LobBuilderTailLengthInch(&amp;builder_, value);</span></span>
+<span id="L388"><span class="lineNum">     388</span>                 :              :<span class="tlaGNC">          33 :     return *this;</span></span>
 <span id="L389"><span class="lineNum">     389</span>                 :              :             :   }</span>
 <span id="L390"><span class="lineNum">     390</span>                 :              :             : </span>
 <span id="L391"><span class="lineNum">     391</span>                 :              :             :   /**</span>
@@ -485,9 +485,9 @@
 <span id="L393"><span class="lineNum">     393</span>                 :              :             :    * @param value The Rt/R ratio.</span>
 <span id="L394"><span class="lineNum">     394</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L395"><span class="lineNum">     395</span>                 :              :             :    */</span>
-<span id="L396"><span class="lineNum">     396</span>                 :              :<span class="tlaGNC">          29 :   Builder&amp; OgiveRtR(double value) {</span></span>
-<span id="L397"><span class="lineNum">     397</span>                 :              :<span class="tlaGNC">          29 :     ::LobBuilderOgiveRtR(&amp;builder_, value);</span></span>
-<span id="L398"><span class="lineNum">     398</span>                 :              :<span class="tlaGNC">          29 :     return *this;</span></span>
+<span id="L396"><span class="lineNum">     396</span>                 :              :<span class="tlaGNC">          35 :   Builder&amp; OgiveRtR(double value) {</span></span>
+<span id="L397"><span class="lineNum">     397</span>                 :              :<span class="tlaGNC">          35 :     ::LobBuilderOgiveRtR(&amp;builder_, value);</span></span>
+<span id="L398"><span class="lineNum">     398</span>                 :              :<span class="tlaGNC">          35 :     return *this;</span></span>
 <span id="L399"><span class="lineNum">     399</span>                 :              :             :   }</span>
 <span id="L400"><span class="lineNum">     400</span>                 :              :             : </span>
 <span id="L401"><span class="lineNum">     401</span>                 :              :             :   /**</span>
@@ -529,10 +529,10 @@
 <span id="L437"><span class="lineNum">     437</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L438"><span class="lineNum">     438</span>                 :              :             :    */</span>
 <span id="L439"><span class="lineNum">     439</span>                 :              :             :   template &lt;size_t N&gt;</span>
-<span id="L440"><span class="lineNum">     440</span>                 :              :<span class="tlaGNC">          28 :   Builder&amp; MachVsDragTable(const std::array&lt;float, N&gt;&amp; machs,</span></span>
+<span id="L440"><span class="lineNum">     440</span>                 :              :<span class="tlaGNC">          31 :   Builder&amp; MachVsDragTable(const std::array&lt;float, N&gt;&amp; machs,</span></span>
 <span id="L441"><span class="lineNum">     441</span>                 :              :             :                            const std::array&lt;float, N&gt;&amp; drags) {</span>
-<span id="L442"><span class="lineNum">     442</span>                 :              :<span class="tlaGNC">          28 :     ::LobBuilderSplineFitTable(&amp;builder_, machs.data(), drags.data(), N);</span></span>
-<span id="L443"><span class="lineNum">     443</span>                 :              :<span class="tlaGNC">          28 :     return *this;</span></span>
+<span id="L442"><span class="lineNum">     442</span>                 :              :<span class="tlaGNC">          31 :     ::LobBuilderSplineFitTable(&amp;builder_, machs.data(), drags.data(), N);</span></span>
+<span id="L443"><span class="lineNum">     443</span>                 :              :<span class="tlaGNC">          31 :     return *this;</span></span>
 <span id="L444"><span class="lineNum">     444</span>                 :              :             :   }</span>
 <span id="L445"><span class="lineNum">     445</span>                 :              :             :   template &lt;size_t N&gt;</span>
 <span id="L446"><span class="lineNum">     446</span>                 :              :             :   Builder&amp; MachVsDragTable(const std::array&lt;float, N&gt;&amp;&amp; machs,</span>
@@ -631,9 +631,9 @@
 <span id="L539"><span class="lineNum">     539</span>                 :              :             :    * @param coefs Reference to an array of `kLobCoeffsSize` coefficients.</span>
 <span id="L540"><span class="lineNum">     540</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L541"><span class="lineNum">     541</span>                 :              :             :    */</span>
-<span id="L542"><span class="lineNum">     542</span>                 :              :<span class="tlaGNC">           1 :   Builder&amp; SplineCoefficients(const std::array&lt;float, kLobCoeffsSize&gt;&amp; coefs) {</span></span>
-<span id="L543"><span class="lineNum">     543</span>                 :              :<span class="tlaGNC">           1 :     ::LobBuilderSplineCoefficients(&amp;builder_, coefs.data());</span></span>
-<span id="L544"><span class="lineNum">     544</span>                 :              :<span class="tlaGNC">           1 :     return *this;</span></span>
+<span id="L542"><span class="lineNum">     542</span>                 :              :<span class="tlaGNC">           3 :   Builder&amp; SplineCoefficients(const std::array&lt;float, kLobCoeffsSize&gt;&amp; coefs) {</span></span>
+<span id="L543"><span class="lineNum">     543</span>                 :              :<span class="tlaGNC">           3 :     ::LobBuilderSplineCoefficients(&amp;builder_, coefs.data());</span></span>
+<span id="L544"><span class="lineNum">     544</span>                 :              :<span class="tlaGNC">           3 :     return *this;</span></span>
 <span id="L545"><span class="lineNum">     545</span>                 :              :             :   }</span>
 <span id="L546"><span class="lineNum">     546</span>                 :              :             :   Builder&amp; SplineCoefficients(const std::array&lt;float, kLobCoeffsSize&gt;&amp;&amp; coefs) =</span>
 <span id="L547"><span class="lineNum">     547</span>                 :              :             :       delete;</span>
@@ -643,9 +643,9 @@
 <span id="L551"><span class="lineNum">     551</span>                 :              :             :    * @param value The mass in grains.</span>
 <span id="L552"><span class="lineNum">     552</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L553"><span class="lineNum">     553</span>                 :              :             :    */</span>
-<span id="L554"><span class="lineNum">     554</span>                 :              :<span class="tlaGNC">         350 :   Builder&amp; MassGrains(double value) {</span></span>
-<span id="L555"><span class="lineNum">     555</span>                 :              :<span class="tlaGNC">         350 :     ::LobBuilderMassGrains(&amp;builder_, value);</span></span>
-<span id="L556"><span class="lineNum">     556</span>                 :              :<span class="tlaGNC">         350 :     return *this;</span></span>
+<span id="L554"><span class="lineNum">     554</span>                 :              :<span class="tlaGNC">         375 :   Builder&amp; MassGrains(double value) {</span></span>
+<span id="L555"><span class="lineNum">     555</span>                 :              :<span class="tlaGNC">         375 :     ::LobBuilderMassGrains(&amp;builder_, value);</span></span>
+<span id="L556"><span class="lineNum">     556</span>                 :              :<span class="tlaGNC">         375 :     return *this;</span></span>
 <span id="L557"><span class="lineNum">     557</span>                 :              :             :   }</span>
 <span id="L558"><span class="lineNum">     558</span>                 :              :             : </span>
 <span id="L559"><span class="lineNum">     559</span>                 :              :             :   /**</span>
@@ -653,9 +653,9 @@
 <span id="L561"><span class="lineNum">     561</span>                 :              :             :    * @param value The initial velocity in fps.</span>
 <span id="L562"><span class="lineNum">     562</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L563"><span class="lineNum">     563</span>                 :              :             :    */</span>
-<span id="L564"><span class="lineNum">     564</span>                 :              :<span class="tlaGNC">         995 :   Builder&amp; InitialVelocityFps(uint16_t value) {</span></span>
-<span id="L565"><span class="lineNum">     565</span>                 :              :<span class="tlaGNC">         995 :     ::LobBuilderInitialVelocityFps(&amp;builder_, value);</span></span>
-<span id="L566"><span class="lineNum">     566</span>                 :              :<span class="tlaGNC">         995 :     return *this;</span></span>
+<span id="L564"><span class="lineNum">     564</span>                 :              :<span class="tlaGNC">        1060 :   Builder&amp; InitialVelocityFps(uint16_t value) {</span></span>
+<span id="L565"><span class="lineNum">     565</span>                 :              :<span class="tlaGNC">        1060 :     ::LobBuilderInitialVelocityFps(&amp;builder_, value);</span></span>
+<span id="L566"><span class="lineNum">     566</span>                 :              :<span class="tlaGNC">        1060 :     return *this;</span></span>
 <span id="L567"><span class="lineNum">     567</span>                 :              :             :   }</span>
 <span id="L568"><span class="lineNum">     568</span>                 :              :             : </span>
 <span id="L569"><span class="lineNum">     569</span>                 :              :             :   /**</span>
@@ -663,9 +663,9 @@
 <span id="L571"><span class="lineNum">     571</span>                 :              :             :    * @param value The optic height in inches.</span>
 <span id="L572"><span class="lineNum">     572</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L573"><span class="lineNum">     573</span>                 :              :             :    */</span>
-<span id="L574"><span class="lineNum">     574</span>                 :              :<span class="tlaGNC">         261 :   Builder&amp; OpticHeightInches(double value) {</span></span>
-<span id="L575"><span class="lineNum">     575</span>                 :              :<span class="tlaGNC">         261 :     ::LobBuilderOpticHeightInches(&amp;builder_, value);</span></span>
-<span id="L576"><span class="lineNum">     576</span>                 :              :<span class="tlaGNC">         261 :     return *this;</span></span>
+<span id="L574"><span class="lineNum">     574</span>                 :              :<span class="tlaGNC">         283 :   Builder&amp; OpticHeightInches(double value) {</span></span>
+<span id="L575"><span class="lineNum">     575</span>                 :              :<span class="tlaGNC">         283 :     ::LobBuilderOpticHeightInches(&amp;builder_, value);</span></span>
+<span id="L576"><span class="lineNum">     576</span>                 :              :<span class="tlaGNC">         283 :     return *this;</span></span>
 <span id="L577"><span class="lineNum">     577</span>                 :              :             :   }</span>
 <span id="L578"><span class="lineNum">     578</span>                 :              :             : </span>
 <span id="L579"><span class="lineNum">     579</span>                 :              :             :   /**</span>
@@ -675,9 +675,9 @@
 <span id="L583"><span class="lineNum">     583</span>                 :              :             :    * @param value The lateral offset in inches.</span>
 <span id="L584"><span class="lineNum">     584</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L585"><span class="lineNum">     585</span>                 :              :             :    */</span>
-<span id="L586"><span class="lineNum">     586</span>                 :              :<span class="tlaGNC">          17 :   Builder&amp; OpticLateralOffsetInches(double value) {</span></span>
-<span id="L587"><span class="lineNum">     587</span>                 :              :<span class="tlaGNC">          17 :     ::LobBuilderOpticLateralOffsetInches(&amp;builder_, value);</span></span>
-<span id="L588"><span class="lineNum">     588</span>                 :              :<span class="tlaGNC">          17 :     return *this;</span></span>
+<span id="L586"><span class="lineNum">     586</span>                 :              :<span class="tlaGNC">          19 :   Builder&amp; OpticLateralOffsetInches(double value) {</span></span>
+<span id="L587"><span class="lineNum">     587</span>                 :              :<span class="tlaGNC">          19 :     ::LobBuilderOpticLateralOffsetInches(&amp;builder_, value);</span></span>
+<span id="L588"><span class="lineNum">     588</span>                 :              :<span class="tlaGNC">          19 :     return *this;</span></span>
 <span id="L589"><span class="lineNum">     589</span>                 :              :             :   }</span>
 <span id="L590"><span class="lineNum">     590</span>                 :              :             : </span>
 <span id="L591"><span class="lineNum">     591</span>                 :              :             :   /**</span>
@@ -686,9 +686,9 @@
 <span id="L594"><span class="lineNum">     594</span>                 :              :             :    * @param value The twist rate in inches per turn.</span>
 <span id="L595"><span class="lineNum">     595</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L596"><span class="lineNum">     596</span>                 :              :             :    */</span>
-<span id="L597"><span class="lineNum">     597</span>                 :              :<span class="tlaGNC">          78 :   Builder&amp; TwistInchesPerTurn(double value) {</span></span>
-<span id="L598"><span class="lineNum">     598</span>                 :              :<span class="tlaGNC">          78 :     ::LobBuilderTwistInchesPerTurn(&amp;builder_, value);</span></span>
-<span id="L599"><span class="lineNum">     599</span>                 :              :<span class="tlaGNC">          78 :     return *this;</span></span>
+<span id="L597"><span class="lineNum">     597</span>                 :              :<span class="tlaGNC">          86 :   Builder&amp; TwistInchesPerTurn(double value) {</span></span>
+<span id="L598"><span class="lineNum">     598</span>                 :              :<span class="tlaGNC">          86 :     ::LobBuilderTwistInchesPerTurn(&amp;builder_, value);</span></span>
+<span id="L599"><span class="lineNum">     599</span>                 :              :<span class="tlaGNC">          86 :     return *this;</span></span>
 <span id="L600"><span class="lineNum">     600</span>                 :              :             :   }</span>
 <span id="L601"><span class="lineNum">     601</span>                 :              :             : </span>
 <span id="L602"><span class="lineNum">     602</span>                 :              :             :   /**</span>
@@ -699,9 +699,9 @@
 <span id="L607"><span class="lineNum">     607</span>                 :              :             :    * @param value The zero angle in MOA.</span>
 <span id="L608"><span class="lineNum">     608</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L609"><span class="lineNum">     609</span>                 :              :             :    */</span>
-<span id="L610"><span class="lineNum">     610</span>                 :              :<span class="tlaGNC">         408 :   Builder&amp; ZeroAngleMOA(double value) {</span></span>
-<span id="L611"><span class="lineNum">     611</span>                 :              :<span class="tlaGNC">         408 :     ::LobBuilderZeroAngleMOA(&amp;builder_, value);</span></span>
-<span id="L612"><span class="lineNum">     612</span>                 :              :<span class="tlaGNC">         408 :     return *this;</span></span>
+<span id="L610"><span class="lineNum">     610</span>                 :              :<span class="tlaGNC">         466 :   Builder&amp; ZeroAngleMOA(double value) {</span></span>
+<span id="L611"><span class="lineNum">     611</span>                 :              :<span class="tlaGNC">         466 :     ::LobBuilderZeroAngleMOA(&amp;builder_, value);</span></span>
+<span id="L612"><span class="lineNum">     612</span>                 :              :<span class="tlaGNC">         466 :     return *this;</span></span>
 <span id="L613"><span class="lineNum">     613</span>                 :              :             :   }</span>
 <span id="L614"><span class="lineNum">     614</span>                 :              :             : </span>
 <span id="L615"><span class="lineNum">     615</span>                 :              :             :   /**</span>
@@ -711,9 +711,9 @@
 <span id="L619"><span class="lineNum">     619</span>                 :              :             :    * in frame Z, pointing toward shooter-left offset optic).</span>
 <span id="L620"><span class="lineNum">     620</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L621"><span class="lineNum">     621</span>                 :              :             :    */</span>
-<span id="L622"><span class="lineNum">     622</span>                 :              :<span class="tlaGNC">           3 :   Builder&amp; ZeroAzimuthMOA(double value) {</span></span>
-<span id="L623"><span class="lineNum">     623</span>                 :              :<span class="tlaGNC">           3 :     ::LobBuilderZeroAzimuthMOA(&amp;builder_, value);</span></span>
-<span id="L624"><span class="lineNum">     624</span>                 :              :<span class="tlaGNC">           3 :     return *this;</span></span>
+<span id="L622"><span class="lineNum">     622</span>                 :              :<span class="tlaGNC">           5 :   Builder&amp; ZeroAzimuthMOA(double value) {</span></span>
+<span id="L623"><span class="lineNum">     623</span>                 :              :<span class="tlaGNC">           5 :     ::LobBuilderZeroAzimuthMOA(&amp;builder_, value);</span></span>
+<span id="L624"><span class="lineNum">     624</span>                 :              :<span class="tlaGNC">           5 :     return *this;</span></span>
 <span id="L625"><span class="lineNum">     625</span>                 :              :             :   }</span>
 <span id="L626"><span class="lineNum">     626</span>                 :              :             : </span>
 <span id="L627"><span class="lineNum">     627</span>                 :              :             :   /**</span>
@@ -721,9 +721,9 @@
 <span id="L629"><span class="lineNum">     629</span>                 :              :             :    * @param value The zero distance in yards.</span>
 <span id="L630"><span class="lineNum">     630</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L631"><span class="lineNum">     631</span>                 :              :             :    */</span>
-<span id="L632"><span class="lineNum">     632</span>                 :              :<span class="tlaGNC">         237 :   Builder&amp; ZeroDistanceYds(double value) {</span></span>
-<span id="L633"><span class="lineNum">     633</span>                 :              :<span class="tlaGNC">         237 :     ::LobBuilderZeroDistanceYds(&amp;builder_, value);</span></span>
-<span id="L634"><span class="lineNum">     634</span>                 :              :<span class="tlaGNC">         237 :     return *this;</span></span>
+<span id="L632"><span class="lineNum">     632</span>                 :              :<span class="tlaGNC">         245 :   Builder&amp; ZeroDistanceYds(double value) {</span></span>
+<span id="L633"><span class="lineNum">     633</span>                 :              :<span class="tlaGNC">         245 :     ::LobBuilderZeroDistanceYds(&amp;builder_, value);</span></span>
+<span id="L634"><span class="lineNum">     634</span>                 :              :<span class="tlaGNC">         245 :     return *this;</span></span>
 <span id="L635"><span class="lineNum">     635</span>                 :              :             :   }</span>
 <span id="L636"><span class="lineNum">     636</span>                 :              :             : </span>
 <span id="L637"><span class="lineNum">     637</span>                 :              :             :   /**</span>
@@ -743,9 +743,9 @@
 <span id="L651"><span class="lineNum">     651</span>                 :              :             :    * @param value The altitude in feet.</span>
 <span id="L652"><span class="lineNum">     652</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L653"><span class="lineNum">     653</span>                 :              :             :    */</span>
-<span id="L654"><span class="lineNum">     654</span>                 :              :<span class="tlaGNC">          25 :   Builder&amp; AltitudeOfFiringSiteFt(double value) {</span></span>
-<span id="L655"><span class="lineNum">     655</span>                 :              :<span class="tlaGNC">          25 :     ::LobBuilderAltitudeOfFiringSiteFt(&amp;builder_, value);</span></span>
-<span id="L656"><span class="lineNum">     656</span>                 :              :<span class="tlaGNC">          25 :     return *this;</span></span>
+<span id="L654"><span class="lineNum">     654</span>                 :              :<span class="tlaGNC">          36 :   Builder&amp; AltitudeOfFiringSiteFt(double value) {</span></span>
+<span id="L655"><span class="lineNum">     655</span>                 :              :<span class="tlaGNC">          36 :     ::LobBuilderAltitudeOfFiringSiteFt(&amp;builder_, value);</span></span>
+<span id="L656"><span class="lineNum">     656</span>                 :              :<span class="tlaGNC">          36 :     return *this;</span></span>
 <span id="L657"><span class="lineNum">     657</span>                 :              :             :   }</span>
 <span id="L658"><span class="lineNum">     658</span>                 :              :             : </span>
 <span id="L659"><span class="lineNum">     659</span>                 :              :             :   /**</span>
@@ -767,9 +767,9 @@
 <span id="L675"><span class="lineNum">     675</span>                 :              :             :    * @param value The altitude in feet.</span>
 <span id="L676"><span class="lineNum">     676</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L677"><span class="lineNum">     677</span>                 :              :             :    */</span>
-<span id="L678"><span class="lineNum">     678</span>                 :              :<span class="tlaGNC">          13 :   Builder&amp; AltitudeOfBarometerFt(double value) {</span></span>
-<span id="L679"><span class="lineNum">     679</span>                 :              :<span class="tlaGNC">          13 :     ::LobBuilderAltitudeOfBarometerFt(&amp;builder_, value);</span></span>
-<span id="L680"><span class="lineNum">     680</span>                 :              :<span class="tlaGNC">          13 :     return *this;</span></span>
+<span id="L678"><span class="lineNum">     678</span>                 :              :<span class="tlaGNC">          18 :   Builder&amp; AltitudeOfBarometerFt(double value) {</span></span>
+<span id="L679"><span class="lineNum">     679</span>                 :              :<span class="tlaGNC">          18 :     ::LobBuilderAltitudeOfBarometerFt(&amp;builder_, value);</span></span>
+<span id="L680"><span class="lineNum">     680</span>                 :              :<span class="tlaGNC">          18 :     return *this;</span></span>
 <span id="L681"><span class="lineNum">     681</span>                 :              :             :   }</span>
 <span id="L682"><span class="lineNum">     682</span>                 :              :             : </span>
 <span id="L683"><span class="lineNum">     683</span>                 :              :             :   /**</span>
@@ -791,9 +791,9 @@
 <span id="L699"><span class="lineNum">     699</span>                 :              :             :    * @param value The altitude in feet.</span>
 <span id="L700"><span class="lineNum">     700</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L701"><span class="lineNum">     701</span>                 :              :             :    */</span>
-<span id="L702"><span class="lineNum">     702</span>                 :              :<span class="tlaGNC">           6 :   Builder&amp; AltitudeOfThermometerFt(double value) {</span></span>
-<span id="L703"><span class="lineNum">     703</span>                 :              :<span class="tlaGNC">           6 :     ::LobBuilderAltitudeOfThermometerFt(&amp;builder_, value);</span></span>
-<span id="L704"><span class="lineNum">     704</span>                 :              :<span class="tlaGNC">           6 :     return *this;</span></span>
+<span id="L702"><span class="lineNum">     702</span>                 :              :<span class="tlaGNC">          11 :   Builder&amp; AltitudeOfThermometerFt(double value) {</span></span>
+<span id="L703"><span class="lineNum">     703</span>                 :              :<span class="tlaGNC">          11 :     ::LobBuilderAltitudeOfThermometerFt(&amp;builder_, value);</span></span>
+<span id="L704"><span class="lineNum">     704</span>                 :              :<span class="tlaGNC">          11 :     return *this;</span></span>
 <span id="L705"><span class="lineNum">     705</span>                 :              :             :   }</span>
 <span id="L706"><span class="lineNum">     706</span>                 :              :             : </span>
 <span id="L707"><span class="lineNum">     707</span>                 :              :             :   /**</span>
@@ -801,9 +801,9 @@
 <span id="L709"><span class="lineNum">     709</span>                 :              :             :    * @param value The relative humidity in percent.</span>
 <span id="L710"><span class="lineNum">     710</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L711"><span class="lineNum">     711</span>                 :              :             :    */</span>
-<span id="L712"><span class="lineNum">     712</span>                 :              :<span class="tlaGNC">          30 :   Builder&amp; RelativeHumidityPercent(double value) {</span></span>
-<span id="L713"><span class="lineNum">     713</span>                 :              :<span class="tlaGNC">          30 :     ::LobBuilderRelativeHumidityPercent(&amp;builder_, value);</span></span>
-<span id="L714"><span class="lineNum">     714</span>                 :              :<span class="tlaGNC">          30 :     return *this;</span></span>
+<span id="L712"><span class="lineNum">     712</span>                 :              :<span class="tlaGNC">          37 :   Builder&amp; RelativeHumidityPercent(double value) {</span></span>
+<span id="L713"><span class="lineNum">     713</span>                 :              :<span class="tlaGNC">          37 :     ::LobBuilderRelativeHumidityPercent(&amp;builder_, value);</span></span>
+<span id="L714"><span class="lineNum">     714</span>                 :              :<span class="tlaGNC">          37 :     return *this;</span></span>
 <span id="L715"><span class="lineNum">     715</span>                 :              :             :   }</span>
 <span id="L716"><span class="lineNum">     716</span>                 :              :             : </span>
 <span id="L717"><span class="lineNum">     717</span>                 :              :             :   /**</span>
@@ -834,9 +834,9 @@
 <span id="L742"><span class="lineNum">     742</span>                 :              :             :    * @param value The wind heading in degrees.</span>
 <span id="L743"><span class="lineNum">     743</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L744"><span class="lineNum">     744</span>                 :              :             :    */</span>
-<span id="L745"><span class="lineNum">     745</span>                 :              :<span class="tlaGNC">         332 :   Builder&amp; WindHeadingDeg(double value) {</span></span>
-<span id="L746"><span class="lineNum">     746</span>                 :              :<span class="tlaGNC">         332 :     ::LobBuilderWindHeadingDeg(&amp;builder_, value);</span></span>
-<span id="L747"><span class="lineNum">     747</span>                 :              :<span class="tlaGNC">         332 :     return *this;</span></span>
+<span id="L745"><span class="lineNum">     745</span>                 :              :<span class="tlaGNC">         344 :   Builder&amp; WindHeadingDeg(double value) {</span></span>
+<span id="L746"><span class="lineNum">     746</span>                 :              :<span class="tlaGNC">         344 :     ::LobBuilderWindHeadingDeg(&amp;builder_, value);</span></span>
+<span id="L747"><span class="lineNum">     747</span>                 :              :<span class="tlaGNC">         344 :     return *this;</span></span>
 <span id="L748"><span class="lineNum">     748</span>                 :              :             :   }</span>
 <span id="L749"><span class="lineNum">     749</span>                 :              :             : </span>
 <span id="L750"><span class="lineNum">     750</span>                 :              :             :   /**</span>
@@ -854,9 +854,9 @@
 <span id="L762"><span class="lineNum">     762</span>                 :              :             :    * @param value The wind speed in mph.</span>
 <span id="L763"><span class="lineNum">     763</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L764"><span class="lineNum">     764</span>                 :              :             :    */</span>
-<span id="L765"><span class="lineNum">     765</span>                 :              :<span class="tlaGNC">         441 :   Builder&amp; WindSpeedMph(double value) {</span></span>
-<span id="L766"><span class="lineNum">     766</span>                 :              :<span class="tlaGNC">         441 :     ::LobBuilderWindSpeedMph(&amp;builder_, value);</span></span>
-<span id="L767"><span class="lineNum">     767</span>                 :              :<span class="tlaGNC">         441 :     return *this;</span></span>
+<span id="L765"><span class="lineNum">     765</span>                 :              :<span class="tlaGNC">         453 :   Builder&amp; WindSpeedMph(double value) {</span></span>
+<span id="L766"><span class="lineNum">     766</span>                 :              :<span class="tlaGNC">         453 :     ::LobBuilderWindSpeedMph(&amp;builder_, value);</span></span>
+<span id="L767"><span class="lineNum">     767</span>                 :              :<span class="tlaGNC">         453 :     return *this;</span></span>
 <span id="L768"><span class="lineNum">     768</span>                 :              :             :   }</span>
 <span id="L769"><span class="lineNum">     769</span>                 :              :             : </span>
 <span id="L770"><span class="lineNum">     770</span>                 :              :             :   /**</span>
@@ -875,9 +875,9 @@
 <span id="L783"><span class="lineNum">     783</span>                 :              :             :    * @param count The number of points. Must be 1..LOB_WIND_POINTS.</span>
 <span id="L784"><span class="lineNum">     784</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L785"><span class="lineNum">     785</span>                 :              :             :    */</span>
-<span id="L786"><span class="lineNum">     786</span>                 :              :<span class="tlaGNC">          33 :   Builder&amp; WindProfile(const LobWindPoint* ppoints, size_t count) {</span></span>
-<span id="L787"><span class="lineNum">     787</span>                 :              :<span class="tlaGNC">          33 :     ::LobBuilderWindProfile(&amp;builder_, ppoints, count);</span></span>
-<span id="L788"><span class="lineNum">     788</span>                 :              :<span class="tlaGNC">          33 :     return *this;</span></span>
+<span id="L786"><span class="lineNum">     786</span>                 :              :<span class="tlaGNC">          36 :   Builder&amp; WindProfile(const LobWindPoint* ppoints, size_t count) {</span></span>
+<span id="L787"><span class="lineNum">     787</span>                 :              :<span class="tlaGNC">          36 :     ::LobBuilderWindProfile(&amp;builder_, ppoints, count);</span></span>
+<span id="L788"><span class="lineNum">     788</span>                 :              :<span class="tlaGNC">          36 :     return *this;</span></span>
 <span id="L789"><span class="lineNum">     789</span>                 :              :             :   }</span>
 <span id="L790"><span class="lineNum">     790</span>                 :              :             : </span>
 <span id="L791"><span class="lineNum">     791</span>                 :              :             :   /**</span>
@@ -896,9 +896,9 @@
 <span id="L804"><span class="lineNum">     804</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L805"><span class="lineNum">     805</span>                 :              :             :    */</span>
 <span id="L806"><span class="lineNum">     806</span>                 :              :             :   template &lt;size_t N&gt;</span>
-<span id="L807"><span class="lineNum">     807</span>                 :              :<span class="tlaGNC">          50 :   Builder&amp; WindProfile(const std::array&lt;LobWindPoint, N&gt;&amp; points) {</span></span>
-<span id="L808"><span class="lineNum">     808</span>                 :              :<span class="tlaGNC">          50 :     ::LobBuilderWindProfile(&amp;builder_, points.data(), points.size());</span></span>
-<span id="L809"><span class="lineNum">     809</span>                 :              :<span class="tlaGNC">          50 :     return *this;</span></span>
+<span id="L807"><span class="lineNum">     807</span>                 :              :<span class="tlaGNC">          58 :   Builder&amp; WindProfile(const std::array&lt;LobWindPoint, N&gt;&amp; points) {</span></span>
+<span id="L808"><span class="lineNum">     808</span>                 :              :<span class="tlaGNC">          58 :     ::LobBuilderWindProfile(&amp;builder_, points.data(), points.size());</span></span>
+<span id="L809"><span class="lineNum">     809</span>                 :              :<span class="tlaGNC">          58 :     return *this;</span></span>
 <span id="L810"><span class="lineNum">     810</span>                 :              :             :   }</span>
 <span id="L811"><span class="lineNum">     811</span>                 :              :             :   template &lt;size_t N&gt;</span>
 <span id="L812"><span class="lineNum">     812</span>                 :              :             :   Builder&amp; WindProfile(const std::array&lt;LobWindPoint, N&gt;&amp;&amp; points) = delete;</span>
@@ -913,9 +913,9 @@
 <span id="L821"><span class="lineNum">     821</span>                 :              :             :    * @param value The shear exponent in [0, 1].</span>
 <span id="L822"><span class="lineNum">     822</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L823"><span class="lineNum">     823</span>                 :              :             :    */</span>
-<span id="L824"><span class="lineNum">     824</span>                 :              :<span class="tlaGNC">          59 :   Builder&amp; WindShearExponent(double value) {</span></span>
-<span id="L825"><span class="lineNum">     825</span>                 :              :<span class="tlaGNC">          59 :     ::LobBuilderWindShearExponent(&amp;builder_, value);</span></span>
-<span id="L826"><span class="lineNum">     826</span>                 :              :<span class="tlaGNC">          59 :     return *this;</span></span>
+<span id="L824"><span class="lineNum">     824</span>                 :              :<span class="tlaGNC">          60 :   Builder&amp; WindShearExponent(double value) {</span></span>
+<span id="L825"><span class="lineNum">     825</span>                 :              :<span class="tlaGNC">          60 :     ::LobBuilderWindShearExponent(&amp;builder_, value);</span></span>
+<span id="L826"><span class="lineNum">     826</span>                 :              :<span class="tlaGNC">          60 :     return *this;</span></span>
 <span id="L827"><span class="lineNum">     827</span>                 :              :             :   }</span>
 <span id="L828"><span class="lineNum">     828</span>                 :              :             : </span>
 <span id="L829"><span class="lineNum">     829</span>                 :              :             :   /**</span>
@@ -924,9 +924,9 @@
 <span id="L832"><span class="lineNum">     832</span>                 :              :             :    * @param value The azimuth in degrees.</span>
 <span id="L833"><span class="lineNum">     833</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L834"><span class="lineNum">     834</span>                 :              :             :    */</span>
-<span id="L835"><span class="lineNum">     835</span>                 :              :<span class="tlaGNC">          27 :   Builder&amp; AzimuthDeg(double value) {</span></span>
-<span id="L836"><span class="lineNum">     836</span>                 :              :<span class="tlaGNC">          27 :     ::LobBuilderAzimuthDeg(&amp;builder_, value);</span></span>
-<span id="L837"><span class="lineNum">     837</span>                 :              :<span class="tlaGNC">          27 :     return *this;</span></span>
+<span id="L835"><span class="lineNum">     835</span>                 :              :<span class="tlaGNC">          33 :   Builder&amp; AzimuthDeg(double value) {</span></span>
+<span id="L836"><span class="lineNum">     836</span>                 :              :<span class="tlaGNC">          33 :     ::LobBuilderAzimuthDeg(&amp;builder_, value);</span></span>
+<span id="L837"><span class="lineNum">     837</span>                 :              :<span class="tlaGNC">          33 :     return *this;</span></span>
 <span id="L838"><span class="lineNum">     838</span>                 :              :             :   }</span>
 <span id="L839"><span class="lineNum">     839</span>                 :              :             : </span>
 <span id="L840"><span class="lineNum">     840</span>                 :              :             :   /**</span>
@@ -935,9 +935,9 @@
 <span id="L843"><span class="lineNum">     843</span>                 :              :             :    * @param value The latitude in degrees.</span>
 <span id="L844"><span class="lineNum">     844</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L845"><span class="lineNum">     845</span>                 :              :             :    */</span>
-<span id="L846"><span class="lineNum">     846</span>                 :              :<span class="tlaGNC">          26 :   Builder&amp; LatitudeDeg(double value) {</span></span>
-<span id="L847"><span class="lineNum">     847</span>                 :              :<span class="tlaGNC">          26 :     ::LobBuilderLatitudeDeg(&amp;builder_, value);</span></span>
-<span id="L848"><span class="lineNum">     848</span>                 :              :<span class="tlaGNC">          26 :     return *this;</span></span>
+<span id="L846"><span class="lineNum">     846</span>                 :              :<span class="tlaGNC">          31 :   Builder&amp; LatitudeDeg(double value) {</span></span>
+<span id="L847"><span class="lineNum">     847</span>                 :              :<span class="tlaGNC">          31 :     ::LobBuilderLatitudeDeg(&amp;builder_, value);</span></span>
+<span id="L848"><span class="lineNum">     848</span>                 :              :<span class="tlaGNC">          31 :     return *this;</span></span>
 <span id="L849"><span class="lineNum">     849</span>                 :              :             :   }</span>
 <span id="L850"><span class="lineNum">     850</span>                 :              :             : </span>
 <span id="L851"><span class="lineNum">     851</span>                 :              :             :   /**</span>
@@ -945,9 +945,9 @@
 <span id="L853"><span class="lineNum">     853</span>                 :              :             :    * @param value The range angle in degrees.</span>
 <span id="L854"><span class="lineNum">     854</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L855"><span class="lineNum">     855</span>                 :              :             :    */</span>
-<span id="L856"><span class="lineNum">     856</span>                 :              :<span class="tlaGNC">          22 :   Builder&amp; RangeAngleDeg(double value) {</span></span>
-<span id="L857"><span class="lineNum">     857</span>                 :              :<span class="tlaGNC">          22 :     ::LobBuilderRangeAngleDeg(&amp;builder_, value);</span></span>
-<span id="L858"><span class="lineNum">     858</span>                 :              :<span class="tlaGNC">          22 :     return *this;</span></span>
+<span id="L856"><span class="lineNum">     856</span>                 :              :<span class="tlaGNC">          34 :   Builder&amp; RangeAngleDeg(double value) {</span></span>
+<span id="L857"><span class="lineNum">     857</span>                 :              :<span class="tlaGNC">          34 :     ::LobBuilderRangeAngleDeg(&amp;builder_, value);</span></span>
+<span id="L858"><span class="lineNum">     858</span>                 :              :<span class="tlaGNC">          34 :     return *this;</span></span>
 <span id="L859"><span class="lineNum">     859</span>                 :              :             :   }</span>
 <span id="L860"><span class="lineNum">     860</span>                 :              :             : </span>
 <span id="L861"><span class="lineNum">     861</span>                 :              :             :   /**</span>
@@ -956,9 +956,9 @@
 <span id="L864"><span class="lineNum">     864</span>                 :              :             :    * solver will stop calculations.</span>
 <span id="L865"><span class="lineNum">     865</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L866"><span class="lineNum">     866</span>                 :              :             :    */</span>
-<span id="L867"><span class="lineNum">     867</span>                 :              :<span class="tlaGNC">          17 :   Builder&amp; MinimumSpeed(uint16_t value) {</span></span>
-<span id="L868"><span class="lineNum">     868</span>                 :              :<span class="tlaGNC">          17 :     ::LobBuilderMinimumSpeed(&amp;builder_, value);</span></span>
-<span id="L869"><span class="lineNum">     869</span>                 :              :<span class="tlaGNC">          17 :     return *this;</span></span>
+<span id="L867"><span class="lineNum">     867</span>                 :              :<span class="tlaGNC">          20 :   Builder&amp; MinimumSpeed(uint16_t value) {</span></span>
+<span id="L868"><span class="lineNum">     868</span>                 :              :<span class="tlaGNC">          20 :     ::LobBuilderMinimumSpeed(&amp;builder_, value);</span></span>
+<span id="L869"><span class="lineNum">     869</span>                 :              :<span class="tlaGNC">          20 :     return *this;</span></span>
 <span id="L870"><span class="lineNum">     870</span>                 :              :             :   }</span>
 <span id="L871"><span class="lineNum">     871</span>                 :              :             : </span>
 <span id="L872"><span class="lineNum">     872</span>                 :              :             :   /**</span>
@@ -978,9 +978,9 @@
 <span id="L886"><span class="lineNum">     886</span>                 :              :             :    * calculations.</span>
 <span id="L887"><span class="lineNum">     887</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L888"><span class="lineNum">     888</span>                 :              :             :    */</span>
-<span id="L889"><span class="lineNum">     889</span>                 :              :<span class="tlaGNC">           9 :   Builder&amp; MaximumTime(double value) {</span></span>
-<span id="L890"><span class="lineNum">     890</span>                 :              :<span class="tlaGNC">           9 :     ::LobBuilderMaximumTime(&amp;builder_, value);</span></span>
-<span id="L891"><span class="lineNum">     891</span>                 :              :<span class="tlaGNC">           9 :     return *this;</span></span>
+<span id="L889"><span class="lineNum">     889</span>                 :              :<span class="tlaGNC">          12 :   Builder&amp; MaximumTime(double value) {</span></span>
+<span id="L890"><span class="lineNum">     890</span>                 :              :<span class="tlaGNC">          12 :     ::LobBuilderMaximumTime(&amp;builder_, value);</span></span>
+<span id="L891"><span class="lineNum">     891</span>                 :              :<span class="tlaGNC">          12 :     return *this;</span></span>
 <span id="L892"><span class="lineNum">     892</span>                 :              :             :   }</span>
 <span id="L893"><span class="lineNum">     893</span>                 :              :             : </span>
 <span id="L894"><span class="lineNum">     894</span>                 :              :             :   /**</span>
@@ -989,9 +989,9 @@
 <span id="L897"><span class="lineNum">     897</span>                 :              :             :    * @param value The spatial step size in inches. 0 = default.</span>
 <span id="L898"><span class="lineNum">     898</span>                 :              :             :    * @return A reference to the Builder object.</span>
 <span id="L899"><span class="lineNum">     899</span>                 :              :             :    */</span>
-<span id="L900"><span class="lineNum">     900</span>                 :              :<span class="tlaGNC">          97 :   Builder&amp; StepSize(uint16_t value) {</span></span>
-<span id="L901"><span class="lineNum">     901</span>                 :              :<span class="tlaGNC">          97 :     ::LobBuilderStepSize(&amp;builder_, value);</span></span>
-<span id="L902"><span class="lineNum">     902</span>                 :              :<span class="tlaGNC">          97 :     return *this;</span></span>
+<span id="L900"><span class="lineNum">     900</span>                 :              :<span class="tlaGNC">         101 :   Builder&amp; StepSize(uint16_t value) {</span></span>
+<span id="L901"><span class="lineNum">     901</span>                 :              :<span class="tlaGNC">         101 :     ::LobBuilderStepSize(&amp;builder_, value);</span></span>
+<span id="L902"><span class="lineNum">     902</span>                 :              :<span class="tlaGNC">         101 :     return *this;</span></span>
 <span id="L903"><span class="lineNum">     903</span>                 :              :             :   }</span>
 <span id="L904"><span class="lineNum">     904</span>                 :              :             : </span>
 <span id="L905"><span class="lineNum">     905</span>                 :              :             :   /**</span>
@@ -1007,11 +1007,11 @@
 <span id="L915"><span class="lineNum">     915</span>                 :              :             :    * @brief Builds the Context object with the configured parameters.</span>
 <span id="L916"><span class="lineNum">     916</span>                 :              :             :    * @return The constructed Context object.</span>
 <span id="L917"><span class="lineNum">     917</span>                 :              :             :    */</span>
-<span id="L918"><span class="lineNum">     918</span>                 :              :<span class="tlaGNC">        1418 :   Context Build() {</span></span>
-<span id="L919"><span class="lineNum">     919</span>                 :              :<span class="tlaGNC">        1418 :     Context result{};</span></span>
+<span id="L918"><span class="lineNum">     918</span>                 :              :<span class="tlaGNC">        1520 :   Context Build() {</span></span>
+<span id="L919"><span class="lineNum">     919</span>                 :              :<span class="tlaGNC">        1520 :     Context result{};</span></span>
 <span id="L920"><span class="lineNum">     920</span>                 :              :             :     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L921"><span class="lineNum">     921</span>                 :              :<span class="tlaGNC">        1418 :     ::LobBuilderBuild(&amp;builder_, reinterpret_cast&lt;::LobContext*&gt;(&amp;result));</span></span>
-<span id="L922"><span class="lineNum">     922</span>                 :              :<span class="tlaGNC">        1418 :     return result;</span></span>
+<span id="L921"><span class="lineNum">     921</span>                 :              :<span class="tlaGNC">        1520 :     ::LobBuilderBuild(&amp;builder_, reinterpret_cast&lt;::LobContext*&gt;(&amp;result));</span></span>
+<span id="L922"><span class="lineNum">     922</span>                 :              :<span class="tlaGNC">        1520 :     return result;</span></span>
 <span id="L923"><span class="lineNum">     923</span>                 :              :             :   }</span>
 <span id="L924"><span class="lineNum">     924</span>                 :              :             : </span>
 <span id="L925"><span class="lineNum">     925</span>                 :              :             :  private:</span>
@@ -1046,11 +1046,11 @@
 <span id="L954"><span class="lineNum">     954</span>                 :              :             :  * @return The number of successful solutions.</span>
 <span id="L955"><span class="lineNum">     955</span>                 :              :             :  */</span>
 <span id="L956"><span class="lineNum">     956</span>                 :              :             : template &lt;size_t N&gt;</span>
-<span id="L957"><span class="lineNum">     957</span>                 :              :<span class="tlaGNC">         477 : inline size_t Solve(const Context&amp; ctx, const std::array&lt;uint32_t, N&gt;&amp; ranges,</span></span>
+<span id="L957"><span class="lineNum">     957</span>                 :              :<span class="tlaGNC">         483 : inline size_t Solve(const Context&amp; ctx, const std::array&lt;uint32_t, N&gt;&amp; ranges,</span></span>
 <span id="L958"><span class="lineNum">     958</span>                 :              :             :                     std::array&lt;Output, N&gt;* pouts) {</span>
 <span id="L959"><span class="lineNum">     959</span>                 :              :             :   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L960"><span class="lineNum">     960</span>                 :              :<span class="tlaGNC">         477 :   return ::LobSolve(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx), ranges.data(),</span></span>
-<span id="L961"><span class="lineNum">     961</span>                 :              :<span class="tlaGNC">         477 :                     pouts-&gt;data(), N);</span></span>
+<span id="L960"><span class="lineNum">     960</span>                 :              :<span class="tlaGNC">         483 :   return ::LobSolve(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx), ranges.data(),</span></span>
+<span id="L961"><span class="lineNum">     961</span>                 :              :<span class="tlaGNC">         483 :                     pouts-&gt;data(), N);</span></span>
 <span id="L962"><span class="lineNum">     962</span>                 :              :             : }</span>
 <span id="L963"><span class="lineNum">     963</span>                 :              :             : </span>
 <span id="L964"><span class="lineNum">     964</span>                 :              :             : /**</span>
@@ -1061,10 +1061,10 @@
 <span id="L969"><span class="lineNum">     969</span>                 :              :             :  * @param pout Pointer to an output where results will be stored.</span>
 <span id="L970"><span class="lineNum">     970</span>                 :              :             :  * @return The number of successful solutions.</span>
 <span id="L971"><span class="lineNum">     971</span>                 :              :             :  */</span>
-<span id="L972"><span class="lineNum">     972</span>                 :              :<span class="tlaGNC">          10 : inline size_t Solve(const Context&amp; ctx, uint32_t range, Output* pout) {</span></span>
+<span id="L972"><span class="lineNum">     972</span>                 :              :<span class="tlaGNC">          20 : inline size_t Solve(const Context&amp; ctx, uint32_t range, Output* pout) {</span></span>
 <span id="L973"><span class="lineNum">     973</span>                 :              :             :   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L974"><span class="lineNum">     974</span>                 :              :<span class="tlaGNC">          10 :   return ::LobSolve(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx), &amp;range, pout,</span></span>
-<span id="L975"><span class="lineNum">     975</span>                 :              :<span class="tlaGNC">          10 :                     1);</span></span>
+<span id="L974"><span class="lineNum">     974</span>                 :              :<span class="tlaGNC">          20 :   return ::LobSolve(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx), &amp;range, pout,</span></span>
+<span id="L975"><span class="lineNum">     975</span>                 :              :<span class="tlaGNC">          20 :                     1);</span></span>
 <span id="L976"><span class="lineNum">     976</span>                 :              :             : }</span>
 <span id="L977"><span class="lineNum">     977</span>                 :              :             : </span>
 <span id="L978"><span class="lineNum">     978</span>                 :              :             : /**</span>
@@ -1164,10 +1164,10 @@
 <span id="L1072"><span class="lineNum">    1072</span>                 :              :             :  * @param pout Pointer to an output where results will be stored.</span>
 <span id="L1073"><span class="lineNum">    1073</span>                 :              :             :  * @return The number of successful solutions (0 or 1).</span>
 <span id="L1074"><span class="lineNum">    1074</span>                 :              :             :  */</span>
-<span id="L1075"><span class="lineNum">    1075</span>                 :              :<span class="tlaGNC">           9 : inline size_t SolveInverse(const Context&amp; ctx, uint32_t range, Output* pout) {</span></span>
+<span id="L1075"><span class="lineNum">    1075</span>                 :              :<span class="tlaGNC">          10 : inline size_t SolveInverse(const Context&amp; ctx, uint32_t range, Output* pout) {</span></span>
 <span id="L1076"><span class="lineNum">    1076</span>                 :              :             :   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L1077"><span class="lineNum">    1077</span>                 :              :<span class="tlaGNC">           9 :   return ::LobSolveInverse(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx), &amp;range,</span></span>
-<span id="L1078"><span class="lineNum">    1078</span>                 :              :<span class="tlaGNC">           9 :                            pout, 1);</span></span>
+<span id="L1077"><span class="lineNum">    1077</span>                 :              :<span class="tlaGNC">          10 :   return ::LobSolveInverse(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx), &amp;range,</span></span>
+<span id="L1078"><span class="lineNum">    1078</span>                 :              :<span class="tlaGNC">          10 :                            pout, 1);</span></span>
 <span id="L1079"><span class="lineNum">    1079</span>                 :              :             : }</span>
 <span id="L1080"><span class="lineNum">    1080</span>                 :              :             : </span>
 <span id="L1081"><span class="lineNum">    1081</span>                 :              :             : /**</span>
@@ -1215,11 +1215,11 @@
 <span id="L1123"><span class="lineNum">    1123</span>                 :              :             :  * @param pout Pointer to an output where results will be stored.</span>
 <span id="L1124"><span class="lineNum">    1124</span>                 :              :             :  * @return The number of successful solutions (0 or 1).</span>
 <span id="L1125"><span class="lineNum">    1125</span>                 :              :             :  */</span>
-<span id="L1126"><span class="lineNum">    1126</span>                 :              :<span class="tlaGNC">          12 : inline size_t SolveInverseELR(const Context&amp; ctx, uint32_t range,</span></span>
+<span id="L1126"><span class="lineNum">    1126</span>                 :              :<span class="tlaGNC">          13 : inline size_t SolveInverseELR(const Context&amp; ctx, uint32_t range,</span></span>
 <span id="L1127"><span class="lineNum">    1127</span>                 :              :             :                               Output* pout) {</span>
 <span id="L1128"><span class="lineNum">    1128</span>                 :              :             :   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)</span>
-<span id="L1129"><span class="lineNum">    1129</span>                 :              :<span class="tlaGNC">          12 :   return ::LobSolveInverseELR(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx),</span></span>
-<span id="L1130"><span class="lineNum">    1130</span>                 :              :<span class="tlaGNC">          12 :                               &amp;range, pout, 1);</span></span>
+<span id="L1129"><span class="lineNum">    1129</span>                 :              :<span class="tlaGNC">          13 :   return ::LobSolveInverseELR(reinterpret_cast&lt;const ::LobContext*&gt;(&amp;ctx),</span></span>
+<span id="L1130"><span class="lineNum">    1130</span>                 :              :<span class="tlaGNC">          13 :                               &amp;range, pout, 1);</span></span>
 <span id="L1131"><span class="lineNum">    1131</span>                 :              :             : }</span>
 <span id="L1132"><span class="lineNum">    1132</span>                 :              :             : </span>
 <span id="L1133"><span class="lineNum">    1133</span>                 :              :             : /**</span>
