@@ -55,6 +55,11 @@ def encode_double(value: float) -> bytes:
     return struct.pack("<Bd", 0, value)
 
 
+def encode_float(value: float) -> bytes:
+    """Encode a float using ByteReader mode 0 (raw IEEE-754 float)."""
+    return struct.pack("<Bf", 0, value)
+
+
 def encode_u16(value: int) -> bytes:
     """Encode a uint16_t for ByteReader::ReadU16."""
     return struct.pack("<H", value)
@@ -157,10 +162,187 @@ def generate_builder_config_seeds(out_dir: Path) -> None:
         (out_dir / filename).write_bytes(data)
 
 
+G7_KNOTS = (
+    0.000000000,
+    0.555277646,
+    0.597798944,
+    0.760380208,
+    0.885442734,
+    0.940470278,
+    1.003001571,
+    1.018009067,
+    1.075537801,
+    1.213106632,
+    1.373186588,
+    1.688344240,
+    2.126063108,
+    2.808904648,
+    3.926963568,
+    5.000000000,
+)
+
+G7_SAMPLE_POINTS = (
+    (0.00, 0.11980),
+    (0.25, 0.11940),
+    (0.50, 0.11940),
+    (0.75, 0.12150),
+    (0.85, 0.13060),
+    (0.95, 0.20540),
+    (1.00, 0.38030),
+    (1.05, 0.40430),
+    (1.10, 0.40140),
+    (1.25, 0.38100),
+    (1.50, 0.34400),
+    (2.00, 0.29800),
+    (2.50, 0.26970),
+    (3.00, 0.24240),
+    (4.00, 0.19350),
+    (5.00, 0.16180),
+)
+
+
+def _fritsch_carlson_coefs(
+    points: tuple[tuple[float, float], ...], knots: tuple[float, ...], scale: float
+) -> list[float]:
+    """Compute 60 Hermite spline coefficients matching source/splines.hpp."""
+    xs = [p[0] for p in points]
+    ys = [p[1] * scale for p in points]
+    n = len(xs)
+
+    def secant(i: int) -> float:
+        return (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i])
+
+    def tangent(i: int) -> float:
+        if n == 2 or i == 0:
+            return secant(0)
+        if i == n - 1:
+            return secant(n - 2)
+        d_prev = secant(i - 1)
+        d_next = secant(i)
+        if d_prev * d_next <= 0.0:
+            return 0.0
+        h_prev = xs[i] - xs[i - 1]
+        h_next = xs[i + 1] - xs[i]
+        w1 = 2.0 * h_next + h_prev
+        w2 = h_next + 2.0 * h_prev
+        return (w1 + w2) / (w1 / d_prev + w2 / d_next)
+
+    def hermite(x0: float, x1: float, y0: float, y1: float, m0: float, m1: float):
+        h = x1 - x0
+        d = (y1 - y0) / h
+        return (
+            y0,
+            m0,
+            (3.0 * d - 2.0 * m0 - m1) / h,
+            (m0 + m1 - 2.0 * d) / (h * h),
+        )
+
+    def eval_with_deriv(v: float) -> tuple[float, float]:
+        idx = 0
+        for i in range(n - 1):
+            if xs[i] <= v:
+                idx = i
+        c = hermite(xs[idx], xs[idx + 1], ys[idx], ys[idx + 1], tangent(idx), tangent(idx + 1))
+        t = v - xs[idx]
+        val = c[0] + t * (c[1] + t * (c[2] + t * c[3]))
+        deriv = c[1] + t * (2.0 * c[2] + 3.0 * c[3] * t)
+        return val, deriv
+
+    coefs: list[float] = []
+    p_val, p_deriv = eval_with_deriv(knots[0])
+    for i in range(len(knots) - 1):
+        q_val, q_deriv = eval_with_deriv(knots[i + 1])
+        coefs.extend(hermite(knots[i], knots[i + 1], p_val, q_val, p_deriv, q_deriv))
+        p_val, p_deriv = q_val, q_deriv
+    return coefs
+
+
+def encode_float_pairs(pairs: list[tuple[float, float]]) -> bytes:
+    """Encode count (u8) followed by (x, y) float pairs."""
+    out = bytearray(encode_u8(len(pairs)))
+    for x_val, y_val in pairs:
+        out.extend(encode_float(x_val))
+        out.extend(encode_float(y_val))
+    return bytes(out)
+
+
+def encode_wind_points(points: list[tuple[float, float, float, float]]) -> bytes:
+    """Encode count (u8) followed by {range_ft, heading_deg, speed_mph, height_ft}."""
+    out = bytearray(encode_u8(len(points)))
+    for range_ft, heading_deg, speed_mph, height_ft in points:
+        out.extend(encode_double(range_ft))
+        out.extend(encode_double(heading_deg))
+        out.extend(encode_double(speed_mph))
+        out.extend(encode_double(height_ft))
+    return bytes(out)
+
+
+def generate_builder_tables_seeds(out_dir: Path) -> None:
+    """Write deterministic builder_tables corpus seeds."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    custom_table = [(m, cd * 4.0) for m, cd in G7_SAMPLE_POINTS]
+    bc_bands = [(1500.0, 0.240), (2200.0, 0.255), (2800.0, 0.270)]
+    native_coefs = _fritsch_carlson_coefs(G7_SAMPLE_POINTS, G7_KNOTS, 4.0)
+    wind_profile = [
+        (0.0, 90.0, 10.0, 6.0),
+        (1500.0, 85.0, 14.0, 10.0),
+        (3000.0, 95.0, 18.0, 15.0),
+    ]
+
+    seed_custom_table_valid = (
+        struct.pack("<BBB", 0x00, 0x01, 0x00)
+        + encode_float_pairs(custom_table)
+    )
+    seed_bc_bands_valid = (
+        struct.pack("<BBB", 0x01, 0x02, 0x00)
+        + encode_u8(7)
+        + encode_float_pairs(bc_bands)
+    )
+    seed_native_coefs_valid = (
+        struct.pack("<BBB", 0x00, 0x03, 0x00)
+        + b"".join(encode_float(c) for c in native_coefs)
+    )
+    seed_wind_profile_valid = (
+        struct.pack("<BBB", 0x04, 0x10, 0x00)
+        + encode_double(0.143)
+        + encode_wind_points(wind_profile)
+    )
+    seed_override_and_copy = (
+        struct.pack("<BBB", 0x05, 0x19, 0x07)
+        + encode_u8(7)
+        + encode_double(0.143)
+        + encode_float_pairs(custom_table)
+        + encode_float_pairs(bc_bands)
+        + encode_wind_points(wind_profile)
+    )
+    seed_null_pointers = (
+        struct.pack("<BBB", 0x00, 0xF9, 0x08)
+        + encode_u8(3)
+        + encode_u8(3)
+        + encode_u8(3)
+    )
+
+    seeds = {
+        "seed_empty": b"",
+        "seed_one_byte": b"\x00",
+        "seed_custom_table_valid": seed_custom_table_valid,
+        "seed_bc_bands_valid": seed_bc_bands_valid,
+        "seed_native_coefs_valid": seed_native_coefs_valid,
+        "seed_wind_profile_valid": seed_wind_profile_valid,
+        "seed_override_and_copy": seed_override_and_copy,
+        "seed_null_pointers": seed_null_pointers,
+    }
+
+    for filename, data in seeds.items():
+        (out_dir / filename).write_bytes(data)
+
+
 def main() -> None:
     """Generate all fuzz seed corpora."""
     fuzz_dir = Path(__file__).resolve().parent
     generate_builder_config_seeds(fuzz_dir / "corpus" / "builder_config")
+    generate_builder_tables_seeds(fuzz_dir / "corpus" / "builder_tables")
 
 
 if __name__ == "__main__":

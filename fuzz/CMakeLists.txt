@@ -8,6 +8,12 @@ target_compile_features(fuzz_builder_config PRIVATE cxx_std_14)
 target_link_options(fuzz_builder_config PRIVATE
                     -fsanitize=fuzzer,address,undefined)
 
+add_executable(fuzz_builder_tables fuzz_builder_tables.cpp)
+target_link_libraries(fuzz_builder_tables PRIVATE lob::lob)
+target_compile_features(fuzz_builder_tables PRIVATE cxx_std_14)
+target_link_options(fuzz_builder_tables PRIVATE
+                    -fsanitize=fuzzer,address,undefined)
+
 add_folders(Fuzz)
 
 # This file is part of lob.
