@@ -829,12 +829,12 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   const LbsPerCuFtT kAirDensity = pimpl->air_density_lbs_per_cu_ft;
 
   if (kDM.IsNaN() || kDB.IsNaN() || kLN.IsNaN() || kLBT.IsNaN() ||
-      std::isnan(kRTR)) {
+      std::isnan(kRTR) || kZWind.IsNaN()) {
     return;
   }
   assert(!kD.IsNaN() && !kL.IsNaN() && kVelocity > FpsT(0) && !kSos.IsNaN() &&
          !kMass.IsNaN() && !kTwist.IsNaN() && !std::isnan(kSg) &&
-         !kBc.IsNaN() && !kZWind.IsNaN() && !kAirDensity.IsNaN());
+         !kBc.IsNaN() && !kAirDensity.IsNaN());
 
   const CaliberT kRT = boatright::CalculateRadiusOfTangentOgive(kLN, kDM);
   const CaliberT kLFN = boatright::CalculateFullNoseLength(kLN, kDM, kRT, kRTR);
