@@ -19,6 +19,11 @@ if(ENABLE_COVERAGE)
   include(cmake/coverage.cmake)
 endif()
 
+option(ENABLE_FUZZING "Build libFuzzer targets" OFF)
+if(ENABLE_FUZZING)
+  add_subdirectory(fuzz)
+endif()
+
 include(cmake/lint-targets.cmake)
 include(cmake/spell-targets.cmake)
 
