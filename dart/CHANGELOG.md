@@ -1,3 +1,7 @@
+## 0.16.4
+
+- Achieve 100% MC/DC and 100% line coverage across `include/lob/` and `source/` and enforce the coverage gate in CI.
+
 ## 0.16.3
 
 - Upgrade the shared angle solver to safeguarded Secant iteration and add quadratic continuation seeding in `SolveInverseELR`.
