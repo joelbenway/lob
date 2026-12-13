@@ -333,14 +333,15 @@ TEST_F(LobEnvTestFixture, BelowSeaLevelFiringSiteIncreasesDensityAndSoS) {
 TEST_F(LobEnvTestFixture, AltitudeBoundsAndNonFiniteAreRejected) {
   constexpr double kStrat = lob::isa::kStratosphereAltitudeFt;
   constexpr double kMarginFt = 1.0;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
 
   // Firing site altitude: open interval (-kStrat, +kStrat), NaN defaults to 0
-  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(kInf).Build().error,
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(kInfinity).Build().error,
             lob::ErrorT::kAltitudeOfFiringSiteOOR);
-  EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(-kInf).Build().error,
-            lob::ErrorT::kAltitudeOfFiringSiteOOR);
+  EXPECT_EQ(
+      lob::Builder(*puut).AltitudeOfFiringSiteFt(-kInfinity).Build().error,
+      lob::ErrorT::kAltitudeOfFiringSiteOOR);
   EXPECT_EQ(lob::Builder(*puut).AltitudeOfFiringSiteFt(-kStrat).Build().error,
             lob::ErrorT::kAltitudeOfFiringSiteOOR);
   EXPECT_EQ(lob::Builder(*puut)
@@ -364,9 +365,9 @@ TEST_F(LobEnvTestFixture, AltitudeBoundsAndNonFiniteAreRejected) {
             lob::ErrorT::kNone);
 
   // Barometer altitude
-  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(kInf).Build().error,
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(kInfinity).Build().error,
             lob::ErrorT::kAltitudeOfBarometerOOR);
-  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(-kInf).Build().error,
+  EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(-kInfinity).Build().error,
             lob::ErrorT::kAltitudeOfBarometerOOR);
   EXPECT_EQ(lob::Builder(*puut).AltitudeOfBarometerFt(-kStrat).Build().error,
             lob::ErrorT::kAltitudeOfBarometerOOR);
@@ -376,10 +377,12 @@ TEST_F(LobEnvTestFixture, AltitudeBoundsAndNonFiniteAreRejected) {
             lob::ErrorT::kNone);
 
   // Thermometer altitude
-  EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(kInf).Build().error,
-            lob::ErrorT::kAltitudeOfThermometerOOR);
-  EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(-kInf).Build().error,
-            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(
+      lob::Builder(*puut).AltitudeOfThermometerFt(kInfinity).Build().error,
+      lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(
+      lob::Builder(*puut).AltitudeOfThermometerFt(-kInfinity).Build().error,
+      lob::ErrorT::kAltitudeOfThermometerOOR);
   EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(-kStrat).Build().error,
             lob::ErrorT::kAltitudeOfThermometerOOR);
   EXPECT_EQ(lob::Builder(*puut).AltitudeOfThermometerFt(kStrat).Build().error,
@@ -393,16 +396,18 @@ TEST_F(LobEnvTestFixture, HumidityBoundsAndDefaults) {
   constexpr double kMaxHumidity = 100.0;
   constexpr double kBelowMinHumidity = -0.1;
   constexpr double kAboveMaxHumidity = 100.1;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
 
   const lob::Context kDefaultCtx = lob::Builder(*puut).Build();
   ASSERT_EQ(kDefaultCtx.error, lob::ErrorT::kNone);
 
-  EXPECT_EQ(lob::Builder(*puut).RelativeHumidityPercent(kInf).Build().error,
-            lob::ErrorT::kHumidityOOR);
-  EXPECT_EQ(lob::Builder(*puut).RelativeHumidityPercent(-kInf).Build().error,
-            lob::ErrorT::kHumidityOOR);
+  EXPECT_EQ(
+      lob::Builder(*puut).RelativeHumidityPercent(kInfinity).Build().error,
+      lob::ErrorT::kHumidityOOR);
+  EXPECT_EQ(
+      lob::Builder(*puut).RelativeHumidityPercent(-kInfinity).Build().error,
+      lob::ErrorT::kHumidityOOR);
   EXPECT_EQ(lob::Builder(*puut)
                 .RelativeHumidityPercent(kBelowMinHumidity)
                 .Build()

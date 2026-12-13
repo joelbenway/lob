@@ -464,7 +464,7 @@ TEST_F(LobSpinTestFixture, BoatrightValidationAndPartialGeometryFallbacks) {
   ASSERT_NE(puut, nullptr);
   constexpr double kInvalidOgiveRtRHigh = 1.5;
   constexpr double kBarrelTwist = 11.0;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
 
   EXPECT_EQ(puut->OgiveRtR(kInvalidOgiveRtRHigh).Build().error,
@@ -476,7 +476,7 @@ TEST_F(LobSpinTestFixture, BoatrightValidationAndPartialGeometryFallbacks) {
   EXPECT_TRUE(std::isnan(kZeroTwist.stability_factor));
   EXPECT_TRUE(std::isnan(kZeroTwist.spindrift_factor));
 
-  const lob::Context kInfTwist = puut->TwistInchesPerTurn(kInf).Build();
+  const lob::Context kInfTwist = puut->TwistInchesPerTurn(kInfinity).Build();
   ASSERT_EQ(kInfTwist.error, lob::ErrorT::kNone);
   EXPECT_TRUE(std::isnan(kInfTwist.stability_factor));
   EXPECT_TRUE(std::isnan(kInfTwist.spindrift_factor));

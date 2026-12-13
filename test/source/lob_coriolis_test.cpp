@@ -423,15 +423,17 @@ TEST_F(LobCoriolisTestFixture, AzimuthAndLatitudeBoundsAndPartialInputs) {
   constexpr double kBelowMinAzimuthDeg = -361.0;
   constexpr double kBelowMinLatitudeDeg = -91.0;
   constexpr double kValidAzimuthDeg = 45.0;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
 
-  EXPECT_EQ(puut->AzimuthDeg(kInf).Build().error, lob::ErrorT::kAzimuthOOR);
+  EXPECT_EQ(puut->AzimuthDeg(kInfinity).Build().error,
+            lob::ErrorT::kAzimuthOOR);
   EXPECT_EQ(puut->AzimuthDeg(kBelowMinAzimuthDeg).Build().error,
             lob::ErrorT::kAzimuthOOR);
 
   puut->AzimuthDeg(kNaN);
-  EXPECT_EQ(puut->LatitudeDeg(kInf).Build().error, lob::ErrorT::kLatitudeOOR);
+  EXPECT_EQ(puut->LatitudeDeg(kInfinity).Build().error,
+            lob::ErrorT::kLatitudeOOR);
   EXPECT_EQ(puut->LatitudeDeg(kBelowMinLatitudeDeg).Build().error,
             lob::ErrorT::kLatitudeOOR);
 

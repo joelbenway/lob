@@ -2154,12 +2154,11 @@ TEST(LobBuilderTest, RangeAngleOutOfRangeAndNonFiniteRejected) {
   constexpr double kBelowMinInvalidDeg = -95.0;
   constexpr double kMaxInvalidDeg = 90.0;
   constexpr double kAboveMaxInvalidDeg = 95.0;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
 
   const std::array<double, 6> kInvalidAngles = {
-      kMinInvalidDeg, kBelowMinInvalidDeg,
-      kMaxInvalidDeg, kAboveMaxInvalidDeg,
-      -kInf,          kInf};
+      kMinInvalidDeg,      kBelowMinInvalidDeg, kMaxInvalidDeg,
+      kAboveMaxInvalidDeg, -kInfinity,          kInfinity};
   for (const double kAngle : kInvalidAngles) {
     EXPECT_EQ(lob::Builder()
                   .BallisticCoefficientPsi(kBc)
@@ -2264,7 +2263,7 @@ TEST(LobBuilderTest, UniformWindHeadingBoundsAndNaNDefault) {
   constexpr double kLargeNegHeadingDeg = -360.0;
   constexpr double kLargePosHeadingDeg = 1080.0;
   constexpr double kTol = 1e-12;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
 
   auto build_with_heading = [&](double heading_deg) {
@@ -2278,7 +2277,7 @@ TEST(LobBuilderTest, UniformWindHeadingBoundsAndNaNDefault) {
   };
 
   const std::array<double, 5> kInvalidHeadings = {
-      kInf, -kInf, kJustPastPosLimitDeg, kLargeNegHeadingDeg,
+      kInfinity, -kInfinity, kJustPastPosLimitDeg, kLargeNegHeadingDeg,
       kLargePosHeadingDeg};
   for (const double kHeading : kInvalidHeadings) {
     EXPECT_EQ(build_with_heading(kHeading).error, lob::ErrorT::kWindHeadingOOR);
@@ -2302,13 +2301,13 @@ TEST(LobBuilderTest, ProjectileNonFiniteAndZeroSpinValidation) {
   constexpr double kTwistInPerTurn = 10.0;
   constexpr double kTinyDimIn = 1e-10;
   constexpr double kHugeMassGrains = 1e300;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
 
   EXPECT_EQ(lob::Builder()
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)
                 .ZeroAngleMOA(kZeroAngleMoa)
-                .DiameterInch(kInf)
+                .DiameterInch(kInfinity)
                 .Build()
                 .error,
             lob::ErrorT::kDiameterOOR);
@@ -2317,7 +2316,7 @@ TEST(LobBuilderTest, ProjectileNonFiniteAndZeroSpinValidation) {
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)
                 .ZeroAngleMOA(kZeroAngleMoa)
-                .LengthInch(kInf)
+                .LengthInch(kInfinity)
                 .Build()
                 .error,
             lob::ErrorT::kLengthOOR);
@@ -2326,7 +2325,7 @@ TEST(LobBuilderTest, ProjectileNonFiniteAndZeroSpinValidation) {
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)
                 .ZeroAngleMOA(kZeroAngleMoa)
-                .MassGrains(kInf)
+                .MassGrains(kInfinity)
                 .Build()
                 .error,
             lob::ErrorT::kMassOOR);
@@ -2365,7 +2364,7 @@ TEST(LobBuilderTest, ZeroAngleAzimuthDistanceAndMaxTimeBounds) {
   constexpr double kNegZeroAngleDeg = -46.0;
   constexpr double kMoaPerDeg = 60.0;
   constexpr double kNegZeroDistanceYds = -100.0;
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
 
   // Positive geometric zero azimuth (> +45 deg) via negative lateral offset
   EXPECT_EQ(lob::Builder()
@@ -2383,7 +2382,7 @@ TEST(LobBuilderTest, ZeroAngleAzimuthDistanceAndMaxTimeBounds) {
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)
                 .ZeroAngleMOA(kZeroAngleMoa)
-                .ZeroAzimuthMOA(kInf)
+                .ZeroAzimuthMOA(kInfinity)
                 .Build()
                 .error,
             lob::ErrorT::kZeroAngleOOR);
@@ -2403,7 +2402,7 @@ TEST(LobBuilderTest, ZeroAngleAzimuthDistanceAndMaxTimeBounds) {
   EXPECT_EQ(lob::Builder()
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)
-                .ZeroAngleMOA(kInf)
+                .ZeroAngleMOA(kInfinity)
                 .Build()
                 .error,
             lob::ErrorT::kZeroAngleOOR);
@@ -2419,7 +2418,7 @@ TEST(LobBuilderTest, ZeroAngleAzimuthDistanceAndMaxTimeBounds) {
   EXPECT_EQ(lob::Builder()
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)
-                .ZeroDistanceYds(kInf)
+                .ZeroDistanceYds(kInfinity)
                 .Build()
                 .error,
             lob::ErrorT::kZeroDistanceOOR);
@@ -2429,7 +2428,7 @@ TEST(LobBuilderTest, ZeroAngleAzimuthDistanceAndMaxTimeBounds) {
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)
                 .ZeroAngleMOA(kZeroAngleMoa)
-                .MaximumTime(kInf)
+                .MaximumTime(kInfinity)
                 .Build()
                 .error,
             lob::ErrorT::kMaximumTimeOOR);
