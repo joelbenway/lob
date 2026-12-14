@@ -8,6 +8,8 @@
 #   cmake -DCOVERAGE_INFO=build/coverage/coverage.info \
 #         [-DSOURCE_ROOT=.] \
 #         [-DSUMMARY_FILE=$GITHUB_STEP_SUMMARY] \
+#         [-DREQUIRE_FULL_MCDC=ON] \
+#         [-DREQUIRE_FULL_LINES=ON] \
 #         -P cmake/coverage-summary.cmake
 
 cmake_minimum_required(VERSION 3.14)
@@ -211,6 +213,28 @@ if(DEFINED SUMMARY_FILE AND NOT SUMMARY_FILE STREQUAL "")
       "Lines ${_tot_line_str}, Branches ${_tot_br_str}, MC/DC ${_tot_mc_str}")
 else()
   message("${_md}")
+endif()
+
+if(REQUIRE_FULL_MCDC)
+  if(_total_mcf EQUAL 0)
+    message(
+      FATAL_ERROR
+        "MC/DC gate failed: no MC/DC conditions found (MCF=0) in ${_info_path}"
+    )
+  endif()
+  if(_total_missed GREATER 0)
+    message(
+      FATAL_ERROR
+        "MC/DC gate failed: ${_total_missed} uncovered MC/DC condition(s) (${_tot_mc_str}):\n${_details_body}"
+    )
+  endif()
+endif()
+
+if(REQUIRE_FULL_LINES)
+  math(EXPR _total_missed_lines "${_total_lf} - ${_total_lh}")
+  if(_total_lf EQUAL 0 OR _total_missed_lines GREATER 0)
+    message(FATAL_ERROR "Line coverage gate failed: ${_tot_line_str}")
+  endif()
 endif()
 
 # This file is part of lob.

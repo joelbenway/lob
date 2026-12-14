@@ -413,7 +413,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderInitialVelocityFps(LobBuilder* pbuilder,
 /**
  * @brief Sets the height of the optic above the bore in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The optic height in inches, finite in [-1e4, 1e4].
+ * @param value The optic height in inches, finite in [-1e5, 1e5].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderOpticHeightInches(LobBuilder* pbuilder,
@@ -424,7 +424,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderOpticHeightInches(LobBuilder* pbuilder,
  * @note Positive indicates optic to the shooter's right of the bore (mapped
  * to frame Z as -value / 12 ft in LobContext.optic_offset, where +Z is left).
  * @param pbuilder Pointer to the builder.
- * @param value The lateral offset in inches, finite in [-1e4, 1e4].
+ * @param value The lateral offset in inches, finite in [-1e5, 1e5].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderOpticLateralOffsetInches(

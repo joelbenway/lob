@@ -57,6 +57,7 @@ set(HELPER_TEST_SOURCES
     source/splines_test.cpp
     source/validation_convergence_angle_test.cpp # static-only: internal solver headers
     source/validation_signal_probes_test.cpp # static-only: internal solver headers
+    source/wind_test.cpp # static-only: internal wind header
     )
 # cmake-format: on
 

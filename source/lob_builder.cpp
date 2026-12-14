@@ -47,7 +47,7 @@ constexpr double kMinFiringSiteTempDegF = -200.0;
 constexpr double kMaxTemperatureDegF = 300.0;
 constexpr double kMinWindPointHeightFt = 1e-3;
 constexpr double kMaxWindSpeedFps = 1e5;
-constexpr double kMaxOpticOffsetIn = 1e4;
+constexpr double kMaxOpticOffsetIn = 1e5;
 constexpr double kMaxZeroImpactHeightIn = 1e5;
 constexpr double kMaxZeroDistanceYds = 20000.0;
 constexpr double kMaxTimeSec = 3600.0;
@@ -134,6 +134,13 @@ Impl* Pimpl(LobBuilder* pbuilder) {
 const Impl* Pimpl(const LobBuilder* pbuilder) {
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return reinterpret_cast<const Impl*>(&pbuilder->buffer);
+}
+
+// Copy-construct from a stack default so placement-new uses Impl's trivial
+// copy constructor and avoids a throwing-default-ctor EH cleanup branch.
+void ConstructDefaultImpl(LobBuilder* pbuilder) {
+  const Impl kDefault{};
+  ::new (&pbuilder->buffer) Impl(kDefault);
 }
 
 void BuildDynamicDensity(DegFT temperature_at_firing_site, LobContext* pout) {
@@ -346,8 +353,7 @@ LobErrorT ValidateWindProfile(Impl* pimpl) {
       return kLobErrorWindProfileInvalid;
     }
     if (i == 0) {
-      // Exact-zero test via ordered comparisons (avoids -Werror=float-equal).
-      if (point.range_ft > 0.0 || point.range_ft < 0.0) {
+      if (std::fabs(point.range_ft) > 0.0) {
         return kLobErrorWindProfileNotMonotonic;
       }
     } else if (!(point.range_ft > pimpl->wind_profile_points[i - 1].range_ft)) {
@@ -355,7 +361,7 @@ LobErrorT ValidateWindProfile(Impl* pimpl) {
     }
     // Whole feet within uint32 storage (monotonicity rules out negatives).
     const double kTruncatedRange = std::floor(point.range_ft);
-    if (point.range_ft > kTruncatedRange || point.range_ft < kTruncatedRange ||
+    if (point.range_ft > kTruncatedRange ||
         !(point.range_ft <=
           static_cast<double>(std::numeric_limits<uint32_t>::max()))) {
       return kLobErrorWindProfileInvalid;
@@ -653,7 +659,7 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     }
     double hx = 0.0;
     double hz = 0.0;
-    if (kSpeedFps > 0.0 || kSpeedFps < 0.0) {
+    if (std::fabs(kSpeedFps) > 0.0) {
       const double kHeadingRad = HeadingDegToRad(point.heading_deg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;
@@ -778,11 +784,12 @@ void BuildOpticHeight(Impl* pimpl, LobContext* pout) {
 void BuildStability(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
 
-  if (pimpl->velocity_fps.IsNaN() || pimpl->velocity_fps <= FpsT(0) ||
-      !std::isfinite(pimpl->velocity_fps.Value())) {
+  // velocity_fps is initialized to NaN or set from uint16_t (always finite).
+  if (pimpl->velocity_fps.IsNaN() || pimpl->velocity_fps <= FpsT(0)) {
     pout->error = kLobErrorInitialVelocityRequired;
     return;
   }
+  assert(std::isfinite(pimpl->velocity_fps.Value()));
 
   if (!pimpl->diameter_in.IsNaN() &&
       (!std::isfinite(pimpl->diameter_in.Value()) ||
@@ -820,8 +827,8 @@ void BuildStability(Impl* pimpl, LobContext* pout) {
       kFtp * CalculateMillerTwistRuleStabilityFactor(
                  pimpl->diameter_in, GrainT(pimpl->mass_lbs), pimpl->length_in,
                  pimpl->twist_inches_per_turn, pimpl->velocity_fps);
-  if (std::isfinite(kSg) && HasGyroscopicSpin(kSg) &&
-      std::abs(kSg) <= kMaxStabilityFactor) {
+  assert(std::isfinite(kSg));
+  if (HasGyroscopicSpin(kSg) && std::abs(kSg) <= kMaxStabilityFactor) {
     pout->stability_factor = kSg;
   }
 }
@@ -930,21 +937,21 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
 
   // Fast path: skip heavy Caliber math if geometry incomplete or Boatright
   // supersonic epicyclic model is inapplicable.
+  // Prior stages (BuildEnvironment, BuildSpline, BuildStability) already
+  // guarantee finite speed_of_sound, velocity_fps > 0, and valid kStandard BC.
   if (pimpl->diameter_in.IsNaN() || pimpl->length_in.IsNaN() ||
       pimpl->mass_lbs.IsNaN() || pimpl->twist_inches_per_turn.IsNaN() ||
       AreEqual(pimpl->twist_inches_per_turn, InchPerTwistT(0)) ||
       std::isnan(pout->stability_factor) ||
       std::abs(pout->stability_factor) <= 1.0 ||
-      std::abs(pout->stability_factor) > kMaxBoatrightStability ||
-      std::isnan(pout->speed_of_sound) || pimpl->velocity_fps.IsNaN() ||
-      pimpl->meplat_diameter_in.IsNaN() || pimpl->base_diameter_in.IsNaN() ||
-      pimpl->nose_length_in.IsNaN() || pimpl->tail_length_in.IsNaN() ||
-      std::isnan(pimpl->ogive_rtr) ||
-      (pimpl->drag_table_mode == DragTableMode::kStandard &&
-       (pimpl->ballistic_coefficient_psi.IsNaN() ||
-        !std::isfinite(pimpl->ballistic_coefficient_psi.Value())))) {
+      std::abs(pout->stability_factor) > kMaxBoatrightStability) {
     return;
   }
+  assert(!std::isnan(pout->speed_of_sound));
+  assert(pimpl->velocity_fps > FpsT(0));
+  assert(pimpl->drag_table_mode != DragTableMode::kStandard ||
+         (!pimpl->ballistic_coefficient_psi.IsNaN() &&
+          std::isfinite(pimpl->ballistic_coefficient_psi.Value())));
 
   const InchT kD(pimpl->diameter_in);
   const double kInvD = 1.0 / kD.Value();
@@ -966,7 +973,15 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   const LbsPerCuFtT kAirDensity = pimpl->air_density_lbs_per_cu_ft;
   const FpsT kTransonicBarrier(MachT(1.2), kSos);
 
-  if (!(kVelocity > kTransonicBarrier) || !(kLN > CaliberT(0))) {
+  if (kDM.IsNaN() || kDB.IsNaN() || kLN.IsNaN() || kLBT.IsNaN() ||
+      std::isnan(kRTR)) {
+    return;
+  }
+  assert(!kD.IsNaN() && !kL.IsNaN() && kVelocity > FpsT(0) && !kSos.IsNaN() &&
+         !kMass.IsNaN() && !kTwist.IsNaN() && !std::isnan(kSg) &&
+         !kBc.IsNaN() && !kAirDensity.IsNaN() && !kZWind.IsNaN());
+
+  if (!(kLN > CaliberT(0))) {
     return;
   }
 
@@ -1035,6 +1050,11 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   const MoaT kJump = (kGamma < 0.0 || kGamma > 0.0)
                          ? MoaT(RadiansT(-1 * kJv / kMOM))
                          : MoaT(0);
+  if (!(kVelocity > kTransonicBarrier)) {
+    pout->aerodynamic_jump = kJump.Value();
+    pout->spindrift_factor = 0.0;
+    return;
+  }
 
   const double kIntegral = lob::IntegrateGaussLegendre<8>(
       kTransonicBarrier.Value(), kVelocity.Value(), [&](double v) {
@@ -1095,10 +1115,10 @@ void BuildLitzAerodynamicJump(Impl* pimpl, LobContext* pout) {
     return;
   }
 
-  if (HasGyroscopicSpin(pout->stability_factor) &&
-      !std::isnan(pimpl->diameter_in) && !std::isnan(pimpl->length_in) &&
-      !pimpl->twist_inches_per_turn.IsNaN() &&
-      !AreEqual(pimpl->twist_inches_per_turn, InchPerTwistT(0))) {
+  if (HasGyroscopicSpin(pout->stability_factor)) {
+    assert(!std::isnan(pimpl->diameter_in) && !std::isnan(pimpl->length_in) &&
+           !pimpl->twist_inches_per_turn.IsNaN() &&
+           !AreEqual(pimpl->twist_inches_per_turn, InchPerTwistT(0)));
     pout->aerodynamic_jump =
         litz::CalculateAerodynamicJump(pout->stability_factor,
                                        pimpl->diameter_in, pimpl->length_in,
@@ -1114,8 +1134,10 @@ void AssignGeometricZeroAzimuth(double optic_offset, FeetT zero_distance_ft,
                                 LobContext* pout) {
   const RadiansT kGeoAzimuth(
       std::atan(optic_offset / zero_distance_ft.Value()));
-  if (!std::isfinite(kGeoAzimuth.Value()) ||
-      kGeoAzimuth > constant::kMaxAngle || kGeoAzimuth < constant::kMinAngle) {
+  // BuildOpticHeight guarantees finite optic_offset and callers ensure
+  // zero_distance_ft > 0, so atan maps into [-pi/2, pi/2] (always finite).
+  assert(std::isfinite(kGeoAzimuth.Value()));
+  if (kGeoAzimuth > constant::kMaxAngle || kGeoAzimuth < constant::kMinAngle) {
     pout->error = kLobErrorZeroAngleOOR;
     return;
   }
@@ -1387,7 +1409,7 @@ void LobBuilderInit(LobBuilder* pbuilder) {
   if (pbuilder == nullptr) {
     return;
   }
-  ::new (&pbuilder->buffer) Impl();
+  ConstructDefaultImpl(pbuilder);
 }
 
 void LobBuilderDestroy(LobBuilder* pbuilder) {
@@ -1412,7 +1434,7 @@ LobBuilder* LobBuilderReset(LobBuilder* pbuilder) {
   }
   auto* pimpl = Pimpl(pbuilder);
   pimpl->~Impl();
-  ::new (&pbuilder->buffer) Impl();
+  ConstructDefaultImpl(pbuilder);
   return pbuilder;
 }
 

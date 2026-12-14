@@ -42,6 +42,9 @@ TEST(LitzTests, CalculateGyroscopicSpinDrift) {
   const lob::InchT kActualInches3 =
       lob::litz::CalculateGyroscopicSpinDrift(kNaN, kTimeOfFlight1);
   EXPECT_DOUBLE_EQ(kActualInches3.Value(), 0.0);
+  const lob::InchT kActualInches4 =
+      lob::litz::CalculateGyroscopicSpinDrift(1.5, lob::SecT(kNaN));
+  EXPECT_DOUBLE_EQ(kActualInches4.Value(), 0.0);
 }
 
 TEST(LitzTests, CalculateAerodynamicJump) {

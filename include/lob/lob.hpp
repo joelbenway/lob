@@ -573,7 +573,7 @@ class Builder {
 
   /**
    * @brief Sets the height of the optic above the bore in inches.
-   * @param value The optic height in inches, finite in [-1e4, 1e4].
+   * @param value The optic height in inches, finite in [-1e5, 1e5].
    * @return A reference to the Builder object.
    */
   Builder& OpticHeightInches(double value) {
@@ -585,7 +585,7 @@ class Builder {
    * @brief Sets the lateral offset of the optic from the bore in inches.
    * @note Positive indicates optic to the shooter's right of the bore (mapped
    * to frame Z as -value / 12 ft in LobContext.optic_offset, where +Z is left).
-   * @param value The lateral offset in inches, finite in [-1e4, 1e4].
+   * @param value The lateral offset in inches, finite in [-1e5, 1e5].
    * @return A reference to the Builder object.
    */
   Builder& OpticLateralOffsetInches(double value) {

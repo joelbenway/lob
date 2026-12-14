@@ -975,6 +975,126 @@ TEST(LobAPITest, SolveRangesStepGuardTerminates) {
   EXPECT_EQ(lob::Solve(kCtx, kFarRangeFt, &out), 0U);
 }
 
+TEST(LobApiTest, BuilderSelfAssignment) {
+  constexpr double kTestBc = 0.436;
+  constexpr uint16_t kTestVelocity = 3100U;
+  constexpr double kTestZeroMoa = 6.11;
+
+  lob::Builder builder;
+  builder.BallisticCoefficientPsi(kTestBc)
+      .InitialVelocityFps(kTestVelocity)
+      .ZeroAngleMOA(kTestZeroMoa);
+  const lob::Context kExpected = builder.Build();
+  ASSERT_EQ(kExpected.error, lob::ErrorT::kNone);
+
+  const lob::Builder& copy_ref = builder;
+  builder = copy_ref;
+  const lob::Context kAfterCopy = builder.Build();
+  EXPECT_EQ(kAfterCopy.error, kExpected.error);
+  EXPECT_DOUBLE_EQ(kAfterCopy.drag_coeff, kExpected.drag_coeff);
+  EXPECT_EQ(kAfterCopy.velocity, kExpected.velocity);
+  EXPECT_DOUBLE_EQ(kAfterCopy.zero_angle, kExpected.zero_angle);
+
+  lob::Builder& move_ref = builder;
+  builder = std::move(move_ref);
+  const lob::Context kAfterMove = builder.Build();
+  EXPECT_EQ(kAfterMove.error, kExpected.error);
+  EXPECT_DOUBLE_EQ(kAfterMove.drag_coeff, kExpected.drag_coeff);
+  EXPECT_EQ(kAfterMove.velocity, kExpected.velocity);
+  EXPECT_DOUBLE_EQ(kAfterMove.zero_angle, kExpected.zero_angle);
+}
+
+TEST(LobAPITest, SameStepMultipleTerminationsPickEarliestRangeInBothOrders) {
+  constexpr double kLowBC = 0.08;
+  constexpr uint16_t kMuzzleVelocity = 2700U;
+  constexpr uint16_t kCoarseStepIn = 7200U;  // 600 ft step
+  constexpr double kZeroAngle = 5.0;
+  constexpr uint32_t kEarlyProbeFt = 250U;
+  constexpr uint32_t kLateProbeFt = 400U;
+  constexpr uint32_t kMidpointRangeFt = 325U;
+  constexpr uint32_t kFarRangeFt = 1000U;
+  constexpr double kTimeTolSec = 1e-3;
+  constexpr double kSpeedTolFps = 2.0;
+
+  const lob::Context kBaseCtx = lob::Builder()
+                                    .BallisticCoefficientPsi(kLowBC)
+                                    .InitialVelocityFps(kMuzzleVelocity)
+                                    .ZeroAngleMOA(kZeroAngle)
+                                    .StepSize(kCoarseStepIn)
+                                    .Build();
+  ASSERT_EQ(kBaseCtx.error, lob::ErrorT::kNone);
+  const std::array<uint32_t, 2> kProbeRanges = {kEarlyProbeFt, kLateProbeFt};
+  std::array<lob::Output, 2> base_outs{};
+  ASSERT_EQ(lob::Solve(kBaseCtx, kProbeRanges, &base_outs), 2U);
+
+  const double kEarlyTimeSec = base_outs[0].time_of_flight;
+  const double kLateTimeSec = base_outs[1].time_of_flight;
+  const uint16_t kEarlySpeedFps = base_outs[0].velocity;
+  const uint16_t kLateSpeedFps = base_outs[1].velocity;
+  ASSERT_LT(kEarlyTimeSec, kLateTimeSec);
+  ASSERT_GT(kEarlySpeedFps, kLateSpeedFps);
+
+  // max_time triggers at ~250 ft, min_speed triggers at ~400 ft inside [0,
+  // 600] ft -> candidate (min_speed) is farther than terminal (max_time).
+  const lob::Context kTimeFirstCtx = lob::Builder()
+                                         .BallisticCoefficientPsi(kLowBC)
+                                         .InitialVelocityFps(kMuzzleVelocity)
+                                         .ZeroAngleMOA(kZeroAngle)
+                                         .StepSize(kCoarseStepIn)
+                                         .MaximumTime(kEarlyTimeSec)
+                                         .MinimumSpeed(kLateSpeedFps)
+                                         .Build();
+  ASSERT_EQ(kTimeFirstCtx.error, lob::ErrorT::kNone);
+  lob::Output time_first_out{};
+  ASSERT_EQ(lob::Solve(kTimeFirstCtx, kFarRangeFt, &time_first_out), 1U);
+  EXPECT_LT(time_first_out.range, kMidpointRangeFt);
+  EXPECT_NEAR(time_first_out.time_of_flight, kEarlyTimeSec, kTimeTolSec);
+
+  // min_speed triggers at ~250 ft, max_time triggers at ~400 ft inside [0,
+  // 600] ft -> candidate (min_speed) is earlier than terminal (max_time).
+  const lob::Context kSpeedFirstCtx = lob::Builder()
+                                          .BallisticCoefficientPsi(kLowBC)
+                                          .InitialVelocityFps(kMuzzleVelocity)
+                                          .ZeroAngleMOA(kZeroAngle)
+                                          .StepSize(kCoarseStepIn)
+                                          .MaximumTime(kLateTimeSec)
+                                          .MinimumSpeed(kEarlySpeedFps)
+                                          .Build();
+  ASSERT_EQ(kSpeedFirstCtx.error, lob::ErrorT::kNone);
+  lob::Output speed_first_out{};
+  ASSERT_EQ(lob::Solve(kSpeedFirstCtx, kFarRangeFt, &speed_first_out), 1U);
+  EXPECT_LT(speed_first_out.range, kMidpointRangeFt);
+  EXPECT_NEAR(static_cast<double>(speed_first_out.velocity),
+              static_cast<double>(kEarlySpeedFps), kSpeedTolFps);
+}
+
+TEST(LobAPITest, SteepUphillHeadwindStallTerminatesMidFlight) {
+  constexpr double kLowBC = 0.05;
+  constexpr uint16_t kMuzzleVelocity = 60U;
+  constexpr double kSteepUphillDeg = 80.0;
+  constexpr double kHeadwindMph = 100.0;
+  constexpr double kHeadwindDeg = 180.0;
+  constexpr uint16_t kStepSizeIn = 36U;
+  constexpr uint32_t kFarRangeFt = 500U;
+
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kLowBC)
+                                .InitialVelocityFps(kMuzzleVelocity)
+                                .ZeroAngleMOA(0.0)
+                                .RangeAngleDeg(kSteepUphillDeg)
+                                .WindSpeedMph(kHeadwindMph)
+                                .WindHeadingDeg(kHeadwindDeg)
+                                .MinimumSpeed(0U)
+                                .StepSize(kStepSizeIn)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  lob::Output out{};
+  ASSERT_EQ(lob::Solve(kCtx, kFarRangeFt, &out), 1U);
+  EXPECT_GT(out.range, 0U);
+  EXPECT_LT(out.range, kFarRangeFt);
+}
+
 TEST(LobAPITest, SolveELRClampsSpeedOfSoundAtExtremeAltitude) {
   constexpr double kHighBC = 1e5;
   constexpr uint16_t kVelocityFps = 65535U;

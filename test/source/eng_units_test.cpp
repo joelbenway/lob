@@ -631,6 +631,19 @@ TEST(EngUnitsTests, TwistRateConversions) {
       kTestValueInchesPerTwist);
 }
 
+TEST(EngUnitsTest, SelfAssignment) {
+  constexpr double kInitialValue = 42.5;
+  lob::FeetT value(kInitialValue);
+
+  const lob::FeetT& copy_ref = value;
+  value = copy_ref;
+  EXPECT_DOUBLE_EQ(value.Value(), kInitialValue);
+
+  lob::FeetT& move_ref = value;
+  value = std::move(move_ref);
+  EXPECT_DOUBLE_EQ(value.Value(), kInitialValue);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

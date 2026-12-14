@@ -413,6 +413,81 @@ TEST(TrajectoryStepperTests, MonotoneTimeOfFlightGuardsHandleEdgeCases) {
   }
 }
 
+TEST(TrajectoryStepperTests, RK4CombinedUpdateStallClampsWithoutStageStall) {
+  constexpr double kLowBC = 0.05;
+  constexpr double kBoundaryVxFps = 12.0;
+  constexpr double kFullStepFt = 3.0;
+  const LobContext kCtx = BuildHeadwindContext(kLowBC);
+
+  lob::TrajectoryStateT s(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kBoundaryVxFps), lob::FpsT(0.0),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper(kCtx, lob::DensityMode::kFixed);
+  stepper.Step(&s);
+
+  // Position reaches the full 3 ft step because every intermediate RK4 stage
+  // remained positive, while the combined RK4 velocity update crosses <= 0.
+  EXPECT_DOUBLE_EQ(s.P().X().Value(), kFullStepFt);
+  ExpectZeroVelocity(s);
+}
+
+TEST(TrajectoryStepperTests, StepToTargetLapseAfterTwoStepsUsesSubsteps) {
+  constexpr uint16_t kOneYardStepIn = 36U;
+  constexpr uint16_t kQuarterFootStepIn = 3U;
+  constexpr double kRecoverySpanFt = 7.5;
+  constexpr double kPosTolFt = 1e-6;
+  constexpr double kDropTolFt = 1e-4;
+  constexpr double kVelTolFps = 1e-2;
+  const LobContext kCtx = BuildContext(kOneYardStepIn);
+  const double kAngle = lob::RadiansT(lob::MoaT(kCtx.zero_angle)).Value();
+  lob::TrajectoryStateT s(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kCtx.velocity) * std::cos(kAngle),
+                                 lob::FpsT(kCtx.velocity) * std::sin(kAngle),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper(kCtx, lob::DensityMode::kLapse);
+  stepper.Step(&s);
+  stepper.Step(&s);
+
+  const double kTargetFt = s.P().X().Value() + kRecoverySpanFt;
+  ASSERT_TRUE(stepper.StepToTarget(&s, lob::FeetT(kTargetFt)));
+  EXPECT_NEAR(s.P().X().Value(), kTargetFt, kPosTolFt);
+
+  const LobContext kFineCtx = BuildContext(kQuarterFootStepIn);
+  lob::TrajectoryStateT fine(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(
+          lob::FpsT(kFineCtx.velocity) * std::cos(kAngle),
+          lob::FpsT(kFineCtx.velocity) * std::sin(kAngle), lob::FpsT(0.0)));
+  lob::TrajectoryStepper fine_stepper(kFineCtx, lob::DensityMode::kLapse);
+  while (fine.P().X() < lob::FeetT(kTargetFt) - lob::FeetT(kPosTolFt)) {
+    fine_stepper.Step(&fine);
+  }
+  EXPECT_NEAR(s.P().Y().Value(), fine.P().Y().Value(), kDropTolFt);
+  EXPECT_NEAR(s.V().X().Value(), fine.V().X().Value(), kVelTolFps);
+}
+
+TEST(TrajectoryStepperTests, InterpolateAtZeroSpanReturnsCurrState) {
+  constexpr uint16_t kOneYardStepIn = 36U;
+  const LobContext kCtx = BuildContext(kOneYardStepIn);
+  const double kAngle = lob::RadiansT(lob::MoaT(kCtx.zero_angle)).Value();
+  lob::TrajectoryStateT s(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kCtx.velocity) * std::cos(kAngle),
+                                 lob::FpsT(kCtx.velocity) * std::sin(kAngle),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper(kCtx, lob::DensityMode::kFixed);
+  stepper.Step(&s);
+
+  const lob::TrajectoryStateT kZeroSpan =
+      stepper.InterpolateAt(s, s, s.P().X());
+  EXPECT_DOUBLE_EQ(kZeroSpan.P().X().Value(), s.P().X().Value());
+  EXPECT_DOUBLE_EQ(kZeroSpan.P().Y().Value(), s.P().Y().Value());
+  EXPECT_DOUBLE_EQ(kZeroSpan.V().X().Value(), s.V().X().Value());
+  EXPECT_DOUBLE_EQ(kZeroSpan.TOF().Value(), s.TOF().Value());
+}
+
 }  // namespace tests
 
 // This file is part of lob.

@@ -130,8 +130,12 @@ rather than as a surprise later.
 Coverage instrumentation runs with GCC `-fcondition-coverage` and
 LCOV 2.x to collect line, function, branch, and Modified
 Condition/Decision Coverage (MC/DC) data across `include/lob/` and
-`source/`. On pushes to `master`, the generated HTML report is published
-alongside this reference as the
+`source/`. Continuous integration enforces a **100% MC/DC and 100% line
+coverage gate** via `cmake/coverage-summary.cmake` with zero
+`LCOV_EXCL` exclusions. The `ci-coverage` preset compiles with
+`-DNDEBUG` so MC/DC measures Release-shipped conditions, while Debug and
+Sanitize CI builds keep assertions active. On pushes to `master`, the
+generated HTML report is published alongside this reference as the
 [MC/DC coverage report](coverage/index.html).
 
 The test suite mirrors the source layout, so an area that gains a
@@ -159,11 +163,6 @@ unclaimed rather than provisionally claimed.
 
 **Performance is tracked, not gated.** Instruction counts are monitored
 for regression, but there is no performance budget that fails a build.
-
-**MC/DC is published, not gated.** Modified Condition/Decision Coverage
-is measured and published in the
-[MC/DC coverage report](coverage/index.html), but CI does not yet
-enforce a 100% MC/DC gate while remaining condition gaps are closed.
 
 That list is the accurate summary of what lob knows about itself. A
 caller deciding whether to trust it for a given job should read it, and

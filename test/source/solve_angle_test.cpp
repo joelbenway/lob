@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <limits>
 
 #include "cartesian.hpp"
@@ -852,6 +853,169 @@ TEST_F(SolveAngleELRTest, SolveAngleAzimuthImplExhaustionReturnsNaN) {
   const auto kResult = lob::detail::SolveAngleAzimuthImpl(
       ctx, kTargetRange, lob::RadiansT(0.0), kTightTolerance, oscillating_step);
   EXPECT_TRUE(kResult.IsNaN());
+}
+
+TEST_F(SolveAngleELRTest,
+       EstimateDragPerDistanceHandlesNonFiniteAndNonPositiveDrag) {
+  constexpr double kTestVelocityFps = 3000.0;
+  constexpr double kNegativeDragCoeff = -0.1;
+
+  LobContext nan_curve_ctx = ctx;
+  const float kFloatNaN = std::numeric_limits<float>::quiet_NaN();
+  std::fill(std::begin(nan_curve_ctx.drags), std::end(nan_curve_ctx.drags),
+            kFloatNaN);
+  EXPECT_DOUBLE_EQ(
+      lob::EstimateDragPerDistance(nan_curve_ctx, kTestVelocityFps), 0.0);
+
+  LobContext nan_coeff_ctx = ctx;
+  nan_coeff_ctx.drag_coeff = lob::NaN<double>();
+  EXPECT_DOUBLE_EQ(
+      lob::EstimateDragPerDistance(nan_coeff_ctx, kTestVelocityFps), 0.0);
+
+  LobContext inf_coeff_ctx = ctx;
+  inf_coeff_ctx.drag_coeff = std::numeric_limits<double>::infinity();
+  EXPECT_DOUBLE_EQ(
+      lob::EstimateDragPerDistance(inf_coeff_ctx, kTestVelocityFps), 0.0);
+
+  LobContext zero_coeff_ctx = ctx;
+  zero_coeff_ctx.drag_coeff = 0.0;
+  EXPECT_DOUBLE_EQ(
+      lob::EstimateDragPerDistance(zero_coeff_ctx, kTestVelocityFps), 0.0);
+
+  LobContext neg_coeff_ctx = ctx;
+  neg_coeff_ctx.drag_coeff = kNegativeDragCoeff;
+  EXPECT_DOUBLE_EQ(
+      lob::EstimateDragPerDistance(neg_coeff_ctx, kTestVelocityFps), 0.0);
+}
+
+TEST_F(SolveAngleELRTest, SeedEstimatorsDefaultNaNContextFieldsToZero) {
+  constexpr lob::FeetT kRange(300.0);
+
+  LobContext zero_optic_ctx = ctx;
+  zero_optic_ctx.optic_height = 0.0;
+  LobContext nan_optic_ctx = ctx;
+  nan_optic_ctx.optic_height = lob::NaN<double>();
+  const lob::RadiansT kZeroOpticSeed =
+      lob::EstimateAerodynamicSeed(zero_optic_ctx, kRange, lob::FeetT(0.0));
+  const lob::RadiansT kNanOpticSeed =
+      lob::EstimateAerodynamicSeed(nan_optic_ctx, kRange, lob::FeetT(0.0));
+  EXPECT_DOUBLE_EQ(kNanOpticSeed.Value(), kZeroOpticSeed.Value());
+
+  const lob::RadiansT kZeroImpactSeed =
+      lob::EstimateAerodynamicSeed(ctx, kRange, lob::FeetT(0.0));
+  const lob::RadiansT kNanImpactSeed =
+      lob::EstimateAerodynamicSeed(ctx, kRange, lob::FeetT(lob::NaN<double>()));
+  EXPECT_DOUBLE_EQ(kNanImpactSeed.Value(), kZeroImpactSeed.Value());
+
+  LobContext zero_jump_ctx = ctx;
+  zero_jump_ctx.aerodynamic_jump = 0.0;
+  LobContext nan_jump_ctx = ctx;
+  nan_jump_ctx.aerodynamic_jump = lob::NaN<double>();
+  const lob::RadiansT kZeroJumpSeed =
+      lob::EstimateAerodynamicSeed(zero_jump_ctx, kRange, lob::FeetT(0.0));
+  const lob::RadiansT kNanJumpSeed =
+      lob::EstimateAerodynamicSeed(nan_jump_ctx, kRange, lob::FeetT(0.0));
+  EXPECT_DOUBLE_EQ(kNanJumpSeed.Value(), kZeroJumpSeed.Value());
+
+  LobContext nan_offset_ctx = ctx;
+  nan_offset_ctx.optic_offset = lob::NaN<double>();
+  EXPECT_DOUBLE_EQ(lob::EstimateAzimuthSeed(nan_offset_ctx, kRange).Value(),
+                   0.0);
+}
+
+TEST_F(SolveAngleELRTest,
+       FireStateToTargetTerminatesOnStalledLaunchAndSpeedBoundaries) {
+  constexpr lob::FeetT kTargetRange(100.0);
+  const lob::TrajectoryStateT kStalledInitial(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(0.0)));
+  const lob::TrajectoryStateT kStalledResult = lob::detail::FireStateToTarget(
+      ctx, kStalledInitial, kTargetRange, lob::DensityMode::kFixed);
+  EXPECT_TRUE(kStalledResult.P().X().IsNaN());
+
+  // Launch speed (1000 fps) > minimum_speed (900 fps) while Vx (~866 fps) <=
+  // minimum_speed at 30 deg: launch is not terminal and target at 1 ft
+  // remains above minimum_speed.
+  constexpr uint16_t kLaunchSpeedFps = 1000U;
+  constexpr uint16_t kBetweenVxAndMagFps = 900U;
+  constexpr double kThirtyDeg = 30.0;
+  constexpr lob::FeetT kShortRange(1.0);
+  LobContext angled_ctx = BuildContext(kTestBC, kLaunchSpeedFps);
+  angled_ctx.minimum_speed = kBetweenVxAndMagFps;
+  const lob::FeetT kAngledResidual = lob::detail::FireToTarget(
+      angled_ctx, kShortRange, lob::FeetT(0.0),
+      lob::RadiansT(lob::DegreesT(kThirtyDeg)), lob::DensityMode::kFixed);
+  EXPECT_FALSE(kAngledResidual.IsNaN());
+
+  // Coarse step drops interpolated target speed below minimum_speed while
+  // staying within max_time.
+  constexpr double kLowBC = 0.08;
+  constexpr uint16_t kHighSpeedFps = 2700U;
+  constexpr uint16_t kMinSpeedBelowLaunchFps = 2500U;
+  constexpr uint16_t kCoarseStepIn = 7200U;
+  constexpr lob::FeetT kMidStepRange(300.0);
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kLowBC);
+  LobBuilderInitialVelocityFps(&builder, kHighSpeedFps);
+  LobBuilderZeroAngleMOA(&builder, kTestZeroAngle);
+  LobBuilderMinimumSpeed(&builder, kMinSpeedBelowLaunchFps);
+  LobBuilderStepSize(&builder, kCoarseStepIn);
+  LobContext coarse_ctx{};
+  LobBuilderBuild(&builder, &coarse_ctx);
+  ASSERT_EQ(coarse_ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+
+  const lob::FeetT kDroppedBelowMin =
+      lob::detail::FireToTarget(coarse_ctx, kMidStepRange, lob::FeetT(0.0),
+                                lob::RadiansT(0.0), lob::DensityMode::kFixed);
+  EXPECT_TRUE(kDroppedBelowMin.IsNaN());
+}
+
+TEST_F(SolveAngleELRTest,
+       DeltaContinuationGuardsNonPositiveAndBackwardTargets) {
+  constexpr double kR1 = 300.0;
+  constexpr double kR2 = 600.0;
+  constexpr double kR3 = 900.0;
+  constexpr double kHalfR1 = 150.0;
+  constexpr double kBackR2 = 450.0;
+  constexpr double kNegRange = -50.0;
+  constexpr double kD1 = 1.0;
+  constexpr double kD2 = 2.0;
+  constexpr double kD3 = 3.0;
+
+  lob::detail::DeltaContinuation single;
+  single.Record(kR1, kD1);
+  EXPECT_DOUBLE_EQ(single.Predict(0.0), 0.0);
+  EXPECT_DOUBLE_EQ(single.Predict(kNegRange), 0.0);
+  EXPECT_DOUBLE_EQ(single.Predict(kHalfR1), 0.0);
+
+  lob::detail::DeltaContinuation dup_first;
+  dup_first.Record(kR1, kD1);
+  dup_first.Record(kR1, kD2);
+  dup_first.Record(kR2, kD3);
+  EXPECT_DOUBLE_EQ(dup_first.Predict(kR3), kD3);
+
+  lob::detail::DeltaContinuation backward;
+  backward.Record(kR1, kD1);
+  backward.Record(kR2, kD2);
+  EXPECT_DOUBLE_EQ(backward.Predict(kR2), kD2);
+  EXPECT_DOUBLE_EQ(backward.Predict(kBackR2), kD2);
+}
+
+TEST_F(SolveAngleELRTest,
+       SolveAngleELRDefaultSeedMatchesExplicitAerodynamicSeed) {
+  constexpr double kRangeYds = 200.0;
+  const lob::FeetT kRange = lob::FeetT(lob::YardT(kRangeYds));
+  const lob::RadiansT kExplicitSeed =
+      lob::EstimateAerodynamicSeed(ctx, kRange, lob::FeetT(0.0));
+  const lob::MoaT kExplicitAngle =
+      lob::SolveAngleELR(ctx, kRange, lob::FeetT(0.0), kExplicitSeed);
+  const lob::MoaT kDefaultAngle = lob::SolveAngleELR(ctx, kRange);
+
+  ASSERT_FALSE(kExplicitAngle.IsNaN());
+  ASSERT_FALSE(kDefaultAngle.IsNaN());
+  EXPECT_DOUBLE_EQ(kDefaultAngle.Value(), kExplicitAngle.Value());
 }
 
 }  // namespace
