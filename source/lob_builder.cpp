@@ -248,16 +248,18 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
       pout->error = kLobErrorAirPressureOOR;
       return;
     }
+    if (temperature_at_barometer < DegFT(kMinFiringSiteTempDegF) ||
+        temperature_at_barometer > DegFT(kMaxTemperatureDegF)) {
+      pout->error = kLobErrorAltitudeOfThermometerOOR;
+      return;
+    }
     pressure_at_firing_site =
         BarometricFormula(altitude_of_firing_site - altitude_of_barometer,
                           pimpl->air_pressure_in_hg, temperature_at_barometer);
   }
 
-  if (!std::isfinite(pressure_at_firing_site.Value()) ||
-      pressure_at_firing_site <= InHgT(0.0)) {
-    pout->error = kLobErrorAirPressureOOR;
-    return;
-  }
+  assert(std::isfinite(pressure_at_firing_site.Value()) &&
+         pressure_at_firing_site > InHgT(0.0));
 
   if (temperature_at_firing_site < DegFT(kMinFiringSiteTempDegF) ||
       temperature_at_firing_site > DegFT(kMaxTemperatureDegF)) {

@@ -480,7 +480,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderZeroDistanceYds(LobBuilder* pbuilder,
  * @note This would be used if zeroing three inches high at 100 yards for
  * example.
  * @param pbuilder Pointer to the builder.
- * @param value The zero impact height in inches, finite in [-1e5, 1e5].
+ * @param value The zero impact height in inches, finite in [-1e5, 1e5] when
+ * solving for launch angle.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderZeroImpactHeightInches(
@@ -510,7 +511,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderAirPressureInHg(LobBuilder* pbuilder,
  * feet.
  * @note This only has an effect if the air pressure was taken from a site
  * other than the firing site with a different altitude such as a nearby
- * weather station.
+ * weather station. When air pressure is set, the lapse-adjusted barometer
+ * temperature must also stay in [-200, 300] deg F.
  * @param pbuilder Pointer to the builder.
  * @param value The altitude in feet.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
@@ -522,7 +524,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderAltitudeOfBarometerFt(
  * @brief Sets the temperature in degrees Fahrenheit.
  * @param pbuilder Pointer to the builder.
  * @param value The temperature in degrees F, finite in (-459.67, 300] with
- * lapse-adjusted firing-site temperature in [-200, 300] deg F.
+ * lapse-adjusted firing-site temperature (and barometer temperature when air
+ * pressure is set) in [-200, 300] deg F.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderTemperatureDegF(LobBuilder* pbuilder,

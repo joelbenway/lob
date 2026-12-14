@@ -2115,8 +2115,8 @@ TEST_F(BuilderTestFixture, BarometricFormulaNegativeBaseRejected) {
                                 .AltitudeOfFiringSiteFt(kFiringSiteAltFt)
                                 .AirPressureInHg(kPressureInHg)
                                 .Build();
-  EXPECT_EQ(kCtx.error, lob::ErrorT::kAirPressureOOR);
-  EXPECT_NE(kCtx.error, lob::ErrorT::kNone);
+  // Cold barometer temp (< -200 deg F) is rejected before BarometricFormula
+  EXPECT_EQ(kCtx.error, lob::ErrorT::kAltitudeOfThermometerOOR);
 
   // Underflow of pressure_at_firing_site to <= 0.0 via BarometricFormula
   const lob::Context kUnderflow =
@@ -2335,13 +2335,28 @@ TEST_F(BuilderTestFixture, BallisticCoefficientBoundsValidated) {
   EXPECT_EQ(puut->BallisticCoefficientPsi(1e5 + 1.0).Build().error,
             lob::ErrorT::kBallisticCoefficientOOR);
 
-  // Valid at-boundary context solves cleanly with finite outputs
+  // Minimum BC cannot reach 100 yds when solving for zero angle
   const lob::Context kLowBcCtx = puut->Reset()
                                      .InitialVelocityFps(kVelocityFps)
                                      .ZeroDistanceYds(kZeroDistYds)
                                      .BallisticCoefficientPsi(1e-4)
                                      .Build();
   EXPECT_EQ(kLowBcCtx.error, lob::ErrorT::kZeroUnreachable);
+
+  // Explicit zero angle at minimum BC builds cleanly and solves with finite
+  // outputs
+  const lob::Context kExplicitLowBcCtx = puut->Reset()
+                                             .InitialVelocityFps(kVelocityFps)
+                                             .ZeroAngleMOA(kZeroAngleMoa)
+                                             .BallisticCoefficientPsi(1e-4)
+                                             .Build();
+  ASSERT_EQ(kExplicitLowBcCtx.error, lob::ErrorT::kNone);
+  constexpr uint32_t kShortRangeFt = 3U;
+  lob::Output out{};
+  EXPECT_EQ(lob::Solve(kExplicitLowBcCtx, kShortRangeFt, &out), 1U);
+  EXPECT_TRUE(std::isfinite(out.elevation));
+  EXPECT_TRUE(std::isfinite(out.deflection));
+  EXPECT_TRUE(std::isfinite(out.time_of_flight));
 }
 
 TEST_F(BuilderTestFixture, BcBandsBoundsAndDegenerateMachValidated) {
@@ -2501,6 +2516,55 @@ TEST_F(BuilderTestFixture, TemperatureAndHumidityBoundsValidated) {
             lob::ErrorT::kAltitudeOfThermometerOOR);
 }
 
+TEST_F(BuilderTestFixture, BarometerTemperatureBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 100.0;
+  constexpr double kPressureInHg = 29.92;
+  constexpr double kColdTempDegF = -300.0;
+  constexpr double kNearAbsZeroTempDegF = -459.0;
+  constexpr double kHotTempDegF = 250.0;
+  constexpr double kMinTempDegF = -200.0;
+  constexpr double kMaxTempDegF = 300.0;
+  constexpr double kHighAltFt = 60000.0;
+  constexpr double kExtremeHighAltFt = 65000.0;
+  constexpr double kExtremeLowAltFt = -65000.0;
+
+  auto build_baro = [&](double temp_deg_f, double therm_alt_ft,
+                        double baro_alt_ft, double site_alt_ft) {
+    return puut->Reset()
+        .BallisticCoefficientPsi(kBc)
+        .InitialVelocityFps(kVelocityFps)
+        .ZeroDistanceYds(kZeroDistYds)
+        .TemperatureDegF(temp_deg_f)
+        .AltitudeOfThermometerFt(therm_alt_ft)
+        .AltitudeOfBarometerFt(baro_alt_ft)
+        .AltitudeOfFiringSiteFt(site_alt_ft)
+        .AirPressureInHg(kPressureInHg)
+        .Build();
+  };
+
+  // Cold barometer temp (< -200 deg F) rejected even when firing-site temp is
+  // in [-200, 300] deg F
+  EXPECT_EQ(build_baro(kColdTempDegF, kHighAltFt, kHighAltFt, 0.0).error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(build_baro(kNearAbsZeroTempDegF, kExtremeHighAltFt,
+                       kExtremeHighAltFt, kExtremeLowAltFt)
+                .error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+
+  // Hot barometer temp (> 300 deg F) rejected even when firing-site temp is
+  // in [-200, 300] deg F
+  EXPECT_EQ(build_baro(kHotTempDegF, kHighAltFt, 0.0, kHighAltFt).error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+
+  // Boundary barometer temperatures (-200 deg F and 300 deg F) accepted
+  EXPECT_EQ(build_baro(kMinTempDegF, kHighAltFt, kHighAltFt, 0.0).error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(build_baro(kMaxTempDegF, 0.0, 0.0, kHighAltFt).error,
+            lob::ErrorT::kNone);
+}
+
 TEST_F(BuilderTestFixture, OpticGeometryAndZeroImpactBoundsValidated) {
   constexpr double kBc = 0.5;
   constexpr uint16_t kVelocityFps = 2800U;
@@ -2558,6 +2622,8 @@ TEST_F(BuilderTestFixture, WindSpeedBoundsValidated) {
   constexpr double kZeroAngleMoa = 5.0;
   constexpr double kMaxWindFps = 1e5;
   constexpr double kOorWindFps = 1e5 + 1.0;
+  constexpr double kMaxWindMph = 68181.8;
+  constexpr double kOorWindMph = 68182.0;
 
   puut->BallisticCoefficientPsi(kBc)
       .InitialVelocityFps(kVelocityFps)
@@ -2568,6 +2634,13 @@ TEST_F(BuilderTestFixture, WindSpeedBoundsValidated) {
   EXPECT_EQ(puut->WindSpeedFps(kOorWindFps).Build().error,
             lob::ErrorT::kWindProfileInvalid);
   EXPECT_EQ(puut->WindSpeedFps(-kOorWindFps).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+
+  EXPECT_EQ(puut->WindSpeedMph(kMaxWindMph).Build().error, lob::ErrorT::kNone);
+  EXPECT_EQ(puut->WindSpeedMph(-kMaxWindMph).Build().error, lob::ErrorT::kNone);
+  EXPECT_EQ(puut->WindSpeedMph(kOorWindMph).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+  EXPECT_EQ(puut->WindSpeedMph(-kOorWindMph).Build().error,
             lob::ErrorT::kWindProfileInvalid);
 }
 
@@ -2706,11 +2779,16 @@ TEST_F(BuilderTestFixture, ProjectileOgiveAndRelationalBoundsValidated) {
   constexpr uint16_t kVelocityFps = 2800U;
   constexpr double kZeroAngleMoa = 5.0;
   constexpr double kCaliberIn = 0.308;
+  constexpr double kSubCaliberMeplatIn = 0.307;
   constexpr double kLargerBaseIn = 0.309;
-  constexpr double kMinBaseIn = 1e-4;
+  constexpr double kMinBaseIn = 1e-3;
+  constexpr double kBelowMinBaseIn = 1e-4;
+  constexpr double kMaxDiameterIn = 1e3;
+  constexpr double kMaxLengthIn = 1e4;
   constexpr double kAboveMaxDiameterIn = 1e3 + 1.0;
   constexpr double kAboveMaxLengthIn = 1e4 + 1.0;
   constexpr double kUnitLengthIn = 1.0;
+  constexpr double kHalfLengthIn = 0.5;
   constexpr double kLongNoseIn = 1.1;
   constexpr double kSplitNoseIn = 0.6;
   constexpr double kSplitTailIn = 0.5;
@@ -2725,6 +2803,16 @@ TEST_F(BuilderTestFixture, ProjectileOgiveAndRelationalBoundsValidated) {
         .ZeroAngleMOA(kZeroAngleMoa);
   };
 
+  EXPECT_EQ(base_builder().MeplatDiameterInch(0.0).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().MeplatDiameterInch(kMaxDiameterIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .DiameterInch(kCaliberIn)
+                .MeplatDiameterInch(kSubCaliberMeplatIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
   EXPECT_EQ(
       base_builder().MeplatDiameterInch(kAboveMaxDiameterIn).Build().error,
       lob::ErrorT::kMeplatDiameterOOR);
@@ -2736,6 +2824,16 @@ TEST_F(BuilderTestFixture, ProjectileOgiveAndRelationalBoundsValidated) {
             lob::ErrorT::kMeplatDiameterOOR);
 
   EXPECT_EQ(base_builder().BaseDiameterInch(kMinBaseIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().BaseDiameterInch(kMaxDiameterIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .DiameterInch(kCaliberIn)
+                .BaseDiameterInch(kCaliberIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().BaseDiameterInch(kBelowMinBaseIn).Build().error,
             lob::ErrorT::kBaseDiameterOOR);
   EXPECT_EQ(base_builder().BaseDiameterInch(kAboveMaxDiameterIn).Build().error,
             lob::ErrorT::kBaseDiameterOOR);
@@ -2746,6 +2844,16 @@ TEST_F(BuilderTestFixture, ProjectileOgiveAndRelationalBoundsValidated) {
                 .error,
             lob::ErrorT::kBaseDiameterOOR);
 
+  EXPECT_EQ(base_builder().NoseLengthInch(0.0).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().NoseLengthInch(kMaxLengthIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .LengthInch(kUnitLengthIn)
+                .NoseLengthInch(kUnitLengthIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
   EXPECT_EQ(base_builder().NoseLengthInch(kAboveMaxLengthIn).Build().error,
             lob::ErrorT::kNoseLengthOOR);
   EXPECT_EQ(base_builder()
@@ -2754,6 +2862,18 @@ TEST_F(BuilderTestFixture, ProjectileOgiveAndRelationalBoundsValidated) {
                 .Build()
                 .error,
             lob::ErrorT::kNoseLengthOOR);
+
+  EXPECT_EQ(base_builder().TailLengthInch(0.0).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().TailLengthInch(kMaxLengthIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .LengthInch(kUnitLengthIn)
+                .NoseLengthInch(kHalfLengthIn)
+                .TailLengthInch(kHalfLengthIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
   EXPECT_EQ(base_builder().TailLengthInch(kAboveMaxLengthIn).Build().error,
             lob::ErrorT::kTailLengthOOR);
   EXPECT_EQ(base_builder()

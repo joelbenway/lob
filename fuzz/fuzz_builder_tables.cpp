@@ -86,6 +86,16 @@ void ApplyBaselineOverrides(LobBuilder* builder, uint8_t override_mask,
   }
 }
 
+void ReadFloatPairs(size_t count, lob_fuzz::ByteReader* reader,
+                    std::vector<float>* xs, std::vector<float>* ys) {
+  xs->resize(count);
+  ys->resize(count);
+  for (size_t i = 0U; i < count; ++i) {
+    (*xs)[i] = reader->ReadFloat();
+    (*ys)[i] = reader->ReadFloat();
+  }
+}
+
 void ApplyDragOp(LobBuilder* builder, DragOp op, bool pass_null,
                  lob_fuzz::ByteReader* reader, std::vector<float>* custom_machs,
                  std::vector<float>* custom_drags, std::vector<float>* bc_fps,
@@ -100,12 +110,7 @@ void ApplyDragOp(LobBuilder* builder, DragOp op, bool pass_null,
         LobBuilderSplineFitTable(builder, nullptr, nullptr, count);
         return;
       }
-      custom_machs->resize(count);
-      custom_drags->resize(count);
-      for (size_t i = 0U; i < count; ++i) {
-        (*custom_machs)[i] = reader->ReadFloat();
-        (*custom_drags)[i] = reader->ReadFloat();
-      }
+      ReadFloatPairs(count, reader, custom_machs, custom_drags);
       LobBuilderSplineFitTable(builder, custom_machs->data(),
                                custom_drags->data(), custom_machs->size());
       return;
@@ -116,12 +121,7 @@ void ApplyDragOp(LobBuilder* builder, DragOp op, bool pass_null,
         LobBuilderBCVelocityBands(builder, nullptr, nullptr, count);
         return;
       }
-      bc_fps->resize(count);
-      bc_vals->resize(count);
-      for (size_t i = 0U; i < count; ++i) {
-        (*bc_fps)[i] = reader->ReadFloat();
-        (*bc_vals)[i] = reader->ReadFloat();
-      }
+      ReadFloatPairs(count, reader, bc_fps, bc_vals);
       LobBuilderBCVelocityBands(builder, bc_fps->data(), bc_vals->data(),
                                 bc_fps->size());
       return;

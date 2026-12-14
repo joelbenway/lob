@@ -196,6 +196,7 @@ nix develop .#fuzz --command bash -c '
   export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1"
   for t in builder_config builder_tables; do
     files=(fuzz/corpus/$t/*)
+    test ${#files[@]} -gt 0
     ./build/fuzz/fuzz/fuzz_$t -runs=0 -timeout=10 "${files[@]}"
   done
 '
