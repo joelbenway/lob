@@ -2274,9 +2274,11 @@ TEST_F(BuilderTestFixture, NativeSplineCriticalPointsAndOverflowValidated) {
     lob::ErrorT expected;
   };
 
-  const std::array<SegmentCase, 6> kCases = {{
-      // First root kQ/kA in (0, h) yields negative interior drag
-      {kSeg14Base, 0.2F, 1.0F, -20.0F, 20.0F, lob::ErrorT::kSplineCoefsInvalid},
+  const std::array<SegmentCase, 8> kCases = {{
+      // First root kQ/kA in (0, h) yields negative interior drag (while
+      // P(kInflect) >= 0)
+      {kSeg14Base, 2.15F, 1.0F, -20.0F, 20.0F,
+       lob::ErrorT::kSplineCoefsInvalid},
       // Quadratic (c3 == 0) with negative interior minimum
       {kSeg14Base, 1.0F, -10.0F, 10.0F, 0.0F, lob::ErrorT::kSplineCoefsInvalid},
       // Quadratic (c3 == 0, c2 < 0) remaining positive on [0, h]
@@ -2287,6 +2289,12 @@ TEST_F(BuilderTestFixture, NativeSplineCriticalPointsAndOverflowValidated) {
       {kSeg13Base, 1.0F, 0.0F, 0.0F, 3.0e38F, lob::ErrorT::kSplineCoefsInvalid},
       // Finite endpoints & coefs, PolyVal overflows at interior maximum
       {kSeg14Base, 2.8e38F, 3.0e38F, -2.8e38F, 0.0F,
+       lob::ErrorT::kSplineCoefsInvalid},
+      // Cubic inner Horner quadratic q(t) overflows to -Inf at inflection point
+      {kSeg14Base, 3.3e38F, -2.8e38F, -3.0e38F, 2.6e38F,
+       lob::ErrorT::kSplineCoefsInvalid},
+      // Cubic inner Horner quadratic q(t) overflows to +Inf at inflection point
+      {kSeg14Base, 0.0F, 2.8e38F, 3.0e38F, -2.6e38F,
        lob::ErrorT::kSplineCoefsInvalid},
   }};
 

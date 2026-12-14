@@ -366,36 +366,48 @@ bool IsCriticalPointValid(const float* seg, float h, double t) {
   return IsSplineValueValid(seg, static_cast<float>(t));
 }
 
+bool IsSegmentValid(const float* seg, float h) {
+  if (!IsSplineValueValid(seg, 0.0F) || !IsSplineValueValid(seg, h)) {
+    return false;
+  }
+  const double kA = 3.0 * static_cast<double>(seg[3]);
+  const double kB = 2.0 * static_cast<double>(seg[2]);
+  const auto kC = static_cast<double>(seg[1]);
+  // Ordered float comparisons avoid -Werror=float-equal.
+  if (kA > 0.0 || kA < 0.0) {
+    // Inner Horner quadratic c1 + t*(c2 + t*c3) peaks/dips at -c2 / (2*c3).
+    constexpr double kTwo = 2.0;
+    const double kInflect =
+        -static_cast<double>(seg[2]) / (kTwo * static_cast<double>(seg[3]));
+    if (!IsCriticalPointValid(seg, h, kInflect)) {
+      return false;
+    }
+    const double kDisc = (kB * kB) - (4.0 * kA * kC);
+    if (kDisc >= 0.0) {
+      const double kSqrtDisc = std::sqrt(kDisc);
+      const double kQ = -0.5 * (kB + std::copysign(kSqrtDisc, kB));
+      if ((kQ > 0.0 || kQ < 0.0) && (!IsCriticalPointValid(seg, h, kQ / kA) ||
+                                     !IsCriticalPointValid(seg, h, kC / kQ))) {
+        return false;
+      }
+    }
+    return true;
+  }
+  if (kB > 0.0 || kB < 0.0) {
+    return IsCriticalPointValid(seg, h, -kC / kB);
+  }
+  return true;
+}
+
 bool HasValidNonNegativeSpline(const float* coefs) {
   if (std::any_of(coefs, coefs + spline::kCoefsSize,
                   [](float v) { return !std::isfinite(v); })) {
     return false;
   }
   for (size_t i = 0; i < spline::kSegmentCount; ++i) {
-    const float* seg = &coefs[4 * i];
     const float kH = spline::kKnots.at(i + 1) - spline::kKnots.at(i);
-    if (!IsSplineValueValid(seg, 0.0F) || !IsSplineValueValid(seg, kH)) {
+    if (!IsSegmentValid(&coefs[4 * i], kH)) {
       return false;
-    }
-    const double kA = 3.0 * static_cast<double>(seg[3]);
-    const double kB = 2.0 * static_cast<double>(seg[2]);
-    const auto kC = static_cast<double>(seg[1]);
-    // Ordered float comparisons avoid -Werror=float-equal.
-    if (kA > 0.0 || kA < 0.0) {
-      const double kDisc = (kB * kB) - (4.0 * kA * kC);
-      if (kDisc >= 0.0) {
-        const double kSqrtDisc = std::sqrt(kDisc);
-        const double kQ = -0.5 * (kB + std::copysign(kSqrtDisc, kB));
-        if ((kQ > 0.0 || kQ < 0.0) &&
-            (!IsCriticalPointValid(seg, kH, kQ / kA) ||
-             !IsCriticalPointValid(seg, kH, kC / kQ))) {
-          return false;
-        }
-      }
-    } else if (kB > 0.0 || kB < 0.0) {
-      if (!IsCriticalPointValid(seg, kH, -kC / kB)) {
-        return false;
-      }
     }
   }
   return true;
