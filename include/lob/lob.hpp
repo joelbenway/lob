@@ -270,7 +270,8 @@ class Builder {
 
   /**
    * @brief Sets the ballistic coefficient (Psi).
-   * @param value The ballistic coefficient value.
+   * @param value The ballistic coefficient value in [1e-4, 1e5] psi (bounded
+   * to prevent float reciprocal overflow in spline scaling).
    * @return A reference to the Builder object.
    */
   Builder& BallisticCoefficientPsi(double value) {
@@ -330,7 +331,7 @@ class Builder {
 
   /**
    * @brief Sets the projectile diameter (caliber) in inches.
-   * @param value The diameter in inches.
+   * @param value The diameter in inches, finite in [1e-2, 1e3].
    * @return A reference to the Builder object.
    */
   Builder& DiameterInch(double value) {
@@ -340,7 +341,8 @@ class Builder {
 
   /**
    * @brief Sets the projectile meplat diameter in inches.
-   * @param value The meplat in inches.
+   * @param value The meplat in inches, finite in [0, 1e3] and strictly less
+   * than diameter when diameter is set.
    * @return A reference to the Builder object.
    */
   Builder& MeplatDiameterInch(double value) {
@@ -350,7 +352,8 @@ class Builder {
 
   /**
    * @brief Sets the projectile base diameter in inches.
-   * @param value The base diameter in inches.
+   * @param value The base diameter in inches, finite in [1e-3, 1e3] and <=
+   * diameter when diameter is set.
    * @return A reference to the Builder object.
    */
   Builder& BaseDiameterInch(double value) {
@@ -360,7 +363,7 @@ class Builder {
 
   /**
    * @brief Sets the projectile length in inches.
-   * @param value The length in inches.
+   * @param value The length in inches, finite in [1e-2, 1e4].
    * @return A reference to the Builder object.
    */
   Builder& LengthInch(double value) {
@@ -370,7 +373,8 @@ class Builder {
 
   /**
    * @brief Sets the projectile nose length in inches.
-   * @param value The nose length in inches.
+   * @param value The nose length in inches, finite in [0, 1e4] and <= length
+   * when length is set.
    * @return A reference to the Builder object.
    */
   Builder& NoseLengthInch(double value) {
@@ -380,7 +384,8 @@ class Builder {
 
   /**
    * @brief Sets the projectile tail length in inches.
-   * @param value The tail length in inches.
+   * @param value The tail length in inches, finite in [0, 1e4] with nose + tail
+   * length <= length when length is set.
    * @return A reference to the Builder object.
    */
   Builder& TailLengthInch(double value) {
@@ -390,7 +395,7 @@ class Builder {
 
   /**
    * @brief Sets the Rt/R ratio of the projectile ogive.
-   * @param value The Rt/R ratio.
+   * @param value The Rt/R ratio, finite in [0.01, 1.0].
    * @return A reference to the Builder object.
    */
   Builder& OgiveRtR(double value) {
@@ -464,8 +469,8 @@ class Builder {
    * @param pfps Pointer to an array of velocity values in fps.
    * @param pbcvs Pointer to an array of associated BC values.
    * @param size The number of fps-BC pairs in the table. Must be at least 2
-   * and at most 16; velocities must be positive and strictly increasing, BCs
-   * positive, and the highest velocity below Mach 5.
+   * and at most 16; velocities must be positive and strictly increasing in Mach
+   * with the highest below Mach 5; BCs must be finite in [1e-4, 1e5] psi.
    * @return A reference to the Builder object.
    */
   Builder& BCVelocityBands(const float* pfps, const float* pbcvs, size_t size) {
@@ -484,8 +489,8 @@ class Builder {
    * copies no data and references them during Build(). Temporaries are
    * rejected at compile time.
    * @tparam N The number of fps-BC pairs in the table. Must be at least 2 and
-   * at most 16; velocities must be positive and strictly increasing, BCs
-   * positive, and the highest velocity below Mach 5.
+   * at most 16; velocities must be positive and strictly increasing in Mach
+   * with the highest below Mach 5; BCs must be finite in [1e-4, 1e5] psi.
    * @param fps Reference to an array of velocity values in fps.
    * @param bcvs Reference to an array of associated BC values.
    * @return A reference to the Builder object.
@@ -548,7 +553,7 @@ class Builder {
 
   /**
    * @brief Sets the projectile mass in grains.
-   * @param value The mass in grains.
+   * @param value The mass in grains, finite in [1e-2, 1e9].
    * @return A reference to the Builder object.
    */
   Builder& MassGrains(double value) {
@@ -568,7 +573,7 @@ class Builder {
 
   /**
    * @brief Sets the height of the optic above the bore in inches.
-   * @param value The optic height in inches.
+   * @param value The optic height in inches, finite in [-1e4, 1e4].
    * @return A reference to the Builder object.
    */
   Builder& OpticHeightInches(double value) {
@@ -580,7 +585,7 @@ class Builder {
    * @brief Sets the lateral offset of the optic from the bore in inches.
    * @note Positive indicates optic to the shooter's right of the bore (mapped
    * to frame Z as -value / 12 ft in LobContext.optic_offset, where +Z is left).
-   * @param value The lateral offset in inches.
+   * @param value The lateral offset in inches, finite in [-1e4, 1e4].
    * @return A reference to the Builder object.
    */
   Builder& OpticLateralOffsetInches(double value) {
@@ -626,7 +631,8 @@ class Builder {
 
   /**
    * @brief Sets the zero distance in yards.
-   * @param value The zero distance in yards.
+   * @param value The zero distance in yards, finite in (0, 20000] when solving
+   * for launch angle (bounds solver integration work).
    * @return A reference to the Builder object.
    */
   Builder& ZeroDistanceYds(double value) {
@@ -638,7 +644,7 @@ class Builder {
    * @brief Sets the zero impact height in inches.
    * @note This would be used if zeroing three inches high at 100 yards for
    * example.
-   * @param value The zero impact height in inches.
+   * @param value The zero impact height in inches, finite in [-1e5, 1e5].
    * @return A reference to the Builder object.
    */
   Builder& ZeroImpactHeightInches(double value) {
@@ -658,7 +664,8 @@ class Builder {
 
   /**
    * @brief Sets the air pressure in inches of mercury (inHg).
-   * @param value The air pressure in inHg.
+   * @param value The air pressure in inHg, finite in [1e-2, 1000] (prevents
+   * near-vacuum underflow and extreme-pressure air-density overflow).
    * @return A reference to the Builder object.
    */
   Builder& AirPressureInHg(double value) {
@@ -682,7 +689,8 @@ class Builder {
 
   /**
    * @brief Sets the temperature in degrees Fahrenheit.
-   * @param value The temperature in degrees F.
+   * @param value The temperature in degrees F, finite in (-459.67, 300] with
+   * lapse-adjusted firing-site temperature in [-200, 300] deg F.
    * @return A reference to the Builder object.
    */
   Builder& TemperatureDegF(double value) {
@@ -706,7 +714,8 @@ class Builder {
 
   /**
    * @brief Sets the relative humidity at the firing site in percent.
-   * @param value The relative humidity in percent.
+   * @param value The relative humidity in [0, 100] percent; must also keep
+   * the dry-air humidity correction positive at the firing-site temperature.
    * @return A reference to the Builder object.
    */
   Builder& RelativeHumidityPercent(double value) {
@@ -749,7 +758,7 @@ class Builder {
 
   /**
    * @brief Sets the wind speed in feet per second.
-   * @param value The wind speed in fps.
+   * @param value The wind speed in fps, finite with |value| <= 1e5.
    * @return A reference to the Builder object.
    */
   Builder& WindSpeedFps(double value) {
@@ -759,7 +768,8 @@ class Builder {
 
   /**
    * @brief Sets the wind speed in miles per hour.
-   * @param value The wind speed in mph.
+   * @param value The wind speed in mph, finite with equivalent speed <= 1e5
+   * fps.
    * @return A reference to the Builder object.
    */
   Builder& WindSpeedMph(double value) {
@@ -779,7 +789,8 @@ class Builder {
    * builder copies no data; the pointer is referenced during Build().
    * @param ppoints Pointer to an array of wind profile points. First range
    * must be 0 with strictly increasing whole-foot ranges; headings finite
-   * degrees, speeds finite mph, heights positive or NaN.
+   * degrees, speeds finite mph (normalized magnitude <= 1e5 fps), heights
+   * >= 1e-3 ft or NaN.
    * @param count The number of points. Must be 1..LOB_WIND_POINTS.
    * @return A reference to the Builder object.
    */
@@ -800,7 +811,10 @@ class Builder {
    * copies no data and references it during Build(). Temporaries are rejected
    * at compile time.
    * @tparam N The number of wind profile points. Must be 1..LOB_WIND_POINTS.
-   * @param points Reference to an array of wind profile points.
+   * @param points Reference to an array of wind profile points. First range
+   * must be 0 with strictly increasing whole-foot ranges; headings finite
+   * degrees, speeds finite mph (normalized magnitude <= 1e5 fps), heights
+   * >= 1e-3 ft or NaN.
    * @return A reference to the Builder object.
    */
   template <size_t N>
@@ -882,8 +896,8 @@ class Builder {
 
   /**
    * @brief Sets the maximum time of flight for the solver.
-   * @param value The maximum time in seconds after which the solver will stop
-   * calculations.
+   * @param value The maximum time in seconds, finite in [0, 3600] (solver
+   * also enforces a 100,000-step cap per trajectory).
    * @return A reference to the Builder object.
    */
   Builder& MaximumTime(double value) {

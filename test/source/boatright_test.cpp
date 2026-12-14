@@ -639,6 +639,12 @@ TEST(BoatrightTests, CalculateAerodynamicJumpRejectsInvalidOgiveRTR) {
   EXPECT_FALSE(std::isnan(kGood.Value()));
 }
 
+TEST(BoatrightTests, CalculateNutationCyclesNeededClampsLargeRatio) {
+  constexpr double kExtremeRatio = 1e12;
+  EXPECT_EQ(lob::boatright::CalculateNutationCyclesNeeded(kExtremeRatio),
+            std::numeric_limits<uint16_t>::max());
+}
+
 INSTANTIATE_TEST_SUITE_P(BoatrightTests, SpinDriftParameterizedFixture,
                          ::testing::Values(kInternational, kM118LR, kULDSB,
                                            kBergerTactical, kBergerLRBT));

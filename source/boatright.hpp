@@ -4,9 +4,11 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 
 #include "calc.hpp"
 #include "constants.hpp"
@@ -181,9 +183,9 @@ inline double CalculateEpicyclicRatio(double stability) {
 }
 
 inline uint16_t CalculateNutationCyclesNeeded(double epicyclic_ratio) {
-  const auto kN =
-      static_cast<uint16_t>(std::floor((epicyclic_ratio - 1) / 4) + 1);
-  return kN;
+  const double kRaw = std::floor((epicyclic_ratio - 1) / 4) + 1;
+  const auto kMax = static_cast<double>(std::numeric_limits<uint16_t>::max());
+  return static_cast<uint16_t>(std::min(kRaw, kMax));
 }
 
 inline HzT CalculateGyroscopicRateSum(HzT spin_rate, double inertial_ratio) {
