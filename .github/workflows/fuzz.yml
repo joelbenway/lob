@@ -1,7 +1,8 @@
 name: Fuzzing
 
 on:
-  # Nightly schedule will be enabled once the initial hardening soak completes.
+  schedule:
+    - cron: '0 5 * * *'
   workflow_dispatch:
     inputs:
       duration_seconds:
@@ -15,6 +16,7 @@ permissions:
 
 jobs:
   fuzz:
+    if: github.event_name == 'workflow_dispatch' || github.repository_owner == 'joelbenway'
     strategy:
       fail-fast: false
       matrix:
@@ -79,8 +81,8 @@ jobs:
       run: |
         nix develop .#fuzz --command bash -c '
           set -euo pipefail
-          if ! [[ "$FUZZ_DURATION" =~ ^[0-9]+$ ]]; then
-            echo "ERROR: duration_seconds must be a non-negative integer, got: $FUZZ_DURATION" >&2
+          if ! [[ "$FUZZ_DURATION" =~ ^[1-9][0-9]*$ ]]; then
+            echo "ERROR: duration_seconds must be a positive integer, got: $FUZZ_DURATION" >&2
             exit 1
           fi
           "./build/fuzz/fuzz/fuzz_${FUZZ_TARGET}" \
