@@ -2099,6 +2099,216 @@ TEST(LobBuilderTest, CoupledZeroingRefinedSolveAngleNaNReturnsUnreachable) {
   EXPECT_EQ(kCtx.error, lob::ErrorT::kZeroUnreachable);
 }
 
+TEST_F(BuilderTestFixture, BarometricFormulaNegativeBaseRejected) {
+  constexpr double kColdTempDegF = -400.0;
+  constexpr double kThermometerAltFt = -20000.0;
+  constexpr double kBarometerAltFt = -20000.0;
+  constexpr double kFiringSiteAltFt = 35000.0;
+  constexpr double kPressureInHg = 29.92;
+
+  const lob::Context kCtx = puut->BallisticCoefficientPsi(kSierraGameKingBC)
+                                .InitialVelocityFps(kM70MuzzleVelocity)
+                                .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                .TemperatureDegF(kColdTempDegF)
+                                .AltitudeOfThermometerFt(kThermometerAltFt)
+                                .AltitudeOfBarometerFt(kBarometerAltFt)
+                                .AltitudeOfFiringSiteFt(kFiringSiteAltFt)
+                                .AirPressureInHg(kPressureInHg)
+                                .Build();
+  EXPECT_EQ(kCtx.error, lob::ErrorT::kAirPressureOOR);
+  EXPECT_NE(kCtx.error, lob::ErrorT::kNone);
+
+  // Underflow of pressure_at_firing_site to <= 0.0 via BarometricFormula
+  const lob::Context kUnderflow =
+      puut->Reset()
+          .BallisticCoefficientPsi(kSierraGameKingBC)
+          .InitialVelocityFps(kM70MuzzleVelocity)
+          .ZeroDistanceYds(kJackOConnorZeroYardage)
+          .AltitudeOfBarometerFt(0.0)
+          .AltitudeOfFiringSiteFt(kFiringSiteAltFt)
+          .AirPressureInHg(std::numeric_limits<double>::denorm_min())
+          .Build();
+  EXPECT_EQ(kUnderflow.error, lob::ErrorT::kAirPressureOOR);
+
+  // Overflow of kAirDensityRatio to +Inf from huge finite pressure & cold temp
+  constexpr double kExtremeColdTempDegF = -450.0;
+  const lob::Context kDensityOverflow =
+      puut->Reset()
+          .BallisticCoefficientPsi(kSierraGameKingBC)
+          .InitialVelocityFps(kM70MuzzleVelocity)
+          .ZeroDistanceYds(kJackOConnorZeroYardage)
+          .TemperatureDegF(kExtremeColdTempDegF)
+          .AirPressureInHg(std::numeric_limits<double>::max())
+          .Build();
+  EXPECT_EQ(kDensityOverflow.error, lob::ErrorT::kAirPressureOOR);
+}
+
+TEST_F(BuilderTestFixture, BoatrightNonFiniteDimensionsRejected) {
+  constexpr double kPosInf = std::numeric_limits<double>::infinity();
+
+  const lob::Context kMeplat = puut->Reset()
+                                   .BallisticCoefficientPsi(kSierraGameKingBC)
+                                   .InitialVelocityFps(kM70MuzzleVelocity)
+                                   .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                   .MeplatDiameterInch(kPosInf)
+                                   .Build();
+  EXPECT_EQ(kMeplat.error, lob::ErrorT::kMeplatDiameterOOR);
+
+  const lob::Context kBase = puut->Reset()
+                                 .BallisticCoefficientPsi(kSierraGameKingBC)
+                                 .InitialVelocityFps(kM70MuzzleVelocity)
+                                 .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                 .BaseDiameterInch(kPosInf)
+                                 .Build();
+  EXPECT_EQ(kBase.error, lob::ErrorT::kBaseDiameterOOR);
+
+  const lob::Context kNose = puut->Reset()
+                                 .BallisticCoefficientPsi(kSierraGameKingBC)
+                                 .InitialVelocityFps(kM70MuzzleVelocity)
+                                 .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                 .NoseLengthInch(kPosInf)
+                                 .Build();
+  EXPECT_EQ(kNose.error, lob::ErrorT::kNoseLengthOOR);
+
+  const lob::Context kTail = puut->Reset()
+                                 .BallisticCoefficientPsi(kSierraGameKingBC)
+                                 .InitialVelocityFps(kM70MuzzleVelocity)
+                                 .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                 .TailLengthInch(kPosInf)
+                                 .Build();
+  EXPECT_EQ(kTail.error, lob::ErrorT::kTailLengthOOR);
+}
+
+TEST_F(BuilderTestFixture, ZeroImpactHeightNonFiniteRejected) {
+  constexpr double kPosInf = std::numeric_limits<double>::infinity();
+  constexpr double kNegInf = -std::numeric_limits<double>::infinity();
+
+  const lob::Context kPosCtx = puut->Reset()
+                                   .BallisticCoefficientPsi(kSierraGameKingBC)
+                                   .InitialVelocityFps(kM70MuzzleVelocity)
+                                   .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                   .ZeroImpactHeightInches(kPosInf)
+                                   .Build();
+  EXPECT_EQ(kPosCtx.error, lob::ErrorT::kZeroUnreachable);
+
+  const lob::Context kNegCtx = puut->Reset()
+                                   .BallisticCoefficientPsi(kSierraGameKingBC)
+                                   .InitialVelocityFps(kM70MuzzleVelocity)
+                                   .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                   .ZeroImpactHeightInches(kNegInf)
+                                   .Build();
+  EXPECT_EQ(kNegCtx.error, lob::ErrorT::kZeroUnreachable);
+}
+
+TEST_F(BuilderTestFixture, SplineNonFiniteOrNegativeInteriorDragRejected) {
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr size_t kLastSegBase = 4U * (lob::spline::kSegmentCount - 1U);
+
+  // 1. Custom table yielding non-finite spline coefficients (c2..c3 = +-Inf)
+  //    while all knot values c0 and kLastCd remain finite and non-negative.
+  {
+    const std::array<float, 4> kMachs = {0.0F, 0.1F, lob::spline::kKnots.at(1),
+                                         5.0F};
+    const std::array<float, 4> kDrags = {0.0F, 0.0F, 1.5e38F, 1.5e38F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .MachVsDragTable(kMachs, kDrags)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kMachDragTableInvalid);
+  }
+
+  // 2. Custom table with positive knots everywhere but negative interior drag
+  {
+    const std::array<float, 5> kMachs = {0.0F, 0.1F, 0.5F,
+                                         lob::spline::kKnots.at(1), 5.0F};
+    const std::array<float, 5> kDrags = {1.0F, 0.01F, 0.01F, 1.0F, 80.5F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .MachVsDragTable(kMachs, kDrags)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kMachDragTableInvalid);
+  }
+
+  // 3. Native spline: c0=0.2, c1=-50, c2=0, c3=50 on last segment
+  //    (positive at both knot endpoints, negative in segment interior)
+  {
+    constexpr float kBaseCd = 0.5F;
+    constexpr float kC0 = 0.2F;
+    constexpr float kC1 = -50.0F;
+    constexpr float kC2 = 0.0F;
+    constexpr float kC3 = 50.0F;
+    std::array<float, lob::spline::kCoefsSize> coefs{};
+    for (size_t i = 0; i < lob::spline::kSegmentCount; ++i) {
+      coefs.at(4U * i) = kBaseCd;
+    }
+    coefs.at(kLastSegBase) = kC0;
+    coefs.at(kLastSegBase + 1U) = kC1;
+    coefs.at(kLastSegBase + 2U) = kC2;
+    coefs.at(kLastSegBase + 3U) = kC3;
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .SplineCoefficients(coefs.data())
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kSplineCoefsInvalid);
+  }
+}
+
+TEST_F(BuilderTestFixture, NativeSplineCriticalPointsAndOverflowValidated) {
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr float kBaseCd = 0.5F;
+  constexpr size_t kSeg0Base = 0U;
+  constexpr size_t kSeg13Base = 4U * (lob::spline::kSegmentCount - 2U);
+  constexpr size_t kSeg14Base = 4U * (lob::spline::kSegmentCount - 1U);
+
+  struct SegmentCase {
+    size_t seg_base;
+    float c0;
+    float c1;
+    float c2;
+    float c3;
+    lob::ErrorT expected;
+  };
+
+  const std::array<SegmentCase, 6> kCases = {{
+      // First root kQ/kA in (0, h) yields negative interior drag
+      {kSeg14Base, 0.2F, 1.0F, -20.0F, 20.0F, lob::ErrorT::kSplineCoefsInvalid},
+      // Quadratic (c3 == 0) with negative interior minimum
+      {kSeg14Base, 1.0F, -10.0F, 10.0F, 0.0F, lob::ErrorT::kSplineCoefsInvalid},
+      // Quadratic (c3 == 0, c2 < 0) remaining positive on [0, h]
+      {kSeg14Base, 10.0F, 1.0F, -1.0F, 0.0F, lob::ErrorT::kNone},
+      // c1 == 0, c2 == 0, c3 != 0 (kQ == 0 branch) valid
+      {kSeg0Base, 0.5F, 0.0F, 0.0F, 1.0F, lob::ErrorT::kNone},
+      // Finite coefs overflowing PolyVal at interior segment end
+      {kSeg13Base, 1.0F, 0.0F, 0.0F, 3.0e38F, lob::ErrorT::kSplineCoefsInvalid},
+      // Finite endpoints & coefs, PolyVal overflows at interior maximum
+      {kSeg14Base, 2.8e38F, 3.0e38F, -2.8e38F, 0.0F,
+       lob::ErrorT::kSplineCoefsInvalid},
+  }};
+
+  for (size_t idx = 0; idx < kCases.size(); ++idx) {
+    const SegmentCase& item = kCases.at(idx);
+    std::array<float, lob::spline::kCoefsSize> coefs{};
+    for (size_t i = 0; i < lob::spline::kSegmentCount; ++i) {
+      coefs.at(4U * i) = kBaseCd;
+    }
+    coefs.at(item.seg_base) = item.c0;
+    coefs.at(item.seg_base + 1U) = item.c1;
+    coefs.at(item.seg_base + 2U) = item.c2;
+    coefs.at(item.seg_base + 3U) = item.c3;
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .SplineCoefficients(coefs.data())
+                                  .Build();
+    EXPECT_EQ(kCtx.error, item.expected) << "case idx=" << idx;
+  }
+}
+
 }  // namespace tests
 
 // This file is part of lob.

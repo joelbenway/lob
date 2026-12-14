@@ -230,6 +230,12 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
                           pimpl->air_pressure_in_hg, temperature_at_barometer);
   }
 
+  if (!std::isfinite(pressure_at_firing_site.Value()) ||
+      pressure_at_firing_site <= InHgT(0.0)) {
+    pout->error = kLobErrorAirPressureOOR;
+    return;
+  }
+
   if (std::isnan(pimpl->relative_humidity_percent)) {
     pimpl->relative_humidity_percent = PercentT(isa::kSeaLevelHumidityPercent);
   }
@@ -243,6 +249,10 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
 
   const double kAirDensityRatio = CalculateAirDensityRatio(
       pressure_at_firing_site, temperature_at_firing_site);
+  if (!std::isfinite(kAirDensityRatio)) {
+    pout->error = kLobErrorAirPressureOOR;
+    return;
+  }
 
   const InHgT kWaterVaporSaturationPressureInHg =
       pimpl->relative_humidity_percent > PercentT(0.0)
@@ -344,20 +354,57 @@ LobErrorT ValidateCustomTable(Impl* pimpl) {
   return kLobErrorNone;
 }
 
+bool IsSplineValueValid(const float* seg, float t) {
+  const float kVal = spline::detail::PolyVal(seg, t);
+  return std::isfinite(kVal) && kVal >= 0.0F;
+}
+
+bool IsCriticalPointValid(const float* seg, float h, double t) {
+  if (t <= 0.0 || t >= static_cast<double>(h)) {
+    return true;
+  }
+  return IsSplineValueValid(seg, static_cast<float>(t));
+}
+
+bool HasValidNonNegativeSpline(const float* coefs) {
+  if (std::any_of(coefs, coefs + spline::kCoefsSize,
+                  [](float v) { return !std::isfinite(v); })) {
+    return false;
+  }
+  for (size_t i = 0; i < spline::kSegmentCount; ++i) {
+    const float* seg = &coefs[4 * i];
+    const float kH = spline::kKnots.at(i + 1) - spline::kKnots.at(i);
+    if (!IsSplineValueValid(seg, 0.0F) || !IsSplineValueValid(seg, kH)) {
+      return false;
+    }
+    const double kA = 3.0 * static_cast<double>(seg[3]);
+    const double kB = 2.0 * static_cast<double>(seg[2]);
+    const auto kC = static_cast<double>(seg[1]);
+    // Ordered float comparisons avoid -Werror=float-equal.
+    if (kA > 0.0 || kA < 0.0) {
+      const double kDisc = (kB * kB) - (4.0 * kA * kC);
+      if (kDisc >= 0.0) {
+        const double kSqrtDisc = std::sqrt(kDisc);
+        const double kQ = -0.5 * (kB + std::copysign(kSqrtDisc, kB));
+        if ((kQ > 0.0 || kQ < 0.0) &&
+            (!IsCriticalPointValid(seg, kH, kQ / kA) ||
+             !IsCriticalPointValid(seg, kH, kC / kQ))) {
+          return false;
+        }
+      }
+    } else if (kB > 0.0 || kB < 0.0) {
+      if (!IsCriticalPointValid(seg, kH, -kC / kB)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 LobErrorT BuildCustomTableSpline(Impl* pimpl, LobContext* pout) {
   spline::Build(pimpl->table_xs, pimpl->table_ys, pimpl->table_count,
                 spline::kKnots.data(), spline::kKnotCount, &pout->drags[0]);
-  for (size_t i = 0; i < spline::kSegmentCount; ++i) {
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index)
-    const float kCd = pout->drags[4 * i];
-    if (kCd < 0.0F || !std::isfinite(kCd)) {
-      return kLobErrorMachDragTableInvalid;
-    }
-  }
-  const float kLastCd = spline::detail::PolyVal(
-      &pout->drags[4 * (spline::kSegmentCount - 1)],
-      spline::kKnots.back() - spline::kKnots[spline::kSegmentCount - 1]);
-  if (kLastCd < 0.0F || !std::isfinite(kLastCd)) {
+  if (!HasValidNonNegativeSpline(&pout->drags[0])) {
     return kLobErrorMachDragTableInvalid;
   }
   return kLobErrorNone;
@@ -413,21 +460,7 @@ LobErrorT BuildBcBandsSpline(
 
 LobErrorT BuildNativeSpline(const float* src, LobContext* pout) {
   assert(src != nullptr && pout != nullptr);
-  if (std::any_of(src, src + spline::kCoefsSize,
-                  [](float v) { return !std::isfinite(v); })) {
-    return kLobErrorSplineCoefsInvalid;
-  }
-  for (size_t i = 0; i < spline::kSegmentCount; ++i) {
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    const float kCd = src[4 * i];
-    if (kCd < 0.0F || !std::isfinite(kCd)) {
-      return kLobErrorSplineCoefsInvalid;
-    }
-  }
-  const float kLastCd = spline::detail::PolyVal(
-      &src[4 * (spline::kSegmentCount - 1)],
-      spline::kKnots.back() - spline::kKnots[spline::kSegmentCount - 1]);
-  if (kLastCd < 0.0F || !std::isfinite(kLastCd)) {
+  if (!HasValidNonNegativeSpline(src)) {
     return kLobErrorSplineCoefsInvalid;
   }
   std::copy_n(src, spline::kCoefsSize, &pout->drags[0]);
@@ -762,22 +795,30 @@ void BuildCoriolis(Impl* pimpl, LobContext* pout) {
 void BuildBoatright(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
 
-  if (pimpl->meplat_diameter_in < InchT(0)) {
+  if (!std::isnan(pimpl->meplat_diameter_in) &&
+      (!std::isfinite(pimpl->meplat_diameter_in.Value()) ||
+       pimpl->meplat_diameter_in < InchT(0))) {
     pout->error = kLobErrorMeplatDiameterOOR;
     return;
   }
 
-  if (pimpl->base_diameter_in <= InchT(0)) {
+  if (!std::isnan(pimpl->base_diameter_in) &&
+      (!std::isfinite(pimpl->base_diameter_in.Value()) ||
+       pimpl->base_diameter_in <= InchT(0))) {
     pout->error = kLobErrorBaseDiameterOOR;
     return;
   }
 
-  if (pimpl->nose_length_in < InchT(0)) {
+  if (!std::isnan(pimpl->nose_length_in) &&
+      (!std::isfinite(pimpl->nose_length_in.Value()) ||
+       pimpl->nose_length_in < InchT(0))) {
     pout->error = kLobErrorNoseLengthOOR;
     return;
   }
 
-  if (pimpl->tail_length_in < InchT(0)) {
+  if (!std::isnan(pimpl->tail_length_in) &&
+      (!std::isfinite(pimpl->tail_length_in.Value()) ||
+       pimpl->tail_length_in < InchT(0))) {
     pout->error = kLobErrorTailLengthOOR;
     return;
   }
@@ -1069,6 +1110,11 @@ void BuildZeroAngle(Impl* pimpl, LobContext* pout) {
 
   if (std::isnan(pimpl->zero_impact_height)) {
     pimpl->zero_impact_height = FeetT(0.0);
+  }
+
+  if (!std::isfinite(pimpl->zero_impact_height.Value())) {
+    pout->error = kLobErrorZeroUnreachable;
+    return;
   }
 
   const MoaT kAngle =
