@@ -186,35 +186,20 @@ LibFuzzer targets (`fuzz_builder_config` and `fuzz_builder_tables`) build with C
 nix develop .#fuzz --command bash -c "cmake --preset=ci-fuzz && cmake --build build/fuzz -j \$(nproc)"
 ```
 
-To deterministically replay the committed seed corpora with strict sanitizer options (passing individual file paths with `-runs=0` ensures every seed runs without mutating files):
+To deterministically replay the committed seed corpora (`-runs=0`) with strict sanitizer options:
 
 ```sh
-nix develop .#fuzz --command bash -c '
-  set -euo pipefail
-  shopt -s nullglob
-  export ASAN_OPTIONS="detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
-  export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1"
-  for t in builder_config builder_tables; do
-    files=(fuzz/corpus/$t/*)
-    test ${#files[@]} -gt 0
-    ./build/fuzz/fuzz/fuzz_$t -runs=0 -timeout=10 "${files[@]}"
-  done
-'
+nix develop .#fuzz --command cmake --build build/fuzz -t fuzz-replay
 ```
 
-To run a local fuzzing session against a copy of the seed corpus:
+To run a local fuzzing session against a scratch copy of the seed corpus (default `FUZZ_DURATION=60` seconds per target):
 
 ```sh
-nix develop .#fuzz --command bash -c '
-  set -euo pipefail
-  export ASAN_OPTIONS="detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
-  export UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1"
-  mkdir -p build/fuzz-work/corpus build/fuzz-work/artifacts
-  cp -a fuzz/corpus/builder_config/. build/fuzz-work/corpus/
-  ./build/fuzz/fuzz/fuzz_builder_config build/fuzz-work/corpus \
-    -max_total_time=60 -timeout=5 -artifact_prefix=build/fuzz-work/artifacts/
-'
+nix develop .#fuzz --command bash -c "FUZZ_DURATION=60 cmake --build build/fuzz -t fuzz-builder-config"
+# or: fuzz-builder-tables, or `fuzz` to run both targets
 ```
+
+Artifacts and scratch corpora are written under `build/fuzz/fuzz-work/` (never mutating `fuzz/corpus/`). To minimize a target's working corpus into `build/fuzz/fuzz-cache/`, use `fuzz-merge-builder-config` or `fuzz-merge-builder-tables`.
 
 To reproduce and minimize a CI crash artifact (`crash-<hash>`, `leak-<hash>`, or `timeout-<hash>`):
 
@@ -245,6 +230,10 @@ Available if `BUILD_DOCS` is enabled. Builds to documentation using Doxygen. The
 #### `format-check` and `format-fix`
 
 These targets run `clang-format` on C/C++ sources to check errors and fix them respectively. If `npm` is found on the system, these targets also run `prettier` (via `${NPM_COMMAND} run format:check` and `${NPM_COMMAND} run format`) on JavaScript, TypeScript, JSON, and HTML sources (requiring `npm install` or `npm ci` at the repository root). If `npm` is not installed, the JavaScript/TypeScript formatting is skipped and only C/C++ sources are formatted. Customization of C/C++ formatting is available using the `FORMAT_PATTERNS` and `FORMAT_COMMAND` cache variables.
+
+#### `fuzz`, `fuzz-replay`, `fuzz-builder-config`, `fuzz-builder-tables`
+
+Available when `ENABLE_FUZZING` is enabled (e.g., via `--preset=ci-fuzz`). `fuzz-replay` deterministically replays `fuzz/corpus/` with `-runs=0`, while `fuzz-builder-config`, `fuzz-builder-tables`, and `fuzz` run live fuzzing sessions controlled by `FUZZ_DURATION` (default `60`) and `FUZZ_TIMEOUT` (default `5`). `fuzz-merge-builder-config` and `fuzz-merge-builder-tables` minimize working corpora into `FUZZ_CACHE_DIR`.
 
 #### `run-examples`
 

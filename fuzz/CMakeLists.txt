@@ -2,17 +2,81 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Please see end of file for extended copyright information
 
-add_executable(fuzz_builder_config fuzz_builder_config.cpp)
-target_link_libraries(fuzz_builder_config PRIVATE lob::lob)
-target_compile_features(fuzz_builder_config PRIVATE cxx_std_14)
-target_link_options(fuzz_builder_config PRIVATE
-                    -fsanitize=fuzzer,address,undefined)
+set(FUZZ_DURATION
+    "60"
+    CACHE STRING "Duration in seconds for live fuzz targets")
+set(FUZZ_TIMEOUT
+    "5"
+    CACHE STRING "Per-input timeout in seconds for live fuzz targets")
+set(FUZZ_REPLAY_TIMEOUT
+    "10"
+    CACHE STRING "Per-input timeout in seconds for fuzz-replay")
+set(FUZZ_WORK_DIR
+    "${PROJECT_BINARY_DIR}/fuzz-work"
+    CACHE PATH "Scratch working directory for local/CI fuzzing")
+set(FUZZ_CACHE_DIR
+    "${PROJECT_BINARY_DIR}/fuzz-cache"
+    CACHE PATH "Cached corpus directory for merged fuzz corpora")
 
-add_executable(fuzz_builder_tables fuzz_builder_tables.cpp)
-target_link_libraries(fuzz_builder_tables PRIVATE lob::lob)
-target_compile_features(fuzz_builder_tables PRIVATE cxx_std_14)
-target_link_options(fuzz_builder_tables PRIVATE
-                    -fsanitize=fuzzer,address,undefined)
+set(_fuzz_script "${PROJECT_SOURCE_DIR}/cmake/fuzz-run.cmake")
+
+function(add_lob_fuzz_target exe_target slug corpus_name)
+  add_executable("${exe_target}" "${exe_target}.cpp")
+  target_link_libraries("${exe_target}" PRIVATE lob::lob)
+  target_compile_features("${exe_target}" PRIVATE cxx_std_14)
+  target_link_options("${exe_target}" PRIVATE
+                      -fsanitize=fuzzer,address,undefined)
+
+  add_custom_target(
+    "fuzz-${slug}"
+    COMMAND
+      "${CMAKE_COMMAND}" -DMODE=fuzz "-DFUZZ_EXE=$<TARGET_FILE:${exe_target}>"
+      "-DSEED_DIR=${PROJECT_SOURCE_DIR}/fuzz/corpus/${corpus_name}"
+      "-DWORK_DIR=${FUZZ_WORK_DIR}/${corpus_name}"
+      "-DCACHE_DIR=${FUZZ_CACHE_DIR}/${corpus_name}"
+      "-DFUZZ_DURATION=${FUZZ_DURATION}" "-DFUZZ_TIMEOUT=${FUZZ_TIMEOUT}" -P
+      "${_fuzz_script}"
+    DEPENDS "${exe_target}"
+    COMMENT "Running ${exe_target} live fuzzing session"
+    USES_TERMINAL
+    VERBATIM)
+
+  add_custom_target(
+    "fuzz-merge-${slug}"
+    COMMAND
+      "${CMAKE_COMMAND}" -DMODE=merge "-DFUZZ_EXE=$<TARGET_FILE:${exe_target}>"
+      "-DWORK_DIR=${FUZZ_WORK_DIR}/${corpus_name}"
+      "-DCACHE_DIR=${FUZZ_CACHE_DIR}/${corpus_name}" -P "${_fuzz_script}"
+    DEPENDS "${exe_target}"
+    COMMENT "Minimizing ${exe_target} working corpus into cache"
+    USES_TERMINAL
+    VERBATIM)
+endfunction()
+
+add_lob_fuzz_target(fuzz_builder_config builder-config builder_config)
+add_lob_fuzz_target(fuzz_builder_tables builder-tables builder_tables)
+
+add_custom_target(
+  fuzz-replay
+  COMMAND
+    "${CMAKE_COMMAND}" -DMODE=replay
+    "-DFUZZ_EXE=$<TARGET_FILE:fuzz_builder_config>"
+    "-DSEED_DIR=${PROJECT_SOURCE_DIR}/fuzz/corpus/builder_config"
+    "-DFUZZ_REPLAY_TIMEOUT=${FUZZ_REPLAY_TIMEOUT}" -P "${_fuzz_script}"
+  COMMAND
+    "${CMAKE_COMMAND}" -DMODE=replay
+    "-DFUZZ_EXE=$<TARGET_FILE:fuzz_builder_tables>"
+    "-DSEED_DIR=${PROJECT_SOURCE_DIR}/fuzz/corpus/builder_tables"
+    "-DFUZZ_REPLAY_TIMEOUT=${FUZZ_REPLAY_TIMEOUT}" -P "${_fuzz_script}"
+  DEPENDS fuzz_builder_config fuzz_builder_tables
+  COMMENT "Replaying committed fuzz seed and regression corpora"
+  USES_TERMINAL
+  VERBATIM)
+
+add_custom_target(
+  fuzz
+  DEPENDS fuzz-builder-config fuzz-builder-tables
+  COMMENT "Completed all live fuzzing targets")
 
 add_folders(Fuzz)
 

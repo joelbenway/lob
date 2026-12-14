@@ -140,22 +140,7 @@ jobs:
         "cmake --build build/fuzz -j \$(nproc)"
 
     - name: Replay seed corpora
-      env:
-        ASAN_OPTIONS: "detect_leaks=1:detect_stack_use_after_return=1:abort_on_error=1"
-        UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
-      run: |
-        nix develop .#fuzz --command bash -c '
-          set -euo pipefail
-          shopt -s nullglob
-          for t in builder_config builder_tables; do
-            files=(fuzz/corpus/$t/*)
-            if (( ${#files[@]} == 0 )); then
-              echo "ERROR: no seed corpus files found for $t" >&2
-              exit 1
-            fi
-            ./build/fuzz/fuzz/fuzz_$t -runs=0 -timeout=10 "${files[@]}"
-          done
-        '
+      run: nix develop .#fuzz --command cmake --build build/fuzz --target fuzz-replay
 
   test:
     strategy:
