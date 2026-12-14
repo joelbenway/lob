@@ -28,9 +28,11 @@ coarser step, that is their call, and it is a call they can get wrong.
 
 Two details make the stepping behave. When a requested range falls inside a
 step, cubic Hermite dense output evaluates the state at the exact requested
-range without shortening the uniform step grid or overshooting the target. A
-shot that stops making down-range progress before reaching the requested range
-can leave the solver in a repeating state rather than terminating cleanly.
+range without shortening the uniform step grid or overshooting the target
+(clamping time-of-flight interpolation monotonically across steep deceleration
+steps). When a shot stops making down-range progress, meets a stop condition,
+or reaches the fixed per-trajectory step limit, the solver terminates cleanly
+rather than cycling indefinitely.
 
 ## What a smaller step buys
 

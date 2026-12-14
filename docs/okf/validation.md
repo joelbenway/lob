@@ -141,6 +141,14 @@ generated HTML report is published alongside this reference as the
 The test suite mirrors the source layout, so an area that gains a
 production file is expected to gain matching tests.
 
+Coverage-guided fuzzing (`libFuzzer` with AddressSanitizer and
+UndefinedBehaviorSanitizer) exercises builder configuration and table
+ingestion against all four solver entry points (`solve_basic`, `solve_elr`,
+`solve_inverse`, and `solve_inverse_elr`). Every pull request
+deterministically replays the committed seed and regression corpus, while
+a scheduled nightly workflow runs live fuzzing against the cached corpus
+to catch validation, numerical, or termination regressions.
+
 ## What is still unproven
 
 This is the section that matters most, and it is not exhaustive because

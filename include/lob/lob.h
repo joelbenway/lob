@@ -386,7 +386,9 @@ LOB_EXPORT extern LobBuilder* LobBuilderBCVelocityBands(LobBuilder* pbuilder,
  * called. The builder copies no data; the pointer is referenced during
  * `Build()`.
  * @param pbuilder Pointer to the builder.
- * @param pcoefs Pointer to an array of `LOB_SPLINE_SEGMENTS * 4` coefficients.
+ * @param pcoefs Pointer to an array of `LOB_SPLINE_SEGMENTS * 4` finite
+ * coefficients whose piecewise cubic segments remain non-negative across
+ * Mach 0..5 (otherwise `Build` fails with ::kLobErrorSplineCoefsInvalid).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderSplineCoefficients(LobBuilder* pbuilder,

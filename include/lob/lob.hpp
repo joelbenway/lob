@@ -522,7 +522,9 @@ class Builder {
    * drag-setting call wins. Call `Reset` to return to a standard drag function.
    * @warning The caller must keep `pcoefs` valid until `Build` is called. The
    * builder copies no data; the pointer is referenced during `Build()`.
-   * @param pcoefs Pointer to an array of `kLobCoeffsSize` coefficients.
+   * @param pcoefs Pointer to an array of `kLobCoeffsSize` finite coefficients
+   * whose piecewise cubic segments remain non-negative across Mach 0..5
+   * (otherwise `Build` fails with ErrorT::kSplineCoefsInvalid).
    * @return A reference to the Builder object.
    */
   Builder& SplineCoefficients(const float* pcoefs) {
@@ -541,7 +543,9 @@ class Builder {
    * drag-setting call wins. Call `Reset` to return to a standard drag function.
    * @warning The array must remain valid until `Build` is called; temporaries
    * are rejected at compile time.
-   * @param coefs Reference to an array of `kLobCoeffsSize` coefficients.
+   * @param coefs Reference to an array of `kLobCoeffsSize` finite coefficients
+   * whose piecewise cubic segments remain non-negative across Mach 0..5
+   * (otherwise `Build` fails with ErrorT::kSplineCoefsInvalid).
    * @return A reference to the Builder object.
    */
   Builder& SplineCoefficients(const std::array<float, kLobCoeffsSize>& coefs) {
