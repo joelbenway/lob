@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797302872230,
+  "lastUpdate": 1797338741485,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -2117,6 +2117,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr_long",
             "value": 6084366.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c9bcb6364e9864eb26ad7b7ff34922bed88f6ab0",
+          "message": "Merge pull request #70 from joelbenway/perf/hot-loop-algebra\n\nperf: eliminate hot-loop algebra and redundant solver checks",
+          "timestamp": "2026-12-15T06:44:26-06:00",
+          "tree_id": "603fb0cdfaa401e95d18b3e5a5228c6c159a99da",
+          "url": "https://github.com/joelbenway/lob/commit/c9bcb6364e9864eb26ad7b7ff34922bed88f6ab0"
+        },
+        "date": 1797338740339,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 690,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1933,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6704.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2992.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31136.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 173961.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 187660.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 175057.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 824625.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 5868933.9,
             "unit": "Ir/op"
           }
         ]
