@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 20:27:55</td>
+            <td class="headerValue">2026-12-15 02:46:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -105,23 +105,23 @@
 <span id="L13"><span class="lineNum">      13</span>                 :              :             : namespace litz {</span>
 <span id="L14"><span class="lineNum">      14</span>                 :              :             : </span>
 <span id="L15"><span class="lineNum">      15</span>                 :              :             : // Page 417 of Applied Ballistics for Long-Range Shooting 3e - Litz</span>
-<span id="L16"><span class="lineNum">      16</span>                 :              :<span class="tlaGNC">          22 : inline PmsiT CalculateBallisticCoefficient(LbsT mass, InchT diameter,</span></span>
+<span id="L16"><span class="lineNum">      16</span>                 :              :<span class="tlaGNC">          23 : inline PmsiT CalculateBallisticCoefficient(LbsT mass, InchT diameter,</span></span>
 <span id="L17"><span class="lineNum">      17</span>                 :              :             :                                            double form_factor) {</span>
-<span id="L18"><span class="lineNum">      18</span>                 :              :<span class="tlaGNC">          44 :   return PmsiT(mass.Value() /</span></span>
-<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">          22 :                (diameter.Value() * diameter.Value() * form_factor));</span></span>
+<span id="L18"><span class="lineNum">      18</span>                 :              :<span class="tlaGNC">          46 :   return PmsiT(mass.Value() /</span></span>
+<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">          23 :                (diameter.Value() * diameter.Value() * form_factor));</span></span>
 <span id="L20"><span class="lineNum">      20</span>                 :              :             : }</span>
 <span id="L21"><span class="lineNum">      21</span>                 :              :             : </span>
 <span id="L22"><span class="lineNum">      22</span>                 :              :             : // Page 422 of Applied Ballistics for Long-Range Shooting 3e - Litz</span>
-<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">         170 : inline MoaT CalculateAerodynamicJump(double stability, InchT caliber,</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">         169 : inline MoaT CalculateAerodynamicJump(double stability, InchT caliber,</span></span>
 <span id="L24"><span class="lineNum">      24</span>                 :              :             :                                      InchT length, MphT zwind) {</span>
-<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">         170 :   const double kSgCoeff = 0.01;</span></span>
-<span id="L26"><span class="lineNum">      26</span>                 :              :<span class="tlaGNC">         170 :   const double kLCoeff = 0.0024;</span></span>
-<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">         170 :   const double kIntercept = 0.032;</span></span>
-<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">         170 :   const double kAbsSg = std::abs(stability);</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">         169 :   const double kSgCoeff = 0.01;</span></span>
+<span id="L26"><span class="lineNum">      26</span>                 :              :<span class="tlaGNC">         169 :   const double kLCoeff = 0.0024;</span></span>
+<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">         169 :   const double kIntercept = 0.032;</span></span>
+<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">         169 :   const double kAbsSg = std::abs(stability);</span></span>
 <span id="L29"><span class="lineNum">      29</span>                 :              :             :   const double kY =</span>
-<span id="L30"><span class="lineNum">      30</span>            [<span class="tlaGBC" title="Branch 0 was taken 170 times"> + </span>]:              :<span class="tlaGNC">         170 :       (kSgCoeff * kAbsSg) - (kLCoeff * (length / caliber).Value()) + kIntercept;</span></span>
-<span id="L31"><span class="lineNum">      31</span>         [<span class="tlaGBC" title="Branch 0 was taken 168 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         170 :   const double kDirection = stability &gt;= 0 ? -1.0 : 1.0;</span></span>
-<span id="L32"><span class="lineNum">      32</span>                 :              :<span class="tlaGNC">         170 :   return MoaT(kDirection * kY * zwind.Value());</span></span>
+<span id="L30"><span class="lineNum">      30</span>            [<span class="tlaGBC" title="Branch 0 was taken 169 times"> + </span>]:              :<span class="tlaGNC">         169 :       (kSgCoeff * kAbsSg) - (kLCoeff * (length / caliber).Value()) + kIntercept;</span></span>
+<span id="L31"><span class="lineNum">      31</span>         [<span class="tlaGBC" title="Branch 0 was taken 167 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         169 :   const double kDirection = stability &gt;= 0 ? -1.0 : 1.0;</span></span>
+<span id="L32"><span class="lineNum">      32</span>                 :              :<span class="tlaGNC">         169 :   return MoaT(kDirection * kY * zwind.Value());</span></span>
 <span id="L33"><span class="lineNum">      33</span>                 :              :             : }</span>
 <span id="L34"><span class="lineNum">      34</span>                 :              :             : </span>
 <span id="L35"><span class="lineNum">      35</span>                 :              :             : // Page 423 of Applied Ballistics for Long-Range Shooting 3e - Litz</span>
@@ -139,38 +139,38 @@
 <span id="L46"><span class="lineNum">      46</span>                 :              :             : }</span>
 <span id="L47"><span class="lineNum">      47</span>                 :              :             : </span>
 <span id="L48"><span class="lineNum">      48</span>                 :              :             : // Page 427 of Applied Ballistics for Long-Range Shooting 3d - Litz</span>
-<span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">          24 : inline double CalculateG7FormFactorPrediction(</span></span>
+<span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">          26 : inline double CalculateG7FormFactorPrediction(</span></span>
 <span id="L50"><span class="lineNum">      50</span>                 :              :             :     InchT diameter, CaliberT nose_length, double ogive_rtr,</span>
 <span id="L51"><span class="lineNum">      51</span>                 :              :             :     CaliberT meplat_diameter, CaliberT tail_length, DegreesT boattail_angle) {</span>
-<span id="L52"><span class="lineNum">      52</span>                 :              :<span class="tlaGNC">          24 :   const double kA = 1.470;</span></span>
-<span id="L53"><span class="lineNum">      53</span>                 :              :<span class="tlaGNC">          24 :   const double kB = -0.346 * diameter.Value();</span></span>
-<span id="L54"><span class="lineNum">      54</span>                 :              :<span class="tlaGNC">          24 :   const double kC = -0.162 * nose_length.Value();</span></span>
-<span id="L55"><span class="lineNum">      55</span>                 :              :<span class="tlaGNC">          24 :   const double kD = 0.018 * ogive_rtr;</span></span>
-<span id="L56"><span class="lineNum">      56</span>                 :              :<span class="tlaGNC">          24 :   const double kE = 0.072 * ogive_rtr * ogive_rtr;</span></span>
-<span id="L57"><span class="lineNum">      57</span>                 :              :<span class="tlaGNC">          24 :   const double kF = 2.520 * meplat_diameter.Value();</span></span>
-<span id="L58"><span class="lineNum">      58</span>                 :              :<span class="tlaGNC">          24 :   const double kMeplat = meplat_diameter.Value();</span></span>
-<span id="L59"><span class="lineNum">      59</span>                 :              :<span class="tlaGNC">          24 :   const double kG = -3.584 * kMeplat * kMeplat;</span></span>
-<span id="L60"><span class="lineNum">      60</span>                 :              :<span class="tlaGNC">          24 :   const double kH = -0.171 * tail_length.Value();</span></span>
-<span id="L61"><span class="lineNum">      61</span>                 :              :<span class="tlaGNC">          24 :   const double kBoattail = boattail_angle.Value();</span></span>
-<span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">          24 :   const double kBoattail2 = kBoattail * kBoattail;</span></span>
-<span id="L63"><span class="lineNum">      63</span>                 :              :<span class="tlaGNC">          24 :   const double kI = -0.111 * kBoattail;</span></span>
-<span id="L64"><span class="lineNum">      64</span>                 :              :<span class="tlaGNC">          24 :   const double kJ = 0.0118 * kBoattail2;</span></span>
-<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">          24 :   const double kK = -0.000359 * kBoattail2 * kBoattail;</span></span>
-<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">          24 :   return kA + kB + kC + kD + kE + kF + kG + kH + kI + kJ + kK;</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :              :<span class="tlaGNC">          26 :   const double kA = 1.470;</span></span>
+<span id="L53"><span class="lineNum">      53</span>                 :              :<span class="tlaGNC">          26 :   const double kB = -0.346 * diameter.Value();</span></span>
+<span id="L54"><span class="lineNum">      54</span>                 :              :<span class="tlaGNC">          26 :   const double kC = -0.162 * nose_length.Value();</span></span>
+<span id="L55"><span class="lineNum">      55</span>                 :              :<span class="tlaGNC">          26 :   const double kD = 0.018 * ogive_rtr;</span></span>
+<span id="L56"><span class="lineNum">      56</span>                 :              :<span class="tlaGNC">          26 :   const double kE = 0.072 * ogive_rtr * ogive_rtr;</span></span>
+<span id="L57"><span class="lineNum">      57</span>                 :              :<span class="tlaGNC">          26 :   const double kF = 2.520 * meplat_diameter.Value();</span></span>
+<span id="L58"><span class="lineNum">      58</span>                 :              :<span class="tlaGNC">          26 :   const double kMeplat = meplat_diameter.Value();</span></span>
+<span id="L59"><span class="lineNum">      59</span>                 :              :<span class="tlaGNC">          26 :   const double kG = -3.584 * kMeplat * kMeplat;</span></span>
+<span id="L60"><span class="lineNum">      60</span>                 :              :<span class="tlaGNC">          26 :   const double kH = -0.171 * tail_length.Value();</span></span>
+<span id="L61"><span class="lineNum">      61</span>                 :              :<span class="tlaGNC">          26 :   const double kBoattail = boattail_angle.Value();</span></span>
+<span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">          26 :   const double kBoattail2 = kBoattail * kBoattail;</span></span>
+<span id="L63"><span class="lineNum">      63</span>                 :              :<span class="tlaGNC">          26 :   const double kI = -0.111 * kBoattail;</span></span>
+<span id="L64"><span class="lineNum">      64</span>                 :              :<span class="tlaGNC">          26 :   const double kJ = 0.0118 * kBoattail2;</span></span>
+<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">          26 :   const double kK = -0.000359 * kBoattail2 * kBoattail;</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">          26 :   return kA + kB + kC + kD + kE + kF + kG + kH + kI + kJ + kK;</span></span>
 <span id="L67"><span class="lineNum">      67</span>                 :              :             : }</span>
 <span id="L68"><span class="lineNum">      68</span>                 :              :             : </span>
-<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">          23 : inline double CalculateG7FormFactorPrediction(</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">          25 : inline double CalculateG7FormFactorPrediction(</span></span>
 <span id="L70"><span class="lineNum">      70</span>                 :              :             :     InchT diameter, CaliberT nose_length, double ogive_rtr,</span>
 <span id="L71"><span class="lineNum">      71</span>                 :              :             :     CaliberT meplat_diameter, CaliberT tail_length, CaliberT base_diameter) {</span>
-<span id="L72"><span class="lineNum">      72</span>      [<span class="tlaGBC" title="Branch 0 was taken 23 times"> + </span><span class="tlaGBC" title="Branch &quot;2&quot; was taken 1 time"> + </span><span class="tlaGBC" title="Branch &quot;3&quot; was taken 22 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          23 :   if (AreEqual(tail_length.Value(), 0.0)) {</span></span>
+<span id="L72"><span class="lineNum">      72</span>      [<span class="tlaGBC" title="Branch 0 was taken 25 times"> + </span><span class="tlaGBC" title="Branch &quot;2&quot; was taken 1 time"> + </span><span class="tlaGBC" title="Branch &quot;3&quot; was taken 24 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">          25 :   if (AreEqual(tail_length.Value(), 0.0)) {</span></span>
 <span id="L73"><span class="lineNum">      73</span>            [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span>]:              :<span class="tlaGNC">           2 :     return CalculateG7FormFactorPrediction(diameter, nose_length, ogive_rtr,</span></span>
 <span id="L74"><span class="lineNum">      74</span>                 :              :             :                                            meplat_diameter, tail_length,</span>
 <span id="L75"><span class="lineNum">      75</span>                 :              :<span class="tlaGNC">           2 :                                            DegreesT(0.0));</span></span>
 <span id="L76"><span class="lineNum">      76</span>                 :              :             :   }</span>
 <span id="L77"><span class="lineNum">      77</span>                 :              :             :   const RadiansT kBA(</span>
-<span id="L78"><span class="lineNum">      78</span>                 :              :<span class="tlaGNC">          22 :       std::atan((1 - base_diameter.Value()) / (tail_length.Value() * 2)));</span></span>
-<span id="L79"><span class="lineNum">      79</span>    [<span class="tlaGBC" title="Branch 0 was taken 15 times"> + </span><span class="tlaGBC" title="Branch &quot;2&quot; was taken 15 times"> + </span>][<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span>]:              :<span class="tlaGNC">          22 :   return CalculateG7FormFactorPrediction(diameter, nose_length, ogive_rtr,</span></span>
-<span id="L80"><span class="lineNum">      80</span>                 :              :<span class="tlaGNC">          22 :                                          meplat_diameter, tail_length, kBA);</span></span>
+<span id="L78"><span class="lineNum">      78</span>                 :              :<span class="tlaGNC">          24 :       std::atan((1 - base_diameter.Value()) / (tail_length.Value() * 2)));</span></span>
+<span id="L79"><span class="lineNum">      79</span>    [<span class="tlaGBC" title="Branch 0 was taken 17 times"> + </span><span class="tlaGBC" title="Branch &quot;2&quot; was taken 17 times"> + </span>][<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span>]:              :<span class="tlaGNC">          24 :   return CalculateG7FormFactorPrediction(diameter, nose_length, ogive_rtr,</span></span>
+<span id="L80"><span class="lineNum">      80</span>                 :              :<span class="tlaGNC">          24 :                                          meplat_diameter, tail_length, kBA);</span></span>
 <span id="L81"><span class="lineNum">      81</span>                 :              :             : }</span>
 <span id="L82"><span class="lineNum">      82</span>                 :              :             : </span>
 <span id="L83"><span class="lineNum">      83</span>                 :              :             : }  // namespace litz</span>

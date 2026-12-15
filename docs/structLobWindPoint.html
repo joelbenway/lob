@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.4</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -166,10 +166,10 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a05c71bac7fa152f1b71150397577b18d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wind heading in degrees (0 tailwind, 180 headwind); wraps mod 360.  <br /></td></tr>
 <tr class="separator:a05c71bac7fa152f1b71150397577b18d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac981fecc0bf82efae7aa5c29eb437ebb" id="r_ac981fecc0bf82efae7aa5c29eb437ebb"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac981fecc0bf82efae7aa5c29eb437ebb">speed_mph</a></td></tr>
-<tr class="memdesc:ac981fecc0bf82efae7aa5c29eb437ebb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wind speed in miles per hour.  <br /></td></tr>
+<tr class="memdesc:ac981fecc0bf82efae7aa5c29eb437ebb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wind speed in miles per hour (effective height-normalized magnitude &lt;= 1e5 fps).  <br /></td></tr>
 <tr class="separator:ac981fecc0bf82efae7aa5c29eb437ebb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac74f50d92f32a23c897adace68b583c2" id="r_ac74f50d92f32a23c897adace68b583c2"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac74f50d92f32a23c897adace68b583c2">height_ft</a></td></tr>
-<tr class="memdesc:ac74f50d92f32a23c897adace68b583c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measurement height above ground in feet.  <br /></td></tr>
+<tr class="memdesc:ac74f50d92f32a23c897adace68b583c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measurement height above ground in feet (&gt;= 1e-3 ft, or NaN for 1-ft reference).  <br /></td></tr>
 <tr class="separator:ac74f50d92f32a23c897adace68b583c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -203,7 +203,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Measurement height above ground in feet. </p>
+<p>Measurement height above ground in feet (&gt;= 1e-3 ft, or NaN for 1-ft reference). </p>
 
 </div>
 </div>
@@ -235,7 +235,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Wind speed in miles per hour. </p>
+<p>Wind speed in miles per hour (effective height-normalized magnitude &lt;= 1e5 fps). </p>
 
 </div>
 </div>

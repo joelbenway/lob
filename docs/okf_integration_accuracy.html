@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.4</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -163,7 +163,7 @@ Integration Accuracy and Step Size</h1>
 The knob</h2>
 <p>Accuracy is not a guarantee lob makes; it is a parameter the caller controls. The step is expressed in down-range inches, and the default is a deliberately coarse grid that is fast and, over the range lob is validated against, good enough. A caller who needs more can ask for a finer step, and lob will spend the time.</p>
 <p>The step is not a suggestion the library second-guesses. It is never widened automatically, in either direction. If a caller asks for a coarser step, that is their call, and it is a call they can get wrong.</p>
-<p>Two details make the stepping behave. When a requested range falls inside a step, cubic Hermite dense output evaluates the state at the exact requested range without shortening the uniform step grid or overshooting the target. A shot that stops making down-range progress before reaching the requested range can leave the solver in a repeating state rather than terminating cleanly.</p>
+<p>Two details make the stepping behave. When a requested range falls inside a step, cubic Hermite dense output evaluates the state at the exact requested range without shortening the uniform step grid or overshooting the target (clamping time-of-flight interpolation monotonically across steep deceleration steps). When a shot stops making down-range progress, meets a stop condition, or reaches the fixed per-trajectory step limit, the solver terminates cleanly rather than cycling indefinitely.</p>
 <h2><a class="anchor" id="autotoc_md74"></a>
 What a smaller step buys</h2>
 <p>For smooth trajectories, AB3's global integration error decreases rapidly as step size shrinks ($O(h^3)$ across smooth spline segments, bounded locally at $C^1$ drag-spline knots), while work is roughly inversely proportional to step size — at one right-hand-side evaluation per steady-state step, half the cost of Heun. Returns diminish once the error is no longer dominated by the integration and shrinking the step buys nothing but time, and where that point falls depends on the trajectory rather than on the solver.</p>

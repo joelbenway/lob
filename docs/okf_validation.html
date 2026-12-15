@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.4</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -184,6 +184,7 @@ Coverage and gating</h2>
 <p>Continuous integration runs linting, sanitizers, coverage, and the test suite across several operating systems and both shared and static builds, plus a benchmark that tracks instruction counts for all four solver operations — <code>solve_basic</code>, <code>solve_elr</code>, <code>solve_inverse</code>, and <code>solve_inverse_elr</code> — so a change to any path shows up as a regression rather than as a surprise later.</p>
 <p>Coverage instrumentation runs with GCC <code>-fcondition-coverage</code> and LCOV 2.x to collect line, function, branch, and Modified Condition/Decision Coverage (MC/DC) data across <code>include/lob/</code> and <code>source/</code>. Continuous integration enforces a <b>100% MC/DC and 100% line coverage gate</b> via <code>cmake/coverage-summary.cmake</code> with zero <code>LCOV_EXCL</code> exclusions. The <code>ci-coverage</code> preset compiles with <code>-DNDEBUG</code> so MC/DC measures Release-shipped conditions, while Debug and Sanitize CI builds keep assertions active. On pushes to <code>master</code>, the generated HTML report is published alongside this reference as the <a href="coverage/index.html">MC/DC coverage report</a>.</p>
 <p>The test suite mirrors the source layout, so an area that gains a production file is expected to gain matching tests.</p>
+<p>Coverage-guided fuzzing (<code>libFuzzer</code> with AddressSanitizer and UndefinedBehaviorSanitizer) exercises builder configuration and table ingestion against all four solver entry points (<code>solve_basic</code>, <code>solve_elr</code>, <code>solve_inverse</code>, and <code>solve_inverse_elr</code>). Every pull request deterministically replays the committed seed and regression corpus, while a scheduled nightly workflow runs live fuzzing against the cached corpus to catch validation, numerical, or termination regressions.</p>
 <h2><a class="anchor" id="autotoc_md144"></a>
 What is still unproven</h2>
 <p>This is the section that matters most, and it is not exhaustive because the list is long and it grows honestly.</p>

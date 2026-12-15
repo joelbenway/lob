@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.4</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -488,7 +488,7 @@ Public Member Functions</h2></td></tr>
 <p>Sets the air pressure in inches of mercury (inHg). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The air pressure in inHg. </td></tr>
+    <tr><td class="paramname">value</td><td>The air pressure in inHg, finite in [1e-2, 1000] (prevents near-vacuum underflow and extreme-pressure air-density overflow). </td></tr>
   </table>
   </dd>
 </dl>
@@ -520,7 +520,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Sets the altitude of the location where air pressure was taken in feet. </p>
-<dl class="section note"><dt>Note</dt><dd>This only has an effect if the air pressure was taken from a site other than the firing site with a different altitude such as a nearby weather station. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>This only has an effect if the air pressure was taken from a site other than the firing site with a different altitude such as a nearby weather station. When air pressure is set, the lapse-adjusted barometer temperature must also stay in [-200, 300] deg F. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">value</td><td>The altitude in feet. </td></tr>
@@ -661,7 +661,7 @@ Public Member Functions</h2></td></tr>
 <p>Sets the ballistic coefficient (Psi). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The ballistic coefficient value. </td></tr>
+    <tr><td class="paramname">value</td><td>The ballistic coefficient value in [1e-4, 1e5] psi (bounded to prevent float reciprocal overflow in spline scaling). </td></tr>
   </table>
   </dd>
 </dl>
@@ -695,7 +695,7 @@ Public Member Functions</h2></td></tr>
 <p>Sets the projectile base diameter in inches. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The base diameter in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The base diameter in inches, finite in [1e-3, 1e3] and &lt;= diameter when diameter is set. </td></tr>
   </table>
   </dd>
 </dl>
@@ -880,7 +880,7 @@ Public Member Functions</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">pfps</td><td>Pointer to an array of velocity values in fps. </td></tr>
     <tr><td class="paramname">pbcvs</td><td>Pointer to an array of associated BC values. </td></tr>
-    <tr><td class="paramname">size</td><td>The number of fps-BC pairs in the table. Must be at least 2 and at most 16; velocities must be positive and strictly increasing, BCs positive, and the highest velocity below Mach 5. </td></tr>
+    <tr><td class="paramname">size</td><td>The number of fps-BC pairs in the table. Must be at least 2 and at most 16; velocities must be positive and strictly increasing in Mach with the highest below Mach 5; BCs must be finite in [1e-4, 1e5] psi. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1015,7 +1015,7 @@ template&lt;size_t N&gt; </div>
 <dl class="section warning"><dt>Warning</dt><dd>The arrays must remain valid until Build is called; the builder copies no data and references them during <a class="el" href="#a026a493100562d3f29a29daf1c1e78f9" title="Builds the Context object with the configured parameters.">Build()</a>. Temporaries are rejected at compile time. </dd></dl>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
-    <tr><td class="paramname">N</td><td>The number of fps-BC pairs in the table. Must be at least 2 and at most 16; velocities must be positive and strictly increasing, BCs positive, and the highest velocity below Mach 5. </td></tr>
+    <tr><td class="paramname">N</td><td>The number of fps-BC pairs in the table. Must be at least 2 and at most 16; velocities must be positive and strictly increasing in Mach with the highest below Mach 5; BCs must be finite in [1e-4, 1e5] psi. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1084,7 +1084,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the projectile diameter (caliber) in inches. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The diameter in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The diameter in inches, finite in [1e-2, 1e3]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1187,7 +1187,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the projectile length in inches. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The length in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The length in inches, finite in [1e-2, 1e4]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1410,7 +1410,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the projectile mass in grains. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The mass in grains. </td></tr>
+    <tr><td class="paramname">value</td><td>The mass in grains, finite in [1e-2, 1e9]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1444,7 +1444,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the maximum time of flight for the solver. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The maximum time in seconds after which the solver will stop calculations. </td></tr>
+    <tr><td class="paramname">value</td><td>The maximum time in seconds, finite in [0, 3600] (solver also enforces a 100,000-step cap per trajectory). </td></tr>
   </table>
   </dd>
 </dl>
@@ -1478,7 +1478,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the projectile meplat diameter in inches. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The meplat in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The meplat in inches, finite in [0, 1e3] and strictly less than diameter when diameter is set. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1580,7 +1580,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the projectile nose length in inches. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The nose length in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The nose length in inches, finite in [0, 1e4] and &lt;= length when length is set. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1614,7 +1614,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the Rt/R ratio of the projectile ogive. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The Rt/R ratio. </td></tr>
+    <tr><td class="paramname">value</td><td>The Rt/R ratio, finite in [0.01, 1.0]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1702,7 +1702,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the height of the optic above the bore in inches. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The optic height in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The optic height in inches, finite in [-1e5, 1e5]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1737,7 +1737,7 @@ template&lt;size_t N&gt; </div>
 <dl class="section note"><dt>Note</dt><dd>Positive indicates optic to the shooter's right of the bore (mapped to frame Z as -value / 12 ft in <a class="el" href="structLobContext.html#a4f839831e6214570001b56bd1f37b40b" title="Lateral offset of the optic.">LobContext.optic_offset</a>, where +Z is left). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The lateral offset in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The lateral offset in inches, finite in [-1e5, 1e5]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1805,7 +1805,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the relative humidity at the firing site in percent. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The relative humidity in percent. </td></tr>
+    <tr><td class="paramname">value</td><td>The relative humidity in [0, 100] percent; must also keep the dry-air humidity correction positive at the firing-site temperature. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1869,7 +1869,7 @@ template&lt;size_t N&gt; </div>
 <dl class="section warning"><dt>Warning</dt><dd>The caller must keep <code>pcoefs</code> valid until <code>Build</code> is called. The builder copies no data; the pointer is referenced during <code><a class="el" href="#a026a493100562d3f29a29daf1c1e78f9" title="Builds the Context object with the configured parameters.">Build()</a></code>. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">pcoefs</td><td>Pointer to an array of <code>kLobCoeffsSize</code> coefficients. </td></tr>
+    <tr><td class="paramname">pcoefs</td><td>Pointer to an array of <code>kLobCoeffsSize</code> finite coefficients whose piecewise cubic segments remain non-negative across Mach 0..5 (otherwise <code>Build</code> fails with <a class="el" href="group__api__cpp.html#gga7da6daf158000ec72c4f3099a205705faf094f2cb3869bc59bef67236b832b625">ErrorT::kSplineCoefsInvalid</a>). </td></tr>
   </table>
   </dd>
 </dl>
@@ -1930,7 +1930,7 @@ template&lt;size_t N&gt; </div>
 <dl class="section warning"><dt>Warning</dt><dd>The array must remain valid until <code>Build</code> is called; temporaries are rejected at compile time. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">coefs</td><td>Reference to an array of <code>kLobCoeffsSize</code> coefficients. </td></tr>
+    <tr><td class="paramname">coefs</td><td>Reference to an array of <code>kLobCoeffsSize</code> finite coefficients whose piecewise cubic segments remain non-negative across Mach 0..5 (otherwise <code>Build</code> fails with <a class="el" href="group__api__cpp.html#gga7da6daf158000ec72c4f3099a205705faf094f2cb3869bc59bef67236b832b625">ErrorT::kSplineCoefsInvalid</a>). </td></tr>
   </table>
   </dd>
 </dl>
@@ -1999,7 +1999,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the projectile tail length in inches. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The tail length in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The tail length in inches, finite in [0, 1e4] with nose + tail length &lt;= length when length is set. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2033,7 +2033,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the temperature in degrees Fahrenheit. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The temperature in degrees F. </td></tr>
+    <tr><td class="paramname">value</td><td>The temperature in degrees F, finite in (-459.67, 300] with lapse-adjusted firing-site temperature (and barometer temperature when air pressure is set) in [-200, 300] deg F. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2212,7 +2212,7 @@ template&lt;size_t N&gt; </div>
 <p>Point 0 sets the muzzle wind; all points are validated, normalized to the fixed 1-ft reference, resolved into the shooting frame, and stored as solver-ready nodes. A NaN measurement height assumes measurement at the 1-ft reference. The last wind-setting call wins: this overrides any uniform wind heading/speed, and those override this. </p><dl class="section warning"><dt>Warning</dt><dd>The caller must keep ppoints valid until Build is called. The builder copies no data; the pointer is referenced during <a class="el" href="#a026a493100562d3f29a29daf1c1e78f9" title="Builds the Context object with the configured parameters.">Build()</a>. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">ppoints</td><td>Pointer to an array of wind profile points. First range must be 0 with strictly increasing whole-foot ranges; headings finite degrees, speeds finite mph, heights positive or NaN. </td></tr>
+    <tr><td class="paramname">ppoints</td><td>Pointer to an array of wind profile points. First range must be 0 with strictly increasing whole-foot ranges; headings finite degrees, speeds finite mph (normalized magnitude &lt;= 1e5 fps), heights &gt;= 1e-3 ft or NaN. </td></tr>
     <tr><td class="paramname">count</td><td>The number of points. Must be 1..LOB_WIND_POINTS. </td></tr>
   </table>
   </dd>
@@ -2283,7 +2283,7 @@ template&lt;size_t N&gt; </div>
 </dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">points</td><td>Reference to an array of wind profile points. </td></tr>
+    <tr><td class="paramname">points</td><td>Reference to an array of wind profile points. First range must be 0 with strictly increasing whole-foot ranges; headings finite degrees, speeds finite mph (normalized magnitude &lt;= 1e5 fps), heights &gt;= 1e-3 ft or NaN. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2351,7 +2351,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the wind speed in feet per second. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The wind speed in fps. </td></tr>
+    <tr><td class="paramname">value</td><td>The wind speed in fps, finite with |value| &lt;= 1e5. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2385,7 +2385,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the wind speed in miles per hour. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The wind speed in mph. </td></tr>
+    <tr><td class="paramname">value</td><td>The wind speed in mph, finite with equivalent speed &lt;= 1e5 fps. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2488,7 +2488,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the zero distance in yards. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The zero distance in yards. </td></tr>
+    <tr><td class="paramname">value</td><td>The zero distance in yards, finite in (0, 20000] when solving for launch angle (bounds solver integration work). </td></tr>
   </table>
   </dd>
 </dl>
@@ -2523,7 +2523,7 @@ template&lt;size_t N&gt; </div>
 <dl class="section note"><dt>Note</dt><dd>This would be used if zeroing three inches high at 100 yards for example. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The zero impact height in inches. </td></tr>
+    <tr><td class="paramname">value</td><td>The zero impact height in inches, finite in [-1e5, 1e5] when solving for launch angle. </td></tr>
   </table>
   </dd>
 </dl>
