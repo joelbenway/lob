@@ -38,28 +38,37 @@ set(_minor "${CMAKE_MATCH_3}")
 set(_patch "${CMAKE_MATCH_4}")
 set(PROJECT_VERSION "${_major}.${_minor}.${_patch}")
 
-# ---- Validate and render dart/pubspec.yaml ----
+# ---- Verify dart/pubspec.yaml version matches PROJECT_VERSION ----
 
 set(_pubspec_src "${_dart_dir}/pubspec.yaml")
 file(READ "${_pubspec_src}" _pubspec_content)
-if(_pubspec_content MATCHES "(^|\n)version:[ \t]*")
+if(_pubspec_content MATCHES "(^|\n)publish_to:[ \t]*")
   message(
     FATAL_ERROR
-      "${_pubspec_src} must not hardcode a version field; "
-      "version is sourced from CMakeLists.txt")
+      "${_pubspec_src} must not set publish_to (breaks pub.dev pana repo checks)"
+  )
 endif()
-set(_publish_to_re
-    "(^|\n)publish_to:[ \t]*none([ \t]+#[^\r\n]*)?[ \t]*(\r?\n|$)")
-string(REGEX MATCHALL "${_publish_to_re}" _publish_to_matches
+set(_pubspec_version_re
+    "(^|\n)version:[ \t]*([0-9]+\\.[0-9]+\\.[0-9]+)([ \t]+#[^\r\n]*)?[ \t]*(\r?\n|$)"
+)
+string(REGEX MATCHALL "${_pubspec_version_re}" _version_matches
               "${_pubspec_content}")
-list(LENGTH _publish_to_matches _publish_to_count)
-if(NOT _publish_to_count EQUAL 1)
+list(LENGTH _version_matches _version_count)
+if(NOT _version_count EQUAL 1)
   message(
     FATAL_ERROR
-      "Expected exactly one 'publish_to: none' line in ${_pubspec_src}")
+      "Expected exactly one semantic 'version:' line in ${_pubspec_src}")
 endif()
-string(REGEX REPLACE "${_publish_to_re}" "\\1version: ${PROJECT_VERSION}\\3"
-                     _staged_pubspec "${_pubspec_content}")
+if(NOT _pubspec_content MATCHES "${_pubspec_version_re}")
+  message(FATAL_ERROR "Failed to parse version in ${_pubspec_src}")
+endif()
+set(_pubspec_version "${CMAKE_MATCH_2}")
+if(NOT _pubspec_version STREQUAL PROJECT_VERSION)
+  message(
+    FATAL_ERROR
+      "${_pubspec_src} version is '${_pubspec_version}', "
+      "expected ${PROJECT_VERSION} from CMakeLists.txt")
+endif()
 
 # ---- Verify dart/CHANGELOG.md top heading matches PROJECT_VERSION ----
 
@@ -213,7 +222,7 @@ endif()
 file(REMOVE_RECURSE "${_out_dir}")
 file(MAKE_DIRECTORY "${_out_dir}")
 
-file(WRITE "${_out_dir}/pubspec.yaml" "${_staged_pubspec}")
+configure_file("${_pubspec_src}" "${_out_dir}/pubspec.yaml" COPYONLY)
 configure_file("${_repo_root}/COPYING.md" "${_out_dir}/LICENSE" COPYONLY)
 foreach(_name IN ITEMS README.md CHANGELOG.md analysis_options.yaml .pubignore)
   configure_file("${_dart_dir}/${_name}" "${_out_dir}/${_name}" COPYONLY)

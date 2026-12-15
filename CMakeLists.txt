@@ -12,7 +12,7 @@ include(cmake/prelude.cmake)
 
 project(
   lob
-  VERSION 0.16.4
+  VERSION 0.16.5
   DESCRIPTION "an exterior ballistics calculation library"
   HOMEPAGE_URL "https://github.com/joelbenway/lob"
   LANGUAGES CXX)
