@@ -93,6 +93,26 @@ TEST(CartesianTypeTests, CartesianTMagnitude) {
   EXPECT_DOUBLE_EQ(kTest3.Magnitude(), kExpectedMagnitude);
 }
 
+TEST(CartesianTypeTests, CartesianTMagnitudeSquared) {
+  const double kComponent1(0.0);
+  const double kComponent2(3.0);
+  const double kComponent3(4.0);
+  const double kExpectedMagSq(25.0);
+  const lob::CartesianT<double> kTest1(kComponent1, kComponent2, kComponent3);
+  const lob::CartesianT<double> kTest2(kComponent2, kComponent3, kComponent1);
+  const lob::CartesianT<double> kTest3(kComponent3, kComponent1, kComponent2);
+  const lob::CartesianT<lob::FeetT> kFeetVec{lob::FeetT(kComponent1),
+                                             lob::FeetT(kComponent2),
+                                             lob::FeetT(kComponent3)};
+  const lob::CartesianT<lob::FpsT> kFpsVec{
+      lob::FpsT(kComponent2), lob::FpsT(kComponent3), lob::FpsT(kComponent1)};
+  EXPECT_DOUBLE_EQ(kTest1.MagnitudeSquared(), kExpectedMagSq);
+  EXPECT_DOUBLE_EQ(kTest2.MagnitudeSquared(), kExpectedMagSq);
+  EXPECT_DOUBLE_EQ(kTest3.MagnitudeSquared(), kExpectedMagSq);
+  EXPECT_DOUBLE_EQ(kFeetVec.MagnitudeSquared(), kExpectedMagSq);
+  EXPECT_DOUBLE_EQ(kFpsVec.MagnitudeSquared(), kExpectedMagSq);
+}
+
 TEST(CartesianTest, SelfAssignment) {
   const lob::FeetT kX(1.5);
   const lob::FeetT kY(-2.25);

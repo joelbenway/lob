@@ -93,6 +93,10 @@ class CartesianT {
     return std::sqrt((x_ * x_) + (y_ * y_) + (z_ * z_));
   }
 
+  constexpr double MagnitudeSquared() const noexcept {
+    return (x_ * x_) + (y_ * y_) + (z_ * z_);
+  }
+
  private:
   T x_{0}, y_{0}, z_{0};
 };
@@ -107,6 +111,18 @@ template <>
 constexpr FpsT CartesianT<FpsT>::Magnitude() const {
   return FpsT(std::sqrt((x_.Value() * x_.Value()) + (y_.Value() * y_.Value()) +
                         (z_.Value() * z_.Value())));
+}
+
+template <>
+constexpr double CartesianT<FeetT>::MagnitudeSquared() const noexcept {
+  return (x_.Value() * x_.Value()) + (y_.Value() * y_.Value()) +
+         (z_.Value() * z_.Value());
+}
+
+template <>
+constexpr double CartesianT<FpsT>::MagnitudeSquared() const noexcept {
+  return (x_.Value() * x_.Value()) + (y_.Value() * y_.Value()) +
+         (z_.Value() * z_.Value());
 }
 
 }  // namespace lob

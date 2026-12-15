@@ -636,8 +636,9 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     return;
   }
 
-  const double kCos = std::cos(pimpl->range_angle_rad.Value());
-  const double kSin = std::sin(pimpl->range_angle_rad.Value());
+  constexpr double kInvGravity = 1.0 / kStandardGravityFtPerSecSq;
+  const double kCos = -pout->gravity.y * kInvGravity;
+  const double kSin = -pout->gravity.x * kInvGravity;
 
   // Raw pointer: count is runtime-validated (pro-bounds-constant-array-index).
   LobWindNode* wind_nodes = &pout->wind_nodes[0];
@@ -717,8 +718,9 @@ void BuildUniformWind(Impl* pimpl, LobContext* pout) {
       wind_nodes[0].x_fps = kWindXFps;
       wind_nodes[0].y_fps = 0.0;
     } else {
-      const double kCos = std::cos(pimpl->range_angle_rad.Value());
-      const double kSin = std::sin(pimpl->range_angle_rad.Value());
+      constexpr double kInvGravity = 1.0 / kStandardGravityFtPerSecSq;
+      const double kCos = -pout->gravity.y * kInvGravity;
+      const double kSin = -pout->gravity.x * kInvGravity;
       wind_nodes[0].x_fps = kWindXFps * kCos;
       wind_nodes[0].y_fps = -kWindXFps * kSin;
     }
