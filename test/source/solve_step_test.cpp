@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 #include "cartesian.hpp"
 #include "eng_units.hpp"
@@ -345,6 +346,71 @@ TEST(TrajectoryStepperTests, StepToTargetNonPositiveSpanIsNoOp) {
   const double kBeforeX = s.P().X().Value();
   EXPECT_TRUE(stepper.StepToTarget(&s, lob::FeetT(kBeforeX)));
   EXPECT_DOUBLE_EQ(s.P().X().Value(), kBeforeX);
+}
+
+TEST(TrajectoryStepperTests, StepAndStepRK4StallCleanlyOnNaNVelocity) {
+  constexpr uint16_t kOneYardStepIn = 36U;
+  constexpr double kLaunchFps = 2800.0;
+  LobContext ctx = BuildContext(kOneYardStepIn);
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+  lob::TrajectoryStepper stepper(ctx, lob::DensityMode::kFixed);
+  lob::TrajectoryStateT nan_state(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kNaN), lob::FpsT(0.0),
+                                 lob::FpsT(0.0)));
+  stepper.Step(&nan_state);
+  EXPECT_DOUBLE_EQ(nan_state.V().X().Value(), 0.0);
+
+  // Also drive AB3 past startup into a NaN drag_coeff step
+  lob::TrajectoryStateT ab_state(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kLaunchFps), lob::FpsT(0.0),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStepper stepper2(ctx, lob::DensityMode::kFixed);
+  stepper2.Step(&ab_state);
+  stepper2.Step(&ab_state);
+  ctx.drag_coeff = kNaN;
+  stepper2.Step(&ab_state);
+  EXPECT_DOUBLE_EQ(ab_state.V().X().Value(), 0.0);
+}
+
+TEST(TrajectoryStepperTests, MonotoneTimeOfFlightGuardsHandleEdgeCases) {
+  constexpr uint16_t kOneYardStepIn = 36U;
+  constexpr double kFastFps = 2800.0;
+  constexpr double kSlowFps = 10.0;
+  constexpr double kMidXFt = 1.5;
+  const LobContext kCtx = BuildContext(kOneYardStepIn);
+
+  // Branch 1: InterpolateAt when s_curr.TOF() <= s_prev.TOF() returns y0
+  {
+    lob::TrajectoryStateT state(
+        lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+        lob::CartesianT<lob::FpsT>(lob::FpsT(kFastFps), lob::FpsT(0.0),
+                                   lob::FpsT(0.0)));
+    lob::TrajectoryStepper stepper(kCtx, lob::DensityMode::kFixed);
+    const lob::TrajectoryStateT kPrev = state;
+    stepper.Step(&state);
+    state.TOF(kPrev.TOF());
+    const lob::TrajectoryStateT kMid =
+        stepper.InterpolateAt(kPrev, state, lob::FeetT(kMidXFt));
+    EXPECT_DOUBLE_EQ(kMid.TOF().Value(), kPrev.TOF().Value());
+  }
+
+  // Branch 2: AB3 Step clamps negative delta_tof back to forward Euler
+  {
+    lob::TrajectoryStateT state(
+        lob::CartesianT<lob::FeetT>(lob::FeetT(0.0)),
+        lob::CartesianT<lob::FpsT>(lob::FpsT(kFastFps), lob::FpsT(0.0),
+                                   lob::FpsT(0.0)));
+    lob::TrajectoryStepper stepper(kCtx, lob::DensityMode::kFixed);
+    stepper.Step(&state);  // hist0_ recorded at 2800 fps
+    state.V(lob::FpsT(kSlowFps));
+    stepper.Step(&state);  // hist1_ recorded at 10 fps (d1.dtof = 0.1 s/ft)
+    const double kTofBefore = state.TOF().Value();
+    state.V(lob::FpsT(kFastFps));
+    stepper.Step(&state);  // AB3 delta_tof < 0 triggers Euler fallback
+    EXPECT_GT(state.TOF().Value(), kTofBefore);
+  }
 }
 
 TEST(TrajectoryStepperTests, RK4CombinedUpdateStallClampsWithoutStageStall) {

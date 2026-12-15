@@ -167,6 +167,24 @@
       }
     },
     {
+      "name": "ci-fuzz",
+      "binaryDir": "${sourceDir}/build/fuzz",
+      "inherits": ["ci-linux", "dev-mode"],
+      "environment": {
+        "LOB_CXX_FLAGS_FUZZ": "-U_FORTIFY_SOURCE -O2 -g -fsanitize=fuzzer-no-link,address,undefined -fno-omit-frame-pointer -fno-common"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Fuzz",
+        "CMAKE_CXX_FLAGS_FUZZ": "$env{LOB_CXX_FLAGS_FUZZ}",
+        "ENABLE_FUZZING": "ON",
+        "BUILD_SHARED_LIBS": "OFF",
+        "BUILD_TESTING": "OFF",
+        "BUILD_EXAMPLES": "OFF",
+        "BUILD_BENCHMARKS": "OFF",
+        "BUILD_TOOLS": "OFF"
+      }
+    },
+    {
       "name": "benchmark-linux",
       "binaryDir": "${sourceDir}/build/benchmark",
       "generator": "Unix Makefiles",

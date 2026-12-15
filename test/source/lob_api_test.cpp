@@ -953,6 +953,28 @@ TEST(LobAPITest, InteriorSpeedDipTerminatesWithoutEmittingBelowMinimumSpeed) {
   EXPECT_GE(dip_outs[0].velocity, kMidMinSpeed - 1U);
 }
 
+TEST(LobAPITest, SolveRangesStepGuardTerminates) {
+  constexpr double kHighBC = 1e5;
+  constexpr uint16_t kVelocityFps = 10000U;
+  constexpr double kSteepDownhillDeg = -89.0;
+  constexpr uint16_t kFineStepIn = 1U;
+  constexpr uint32_t kFarRangeFt = 15000U;
+
+  // Downhill -89 deg near-zero-drag trajectory with 1-inch step never drops or
+  // stalls within 15,000 ft (180,000 steps > 100,000 step guard).
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kHighBC)
+                                .InitialVelocityFps(kVelocityFps)
+                                .ZeroAngleMOA(0.0)
+                                .RangeAngleDeg(kSteepDownhillDeg)
+                                .StepSize(kFineStepIn)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  lob::Output out{};
+  EXPECT_EQ(lob::Solve(kCtx, kFarRangeFt, &out), 0U);
+}
+
 TEST(LobApiTest, BuilderSelfAssignment) {
   constexpr double kTestBc = 0.436;
   constexpr uint16_t kTestVelocity = 3100U;
@@ -1071,6 +1093,103 @@ TEST(LobAPITest, SteepUphillHeadwindStallTerminatesMidFlight) {
   ASSERT_EQ(lob::Solve(kCtx, kFarRangeFt, &out), 1U);
   EXPECT_GT(out.range, 0U);
   EXPECT_LT(out.range, kFarRangeFt);
+}
+
+TEST(LobAPITest, SolveELRClampsSpeedOfSoundAtExtremeAltitude) {
+  constexpr double kHighBC = 1e5;
+  constexpr uint16_t kVelocityFps = 65535U;
+  constexpr double kHighLaunchMoa = 2700.0;  // 45 deg
+  constexpr double kColdTempDegF = -190.0;
+  constexpr uint32_t kTargetRangeFt = 200000U;
+
+  // High-angle shot in -190 F air climbs past u > 8.1 where linearized
+  // lapse speed-of-sound ratio drops below the 0.05 floor.
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kHighBC)
+                                .InitialVelocityFps(kVelocityFps)
+                                .ZeroAngleMOA(kHighLaunchMoa)
+                                .TemperatureDegF(kColdTempDegF)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  lob::Output out{};
+  ASSERT_EQ(lob::SolveELR(kCtx, kTargetRangeFt, &out), 1U);
+  EXPECT_TRUE(std::isfinite(out.elevation));
+  EXPECT_TRUE(std::isfinite(out.time_of_flight));
+  EXPECT_GT(out.velocity, 0U);
+}
+
+namespace {
+
+using SmokeSolveFn = size_t (*)(const lob::Context&,
+                                const std::array<uint32_t, 4>&,
+                                std::array<lob::Output, 4>*);
+
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+void VerifyMonotonicSolver(const lob::Context& ctx,
+                           const std::array<uint32_t, 4>& ranges,
+                           SmokeSolveFn solve_fn) {
+  std::array<lob::Output, 4> outs{};
+  const size_t kCount = solve_fn(ctx, ranges, &outs);
+  ASSERT_GT(kCount, 0U);
+  for (size_t idx = 0; idx < kCount; ++idx) {
+    const lob::Output& curr = outs.at(idx);
+    EXPECT_TRUE(std::isfinite(curr.elevation));
+    EXPECT_TRUE(std::isfinite(curr.deflection));
+    EXPECT_TRUE(std::isfinite(curr.time_of_flight));
+    EXPECT_GE(curr.time_of_flight, 0.0);
+    if (idx > 0U) {
+      const lob::Output& prev = outs.at(idx - 1U);
+      EXPECT_GE(curr.range, prev.range);
+      EXPECT_GE(curr.time_of_flight, prev.time_of_flight);
+    }
+  }
+}
+
+}  // namespace
+
+TEST(LobAPITest, CoarseStepTimeOfFlightRemainsMonotonic) {
+  constexpr double kBc = 0.44609375;
+  constexpr uint16_t kVelocityFps = 255U;
+  constexpr double kZeroDistYds = 19.45495605921721;
+  constexpr uint16_t kMaxStepIn = 65535U;
+  constexpr uint32_t kRange300Ft = 300U;
+  constexpr uint32_t kRange900Ft = 900U;
+  constexpr uint32_t kRange3000Ft = 3000U;
+
+  // Reproducer from live fuzz soak (repro_hermite_negative_tof): a huge step
+  // with steep deceleration previously caused cubic Hermite interpolation to
+  // drive time_of_flight negative or non-monotonic.
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kBc)
+                                .BCDragFunction(lob::DragFunctionT::kG1)
+                                .InitialVelocityFps(kVelocityFps)
+                                .ZeroDistanceYds(kZeroDistYds)
+                                .StepSize(kMaxStepIn)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  const std::array<uint32_t, 4> kRanges = {0U, kRange300Ft, kRange900Ft,
+                                           kRange3000Ft};
+  const std::array<SmokeSolveFn, 4> kSolvers = {
+      [](const lob::Context& ctx, const std::array<uint32_t, 4>& rng,
+         std::array<lob::Output, 4>* out) { return lob::Solve(ctx, rng, out); },
+      [](const lob::Context& ctx, const std::array<uint32_t, 4>& rng,
+         std::array<lob::Output, 4>* out) {
+        return lob::SolveELR(ctx, rng, out);
+      },
+      [](const lob::Context& ctx, const std::array<uint32_t, 4>& rng,
+         std::array<lob::Output, 4>* out) {
+        return lob::SolveInverse(ctx, rng, out);
+      },
+      [](const lob::Context& ctx, const std::array<uint32_t, 4>& rng,
+         std::array<lob::Output, 4>* out) {
+        return lob::SolveInverseELR(ctx, rng, out);
+      }};
+
+  for (const SmokeSolveFn solver_fn : kSolvers) {
+    VerifyMonotonicSolver(kCtx, kRanges, solver_fn);
+  }
 }
 
 }  // namespace tests

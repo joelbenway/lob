@@ -11,11 +11,14 @@ set(FORMAT_PATTERNS_DEFAULT
     test/*.hpp
     example/*.cpp
     example/*.hpp
-    wasm/*.cpp)
+    wasm/*.cpp
+    fuzz/*.cpp
+    fuzz/*.hpp)
 
 set(FORMAT_PATTERNS_PREV_DEFAULT
     source/*.cpp
     source/*.hpp
+    include/*.h
     include/*.hpp
     test/*.cpp
     test/*.hpp

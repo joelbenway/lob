@@ -2099,6 +2099,921 @@ TEST(LobBuilderTest, CoupledZeroingRefinedSolveAngleNaNReturnsUnreachable) {
   EXPECT_EQ(kCtx.error, lob::ErrorT::kZeroUnreachable);
 }
 
+TEST_F(BuilderTestFixture, BarometricFormulaNegativeBaseRejected) {
+  constexpr double kColdTempDegF = -400.0;
+  constexpr double kThermometerAltFt = -20000.0;
+  constexpr double kBarometerAltFt = -20000.0;
+  constexpr double kFiringSiteAltFt = 35000.0;
+  constexpr double kPressureInHg = 29.92;
+
+  const lob::Context kCtx = puut->BallisticCoefficientPsi(kSierraGameKingBC)
+                                .InitialVelocityFps(kM70MuzzleVelocity)
+                                .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                .TemperatureDegF(kColdTempDegF)
+                                .AltitudeOfThermometerFt(kThermometerAltFt)
+                                .AltitudeOfBarometerFt(kBarometerAltFt)
+                                .AltitudeOfFiringSiteFt(kFiringSiteAltFt)
+                                .AirPressureInHg(kPressureInHg)
+                                .Build();
+  // Cold barometer temp (< -200 deg F) is rejected before BarometricFormula
+  EXPECT_EQ(kCtx.error, lob::ErrorT::kAltitudeOfThermometerOOR);
+
+  // Underflow of pressure_at_firing_site to <= 0.0 via BarometricFormula
+  const lob::Context kUnderflow =
+      puut->Reset()
+          .BallisticCoefficientPsi(kSierraGameKingBC)
+          .InitialVelocityFps(kM70MuzzleVelocity)
+          .ZeroDistanceYds(kJackOConnorZeroYardage)
+          .AltitudeOfBarometerFt(0.0)
+          .AltitudeOfFiringSiteFt(kFiringSiteAltFt)
+          .AirPressureInHg(std::numeric_limits<double>::denorm_min())
+          .Build();
+  EXPECT_EQ(kUnderflow.error, lob::ErrorT::kAirPressureOOR);
+
+  // Extreme finite pressure above kMaxAirPressureInHg is rejected early
+  constexpr double kExtremeColdTempDegF = -450.0;
+  const lob::Context kDensityOverflow =
+      puut->Reset()
+          .BallisticCoefficientPsi(kSierraGameKingBC)
+          .InitialVelocityFps(kM70MuzzleVelocity)
+          .ZeroDistanceYds(kJackOConnorZeroYardage)
+          .TemperatureDegF(kExtremeColdTempDegF)
+          .AirPressureInHg(std::numeric_limits<double>::max())
+          .Build();
+  EXPECT_EQ(kDensityOverflow.error, lob::ErrorT::kAirPressureOOR);
+}
+
+TEST_F(BuilderTestFixture, BoatrightNonFiniteDimensionsRejected) {
+  constexpr double kPosInf = std::numeric_limits<double>::infinity();
+
+  const lob::Context kMeplat = puut->Reset()
+                                   .BallisticCoefficientPsi(kSierraGameKingBC)
+                                   .InitialVelocityFps(kM70MuzzleVelocity)
+                                   .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                   .MeplatDiameterInch(kPosInf)
+                                   .Build();
+  EXPECT_EQ(kMeplat.error, lob::ErrorT::kMeplatDiameterOOR);
+
+  const lob::Context kBase = puut->Reset()
+                                 .BallisticCoefficientPsi(kSierraGameKingBC)
+                                 .InitialVelocityFps(kM70MuzzleVelocity)
+                                 .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                 .BaseDiameterInch(kPosInf)
+                                 .Build();
+  EXPECT_EQ(kBase.error, lob::ErrorT::kBaseDiameterOOR);
+
+  const lob::Context kNose = puut->Reset()
+                                 .BallisticCoefficientPsi(kSierraGameKingBC)
+                                 .InitialVelocityFps(kM70MuzzleVelocity)
+                                 .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                 .NoseLengthInch(kPosInf)
+                                 .Build();
+  EXPECT_EQ(kNose.error, lob::ErrorT::kNoseLengthOOR);
+
+  const lob::Context kTail = puut->Reset()
+                                 .BallisticCoefficientPsi(kSierraGameKingBC)
+                                 .InitialVelocityFps(kM70MuzzleVelocity)
+                                 .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                 .TailLengthInch(kPosInf)
+                                 .Build();
+  EXPECT_EQ(kTail.error, lob::ErrorT::kTailLengthOOR);
+}
+
+TEST_F(BuilderTestFixture, ZeroImpactHeightNonFiniteRejected) {
+  constexpr double kPosInf = std::numeric_limits<double>::infinity();
+  constexpr double kNegInf = -std::numeric_limits<double>::infinity();
+
+  const lob::Context kPosCtx = puut->Reset()
+                                   .BallisticCoefficientPsi(kSierraGameKingBC)
+                                   .InitialVelocityFps(kM70MuzzleVelocity)
+                                   .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                   .ZeroImpactHeightInches(kPosInf)
+                                   .Build();
+  EXPECT_EQ(kPosCtx.error, lob::ErrorT::kZeroUnreachable);
+
+  const lob::Context kNegCtx = puut->Reset()
+                                   .BallisticCoefficientPsi(kSierraGameKingBC)
+                                   .InitialVelocityFps(kM70MuzzleVelocity)
+                                   .ZeroDistanceYds(kJackOConnorZeroYardage)
+                                   .ZeroImpactHeightInches(kNegInf)
+                                   .Build();
+  EXPECT_EQ(kNegCtx.error, lob::ErrorT::kZeroUnreachable);
+}
+
+TEST_F(BuilderTestFixture, SplineNonFiniteOrNegativeInteriorDragRejected) {
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr size_t kLastSegBase = 4U * (lob::spline::kSegmentCount - 1U);
+
+  // 1. Custom table yielding non-finite spline coefficients (c2..c3 = +-Inf)
+  //    while all knot values c0 and kLastCd remain finite and non-negative.
+  {
+    const std::array<float, 4> kMachs = {0.0F, 0.1F, lob::spline::kKnots.at(1),
+                                         5.0F};
+    const std::array<float, 4> kDrags = {0.0F, 0.0F, 1.5e38F, 1.5e38F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .MachVsDragTable(kMachs, kDrags)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kMachDragTableInvalid);
+  }
+
+  // 2. Custom table with positive knots everywhere but negative interior drag
+  {
+    const std::array<float, 5> kMachs = {0.0F, 0.1F, 0.5F,
+                                         lob::spline::kKnots.at(1), 5.0F};
+    const std::array<float, 5> kDrags = {1.0F, 0.01F, 0.01F, 1.0F, 80.5F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .MachVsDragTable(kMachs, kDrags)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kMachDragTableInvalid);
+  }
+
+  // 3. Native spline: c0=0.2, c1=-50, c2=0, c3=50 on last segment
+  //    (positive at both knot endpoints, negative in segment interior)
+  {
+    constexpr float kBaseCd = 0.5F;
+    constexpr float kC0 = 0.2F;
+    constexpr float kC1 = -50.0F;
+    constexpr float kC2 = 0.0F;
+    constexpr float kC3 = 50.0F;
+    std::array<float, lob::spline::kCoefsSize> coefs{};
+    for (size_t i = 0; i < lob::spline::kSegmentCount; ++i) {
+      coefs.at(4U * i) = kBaseCd;
+    }
+    coefs.at(kLastSegBase) = kC0;
+    coefs.at(kLastSegBase + 1U) = kC1;
+    coefs.at(kLastSegBase + 2U) = kC2;
+    coefs.at(kLastSegBase + 3U) = kC3;
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .SplineCoefficients(coefs.data())
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kSplineCoefsInvalid);
+  }
+}
+
+TEST_F(BuilderTestFixture, NativeSplineCriticalPointsAndOverflowValidated) {
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr float kBaseCd = 0.5F;
+  constexpr size_t kSeg0Base = 0U;
+  constexpr size_t kSeg13Base = 4U * (lob::spline::kSegmentCount - 2U);
+  constexpr size_t kSeg14Base = 4U * (lob::spline::kSegmentCount - 1U);
+
+  struct SegmentCase {
+    size_t seg_base;
+    float c0;
+    float c1;
+    float c2;
+    float c3;
+    lob::ErrorT expected;
+  };
+
+  const std::array<SegmentCase, 8> kCases = {{
+      // First root kQ/kA in (0, h) yields negative interior drag (while
+      // P(kInflect) >= 0)
+      {kSeg14Base, 2.15F, 1.0F, -20.0F, 20.0F,
+       lob::ErrorT::kSplineCoefsInvalid},
+      // Quadratic (c3 == 0) with negative interior minimum
+      {kSeg14Base, 1.0F, -10.0F, 10.0F, 0.0F, lob::ErrorT::kSplineCoefsInvalid},
+      // Quadratic (c3 == 0, c2 < 0) remaining positive on [0, h]
+      {kSeg14Base, 10.0F, 1.0F, -1.0F, 0.0F, lob::ErrorT::kNone},
+      // c1 == 0, c2 == 0, c3 != 0 (kQ == 0 branch) valid
+      {kSeg0Base, 0.5F, 0.0F, 0.0F, 1.0F, lob::ErrorT::kNone},
+      // Finite coefs overflowing PolyVal at interior segment end
+      {kSeg13Base, 1.0F, 0.0F, 0.0F, 3.0e38F, lob::ErrorT::kSplineCoefsInvalid},
+      // Finite endpoints & coefs, PolyVal overflows at interior maximum
+      {kSeg14Base, 2.8e38F, 3.0e38F, -2.8e38F, 0.0F,
+       lob::ErrorT::kSplineCoefsInvalid},
+      // Cubic inner Horner quadratic q(t) overflows to -Inf at inflection point
+      {kSeg14Base, 3.3e38F, -2.8e38F, -3.0e38F, 2.6e38F,
+       lob::ErrorT::kSplineCoefsInvalid},
+      // Cubic inner Horner quadratic q(t) overflows to +Inf at inflection point
+      {kSeg14Base, 0.0F, 2.8e38F, 3.0e38F, -2.6e38F,
+       lob::ErrorT::kSplineCoefsInvalid},
+  }};
+
+  for (size_t idx = 0; idx < kCases.size(); ++idx) {
+    const SegmentCase& item = kCases.at(idx);
+    std::array<float, lob::spline::kCoefsSize> coefs{};
+    for (size_t i = 0; i < lob::spline::kSegmentCount; ++i) {
+      coefs.at(4U * i) = kBaseCd;
+    }
+    coefs.at(item.seg_base) = item.c0;
+    coefs.at(item.seg_base + 1U) = item.c1;
+    coefs.at(item.seg_base + 2U) = item.c2;
+    coefs.at(item.seg_base + 3U) = item.c3;
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .SplineCoefficients(coefs.data())
+                                  .Build();
+    EXPECT_EQ(kCtx.error, item.expected) << "case idx=" << idx;
+  }
+}
+
+TEST_F(BuilderTestFixture, BallisticCoefficientBoundsValidated) {
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 100.0;
+  constexpr double kZeroAngleMoa = 5.0;
+
+  puut->InitialVelocityFps(kVelocityFps).ZeroAngleMOA(kZeroAngleMoa);
+
+  EXPECT_EQ(puut->BallisticCoefficientPsi(1e-4).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->BallisticCoefficientPsi(1e5).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->BallisticCoefficientPsi(1e-5).Build().error,
+            lob::ErrorT::kBallisticCoefficientOOR);
+  EXPECT_EQ(puut->BallisticCoefficientPsi(6.08727e-318).Build().error,
+            lob::ErrorT::kBallisticCoefficientOOR);
+  EXPECT_EQ(puut->BallisticCoefficientPsi(1e5 + 1.0).Build().error,
+            lob::ErrorT::kBallisticCoefficientOOR);
+
+  // Minimum BC cannot reach 100 yds when solving for zero angle
+  const lob::Context kLowBcCtx = puut->Reset()
+                                     .InitialVelocityFps(kVelocityFps)
+                                     .ZeroDistanceYds(kZeroDistYds)
+                                     .BallisticCoefficientPsi(1e-4)
+                                     .Build();
+  EXPECT_EQ(kLowBcCtx.error, lob::ErrorT::kZeroUnreachable);
+
+  // Explicit zero angle at minimum BC builds cleanly and solves with finite
+  // outputs
+  const lob::Context kExplicitLowBcCtx = puut->Reset()
+                                             .InitialVelocityFps(kVelocityFps)
+                                             .ZeroAngleMOA(kZeroAngleMoa)
+                                             .BallisticCoefficientPsi(1e-4)
+                                             .Build();
+  ASSERT_EQ(kExplicitLowBcCtx.error, lob::ErrorT::kNone);
+  constexpr uint32_t kShortRangeFt = 3U;
+  lob::Output out{};
+  EXPECT_EQ(lob::Solve(kExplicitLowBcCtx, kShortRangeFt, &out), 1U);
+  EXPECT_TRUE(std::isfinite(out.elevation));
+  EXPECT_TRUE(std::isfinite(out.deflection));
+  EXPECT_TRUE(std::isfinite(out.time_of_flight));
+}
+
+TEST_F(BuilderTestFixture, BcBandsBoundsAndDegenerateMachValidated) {
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+
+  // Accepted boundary BCs
+  {
+    const std::array<float, 2> kFps = {1500.0F, 3000.0F};
+    const std::array<float, 2> kBcs = {1e-4F, 1e5F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .BCVelocityBands(kFps, kBcs)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kNone);
+  }
+  // BC below minimum
+  {
+    const std::array<float, 2> kFps = {1500.0F, 3000.0F};
+    const std::array<float, 2> kBcs = {1e-5F, 0.5F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .BCVelocityBands(kFps, kBcs)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kBcBandsInvalid);
+  }
+  // BC above maximum
+  {
+    const std::array<float, 2> kFps = {1500.0F, 3000.0F};
+    const std::array<float, 2> kBcs = {0.5F, 2e5F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .BCVelocityBands(kFps, kBcs)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kBcBandsInvalid);
+  }
+  // Positive fps underflowing Mach to subnormal / 0.0F in float
+  {
+    const std::array<float, 2> kFps = {1e-40F, 3000.0F};
+    const std::array<float, 2> kBcs = {0.25F, 0.30F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .BCVelocityBands(kFps, kBcs)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kBcBandsInvalid);
+  }
+  {
+    const std::array<float, 2> kFps = {1e-43F, 3000.0F};
+    const std::array<float, 2> kBcs = {0.25F, 0.30F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .BCVelocityBands(kFps, kBcs)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kBcBandsInvalid);
+  }
+  // Distinct floats collapsing to the same float Mach after division by SoS
+  {
+    const float kFps0 = 2000.0006103515625F;
+    const float kFps1 = 2000.000732421875F;
+    const std::array<float, 2> kFps = {kFps0, kFps1};
+    const std::array<float, 2> kBcs = {0.25F, 0.30F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .BCVelocityBands(kFps, kBcs)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kBcBandsInvalid);
+  }
+  // Sharp BC jump straddling knots producing negative interior merged spline
+  {
+    const std::array<float, 3> kFps = {1119.0F, 1120.0F, 1136.0F};
+    const std::array<float, 3> kBcs = {1e5F, 1e-4F, 1e5F};
+    const lob::Context kCtx = puut->Reset()
+                                  .InitialVelocityFps(kVelocityFps)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .BCVelocityBands(kFps, kBcs)
+                                  .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kBcBandsInvalid);
+  }
+}
+
+TEST_F(BuilderTestFixture, AirPressureBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 100.0;
+  constexpr double kMinPressureInHg = 1e-2;
+  constexpr double kMaxPressureInHg = 1000.0;
+  constexpr double kBelowMinPressureInHg = 1e-3;
+  constexpr double kAboveMaxPressureInHg = 1001.0;
+
+  puut->BallisticCoefficientPsi(kBc)
+      .InitialVelocityFps(kVelocityFps)
+      .ZeroDistanceYds(kZeroDistYds);
+
+  EXPECT_EQ(puut->AirPressureInHg(kMinPressureInHg).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->AirPressureInHg(kMaxPressureInHg).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->AirPressureInHg(kBelowMinPressureInHg).Build().error,
+            lob::ErrorT::kAirPressureOOR);
+  EXPECT_EQ(puut->AirPressureInHg(kAboveMaxPressureInHg).Build().error,
+            lob::ErrorT::kAirPressureOOR);
+}
+
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST_F(BuilderTestFixture, TemperatureAndHumidityBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 100.0;
+  constexpr double kMaxTempDegF = 300.0;
+  constexpr double kAboveMaxTempDegF = 300.1;
+  constexpr double kMinTempDegF = -200.0;
+  constexpr double kBelowMinTempDegF = -201.0;
+  constexpr double kWarmTempDegF = 250.0;
+  constexpr double kHighThermAltFt = 65000.0;
+  constexpr double kExtremeTempDegF = 5000.0;
+  constexpr double kHalfHumidityPct = 50.0;
+  constexpr double kFullHumidityPct = 100.0;
+
+  auto build_env = [&](double temp_deg_f, double rh_pct, double therm_alt_ft) {
+    return puut->Reset()
+        .BallisticCoefficientPsi(kBc)
+        .InitialVelocityFps(kVelocityFps)
+        .ZeroDistanceYds(kZeroDistYds)
+        .TemperatureDegF(temp_deg_f)
+        .RelativeHumidityPercent(rh_pct)
+        .AltitudeOfThermometerFt(therm_alt_ft)
+        .AltitudeOfFiringSiteFt(0.0)
+        .Build()
+        .error;
+  };
+
+  // Accepted extremes (dry heat at 300 F, moderate humidity at 300 F, -200 F)
+  EXPECT_EQ(build_env(kMaxTempDegF, 0.0, 0.0), lob::ErrorT::kNone);
+  EXPECT_EQ(build_env(kMaxTempDegF, kHalfHumidityPct, 0.0), lob::ErrorT::kNone);
+  EXPECT_EQ(build_env(kMinTempDegF, 0.0, 0.0), lob::ErrorT::kNone);
+
+  // Out-of-range temperature
+  EXPECT_EQ(build_env(kAboveMaxTempDegF, 0.0, 0.0),
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(build_env(kBelowMinTempDegF, 0.0, 0.0),
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+
+  // Lapse from high thermometer altitude pushes firing-site temp > 300 F
+  EXPECT_EQ(build_env(kWarmTempDegF, 0.0, kHighThermAltFt),
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+
+  // Extreme temperature + high humidity drives humidity correction <= 0
+  EXPECT_EQ(build_env(kMaxTempDegF, kFullHumidityPct, 0.0),
+            lob::ErrorT::kHumidityOOR);
+  EXPECT_EQ(build_env(kExtremeTempDegF, kFullHumidityPct, 0.0),
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+}
+
+TEST_F(BuilderTestFixture, BarometerTemperatureBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 100.0;
+  constexpr double kPressureInHg = 29.92;
+  constexpr double kColdTempDegF = -300.0;
+  constexpr double kNearAbsZeroTempDegF = -459.0;
+  constexpr double kHotTempDegF = 250.0;
+  constexpr double kMinTempDegF = -200.0;
+  constexpr double kMaxTempDegF = 300.0;
+  constexpr double kHighAltFt = 60000.0;
+  constexpr double kExtremeHighAltFt = 65000.0;
+  constexpr double kExtremeLowAltFt = -65000.0;
+
+  auto build_baro = [&](double temp_deg_f, double therm_alt_ft,
+                        double baro_alt_ft, double site_alt_ft) {
+    return puut->Reset()
+        .BallisticCoefficientPsi(kBc)
+        .InitialVelocityFps(kVelocityFps)
+        .ZeroDistanceYds(kZeroDistYds)
+        .TemperatureDegF(temp_deg_f)
+        .AltitudeOfThermometerFt(therm_alt_ft)
+        .AltitudeOfBarometerFt(baro_alt_ft)
+        .AltitudeOfFiringSiteFt(site_alt_ft)
+        .AirPressureInHg(kPressureInHg)
+        .Build();
+  };
+
+  // Cold barometer temp (< -200 deg F) rejected even when firing-site temp is
+  // in [-200, 300] deg F
+  EXPECT_EQ(build_baro(kColdTempDegF, kHighAltFt, kHighAltFt, 0.0).error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+  EXPECT_EQ(build_baro(kNearAbsZeroTempDegF, kExtremeHighAltFt,
+                       kExtremeHighAltFt, kExtremeLowAltFt)
+                .error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+
+  // Hot barometer temp (> 300 deg F) rejected even when firing-site temp is
+  // in [-200, 300] deg F
+  EXPECT_EQ(build_baro(kHotTempDegF, kHighAltFt, 0.0, kHighAltFt).error,
+            lob::ErrorT::kAltitudeOfThermometerOOR);
+
+  // Boundary barometer temperatures (-200 deg F and 300 deg F) accepted
+  EXPECT_EQ(build_baro(kMinTempDegF, kHighAltFt, kHighAltFt, 0.0).error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(build_baro(kMaxTempDegF, 0.0, 0.0, kHighAltFt).error,
+            lob::ErrorT::kNone);
+}
+
+TEST_F(BuilderTestFixture, OpticGeometryAndZeroImpactBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kOpticHeightIn = 1.5;
+  constexpr double kMaxOffsetIn = 1e5;
+  constexpr double kOorOffsetIn = 1e5 + 1.0;
+  constexpr double kZeroBc = 10.0;
+  constexpr uint16_t kZeroVelocityFps = 30000U;
+  constexpr double kZeroDistYds = 5000.0;
+  constexpr double kMaxImpactIn = 1e5;
+  constexpr double kOorImpactIn = 1e5 + 1.0;
+
+  puut->BallisticCoefficientPsi(kBc)
+      .InitialVelocityFps(kVelocityFps)
+      .ZeroAngleMOA(kZeroAngleMoa);
+
+  EXPECT_EQ(puut->OpticHeightInches(kMaxOffsetIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->OpticHeightInches(-kMaxOffsetIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->OpticHeightInches(kOorOffsetIn).Build().error,
+            lob::ErrorT::kZeroAngleOOR);
+  EXPECT_EQ(puut->OpticHeightInches(-kOorOffsetIn).Build().error,
+            lob::ErrorT::kZeroAngleOOR);
+
+  puut->OpticHeightInches(kOpticHeightIn);
+  EXPECT_EQ(puut->OpticLateralOffsetInches(kMaxOffsetIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->OpticLateralOffsetInches(-kMaxOffsetIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->OpticLateralOffsetInches(kOorOffsetIn).Build().error,
+            lob::ErrorT::kZeroAngleOOR);
+  EXPECT_EQ(puut->OpticLateralOffsetInches(-kOorOffsetIn).Build().error,
+            lob::ErrorT::kZeroAngleOOR);
+
+  puut->OpticLateralOffsetInches(0.0)
+      .ZeroAngleMOA(std::numeric_limits<double>::quiet_NaN())
+      .BallisticCoefficientPsi(kZeroBc)
+      .InitialVelocityFps(kZeroVelocityFps)
+      .ZeroDistanceYds(kZeroDistYds);
+  EXPECT_EQ(puut->ZeroImpactHeightInches(kMaxImpactIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->ZeroImpactHeightInches(-kMaxImpactIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->ZeroImpactHeightInches(kOorImpactIn).Build().error,
+            lob::ErrorT::kZeroUnreachable);
+  EXPECT_EQ(puut->ZeroImpactHeightInches(-kOorImpactIn).Build().error,
+            lob::ErrorT::kZeroUnreachable);
+}
+
+TEST_F(BuilderTestFixture, WindSpeedBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kMaxWindFps = 1e5;
+  constexpr double kOorWindFps = 1e5 + 1.0;
+  constexpr double kMaxWindMph = 68181.8;
+  constexpr double kOorWindMph = 68182.0;
+
+  puut->BallisticCoefficientPsi(kBc)
+      .InitialVelocityFps(kVelocityFps)
+      .ZeroAngleMOA(kZeroAngleMoa);
+
+  EXPECT_EQ(puut->WindSpeedFps(kMaxWindFps).Build().error, lob::ErrorT::kNone);
+  EXPECT_EQ(puut->WindSpeedFps(-kMaxWindFps).Build().error, lob::ErrorT::kNone);
+  EXPECT_EQ(puut->WindSpeedFps(kOorWindFps).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+  EXPECT_EQ(puut->WindSpeedFps(-kOorWindFps).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+
+  EXPECT_EQ(puut->WindSpeedMph(kMaxWindMph).Build().error, lob::ErrorT::kNone);
+  EXPECT_EQ(puut->WindSpeedMph(-kMaxWindMph).Build().error, lob::ErrorT::kNone);
+  EXPECT_EQ(puut->WindSpeedMph(kOorWindMph).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+  EXPECT_EQ(puut->WindSpeedMph(-kOorWindMph).Build().error,
+            lob::ErrorT::kWindProfileInvalid);
+}
+
+TEST_F(BuilderTestFixture, ZeroDistanceMaximumTimeAndStepBudgetValidated) {
+  constexpr double kBc = 0.5;
+  constexpr double kFastBc = 10.0;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr uint16_t kFastVelocityFps = 30000U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kMaxZeroDistYds = 20000.0;
+  constexpr double kAboveMaxZeroDistYds = 20000.1;
+  constexpr double kExtremeZeroDistYds = 1e12;
+  constexpr double kBudgetTestZeroDistYds = 10000.0;
+  constexpr double kMaxTimeSec = 3600.0;
+  constexpr double kAboveMaxTimeSec = 3600.1;
+  constexpr uint16_t kFineStepIn = 1U;
+
+  // Zero distance upper bound (20,000 yds accepted, > 20,000 yds rejected)
+  EXPECT_EQ(puut->Reset()
+                .BallisticCoefficientPsi(kFastBc)
+                .InitialVelocityFps(kFastVelocityFps)
+                .ZeroDistanceYds(kMaxZeroDistYds)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->Reset()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroDistanceYds(kAboveMaxZeroDistYds)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroDistanceOOR);
+  EXPECT_EQ(puut->Reset()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroDistanceYds(kExtremeZeroDistYds)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroDistanceOOR);
+
+  // Maximum time upper bound & Inf rejection
+  EXPECT_EQ(puut->Reset()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .MaximumTime(kMaxTimeSec)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(puut->Reset()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .MaximumTime(kAboveMaxTimeSec)
+                .Build()
+                .error,
+            lob::ErrorT::kMaximumTimeOOR);
+  EXPECT_EQ(puut->Reset()
+                .BallisticCoefficientPsi(kBc)
+                .InitialVelocityFps(kVelocityFps)
+                .ZeroAngleMOA(kZeroAngleMoa)
+                .MaximumTime(std::numeric_limits<double>::infinity())
+                .Build()
+                .error,
+            lob::ErrorT::kMaximumTimeOOR);
+
+  // Per-trajectory step limit terminates extreme fine-step long-zero search
+  EXPECT_EQ(puut->Reset()
+                .BallisticCoefficientPsi(kFastBc)
+                .InitialVelocityFps(kFastVelocityFps)
+                .ZeroDistanceYds(kBudgetTestZeroDistYds)
+                .StepSize(kFineStepIn)
+                .Build()
+                .error,
+            lob::ErrorT::kZeroUnreachable);
+}
+
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST_F(BuilderTestFixture, ProjectileDiameterLengthAndMassBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kMinDiameterIn = 1e-2;
+  constexpr double kMaxDiameterIn = 1e3;
+  constexpr double kBelowMinDiameterIn = 1e-3;
+  constexpr double kAboveMaxDiameterIn = 1e3 + 1.0;
+  constexpr double kMinLengthIn = 1e-2;
+  constexpr double kMaxLengthIn = 1e4;
+  constexpr double kBelowMinLengthIn = 1e-3;
+  constexpr double kAboveMaxLengthIn = 1e4 + 1.0;
+  constexpr double kMinMassGrains = 1e-2;
+  constexpr double kMaxMassGrains = 1e9;
+  constexpr double kBelowMinMassGrains = 1e-3;
+  constexpr double kAboveMaxMassGrains = 1e9 + 1.0;
+
+  auto base_builder = [&]() -> lob::Builder& {
+    return puut->Reset()
+        .BallisticCoefficientPsi(kBc)
+        .InitialVelocityFps(kVelocityFps)
+        .ZeroAngleMOA(kZeroAngleMoa);
+  };
+
+  EXPECT_EQ(base_builder().DiameterInch(kMinDiameterIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().DiameterInch(kMaxDiameterIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().DiameterInch(kBelowMinDiameterIn).Build().error,
+            lob::ErrorT::kDiameterOOR);
+  EXPECT_EQ(base_builder().DiameterInch(kAboveMaxDiameterIn).Build().error,
+            lob::ErrorT::kDiameterOOR);
+
+  EXPECT_EQ(base_builder().LengthInch(kMinLengthIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().LengthInch(kMaxLengthIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().LengthInch(kBelowMinLengthIn).Build().error,
+            lob::ErrorT::kLengthOOR);
+  EXPECT_EQ(base_builder().LengthInch(kAboveMaxLengthIn).Build().error,
+            lob::ErrorT::kLengthOOR);
+
+  EXPECT_EQ(base_builder().MassGrains(kMinMassGrains).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().MassGrains(kMaxMassGrains).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().MassGrains(0.0).Build().error,
+            lob::ErrorT::kMassOOR);
+  EXPECT_EQ(base_builder().MassGrains(kBelowMinMassGrains).Build().error,
+            lob::ErrorT::kMassOOR);
+  EXPECT_EQ(base_builder().MassGrains(kAboveMaxMassGrains).Build().error,
+            lob::ErrorT::kMassOOR);
+}
+
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST_F(BuilderTestFixture, ProjectileOgiveAndRelationalBoundsValidated) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kCaliberIn = 0.308;
+  constexpr double kSubCaliberMeplatIn = 0.307;
+  constexpr double kLargerBaseIn = 0.309;
+  constexpr double kMinBaseIn = 1e-3;
+  constexpr double kBelowMinBaseIn = 1e-4;
+  constexpr double kMaxDiameterIn = 1e3;
+  constexpr double kMaxLengthIn = 1e4;
+  constexpr double kAboveMaxDiameterIn = 1e3 + 1.0;
+  constexpr double kAboveMaxLengthIn = 1e4 + 1.0;
+  constexpr double kUnitLengthIn = 1.0;
+  constexpr double kHalfLengthIn = 0.5;
+  constexpr double kLongNoseIn = 1.1;
+  constexpr double kSplitNoseIn = 0.6;
+  constexpr double kSplitTailIn = 0.5;
+  constexpr double kMinOgiveRtR = 0.01;
+  constexpr double kBelowMinOgiveRtR = 0.009;
+  constexpr double kAboveMaxOgiveRtR = 1.01;
+
+  auto base_builder = [&]() -> lob::Builder& {
+    return puut->Reset()
+        .BallisticCoefficientPsi(kBc)
+        .InitialVelocityFps(kVelocityFps)
+        .ZeroAngleMOA(kZeroAngleMoa);
+  };
+
+  EXPECT_EQ(base_builder().MeplatDiameterInch(0.0).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().MeplatDiameterInch(kMaxDiameterIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .DiameterInch(kCaliberIn)
+                .MeplatDiameterInch(kSubCaliberMeplatIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(
+      base_builder().MeplatDiameterInch(kAboveMaxDiameterIn).Build().error,
+      lob::ErrorT::kMeplatDiameterOOR);
+  EXPECT_EQ(base_builder()
+                .DiameterInch(kCaliberIn)
+                .MeplatDiameterInch(kCaliberIn)
+                .Build()
+                .error,
+            lob::ErrorT::kMeplatDiameterOOR);
+
+  EXPECT_EQ(base_builder().BaseDiameterInch(kMinBaseIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().BaseDiameterInch(kMaxDiameterIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .DiameterInch(kCaliberIn)
+                .BaseDiameterInch(kCaliberIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().BaseDiameterInch(kBelowMinBaseIn).Build().error,
+            lob::ErrorT::kBaseDiameterOOR);
+  EXPECT_EQ(base_builder().BaseDiameterInch(kAboveMaxDiameterIn).Build().error,
+            lob::ErrorT::kBaseDiameterOOR);
+  EXPECT_EQ(base_builder()
+                .DiameterInch(kCaliberIn)
+                .BaseDiameterInch(kLargerBaseIn)
+                .Build()
+                .error,
+            lob::ErrorT::kBaseDiameterOOR);
+
+  EXPECT_EQ(base_builder().NoseLengthInch(0.0).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().NoseLengthInch(kMaxLengthIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .LengthInch(kUnitLengthIn)
+                .NoseLengthInch(kUnitLengthIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().NoseLengthInch(kAboveMaxLengthIn).Build().error,
+            lob::ErrorT::kNoseLengthOOR);
+  EXPECT_EQ(base_builder()
+                .LengthInch(kUnitLengthIn)
+                .NoseLengthInch(kLongNoseIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNoseLengthOOR);
+
+  EXPECT_EQ(base_builder().TailLengthInch(0.0).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().TailLengthInch(kMaxLengthIn).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder()
+                .LengthInch(kUnitLengthIn)
+                .NoseLengthInch(kHalfLengthIn)
+                .TailLengthInch(kHalfLengthIn)
+                .Build()
+                .error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().TailLengthInch(kAboveMaxLengthIn).Build().error,
+            lob::ErrorT::kTailLengthOOR);
+  EXPECT_EQ(base_builder()
+                .LengthInch(kUnitLengthIn)
+                .TailLengthInch(kLongNoseIn)
+                .Build()
+                .error,
+            lob::ErrorT::kTailLengthOOR);
+  EXPECT_EQ(base_builder()
+                .LengthInch(kUnitLengthIn)
+                .NoseLengthInch(kSplitNoseIn)
+                .TailLengthInch(kSplitTailIn)
+                .Build()
+                .error,
+            lob::ErrorT::kTailLengthOOR);
+
+  EXPECT_EQ(base_builder().OgiveRtR(kMinOgiveRtR).Build().error,
+            lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().OgiveRtR(1.0).Build().error, lob::ErrorT::kNone);
+  EXPECT_EQ(base_builder().OgiveRtR(kBelowMinOgiveRtR).Build().error,
+            lob::ErrorT::kOgiveRtROOR);
+  EXPECT_EQ(base_builder().OgiveRtR(kAboveMaxOgiveRtR).Build().error,
+            lob::ErrorT::kOgiveRtROOR);
+}
+
+namespace {
+
+struct BoatrightFallbackCase {
+  double bc;
+  uint16_t mv;
+  double twist;
+  double diameter;
+  double length;
+  double nose_length;
+  double tail_length;
+  double meplat;
+  double base_diameter;
+  double ogive_rtr;
+  double mass;
+  bool expect_stability_nan;
+};
+
+}  // namespace
+
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST_F(BuilderTestFixture, BoatrightDomainGuardsFallbackCleanly) {
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr uint16_t kStdVelocity = 2800U;
+  constexpr uint16_t kTransonicVelocity = 1200U;
+  constexpr uint16_t kMaxVelocity = 65535U;
+  constexpr std::array<BoatrightFallbackCase, 11> kCases = {{
+      // Stability <= 1.0 (unstable) falls back cleanly instead of sqrt(neg)
+      {0.4, kStdVelocity, 30.0, 0.308, 1.2, 0.6, 0.2, 0.06, 0.25, 0.9, 175.0,
+       false},
+      // Stability > 1e4 (extreme fast twist) falls back without uint16 UB
+      {0.4, kStdVelocity, 0.05, 0.308, 1.2, 0.6, 0.2, 0.06, 0.25, 0.9, 175.0,
+       false},
+      // Stability > 1e6 skipped in BuildStability itself
+      {0.4, kStdVelocity, 0.005, 0.308, 1.2, 0.6, 0.2, 0.06, 0.25, 0.9, 175.0,
+       true},
+      // Subsonic/transonic velocity <= Mach 1.2 returns 0.0 spin drift
+      {0.4, kTransonicVelocity, 10.0, 0.308, 1.2, 0.6, 0.2, 0.06, 0.25, 0.9,
+       175.0, false},
+      // Zero nose length skips Boatright cleanly
+      {0.4, kStdVelocity, 10.0, 0.308, 1.2, 0.0, 0.2, 0.06, 0.25, 0.9, 175.0,
+       false},
+      // Stubby nose with large meplat (kRT <= 0.25) skips Boatright cleanly
+      {0.4, kStdVelocity, 10.0, 1.0, 1.2, 0.1, 0.2, 0.8, 0.8, 0.9, 1000.0,
+       false},
+      // kLFN < kLN skips Boatright cleanly
+      {0.4, kStdVelocity, 10.0, 1.0, 1.2, 0.3, 0.2, 0.2, 0.8, 1.0, 1000.0,
+       false},
+      // Chord >= 2 * rho_ogive skips Boatright cleanly (no acos NaN / assert)
+      {0.4, kStdVelocity, 10.0, 1.0, 1.2, 0.1365, 0.2, 0.943, 0.8, 0.498,
+       1000.0, false},
+      // Aspect ratio <= 0 skips Boatright cleanly
+      {0.4, kStdVelocity, 10.0, 1.0, 1.5, 1.0, 0.2, 0.8, 0.8, 0.2, 1000.0,
+       false},
+      // Non-positive Litz G7 form factor skips Boatright cleanly
+      {0.4, kStdVelocity, 50.0, 100.0, 400.0, 200.0, 50.0, 10.0, 80.0, 0.9, 1e8,
+       false},
+      // High BC + huge velocity overflowing exp(-kSum) in YawOfRepose
+      {1e5, kMaxVelocity, 1.0, 0.01, 0.05, 0.025, 0.005, 0.002, 0.008, 0.9, 1.0,
+       false},
+  }};
+
+  for (const BoatrightFallbackCase& item : kCases) {
+    const lob::Context kCtx = puut->Reset()
+                                  .BallisticCoefficientPsi(item.bc)
+                                  .InitialVelocityFps(item.mv)
+                                  .ZeroAngleMOA(kZeroAngleMoa)
+                                  .TwistInchesPerTurn(item.twist)
+                                  .DiameterInch(item.diameter)
+                                  .LengthInch(item.length)
+                                  .NoseLengthInch(item.nose_length)
+                                  .TailLengthInch(item.tail_length)
+                                  .MeplatDiameterInch(item.meplat)
+                                  .BaseDiameterInch(item.base_diameter)
+                                  .OgiveRtR(item.ogive_rtr)
+                                  .MassGrains(item.mass)
+                                  .Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+    EXPECT_EQ(std::isnan(kCtx.spindrift_factor),
+              item.mv > kTransonicVelocity || item.expect_stability_nan ||
+                  item.nose_length <= 0.0 ||
+                  (item.diameter > 0.5 && item.nose_length < 0.2));
+    EXPECT_TRUE(std::isfinite(kCtx.aerodynamic_jump));
+    EXPECT_EQ(std::isnan(kCtx.stability_factor), item.expect_stability_nan);
+  }
+
+  // Zero-drag custom table causing infinite supersonic ToF skips Boatright
+  constexpr double kZeroDragTwistIn = 10.0;
+  constexpr double kZeroDragDiameterIn = 0.308;
+  constexpr double kZeroDragLengthIn = 1.2;
+  constexpr double kZeroDragNoseIn = 0.6;
+  constexpr double kZeroDragTailIn = 0.2;
+  constexpr double kZeroDragMeplatIn = 0.06;
+  constexpr double kZeroDragBaseIn = 0.25;
+  constexpr double kZeroDragRtR = 0.9;
+  constexpr double kZeroDragMassGr = 175.0;
+  const std::array<float, 2> kMachs = {0.0F, 5.0F};
+  const std::array<float, 2> kDrags = {0.0F, 0.0F};
+  const lob::Context kZeroDragCtx = puut->Reset()
+                                        .InitialVelocityFps(kStdVelocity)
+                                        .ZeroAngleMOA(kZeroAngleMoa)
+                                        .MachVsDragTable(kMachs, kDrags)
+                                        .TwistInchesPerTurn(kZeroDragTwistIn)
+                                        .DiameterInch(kZeroDragDiameterIn)
+                                        .LengthInch(kZeroDragLengthIn)
+                                        .NoseLengthInch(kZeroDragNoseIn)
+                                        .TailLengthInch(kZeroDragTailIn)
+                                        .MeplatDiameterInch(kZeroDragMeplatIn)
+                                        .BaseDiameterInch(kZeroDragBaseIn)
+                                        .OgiveRtR(kZeroDragRtR)
+                                        .MassGrains(kZeroDragMassGr)
+                                        .Build();
+  ASSERT_EQ(kZeroDragCtx.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kZeroDragCtx.spindrift_factor));
+}
+
 TEST(LobBuilderTest, CoriolisEquatorialDueNorthAndSouthTriggerCoupledZeroing) {
   constexpr double kBc = 0.33;
   constexpr uint16_t kVelocityFps = 2800U;
@@ -2298,9 +3213,11 @@ TEST(LobBuilderTest, ProjectileNonFiniteAndZeroSpinValidation) {
   constexpr double kZeroAngleMoa = 5.0;
   constexpr double kDiameterIn = 0.308;
   constexpr double kLengthIn = 1.25;
-  constexpr double kTwistInPerTurn = 10.0;
-  constexpr double kTinyDimIn = 1e-10;
-  constexpr double kHugeMassGrains = 1e300;
+  constexpr double kMinDimIn = 1e-2;
+  constexpr double kLowMassGrains = 1e-2;
+  constexpr double kHugeTwistInPerTurn = 1e200;
+  constexpr double kHugeMassGrains = 1e9;
+  constexpr double kTinyTwistInPerTurn = 1e-13;
   const double kInfinity = std::numeric_limits<double>::infinity();
 
   EXPECT_EQ(lob::Builder()
@@ -2330,27 +3247,28 @@ TEST(LobBuilderTest, ProjectileNonFiniteAndZeroSpinValidation) {
                 .error,
             lob::ErrorT::kMassOOR);
 
-  const lob::Context kZeroMassCtx = lob::Builder()
+  const lob::Context kUnstableCtx = lob::Builder()
                                         .BallisticCoefficientPsi(kBc)
                                         .InitialVelocityFps(kVelocityFps)
                                         .ZeroAngleMOA(kZeroAngleMoa)
                                         .DiameterInch(kDiameterIn)
                                         .LengthInch(kLengthIn)
-                                        .MassGrains(0.0)
-                                        .TwistInchesPerTurn(kTwistInPerTurn)
+                                        .MassGrains(kLowMassGrains)
+                                        .TwistInchesPerTurn(kHugeTwistInPerTurn)
                                         .Build();
-  ASSERT_EQ(kZeroMassCtx.error, lob::ErrorT::kNone);
-  EXPECT_TRUE(std::isnan(kZeroMassCtx.stability_factor));
+  ASSERT_EQ(kUnstableCtx.error, lob::ErrorT::kNone);
+  EXPECT_TRUE(std::isnan(kUnstableCtx.stability_factor));
 
-  const lob::Context kOverflowSgCtx = lob::Builder()
-                                          .BallisticCoefficientPsi(kBc)
-                                          .InitialVelocityFps(kVelocityFps)
-                                          .ZeroAngleMOA(kZeroAngleMoa)
-                                          .DiameterInch(kTinyDimIn)
-                                          .LengthInch(kTinyDimIn)
-                                          .MassGrains(kHugeMassGrains)
-                                          .TwistInchesPerTurn(kTinyDimIn)
-                                          .Build();
+  const lob::Context kOverflowSgCtx =
+      lob::Builder()
+          .BallisticCoefficientPsi(kBc)
+          .InitialVelocityFps(kVelocityFps)
+          .ZeroAngleMOA(kZeroAngleMoa)
+          .DiameterInch(kMinDimIn)
+          .LengthInch(kMinDimIn)
+          .MassGrains(kHugeMassGrains)
+          .TwistInchesPerTurn(kTinyTwistInPerTurn)
+          .Build();
   ASSERT_EQ(kOverflowSgCtx.error, lob::ErrorT::kNone);
   EXPECT_TRUE(std::isnan(kOverflowSgCtx.stability_factor));
 }

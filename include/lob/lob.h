@@ -124,8 +124,10 @@ typedef struct {
   double range_ft;     ///< @brief Downrange position in feet.
   double heading_deg;  ///< @brief Wind heading in degrees (0 tailwind, 180
                        ///< headwind); wraps mod 360.
-  double speed_mph;    ///< @brief Wind speed in miles per hour.
-  double height_ft;    ///< @brief Measurement height above ground in feet.
+  double speed_mph;    ///< @brief Wind speed in miles per hour (effective
+                       ///< height-normalized magnitude <= 1e5 fps).
+  double height_ft;    ///< @brief Measurement height above ground in feet
+                       ///< (>= 1e-3 ft, or NaN for 1-ft reference).
 } LobWindPoint;
 
 /** @brief Solver-ready wind profile node with frame-resolved components. */
@@ -226,7 +228,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderReset(LobBuilder* pbuilder);
 /**
  * @brief Sets the ballistic coefficient (Psi).
  * @param pbuilder Pointer to the builder.
- * @param value The ballistic coefficient value.
+ * @param value The ballistic coefficient value in [1e-4, 1e5] psi (bounded
+ * to prevent float reciprocal overflow in spline scaling).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderBallisticCoefficientPsi(
@@ -258,7 +261,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderBCDragFunction(LobBuilder* pbuilder,
 /**
  * @brief Sets the projectile diameter (caliber) in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The diameter in inches.
+ * @param value The diameter in inches, finite in [1e-2, 1e3].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderDiameterInch(LobBuilder* pbuilder,
@@ -267,7 +270,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderDiameterInch(LobBuilder* pbuilder,
 /**
  * @brief Sets the projectile meplat diameter in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The meplat in inches.
+ * @param value The meplat in inches, finite in [0, 1e3] and strictly less than
+ * diameter when diameter is set.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderMeplatDiameterInch(LobBuilder* pbuilder,
@@ -276,7 +280,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderMeplatDiameterInch(LobBuilder* pbuilder,
 /**
  * @brief Sets the projectile base diameter in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The base diameter in inches.
+ * @param value The base diameter in inches, finite in [1e-3, 1e3] and <=
+ * diameter when diameter is set.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderBaseDiameterInch(LobBuilder* pbuilder,
@@ -285,7 +290,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderBaseDiameterInch(LobBuilder* pbuilder,
 /**
  * @brief Sets the projectile length in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The length in inches.
+ * @param value The length in inches, finite in [1e-2, 1e4].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderLengthInch(LobBuilder* pbuilder,
@@ -294,7 +299,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderLengthInch(LobBuilder* pbuilder,
 /**
  * @brief Sets the projectile nose length in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The nose length in inches.
+ * @param value The nose length in inches, finite in [0, 1e4] and <= length
+ * when length is set.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderNoseLengthInch(LobBuilder* pbuilder,
@@ -303,7 +309,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderNoseLengthInch(LobBuilder* pbuilder,
 /**
  * @brief Sets the projectile tail length in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The tail length in inches.
+ * @param value The tail length in inches, finite in [0, 1e4] with nose + tail
+ * length <= length when length is set.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderTailLengthInch(LobBuilder* pbuilder,
@@ -312,7 +319,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderTailLengthInch(LobBuilder* pbuilder,
 /**
  * @brief Sets the Rt/R ratio of the projectile ogive.
  * @param pbuilder Pointer to the builder.
- * @param value The Rt/R ratio.
+ * @param value The Rt/R ratio, finite in [0.01, 1.0].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderOgiveRtR(LobBuilder* pbuilder,
@@ -356,8 +363,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderSplineFitTable(LobBuilder* pbuilder,
  * @param pfps Pointer to an array of velocity values in feet per second.
  * @param pbcs Pointer to an array of associated ballistic coefficients.
  * @param size The number of velocity-bc pairs. Must be at least 2 and at most
- * 16; velocities must be positive and strictly increasing, BCs positive, and
- * the highest velocity below Mach 5.
+ * 16; velocities must be positive, strictly increasing in Mach, with the
+ * highest velocity below Mach 5; BCs must be finite in [1e-4, 1e5] psi.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderBCVelocityBands(LobBuilder* pbuilder,
@@ -379,7 +386,9 @@ LOB_EXPORT extern LobBuilder* LobBuilderBCVelocityBands(LobBuilder* pbuilder,
  * called. The builder copies no data; the pointer is referenced during
  * `Build()`.
  * @param pbuilder Pointer to the builder.
- * @param pcoefs Pointer to an array of `LOB_SPLINE_SEGMENTS * 4` coefficients.
+ * @param pcoefs Pointer to an array of `LOB_SPLINE_SEGMENTS * 4` finite
+ * coefficients whose piecewise cubic segments remain non-negative across
+ * Mach 0..5 (otherwise `Build` fails with ::kLobErrorSplineCoefsInvalid).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderSplineCoefficients(LobBuilder* pbuilder,
@@ -388,7 +397,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderSplineCoefficients(LobBuilder* pbuilder,
 /**
  * @brief Sets the projectile mass in grains.
  * @param pbuilder Pointer to the builder.
- * @param value The mass in grains.
+ * @param value The mass in grains, finite in [1e-2, 1e9].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderMassGrains(LobBuilder* pbuilder,
@@ -406,7 +415,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderInitialVelocityFps(LobBuilder* pbuilder,
 /**
  * @brief Sets the height of the optic above the bore in inches.
  * @param pbuilder Pointer to the builder.
- * @param value The optic height in inches.
+ * @param value The optic height in inches, finite in [-1e5, 1e5].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderOpticHeightInches(LobBuilder* pbuilder,
@@ -417,7 +426,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderOpticHeightInches(LobBuilder* pbuilder,
  * @note Positive indicates optic to the shooter's right of the bore (mapped
  * to frame Z as -value / 12 ft in LobContext.optic_offset, where +Z is left).
  * @param pbuilder Pointer to the builder.
- * @param value The lateral offset in inches.
+ * @param value The lateral offset in inches, finite in [-1e5, 1e5].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderOpticLateralOffsetInches(
@@ -461,7 +470,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderZeroAzimuthMOA(LobBuilder* pbuilder,
 /**
  * @brief Sets the zero distance in yards.
  * @param pbuilder Pointer to the builder.
- * @param value The zero distance in yards.
+ * @param value The zero distance in yards, finite in (0, 20000] when solving
+ * for launch angle (bounds solver integration work).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderZeroDistanceYds(LobBuilder* pbuilder,
@@ -472,7 +482,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderZeroDistanceYds(LobBuilder* pbuilder,
  * @note This would be used if zeroing three inches high at 100 yards for
  * example.
  * @param pbuilder Pointer to the builder.
- * @param value The zero impact height in inches.
+ * @param value The zero impact height in inches, finite in [-1e5, 1e5] when
+ * solving for launch angle.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderZeroImpactHeightInches(
@@ -490,7 +501,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderAltitudeOfFiringSiteFt(
 /**
  * @brief Sets the air pressure in inches of mercury (inHg).
  * @param pbuilder Pointer to the builder.
- * @param value The air pressure in inHg.
+ * @param value The air pressure in inHg, finite in [1e-2, 1000] (prevents
+ * near-vacuum underflow and extreme-pressure air-density overflow).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderAirPressureInHg(LobBuilder* pbuilder,
@@ -501,7 +513,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderAirPressureInHg(LobBuilder* pbuilder,
  * feet.
  * @note This only has an effect if the air pressure was taken from a site
  * other than the firing site with a different altitude such as a nearby
- * weather station.
+ * weather station. When air pressure is set, the lapse-adjusted barometer
+ * temperature must also stay in [-200, 300] deg F.
  * @param pbuilder Pointer to the builder.
  * @param value The altitude in feet.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
@@ -512,7 +525,9 @@ LOB_EXPORT extern LobBuilder* LobBuilderAltitudeOfBarometerFt(
 /**
  * @brief Sets the temperature in degrees Fahrenheit.
  * @param pbuilder Pointer to the builder.
- * @param value The temperature in degrees F.
+ * @param value The temperature in degrees F, finite in (-459.67, 300] with
+ * lapse-adjusted firing-site temperature (and barometer temperature when air
+ * pressure is set) in [-200, 300] deg F.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderTemperatureDegF(LobBuilder* pbuilder,
@@ -534,7 +549,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderAltitudeOfThermometerFt(
 /**
  * @brief Sets the relative humidity at the firing site in percent.
  * @param pbuilder Pointer to the builder.
- * @param value The relative humidity in percent.
+ * @param value The relative humidity in [0, 100] percent; must also keep
+ * the dry-air humidity correction positive at the firing-site temperature.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderRelativeHumidityPercent(
@@ -563,7 +579,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindHeadingDeg(LobBuilder* pbuilder,
 /**
  * @brief Sets the wind speed in feet per second.
  * @param pbuilder Pointer to the builder.
- * @param value The wind speed in fps.
+ * @param value The wind speed in fps, finite with |value| <= 1e5.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedFps(LobBuilder* pbuilder,
@@ -572,7 +588,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedFps(LobBuilder* pbuilder,
 /**
  * @brief Sets the wind speed in miles per hour.
  * @param pbuilder Pointer to the builder.
- * @param value The wind speed in mph.
+ * @param value The wind speed in mph, finite with equivalent speed <= 1e5 fps.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedMph(LobBuilder* pbuilder,
@@ -581,8 +597,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedMph(LobBuilder* pbuilder,
 /**
  * @brief Sets the downrange wind profile points.
  * @note Each point's wind is normalized to the fixed 1-ft reference at
- * Build via the power law using its measurement height; a NaN height
- * assumes measurement at the 1-ft reference.
+ * Build via the power law using its measurement height (>= 1e-3 ft, or NaN
+ * for the 1-ft reference); normalized speed magnitude must not exceed 1e5 fps.
  * @param pbuilder Pointer to the builder.
  * @param ppoints Pointer to an array of wind profile points.
  * @param count The number of wind profile points.
@@ -658,8 +674,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderMinimumEnergy(LobBuilder* pbuilder,
 /**
  * @brief Sets the maximum time of flight for the solver.
  * @param pbuilder Pointer to the builder.
- * @param value The maximum time in seconds after which the solver will stop
- * calculations.
+ * @param value The maximum time in seconds, finite in [0, 3600] (solver
+ * also enforces a 100,000-step cap per trajectory).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderMaximumTime(LobBuilder* pbuilder,

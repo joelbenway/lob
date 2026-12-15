@@ -555,7 +555,7 @@ TEST_F(LobSpinTestFixture,
   EXPECT_DOUBLE_EQ(kNativeCtx.aerodynamic_jump, kCustomCtx.aerodynamic_jump);
 }
 
-TEST_F(LobSpinTestFixture, BoatrightSkipsWhenDerivedCrosswindIsNaN) {
+TEST_F(LobSpinTestFixture, BoatrightRejectsSubnormalWindHeight) {
   ASSERT_NE(puut, nullptr);
   constexpr double kBarrelTwist = 11.0;
   constexpr double kTailOrHeadHeadingDeg = 0.0;
@@ -574,9 +574,7 @@ TEST_F(LobSpinTestFixture, BoatrightSkipsWhenDerivedCrosswindIsNaN) {
                                     .WindShearExponent(kShearExponent)
                                     .WindProfile(kExtremeProfile)
                                     .Build();
-  ASSERT_EQ(kContext.error, lob::ErrorT::kNone);
-  EXPECT_TRUE(std::isnan(kContext.wind_nodes.at(0).z_fps));
-  EXPECT_TRUE(std::isnan(kContext.spindrift_factor));
+  EXPECT_EQ(kContext.error, lob::ErrorT::kWindProfileInvalid);
 }
 
 }  // namespace tests

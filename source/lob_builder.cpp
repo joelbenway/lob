@@ -39,7 +39,28 @@ enum class WindTableMode : uint8_t {
   kUniform,
 };
 
+constexpr double kMinBallisticCoefficient = 1e-4;
 constexpr double kMaxBallisticCoefficient = 1e5;
+constexpr double kMinAirPressureInHg = 1e-2;
+constexpr double kMaxAirPressureInHg = 1000.0;
+constexpr double kMinFiringSiteTempDegF = -200.0;
+constexpr double kMaxTemperatureDegF = 300.0;
+constexpr double kMinWindPointHeightFt = 1e-3;
+constexpr double kMaxWindSpeedFps = 1e5;
+constexpr double kMaxOpticOffsetIn = 1e5;
+constexpr double kMaxZeroImpactHeightIn = 1e5;
+constexpr double kMaxZeroDistanceYds = 20000.0;
+constexpr double kMaxTimeSec = 3600.0;
+constexpr double kMinDiameterIn = 1e-2;
+constexpr double kMaxDiameterIn = 1e3;
+constexpr double kMinBaseDiameterIn = 1e-3;
+constexpr double kMinLengthIn = 1e-2;
+constexpr double kMaxLengthIn = 1e4;
+constexpr double kMinMassGrains = 1e-2;
+constexpr double kMaxMassGrains = 1e9;
+constexpr double kMinOgiveRtR = 0.01;
+constexpr double kMaxStabilityFactor = 1e6;
+constexpr double kMaxBoatrightStability = 1e4;
 
 bool HasLateralPerturbation(const LobContext& ctx) noexcept {
   if (std::fabs(ctx.coriolis.sin_l) > 0.0 ||
@@ -214,7 +235,8 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
 
   if (!std::isnan(pimpl->temperature_deg_f)) {
     if (!std::isfinite(pimpl->temperature_deg_f.Value()) ||
-        pimpl->temperature_deg_f <= DegFT(kAbsoluteZeroDegF)) {
+        pimpl->temperature_deg_f <= DegFT(kAbsoluteZeroDegF) ||
+        pimpl->temperature_deg_f > DegFT(kMaxTemperatureDegF)) {
       pout->error = kLobErrorAltitudeOfThermometerOOR;
       return;
     }
@@ -228,13 +250,28 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
 
   if (!std::isnan(pimpl->air_pressure_in_hg)) {
     if (!std::isfinite(pimpl->air_pressure_in_hg.Value()) ||
-        pimpl->air_pressure_in_hg <= InHgT(0.0)) {
+        pimpl->air_pressure_in_hg < InHgT(kMinAirPressureInHg) ||
+        pimpl->air_pressure_in_hg > InHgT(kMaxAirPressureInHg)) {
       pout->error = kLobErrorAirPressureOOR;
+      return;
+    }
+    if (temperature_at_barometer < DegFT(kMinFiringSiteTempDegF) ||
+        temperature_at_barometer > DegFT(kMaxTemperatureDegF)) {
+      pout->error = kLobErrorAltitudeOfThermometerOOR;
       return;
     }
     pressure_at_firing_site =
         BarometricFormula(altitude_of_firing_site - altitude_of_barometer,
                           pimpl->air_pressure_in_hg, temperature_at_barometer);
+  }
+
+  assert(std::isfinite(pressure_at_firing_site.Value()) &&
+         pressure_at_firing_site > InHgT(0.0));
+
+  if (temperature_at_firing_site < DegFT(kMinFiringSiteTempDegF) ||
+      temperature_at_firing_site > DegFT(kMaxTemperatureDegF)) {
+    pout->error = kLobErrorAltitudeOfThermometerOOR;
+    return;
   }
 
   if (std::isnan(pimpl->relative_humidity_percent)) {
@@ -261,6 +298,10 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
                 pimpl->relative_humidity_percent,
                 kWaterVaporSaturationPressureInHg)
           : 1.0;
+  if (kHumidityCorrection <= 0.0) {
+    pout->error = kLobErrorHumidityOOR;
+    return;
+  }
   const double kSpeedOfSoundCorrection =
       pimpl->relative_humidity_percent > PercentT(0.0)
           ? CalculateSpeedOfSoundHumidityCorrection(
@@ -325,7 +366,8 @@ LobErrorT ValidateWindProfile(Impl* pimpl) {
           static_cast<double>(std::numeric_limits<uint32_t>::max()))) {
       return kLobErrorWindProfileInvalid;
     }
-    if (!std::isnan(point.height_ft) && !(point.height_ft > 0.0)) {
+    if (!std::isnan(point.height_ft) &&
+        !(point.height_ft >= kMinWindPointHeightFt)) {
       return kLobErrorWindProfileInvalid;
     }
   }
@@ -350,20 +392,69 @@ LobErrorT ValidateCustomTable(Impl* pimpl) {
   return kLobErrorNone;
 }
 
+bool IsSplineValueValid(const float* seg, float t) {
+  const float kVal = spline::detail::PolyVal(seg, t);
+  return std::isfinite(kVal) && kVal >= 0.0F;
+}
+
+bool IsCriticalPointValid(const float* seg, float h, double t) {
+  if (t <= 0.0 || t >= static_cast<double>(h)) {
+    return true;
+  }
+  return IsSplineValueValid(seg, static_cast<float>(t));
+}
+
+bool IsSegmentValid(const float* seg, float h) {
+  if (!IsSplineValueValid(seg, 0.0F) || !IsSplineValueValid(seg, h)) {
+    return false;
+  }
+  const double kA = 3.0 * static_cast<double>(seg[3]);
+  const double kB = 2.0 * static_cast<double>(seg[2]);
+  const auto kC = static_cast<double>(seg[1]);
+  // Ordered float comparisons avoid -Werror=float-equal.
+  if (kA > 0.0 || kA < 0.0) {
+    // Inner Horner quadratic c1 + t*(c2 + t*c3) peaks/dips at -c2 / (2*c3).
+    constexpr double kTwo = 2.0;
+    const double kInflect =
+        -static_cast<double>(seg[2]) / (kTwo * static_cast<double>(seg[3]));
+    if (!IsCriticalPointValid(seg, h, kInflect)) {
+      return false;
+    }
+    const double kDisc = (kB * kB) - (4.0 * kA * kC);
+    if (kDisc >= 0.0) {
+      const double kSqrtDisc = std::sqrt(kDisc);
+      const double kQ = -0.5 * (kB + std::copysign(kSqrtDisc, kB));
+      if ((kQ > 0.0 || kQ < 0.0) && (!IsCriticalPointValid(seg, h, kQ / kA) ||
+                                     !IsCriticalPointValid(seg, h, kC / kQ))) {
+        return false;
+      }
+    }
+    return true;
+  }
+  if (kB > 0.0 || kB < 0.0) {
+    return IsCriticalPointValid(seg, h, -kC / kB);
+  }
+  return true;
+}
+
+bool HasValidNonNegativeSpline(const float* coefs) {
+  if (std::any_of(coefs, coefs + spline::kCoefsSize,
+                  [](float v) { return !std::isfinite(v); })) {
+    return false;
+  }
+  for (size_t i = 0; i < spline::kSegmentCount; ++i) {
+    const float kH = spline::kKnots.at(i + 1) - spline::kKnots.at(i);
+    if (!IsSegmentValid(&coefs[4 * i], kH)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 LobErrorT BuildCustomTableSpline(Impl* pimpl, LobContext* pout) {
   spline::Build(pimpl->table_xs, pimpl->table_ys, pimpl->table_count,
                 spline::kKnots.data(), spline::kKnotCount, &pout->drags[0]);
-  for (size_t i = 0; i < spline::kSegmentCount; ++i) {
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index)
-    const float kCd = pout->drags[4 * i];
-    if (kCd < 0.0F || !std::isfinite(kCd)) {
-      return kLobErrorMachDragTableInvalid;
-    }
-  }
-  const float kLastCd = spline::detail::PolyVal(
-      &pout->drags[4 * (spline::kSegmentCount - 1)],
-      spline::kKnots.back() - spline::kKnots[spline::kSegmentCount - 1]);
-  if (kLastCd < 0.0F || !std::isfinite(kLastCd)) {
+  if (!HasValidNonNegativeSpline(&pout->drags[0])) {
     return kLobErrorMachDragTableInvalid;
   }
   return kLobErrorNone;
@@ -380,7 +471,9 @@ LobErrorT ValidateBcBands(Impl* pimpl) {
   for (size_t i = 0; i < pimpl->table_count; i++) {
     const float kX = pimpl->table_xs[i];
     const float kY = pimpl->table_ys[i];
-    if (kX <= 0.0F || kY <= 0.0F || !std::isfinite(kX) || !std::isfinite(kY)) {
+    if (!std::isfinite(kX) || !std::isfinite(kY) || kX <= 0.0F ||
+        kY < static_cast<float>(kMinBallisticCoefficient) ||
+        kY > static_cast<float>(kMaxBallisticCoefficient)) {
       return kLobErrorBcBandsInvalid;
     }
     if (i > 0 && kX <= pimpl->table_xs[i - 1]) {
@@ -407,6 +500,14 @@ LobErrorT BuildBcBandsSpline(
     machs.at(i) = pimpl->table_xs[i] / kSos;
     bcs.at(i) = pimpl->table_ys[i] * kConvert;
   }
+  if (!(machs[0] > 0.0F)) {
+    return kLobErrorBcBandsInvalid;
+  }
+  for (size_t i = 1; i < pimpl->table_count; i++) {
+    if (!(machs.at(i) > machs.at(i - 1))) {
+      return kLobErrorBcBandsInvalid;
+    }
+  }
   std::array<float, spline::kCoefsSize> scale_coefs{};
   spline::MakeRetardationCoefs(machs.data(), bcs.data(), pimpl->table_count,
                                scale_coefs.data());
@@ -414,26 +515,15 @@ LobErrorT BuildBcBandsSpline(
   spline::CurveView drag_curve(spline::kKnots, *coefs);
   auto merged_curve = spline::Merge(scaling_curve, drag_curve);
   std::copy_n(merged_curve.data(), spline::kCoefsSize, &pout->drags[0]);
+  if (!HasValidNonNegativeSpline(&pout->drags[0])) {
+    return kLobErrorBcBandsInvalid;
+  }
   return kLobErrorNone;
 }
 
 LobErrorT BuildNativeSpline(const float* src, LobContext* pout) {
   assert(src != nullptr && pout != nullptr);
-  if (std::any_of(src, src + spline::kCoefsSize,
-                  [](float v) { return !std::isfinite(v); })) {
-    return kLobErrorSplineCoefsInvalid;
-  }
-  for (size_t i = 0; i < spline::kSegmentCount; ++i) {
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    const float kCd = src[4 * i];
-    if (kCd < 0.0F) {
-      return kLobErrorSplineCoefsInvalid;
-    }
-  }
-  const float kLastCd = spline::detail::PolyVal(
-      &src[4 * (spline::kSegmentCount - 1)],
-      spline::kKnots.back() - spline::kKnots[spline::kSegmentCount - 1]);
-  if (kLastCd < 0.0F || !std::isfinite(kLastCd)) {
+  if (!HasValidNonNegativeSpline(src)) {
     return kLobErrorSplineCoefsInvalid;
   }
   std::copy_n(src, spline::kCoefsSize, &pout->drags[0]);
@@ -509,7 +599,7 @@ void BuildSpline(Impl* pimpl, LobContext* pout) {
   }
 
   if (!std::isfinite(pimpl->ballistic_coefficient_psi.Value()) ||
-      pimpl->ballistic_coefficient_psi <= PmsiT(0.0) ||
+      pimpl->ballistic_coefficient_psi < PmsiT(kMinBallisticCoefficient) ||
       pimpl->ballistic_coefficient_psi > PmsiT(kMaxBallisticCoefficient)) {
     pout->error = kLobErrorBallisticCoefficientOOR;
     return;
@@ -561,6 +651,12 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
                                           FeetT(point.height_ft),
                                           pimpl->wind_shear_exponent);
     const double kSpeedFps = FpsT(MphT(point.speed_mph)).Value();
+    const double kEffectiveSpeedFps = kSpeedFps * kHeightFactor;
+    if (!std::isfinite(kEffectiveSpeedFps) ||
+        std::abs(kEffectiveSpeedFps) > kMaxWindSpeedFps) {
+      pout->error = kLobErrorWindProfileInvalid;
+      return;
+    }
     double hx = 0.0;
     double hz = 0.0;
     if (std::fabs(kSpeedFps) > 0.0) {
@@ -595,7 +691,8 @@ void BuildUniformWind(Impl* pimpl, LobContext* pout) {
     pimpl->wind_speed_fps = FpsT(0);
   }
 
-  if (!std::isfinite(pimpl->wind_speed_fps.Value())) {
+  if (!std::isfinite(pimpl->wind_speed_fps.Value()) ||
+      std::abs(pimpl->wind_speed_fps.Value()) > kMaxWindSpeedFps) {
     pout->error = kLobErrorWindProfileInvalid;
     return;
   }
@@ -660,8 +757,10 @@ void BuildWind(Impl* pimpl, LobContext* pout) {
 
 void BuildOpticHeight(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
+  const FeetT kMaxOpticOffsetFt = InchT(kMaxOpticOffsetIn);
   if (!std::isnan(pimpl->optic_height_ft)) {
-    if (!std::isfinite(pimpl->optic_height_ft.Value())) {
+    if (!std::isfinite(pimpl->optic_height_ft.Value()) ||
+        std::abs(pimpl->optic_height_ft.Value()) > kMaxOpticOffsetFt.Value()) {
       pout->error = kLobErrorZeroAngleOOR;
       return;
     }
@@ -671,7 +770,8 @@ void BuildOpticHeight(Impl* pimpl, LobContext* pout) {
     pout->optic_height = kDefaultOpticHeight.Value();
   }
   if (!std::isnan(pimpl->optic_offset_ft)) {
-    if (!std::isfinite(pimpl->optic_offset_ft.Value())) {
+    if (!std::isfinite(pimpl->optic_offset_ft.Value()) ||
+        std::abs(pimpl->optic_offset_ft.Value()) > kMaxOpticOffsetFt.Value()) {
       pout->error = kLobErrorZeroAngleOOR;
       return;
     }
@@ -693,19 +793,23 @@ void BuildStability(Impl* pimpl, LobContext* pout) {
 
   if (!pimpl->diameter_in.IsNaN() &&
       (!std::isfinite(pimpl->diameter_in.Value()) ||
-       pimpl->diameter_in <= InchT(0))) {
+       pimpl->diameter_in < InchT(kMinDiameterIn) ||
+       pimpl->diameter_in > InchT(kMaxDiameterIn))) {
     pout->error = kLobErrorDiameterOOR;
     return;
   }
 
   if (!pimpl->length_in.IsNaN() && (!std::isfinite(pimpl->length_in.Value()) ||
-                                    pimpl->length_in <= InchT(0))) {
+                                    pimpl->length_in < InchT(kMinLengthIn) ||
+                                    pimpl->length_in > InchT(kMaxLengthIn))) {
     pout->error = kLobErrorLengthOOR;
     return;
   }
 
   if (!pimpl->mass_lbs.IsNaN() &&
-      (!std::isfinite(pimpl->mass_lbs.Value()) || pimpl->mass_lbs < LbsT(0))) {
+      (!std::isfinite(pimpl->mass_lbs.Value()) ||
+       pimpl->mass_lbs < LbsT(GrainT(kMinMassGrains)) ||
+       pimpl->mass_lbs > LbsT(GrainT(kMaxMassGrains)))) {
     pout->error = kLobErrorMassOOR;
     return;
   }
@@ -723,7 +827,8 @@ void BuildStability(Impl* pimpl, LobContext* pout) {
       kFtp * CalculateMillerTwistRuleStabilityFactor(
                  pimpl->diameter_in, GrainT(pimpl->mass_lbs), pimpl->length_in,
                  pimpl->twist_inches_per_turn, pimpl->velocity_fps);
-  if (std::isfinite(kSg) && HasGyroscopicSpin(kSg)) {
+  assert(std::isfinite(kSg));
+  if (HasGyroscopicSpin(kSg) && std::abs(kSg) <= kMaxStabilityFactor) {
     pout->stability_factor = kSg;
   }
 }
@@ -769,38 +874,77 @@ void BuildCoriolis(Impl* pimpl, LobContext* pout) {
 void BuildBoatright(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
 
-  if (pimpl->meplat_diameter_in < InchT(0)) {
+  if (!std::isnan(pimpl->meplat_diameter_in) &&
+      (!std::isfinite(pimpl->meplat_diameter_in.Value()) ||
+       pimpl->meplat_diameter_in < InchT(0) ||
+       pimpl->meplat_diameter_in > InchT(kMaxDiameterIn))) {
+    pout->error = kLobErrorMeplatDiameterOOR;
+    return;
+  }
+  if (!pimpl->meplat_diameter_in.IsNaN() && !pimpl->diameter_in.IsNaN() &&
+      pimpl->meplat_diameter_in >= pimpl->diameter_in) {
     pout->error = kLobErrorMeplatDiameterOOR;
     return;
   }
 
-  if (pimpl->base_diameter_in <= InchT(0)) {
+  if (!std::isnan(pimpl->base_diameter_in) &&
+      (!std::isfinite(pimpl->base_diameter_in.Value()) ||
+       pimpl->base_diameter_in < InchT(kMinBaseDiameterIn) ||
+       pimpl->base_diameter_in > InchT(kMaxDiameterIn))) {
+    pout->error = kLobErrorBaseDiameterOOR;
+    return;
+  }
+  if (!pimpl->base_diameter_in.IsNaN() && !pimpl->diameter_in.IsNaN() &&
+      pimpl->base_diameter_in > pimpl->diameter_in) {
     pout->error = kLobErrorBaseDiameterOOR;
     return;
   }
 
-  if (pimpl->nose_length_in < InchT(0)) {
+  if (!std::isnan(pimpl->nose_length_in) &&
+      (!std::isfinite(pimpl->nose_length_in.Value()) ||
+       pimpl->nose_length_in < InchT(0) ||
+       pimpl->nose_length_in > InchT(kMaxLengthIn))) {
+    pout->error = kLobErrorNoseLengthOOR;
+    return;
+  }
+  if (!pimpl->nose_length_in.IsNaN() && !pimpl->length_in.IsNaN() &&
+      pimpl->nose_length_in > pimpl->length_in) {
     pout->error = kLobErrorNoseLengthOOR;
     return;
   }
 
-  if (pimpl->tail_length_in < InchT(0)) {
+  if (!std::isnan(pimpl->tail_length_in) &&
+      (!std::isfinite(pimpl->tail_length_in.Value()) ||
+       pimpl->tail_length_in < InchT(0) ||
+       pimpl->tail_length_in > InchT(kMaxLengthIn))) {
     pout->error = kLobErrorTailLengthOOR;
     return;
   }
+  if (!pimpl->tail_length_in.IsNaN() && !pimpl->length_in.IsNaN()) {
+    const InchT kNoseLen =
+        pimpl->nose_length_in.IsNaN() ? InchT(0) : pimpl->nose_length_in;
+    if (kNoseLen + pimpl->tail_length_in > pimpl->length_in) {
+      pout->error = kLobErrorTailLengthOOR;
+      return;
+    }
+  }
 
-  if (pimpl->ogive_rtr <= 0 || pimpl->ogive_rtr > 1.0) {
+  if (!std::isnan(pimpl->ogive_rtr) &&
+      (pimpl->ogive_rtr < kMinOgiveRtR || pimpl->ogive_rtr > 1.0)) {
     pout->error = kLobErrorOgiveRtROOR;
     return;
   }
 
-  // Fast path: skip heavy Caliber math if geometry incomplete (common).
+  // Fast path: skip heavy Caliber math if geometry incomplete or Boatright
+  // supersonic epicyclic model is inapplicable.
   // Prior stages (BuildEnvironment, BuildSpline, BuildStability) already
   // guarantee finite speed_of_sound, velocity_fps > 0, and valid kStandard BC.
   if (pimpl->diameter_in.IsNaN() || pimpl->length_in.IsNaN() ||
       pimpl->mass_lbs.IsNaN() || pimpl->twist_inches_per_turn.IsNaN() ||
       AreEqual(pimpl->twist_inches_per_turn, InchPerTwistT(0)) ||
-      !HasGyroscopicSpin(pout->stability_factor)) {
+      std::isnan(pout->stability_factor) ||
+      std::abs(pout->stability_factor) <= 1.0 ||
+      std::abs(pout->stability_factor) > kMaxBoatrightStability) {
     return;
   }
   assert(!std::isnan(pout->speed_of_sound));
@@ -827,27 +971,54 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
                       : PmsiT(1));
   const FpsT kZWind(pout->wind_nodes[0].z_fps);
   const LbsPerCuFtT kAirDensity = pimpl->air_density_lbs_per_cu_ft;
+  const FpsT kTransonicBarrier(MachT(1.2), kSos);
 
   if (kDM.IsNaN() || kDB.IsNaN() || kLN.IsNaN() || kLBT.IsNaN() ||
-      std::isnan(kRTR) || kZWind.IsNaN()) {
+      std::isnan(kRTR)) {
     return;
   }
   assert(!kD.IsNaN() && !kL.IsNaN() && kVelocity > FpsT(0) && !kSos.IsNaN() &&
          !kMass.IsNaN() && !kTwist.IsNaN() && !std::isnan(kSg) &&
-         !kBc.IsNaN() && !kAirDensity.IsNaN());
+         !kBc.IsNaN() && !kAirDensity.IsNaN() && !kZWind.IsNaN());
 
+  if (!(kLN > CaliberT(0))) {
+    return;
+  }
+
+  constexpr double kHalfCaliberSq = 0.25;
+  constexpr double kOgiveTolRel = 1e-12;
+  constexpr double kChordDiameterMultiple = 2.0;
   const CaliberT kRT = boatright::CalculateRadiusOfTangentOgive(kLN, kDM);
-  const CaliberT kLFN = boatright::CalculateFullNoseLength(kLN, kDM, kRT, kRTR);
+  if (!(kRT.Value() > kHalfCaliberSq)) {
+    return;
+  }
+  const CaliberT kRawLFN =
+      boatright::CalculateFullNoseLength(kLN, kDM, kRT, kRTR);
+  // Allow IEEE-754 rounding slack (1e-12 * max(1, kLN)) when meplat == 0 causes
+  // kLFT = sqrt((kLN^2 + 0.25) - 0.25) to drop 1 ULP below kLN, while clamping
+  // kLFN >= kLN so CalculateOgiveVolume keeps non-negative integration bounds.
+  const double kOgiveTol = kOgiveTolRel * std::max(1.0, kLN.Value());
+  const CaliberT kLFN(std::max(kRawLFN.Value(), kLN.Value()));
+  const CaliberT kRhoOgive = kRT / kRTR;
+  const double kChord =
+      std::sqrt(kHalfCaliberSq + (kLFN.Value() * kLFN.Value()));
+  if (!(kRawLFN.Value() + kOgiveTol >= kLN.Value()) ||
+      !(kChord < kChordDiameterMultiple * kRhoOgive.Value())) {
+    return;
+  }
   const PsiT kQ = boatright::CalculateDynamicPressure(kAirDensity, kVelocity);
   const SqInT kS = CalculateProjectileReferenceArea(kD);
   const auto kAR = boatright::CalculateAspectRatio(kL, kLFN, kLBT, kDB);
+  if (!(kAR > 0.0)) {
+    return;
+  }
   const auto kM = MachT(kVelocity, kSos.Inverse());
   spline::CurveView drag_curve(spline::kKnots.data(), &pout->drags[0]);
   const auto kCdRef = drag_curve.Eval(kM);
   const auto kCL = boatright::CalculateCoefficientOfLift(kLFN, kM);
   const auto kCDa = boatright::CalculateYawDragCoefficient(kM, kCL, kAR);
   const auto kRho = boatright::CalculateAverageDensity(
-      kD, kL, kLN, kLFN, kRT / kRTR, kDB, kLBT, kMass);
+      kD, kL, kLN, kLFN, kRhoOgive, kDB, kLBT, kMass);
   const auto kIyOverIx =
       boatright::CalculateInertialRatio(kD, kL, kLN, kLFN, kMass, kRho);
   const auto kP = boatright::CalculateSpinRate(kVelocity, kTwist);
@@ -879,25 +1050,26 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   const MoaT kJump = (kGamma < 0.0 || kGamma > 0.0)
                          ? MoaT(RadiansT(-1 * kJv / kMOM))
                          : MoaT(0);
-  pout->aerodynamic_jump = kJump.Value();
-
-  const FpsT kTransonicBarrier(MachT(1.2), kSos);
-  SecT tof(0.0);
-
-  if (kVelocity > kTransonicBarrier) {
-    const double kIntegral = lob::IntegrateGaussLegendre<8>(
-        kTransonicBarrier.Value(), kVelocity.Value(), [&](double v) {
-          const auto kMach = static_cast<float>(v / kSos.Value());
-          const auto kCd =
-              static_cast<double>(drag_curve.Eval(kMach)) * pout->drag_coeff;
-          return 1.0 / (v * v * kCd);
-        });
-
-    tof = SecT(kIntegral);
+  if (!(kVelocity > kTransonicBarrier)) {
+    pout->aerodynamic_jump = kJump.Value();
+    pout->spindrift_factor = 0.0;
+    return;
   }
 
+  const double kIntegral = lob::IntegrateGaussLegendre<8>(
+      kTransonicBarrier.Value(), kVelocity.Value(), [&](double v) {
+        const auto kMach = static_cast<float>(v / kSos.Value());
+        const auto kCd =
+            static_cast<double>(drag_curve.Eval(kMach)) * pout->drag_coeff;
+        return 1.0 / (v * v * kCd);
+      });
+  if (!std::isfinite(kIntegral)) {
+    return;
+  }
+  const SecT kTof(kIntegral);
+
   const auto kV = boatright::CalculateKV(kVelocity, kTransonicBarrier);
-  const auto kOmega = boatright::CalculateKOmega(kD, tof);
+  const auto kOmega = boatright::CalculateKOmega(kD, kTof);
   const double kQTS = boatright::CalculatePotentialDragForce(
       kD, pimpl->air_density_lbs_per_cu_ft, kTransonicBarrier);
   const auto kBetaROfT = boatright::CalculateYawOfRepose(
@@ -910,15 +1082,23 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   } else {
     const double kFormFactor =
         litz::CalculateG7FormFactorPrediction(kD, kLN, kRTR, kDM, kLBT, kDB);
+    if (!(kFormFactor > 0.0)) {
+      return;
+    }
     bc_g7 = litz::CalculateBallisticCoefficient(kMass, kD, kFormFactor);
   }
   const double kClBoattailAdjustment =
       boatright::CalculateCLBoattailAdjustmentFactor(bc_g7);
   const double kClOf0 = kClBoattailAdjustment * kCL;
   const auto kClOfT =
-      boatright::CalculateCoefficientOfLiftAtT(kClOf0, kVelocity, tof);
-  pout->spindrift_factor =
+      boatright::CalculateCoefficientOfLiftAtT(kClOf0, kVelocity, kTof);
+  const double kSpinDriftFactor =
       boatright::CalculateSpinDriftScaleFactor(kQTS, kBetaROfT, kClOfT, kMass);
+  if (!std::isfinite(kSpinDriftFactor)) {
+    return;
+  }
+  pout->aerodynamic_jump = kJump.Value();
+  pout->spindrift_factor = kSpinDriftFactor;
 }
 
 void BuildLitzAerodynamicJump(Impl* pimpl, LobContext* pout) {
@@ -1018,8 +1198,8 @@ void BuildZeroAzimuth(Impl* pimpl, LobContext* pout) {
       MoaT(EstimateAzimuthSeed(*pout, pimpl->zero_distance_ft)).Value();
 }
 
-void RefineCoupledZero(Impl* pimpl, LobContext* pout) {
-  assert(pimpl != nullptr && pout != nullptr);
+void RefineCoupledZero(Impl* pimpl, LobContext* pout, size_t* step_budget) {
+  assert(pimpl != nullptr && pout != nullptr && step_budget != nullptr);
 
   const bool kHasOffset = std::fabs(pout->optic_offset) > 0.0;
   if (!std::isnan(pimpl->zero_azimuth_moa) ||
@@ -1030,7 +1210,9 @@ void RefineCoupledZero(Impl* pimpl, LobContext* pout) {
 
   constexpr size_t kMaxCoupledIterations = 4;
   for (size_t iter = 0; iter < kMaxCoupledIterations; ++iter) {
-    const MoaT kAzimuth = SolveAngleAzimuth(*pout, pimpl->zero_distance_ft);
+    const MoaT kAzimuth =
+        SolveAngleAzimuth(*pout, pimpl->zero_distance_ft, RadiansT(NaN()),
+                          constant::kDefaultAngleTolerance, step_budget);
     if (std::isnan(kAzimuth)) {
       pout->error = kLobErrorZeroUnreachable;
       return;
@@ -1038,8 +1220,9 @@ void RefineCoupledZero(Impl* pimpl, LobContext* pout) {
     const double kAzDiff = std::abs(kAzimuth.Value() - pout->zero_azimuth);
     pout->zero_azimuth = kAzimuth.Value();
 
-    const MoaT kRefinedAngle =
-        SolveAngle(*pout, pimpl->zero_distance_ft, pimpl->zero_impact_height);
+    const MoaT kRefinedAngle = SolveAngle(
+        *pout, pimpl->zero_distance_ft, pimpl->zero_impact_height,
+        RadiansT(NaN()), constant::kDefaultAngleTolerance, step_budget);
     if (std::isnan(kRefinedAngle)) {
       pout->error = kLobErrorZeroUnreachable;
       return;
@@ -1073,7 +1256,8 @@ void BuildZeroAngle(Impl* pimpl, LobContext* pout) {
   }
 
   if (!std::isfinite(pimpl->zero_distance_ft.Value()) ||
-      pimpl->zero_distance_ft <= FeetT(0)) {
+      pimpl->zero_distance_ft <= FeetT(0) ||
+      pimpl->zero_distance_ft > FeetT(YardT(kMaxZeroDistanceYds))) {
     pout->error = kLobErrorZeroDistanceOOR;
     return;
   }
@@ -1084,22 +1268,33 @@ void BuildZeroAngle(Impl* pimpl, LobContext* pout) {
     pimpl->zero_impact_height = FeetT(0.0);
   }
 
-  const MoaT kAngle =
-      SolveAngle(*pout, pimpl->zero_distance_ft, pimpl->zero_impact_height);
+  const FeetT kMaxImpactHeightFt = InchT(kMaxZeroImpactHeightIn);
+  if (!std::isfinite(pimpl->zero_impact_height.Value()) ||
+      std::abs(pimpl->zero_impact_height.Value()) >
+          kMaxImpactHeightFt.Value()) {
+    pout->error = kLobErrorZeroUnreachable;
+    return;
+  }
+
+  size_t step_budget = constant::kMaxZeroSearchSteps;
+  const MoaT kAngle = SolveAngle(
+      *pout, pimpl->zero_distance_ft, pimpl->zero_impact_height,
+      RadiansT(NaN()), constant::kDefaultAngleTolerance, &step_budget);
   if (std::isnan(kAngle)) {
     pout->error = kLobErrorZeroUnreachable;
     return;
   }
   pout->zero_angle = kAngle.Value();
 
-  RefineCoupledZero(pimpl, pout);
+  RefineCoupledZero(pimpl, pout, &step_budget);
 }
 
 void BuildOptions(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
 
   if (!std::isnan(pimpl->max_time_sec) &&
-      (!std::isfinite(pimpl->max_time_sec.Value()) || pout->max_time < 0.0)) {
+      (!std::isfinite(pimpl->max_time_sec.Value()) || pout->max_time < 0.0 ||
+       pout->max_time > kMaxTimeSec)) {
     pout->error = kLobErrorMaximumTimeOOR;
     return;
   }

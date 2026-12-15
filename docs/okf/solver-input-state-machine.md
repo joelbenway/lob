@@ -57,9 +57,9 @@ in the chain.
 | Source | Ask | Do not ask | Notes |
 | --- | --- | --- | --- |
 | Single BC | Ballistic coefficient; drag function; BC atmosphere | Bands, table, coefficients | Drag function defaults to G1; BC atmosphere defaults to Army Standard Metro |
-| BC velocity bands | Two to sixteen velocity/BC rows; drag function; BC atmosphere | Single BC | Velocities must be positive and strictly increasing; BCs positive; highest velocity below Mach 5 |
+| BC velocity bands | Two to sixteen velocity/BC rows; drag function; BC atmosphere | Single BC | Velocities must be positive and strictly increasing; BCs finite in [1e-4, 1e5] psi; highest velocity below Mach 5 |
 | Custom Mach/Cd table | Two or more Mach/Cd rows | Single BC, drag function, BC atmosphere | Mach non-negative and strictly increasing; Cd non-negative; the table replaces the standard curve |
-| Native coefficients | The 60 drag-curve coefficients | Single BC, drag function, BC atmosphere | Expert gate; coefficients must all be finite |
+| Native coefficients | The 60 drag-curve coefficients | Single BC, drag function, BC atmosphere | Expert gate; coefficients must be finite and yield non-negative drag across every spline segment |
 
 The drag function selects the base curve for the standard and band
 sources. The BC atmosphere reference converts a coefficient measured

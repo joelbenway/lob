@@ -1,3 +1,8 @@
+## 0.16.5
+
+- Harden `LobBuilder` domain validation and solver termination guards discovered via libFuzzer fuzzing.
+- Restore `version` in `dart/pubspec.yaml` (verified against `CMakeLists.txt` during staging) so `pana` repository URL checks succeed.
+
 ## 0.16.4
 
 - Achieve 100% MC/DC and 100% line coverage across `include/lob/` and `source/` and enforce the coverage gate in CI.

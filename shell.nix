@@ -46,6 +46,10 @@
 in {
   default = baseShell;
 
+  fuzz = pkgs.mkShell.override {stdenv = pkgs.clangStdenv;} {
+    packages = with pkgs; [cmake];
+  };
+
   dev = baseShell.overrideAttrs (oldAttrs: let
     extraDevPackages = with pkgs;
       [

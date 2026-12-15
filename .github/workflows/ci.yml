@@ -120,6 +120,28 @@ jobs:
           ctest --test-dir build/sanitize --output-on-failure --no-tests=error -j "$(nproc)"
         '
 
+  fuzz-replay:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: ./.github/actions/setup-nix
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Configure
+      run: nix develop .#fuzz --command bash -c
+        "cmake --preset=ci-fuzz"
+
+    - name: Build
+      run: nix develop .#fuzz --command bash -c
+        "cmake --build build/fuzz -j \$(nproc)"
+
+    - name: Replay seed corpora
+      run: nix develop .#fuzz --command cmake --build build/fuzz --target fuzz-replay
+
   test:
     strategy:
       matrix:

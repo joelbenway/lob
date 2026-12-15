@@ -591,6 +591,92 @@ TEST_F(WindProfileBuildFixture, ZeroWindCountSolvesAsCalm) {
   ExpectSameSolution(zeroed, builder.Build());
 }
 
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
+TEST_F(WindProfileBuildFixture, RejectsTinyHeightAndExcessiveWindSpeed) {
+  constexpr double kShearExp = 0.15;
+  constexpr double kMinHeightFt = 1e-3;
+  constexpr double kBelowMinHeightFt = 1e-4;
+  constexpr double kSubnormalHeightFt = 2.27e-322;
+  constexpr double kStdHeightFt = 6.0;
+  constexpr double kUnitHeightFt = 1.0;
+  constexpr double kNominalWindMph = 10.0;
+  constexpr double kRangeMidFt = 1500.0;
+  constexpr double kRangeFarFt = 3000.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kOkSpeedMph = 50000.0;
+  constexpr double kTooFastSpeedMph = 70000.0;
+  constexpr double kOverflowSpeedMph = 1.5e308;
+  constexpr double kShearBaseMph = 1000.0;
+  constexpr double kShearExtremeExp = 1000.0;
+
+  auto build_profile = [&](const lob::WindPoint* pts, size_t cnt, double shear,
+                           bool fixed_angle) {
+    lob::Builder cfg = ConfiguredBuilder();
+    if (fixed_angle) {
+      cfg.ZeroAngleMOA(kZeroAngleMoa);
+    }
+    return cfg.WindProfile(pts, cnt).WindShearExponent(shear).Build().error;
+  };
+
+  // Height at minimum bound (1e-3 ft) is accepted and stays finite
+  const std::array<lob::WindPoint, 2> kMinHeightPts = {{
+      {0.0, kCrosswindHeadingDeg, kNominalWindMph, kMinHeightFt},
+      {kRangeMidFt, kCrosswindHeadingDeg, kNominalWindMph, kMinHeightFt},
+  }};
+  EXPECT_EQ(build_profile(kMinHeightPts.data(), kMinHeightPts.size(), kShearExp,
+                          false),
+            lob::ErrorT::kNone);
+
+  // Height below minimum bound (1e-4 ft and subnormal 2.27e-322 ft) rejected
+  const std::array<lob::WindPoint, 2> kTooLowPts = {{
+      {0.0, kCrosswindHeadingDeg, kNominalWindMph, kStdHeightFt},
+      {kRangeMidFt, kCrosswindHeadingDeg, kNominalWindMph, kBelowMinHeightFt},
+  }};
+  EXPECT_EQ(
+      build_profile(kTooLowPts.data(), kTooLowPts.size(), kShearExp, false),
+      lob::ErrorT::kWindProfileInvalid);
+
+  const std::array<lob::WindPoint, 2> kSubnormalHeightPts = {{
+      {0.0, kCrosswindHeadingDeg, kNominalWindMph, kStdHeightFt},
+      {kRangeFarFt, kCrosswindHeadingDeg, kNominalWindMph, kSubnormalHeightFt},
+  }};
+  EXPECT_EQ(build_profile(kSubnormalHeightPts.data(),
+                          kSubnormalHeightPts.size(), kShearExp, false),
+            lob::ErrorT::kWindProfileInvalid);
+
+  // Wind speed within 1e5 fps accepted; > 1e5 fps or overflowing rejected
+  const std::array<lob::WindPoint, 1> kOkSpeed = {{
+      {0.0, kCrosswindHeadingDeg, kOkSpeedMph, kUnitHeightFt},
+  }};
+  EXPECT_EQ(build_profile(kOkSpeed.data(), kOkSpeed.size(), 0.0, true),
+            lob::ErrorT::kNone);
+
+  const std::array<lob::WindPoint, 1> kTooFastSpeed = {{
+      {0.0, kCrosswindHeadingDeg, kTooFastSpeedMph, kUnitHeightFt},
+  }};
+  EXPECT_EQ(
+      build_profile(kTooFastSpeed.data(), kTooFastSpeed.size(), 0.0, true),
+      lob::ErrorT::kWindProfileInvalid);
+
+  const std::array<lob::WindPoint, 1> kOverflowSpeed = {{
+      {0.0, kCrosswindHeadingDeg, kOverflowSpeedMph, kUnitHeightFt},
+  }};
+  EXPECT_EQ(
+      build_profile(kOverflowSpeed.data(), kOverflowSpeed.size(), 0.0, true),
+      lob::ErrorT::kWindProfileInvalid);
+
+  const std::array<lob::WindPoint, 2> kShearOverflowSpeed = {{
+      {0.0, kCrosswindHeadingDeg, kNominalWindMph, kUnitHeightFt},
+      {kRangeMidFt, kCrosswindHeadingDeg, kShearBaseMph, kMinHeightFt},
+  }};
+  EXPECT_EQ(build_profile(kShearOverflowSpeed.data(),
+                          kShearOverflowSpeed.size(), kUnitHeightFt, false),
+            lob::ErrorT::kWindProfileInvalid);
+  EXPECT_EQ(build_profile(kShearOverflowSpeed.data(),
+                          kShearOverflowSpeed.size(), kShearExtremeExp, false),
+            lob::ErrorT::kWindProfileInvalid);
+}
+
 TEST_F(WindProfileBuildFixture, RejectsNullProfilePointer) {
   EXPECT_EQ(ConfiguredBuilder().WindProfile(nullptr, 1U).Build().error,
             lob::ErrorT::kWindProfileInvalid);

@@ -86,8 +86,8 @@ size_t ConvertForwardToInverse(const LobContext& ctx, LobOutput* pouts,
 constexpr double kSteepDropRatio = 3.0;
 
 bool IsSteepDropOrStalled(const TrajectoryStateT& s) noexcept {
-  return s.V().X() <= FpsT(0) ||
-         std::abs(s.V().Y().Value()) > s.V().X().Value() * kSteepDropRatio;
+  return !(s.V().X() > FpsT(0)) ||
+         !(std::abs(s.V().Y().Value()) <= s.V().X().Value() * kSteepDropRatio);
 }
 
 bool IsTerminalAtLaunch(const TrajectoryStateT& s, const LobContext& ctx,
@@ -221,7 +221,8 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
 
   TrajectoryStepper stepper(ctx, mode);
 
-  while (true) {
+  for (size_t step_count = 0U; step_count < constant::kMaxSolverSteps;
+       ++step_count) {
     const TrajectoryStateT kS = s;
 
     stepper.Step(&s);

@@ -35,7 +35,9 @@ inline double GetScaledDragCoeff(const LobContext& ctx, double u) noexcept {
 
 inline FpsT GetScaledSpeedOfSound(const LobContext& ctx, double u) noexcept {
   constexpr double kBeta = 1.0 / (2.0 * isa::kHydrostaticExponent);
-  const double kSpeedOfSoundRatio = 1.0 - (kBeta * u);
+  constexpr double kMinSpeedOfSoundRatio = 0.05;
+  const double kSpeedOfSoundRatio =
+      std::max(kMinSpeedOfSoundRatio, 1.0 - (kBeta * u));
   return FpsT(ctx.speed_of_sound * kSpeedOfSoundRatio);
 }
 
@@ -159,6 +161,34 @@ inline double HermiteScalar(double y0, double f0, double y1, double f1,
                             double h11) noexcept {
   return (((y0 * h00) + (f0 * h10)) + (y1 * h01)) + (f1 * h11);
 }
+
+// Fritsch-Carlson monotone cubic Hermite for time-of-flight: preserves exact
+// cubic Hermite on well-resolved steps (alpha^2 + beta^2 <= 9) and scales
+// endpoint slopes inside the monotonicity disk when deceleration within a
+// coarse step would otherwise invert or drive interpolated time negative.
+inline double MonotoneHermiteTof(double y0, double d0, double y1, double d1,
+                                 double span, double h00, double h10,
+                                 double h01, double h11) noexcept {
+  constexpr double kMaxNormSq = 9.0;
+  constexpr double kMaxNorm = 3.0;
+  if (!(y1 > y0)) {
+    return y0;
+  }
+  const double kDelta = (y1 - y0) / span;
+  const double kAlpha = d0 / kDelta;
+  const double kBeta = d1 / kDelta;
+  const double kNormSq = (kAlpha * kAlpha) + (kBeta * kBeta);
+  double scaled_d0 = d0;
+  double scaled_d1 = d1;
+  if (kNormSq > kMaxNormSq) {
+    const double kScale = kMaxNorm / std::sqrt(kNormSq);
+    scaled_d0 *= kScale;
+    scaled_d1 *= kScale;
+  }
+  const double kVal =
+      HermiteScalar(y0, scaled_d0, y1, scaled_d1, h00, h10, h01, h11);
+  return std::max(y0, std::min(y1, kVal));
+}
 constexpr double kAdamsBashforthCurrWeight = 23.0 / 12.0;
 constexpr double kAdamsBashforthPrev1Weight = -16.0 / 12.0;
 constexpr double kAdamsBashforthPrev2Weight = 5.0 / 12.0;
@@ -180,7 +210,7 @@ bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
   const FeetT kStep(step_ft);
   bool stage_stalled = false;
   auto eval = [&](FeetT, const TrajectoryStateT& s) noexcept {
-    if (s.V().X() <= FpsT(0)) {
+    if (!(s.V().X() > FpsT(0))) {
       stage_stalled = true;
       return TrajectoryStateT{CartesianT<FeetT>(FeetT(0)),
                               CartesianT<FpsT>(FpsT(0))};
@@ -189,7 +219,7 @@ bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
                                         : DsDx(*pctx_, s, &curve_);
   };
   *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep, eval);
-  if (stage_stalled || ps->V().X() <= FpsT(0)) {
+  if (stage_stalled || !(ps->V().X() > FpsT(0))) {
     ps->V(FpsT(0));
     return false;
   }
@@ -232,7 +262,7 @@ bool TrajectoryStepper::StepToTarget(TrajectoryStateT* ps,
 void TrajectoryStepper::Step(TrajectoryStateT* ps) noexcept {
   assert(ps != nullptr);
   constexpr uint8_t kSteadyStage = 2U;
-  if (ps->V().X() <= FpsT(0)) {
+  if (!(ps->V().X() > FpsT(0))) {
     ps->V(FpsT(0));
     has_cached_end_ = false;
     return;
@@ -263,12 +293,14 @@ void TrajectoryStepper::Step(TrajectoryStateT* ps) noexcept {
             (((d0.dvy * w0_) + (d1.dvy * w1_)) + (d2.dvy * w2_));
   next.vz = ps->V().Z().Value() +
             (((d0.dvz * w0_) + (d1.dvz * w1_)) + (d2.dvz * w2_));
+  const double kDeltaTof =
+      ((d0.dtof * w0_) + (d1.dtof * w1_)) + (d2.dtof * w2_);
   next.tof = ps->TOF().Value() +
-             (((d0.dtof * w0_) + (d1.dtof * w1_)) + (d2.dtof * w2_));
+             (kDeltaTof >= 0.0 ? kDeltaTof : (d0.dtof * step_size_ft_));
   (next_is_one_ ? hist1_ : hist0_) = d0;
   next_is_one_ = !next_is_one_;
 
-  if (next.vx <= 0.0) {
+  if (!(next.vx > 0.0)) {
     next.vx = 0.0;
     next.vy = 0.0;
     next.vz = 0.0;
@@ -321,8 +353,8 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
                      d1.dvy, kH00, kH10, kH01, kH11),
        HermiteScalar(s_prev.V().Z().Value(), d0.dvz, s_curr.V().Z().Value(),
                      d1.dvz, kH00, kH10, kH01, kH11),
-       HermiteScalar(s_prev.TOF().Value(), d0.dtof, s_curr.TOF().Value(),
-                     d1.dtof, kH00, kH10, kH01, kH11)});
+       MonotoneHermiteTof(s_prev.TOF().Value(), d0.dtof, s_curr.TOF().Value(),
+                          d1.dtof, kSpan, kH00, kH10, kH01, kH11)});
 }
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,

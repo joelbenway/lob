@@ -1,0 +1,77 @@
+name: Fuzzing
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+    inputs:
+      duration_seconds:
+        description: "Fuzzing duration per target in seconds"
+        required: false
+        type: string
+        default: "300"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    if: github.event_name == 'workflow_dispatch' || github.repository_owner == 'joelbenway'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: builder_config
+            cmake_target: builder-config
+          - target: builder_tables
+            cmake_target: builder-tables
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: ./.github/actions/setup-nix
+      with:
+        github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Restore cached corpus
+      uses: actions/cache/restore@v4
+      with:
+        path: build/fuzz/fuzz-cache/${{ matrix.target }}
+        key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+        restore-keys: fuzz-corpus-${{ matrix.target }}-
+
+    - name: Configure
+      run: nix develop .#fuzz --command cmake --preset=ci-fuzz
+
+    - name: Build
+      run: nix develop .#fuzz --command bash -c
+        "cmake --build build/fuzz -j \$(nproc)"
+
+    - name: Run fuzzer
+      env:
+        FUZZ_DURATION: ${{ inputs.duration_seconds || '300' }}
+      run: nix develop .#fuzz --command cmake --build build/fuzz --target "fuzz-${{ matrix.cmake_target }}"
+
+    - name: Upload crash artifacts
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: fuzz-artifacts-${{ matrix.target }}-${{ github.run_id }}
+        path: build/fuzz/fuzz-work/${{ matrix.target }}/artifacts
+        retention-days: 30
+        if-no-files-found: warn
+
+    - name: Merge corpus
+      if: success()
+      run: nix develop .#fuzz --command cmake --build build/fuzz --target "fuzz-merge-${{ matrix.cmake_target }}"
+
+    - name: Save merged corpus
+      if: success()
+      uses: actions/cache/save@v4
+      with:
+        path: build/fuzz/fuzz-cache/${{ matrix.target }}
+        key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
