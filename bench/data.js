@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797193734818,
+  "lastUpdate": 1797302872230,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -2043,6 +2043,80 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr_long",
             "value": 6002192.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fd08ca3e3831bac10654e978a22018d784168821",
+          "message": "Merge pull request #69 from joelbenway/feat/builder-fuzzing\n\nfeat(fuzz): add LobBuilder libFuzzer harness, CI fuzzing workflows, and solver/builder hardening",
+          "timestamp": "2026-12-14T20:46:46-06:00",
+          "tree_id": "0681b8dd62c686b489671ebe526c286aaf000b86",
+          "url": "https://github.com/joelbenway/lob/commit/fd08ca3e3831bac10654e978a22018d784168821"
+        },
+        "date": 1797302871558,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 690,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1936,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6704.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2990.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31381.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 197343.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 213385.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 198439.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 862632.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 6084366.9,
             "unit": "Ir/op"
           }
         ]
