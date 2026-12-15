@@ -183,6 +183,8 @@ class Cursor {
 
   constexpr size_t GetSegment() const { return idx_; }
 
+  constexpr const T* Coefs() const { return coefs_; }
+
   constexpr T Eval(T m) {
     Clamp(m);
     Seek(m);
@@ -341,25 +343,38 @@ template <typename T = float, size_t N = kKnotCount>
 constexpr std::array<T, (N - 1) * 4> Merge(
     Cursor<T, N>& curve_a, Cursor<T, N>& curve_b,
     const std::array<T, N>& knots = MakeKnots<T>()) {
+  static_assert(N >= 2, "At least two spline knots are required");
+  constexpr size_t kCoefsPerSegment = 4U;
   std::array<T, N> y_fused{};
   std::array<T, N> dy_fused{};
 
-  for (size_t i = 0; i < N; i++) {
-    const T kM = knots.at(i);
-    const T kYa = curve_a.Eval(kM);
-    const T kDya = curve_a.Deriv(kM);
-    const T kYb = curve_b.Eval(kM);
-    const T kDyb = curve_b.Deriv(kM);
+  const T* coefs_a = curve_a.Coefs();
+  const T* coefs_b = curve_b.Coefs();
+  for (size_t i = 0; i + 1 < N; ++i) {
+    const size_t kBase = i * kCoefsPerSegment;
+    const T kYa = coefs_a[kBase];
+    const T kDya = coefs_a[kBase + 1U];
+    const T kYb = coefs_b[kBase];
+    const T kDyb = coefs_b[kBase + 1U];
 
     y_fused.at(i) = kYa * kYb;
     dy_fused.at(i) = (kDya * kYb) + (kYa * kDyb);
   }
 
+  constexpr size_t kLast = N - 1U;
+  const T kLastM = knots.at(kLast);
+  const T kLastYa = curve_a.Eval(kLastM);
+  const T kLastDya = curve_a.Deriv(kLastM);
+  const T kLastYb = curve_b.Eval(kLastM);
+  const T kLastDyb = curve_b.Deriv(kLastM);
+  y_fused.at(kLast) = kLastYa * kLastYb;
+  dy_fused.at(kLast) = (kLastDya * kLastYb) + (kLastYa * kLastDyb);
+
   std::array<T, (N - 1) * 4> coefs_out{};
   for (size_t i = 0; i + 1 < N; i++) {
     detail::Hermite(knots.at(i), knots.at(i + 1), y_fused.at(i),
                     y_fused.at(i + 1), dy_fused.at(i), dy_fused.at(i + 1),
-                    &coefs_out.at(i * 4));
+                    &coefs_out.at(i * kCoefsPerSegment));
   }
 
   return coefs_out;

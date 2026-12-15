@@ -111,9 +111,9 @@ inline TrajectoryStateT MakeInitialState(const LobContext& ctx,
 }
 
 inline bool IsTerminal(const TrajectoryStateT& s, const LobContext& ctx,
-                       FpsT minimum_speed) noexcept {
+                       double min_speed_sq) noexcept {
   return s.V().X() <= FpsT(0) || s.TOF() >= SecT(ctx.max_time) ||
-         (s.V().X() <= minimum_speed && s.V().Magnitude() <= minimum_speed);
+         s.V().MagnitudeSquared() <= min_speed_sq;
 }
 
 inline TrajectoryStateT MakeTerminalState() noexcept {
@@ -126,6 +126,7 @@ inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
                                           size_t* remaining_steps = nullptr) {
   TrajectoryStateT s = initial;
   const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
+  const double kMinSpeedSq = kMinimumSpeed.Value() * kMinimumSpeed.Value();
   TrajectoryStepper stepper(ctx, mode);
   TrajectoryStateT s_prev = s;
   const size_t kStepLimit =
@@ -134,7 +135,7 @@ inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
           : constant::kMaxSolverSteps;
   size_t steps = 0U;
   while (s.P().X() < range) {
-    if (IsTerminal(s, ctx, kMinimumSpeed) || steps >= kStepLimit) {
+    if (IsTerminal(s, ctx, kMinSpeedSq) || steps >= kStepLimit) {
       if (remaining_steps != nullptr) {
         *remaining_steps -= steps;
       }
@@ -163,8 +164,7 @@ inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
     at_target = stepper.InterpolateAt(s_prev, s, range);
   }
   if (at_target.TOF() > SecT(ctx.max_time) ||
-      (at_target.V().X() <= kMinimumSpeed &&
-       at_target.V().Magnitude() < kMinimumSpeed)) {
+      at_target.V().MagnitudeSquared() < kMinSpeedSq) {
     return MakeTerminalState();
   }
   return at_target;
@@ -176,9 +176,10 @@ inline TrajectoryStateT FireStateToTarget(const LobContext& ctx,
                                           FeetT range, StepFunc step) {
   TrajectoryStateT s = initial;
   const FpsT kMinimumSpeed = FpsT(ctx.minimum_speed);
+  const double kMinSpeedSq = kMinimumSpeed.Value() * kMinimumSpeed.Value();
   spline::CurveView drag_curve(spline::kKnots.data(), &ctx.drags[0]);
   while (s.P().X() < range) {
-    if (IsTerminal(s, ctx, kMinimumSpeed)) {
+    if (IsTerminal(s, ctx, kMinSpeedSq)) {
       return MakeTerminalState();
     }
     step(ctx, &s, &drag_curve, range);

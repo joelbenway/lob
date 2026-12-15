@@ -52,6 +52,7 @@ class TrajectoryStepper {
 
   const LobContext* pctx_;
   spline::CurveView curve_;
+  double inv_speed_of_sound_;
   double step_size_ft_;
   double w0_;
   double w1_;
@@ -63,6 +64,7 @@ class TrajectoryStepper {
   uint8_t stage_{0};
   bool next_is_one_{false};
   bool has_cached_end_{false};
+  bool has_wind_{false};
 };
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,
