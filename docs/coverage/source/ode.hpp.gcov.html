@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-15 02:46:46</td>
+            <td class="headerValue">2026-12-15 12:44:26</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -196,7 +196,7 @@
 <span id="L116"><span class="lineNum">     116</span>                 :             : </span>
 <span id="L117"><span class="lineNum">     117</span>                 :             :   constexpr TrajectoryStateT(const TrajectoryStateT&amp;) = default;</span>
 <span id="L118"><span class="lineNum">     118</span>                 :             :   constexpr TrajectoryStateT(TrajectoryStateT&amp;&amp;) noexcept = default;</span>
-<span id="L119"><span class="lineNum">     119</span>                 :<span class="tlaGNC">      969412 :   constexpr TrajectoryStateT&amp; operator=(const TrajectoryStateT&amp;) = default;</span></span>
+<span id="L119"><span class="lineNum">     119</span>                 :<span class="tlaGNC">      969413 :   constexpr TrajectoryStateT&amp; operator=(const TrajectoryStateT&amp;) = default;</span></span>
 <span id="L120"><span class="lineNum">     120</span>                 :<span class="tlaGNC">     2291339 :   constexpr TrajectoryStateT&amp; operator=(TrajectoryStateT&amp;&amp;) noexcept = default;</span></span>
 <span id="L121"><span class="lineNum">     121</span>                 :             :   ~TrajectoryStateT() = default;</span>
 <span id="L122"><span class="lineNum">     122</span>                 :             : </span>
@@ -258,11 +258,11 @@
 <span id="L178"><span class="lineNum">     178</span>                 :<span class="tlaGNC">           1 :     position_ = CartesianT&lt;FeetT&gt;(FeetT(input));</span></span>
 <span id="L179"><span class="lineNum">     179</span>                 :<span class="tlaGNC">           1 :   }</span></span>
 <span id="L180"><span class="lineNum">     180</span>                 :             : </span>
-<span id="L181"><span class="lineNum">     181</span>                 :<span class="tlaGNC">    45096370 :   constexpr CartesianT&lt;FpsT&gt; V() const { return velocity_; }</span></span>
+<span id="L181"><span class="lineNum">     181</span>                 :<span class="tlaGNC">    42788425 :   constexpr CartesianT&lt;FpsT&gt; V() const { return velocity_; }</span></span>
 <span id="L182"><span class="lineNum">     182</span>                 :<span class="tlaGNC">          29 :   constexpr void V(FpsT input) { velocity_ = CartesianT&lt;FpsT&gt;(input); }</span></span>
 <span id="L183"><span class="lineNum">     183</span>                 :<span class="tlaGNC">           1 :   constexpr void V(double input) { velocity_ = CartesianT&lt;FpsT&gt;(FpsT(input)); }</span></span>
 <span id="L184"><span class="lineNum">     184</span>                 :             : </span>
-<span id="L185"><span class="lineNum">     185</span>                 :<span class="tlaGNC">     4585311 :   constexpr SecT TOF() const { return time_of_flight_; }</span></span>
+<span id="L185"><span class="lineNum">     185</span>                 :<span class="tlaGNC">     4585333 :   constexpr SecT TOF() const { return time_of_flight_; }</span></span>
 <span id="L186"><span class="lineNum">     186</span>                 :<span class="tlaGNC">           3 :   constexpr void TOF(SecT input) { time_of_flight_ = input; }</span></span>
 <span id="L187"><span class="lineNum">     187</span>                 :             : </span>
 <span id="L188"><span class="lineNum">     188</span>                 :             :  private:</span>

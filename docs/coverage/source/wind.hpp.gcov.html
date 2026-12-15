@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-15 02:46:46</td>
+            <td class="headerValue">2026-12-15 12:44:26</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -107,24 +107,24 @@
 <span id="L15"><span class="lineNum">      15</span>                 :              :             : </span>
 <span id="L16"><span class="lineNum">      16</span>                 :              :             : namespace lob {</span>
 <span id="L17"><span class="lineNum">      17</span>                 :              :             : </span>
-<span id="L18"><span class="lineNum">      18</span>                 :              :<span class="tlaGNC">     2404615 : inline bool HasWindShear(double exponent) noexcept {</span></span>
-<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">     2404615 :   return std::fabs(exponent) &gt; 0.0;</span></span>
+<span id="L18"><span class="lineNum">      18</span>                 :              :<span class="tlaGNC">      767436 : inline bool HasWindShear(double exponent) noexcept {</span></span>
+<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">      767436 :   return std::fabs(exponent) &gt; 0.0;</span></span>
 <span id="L20"><span class="lineNum">      20</span>                 :              :             : }</span>
 <span id="L21"><span class="lineNum">      21</span>                 :              :             : </span>
 <span id="L22"><span class="lineNum">      22</span>                 :              :             : CartesianT&lt;FpsT&gt; GetWind(const LobContext&amp; ctx, const TrajectoryStateT&amp; s,</span>
 <span id="L23"><span class="lineNum">      23</span>                 :              :             :                          size_t count) noexcept;</span>
 <span id="L24"><span class="lineNum">      24</span>                 :              :             : </span>
-<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">     2308033 : inline CartesianT&lt;FpsT&gt; GetWind(const LobContext&amp; ctx,</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">      670854 : inline CartesianT&lt;FpsT&gt; GetWind(const LobContext&amp; ctx,</span></span>
 <span id="L26"><span class="lineNum">      26</span>                 :              :             :                                 const TrajectoryStateT&amp; s) noexcept {</span>
-<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">     2308033 :   const LobWindNode* pnodes = &amp;ctx.wind_nodes[0];</span></span>
-<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">     2308033 :   const size_t kCount = std::min&lt;size_t&gt;(ctx.wind_count, LOB_WIND_POINTS);</span></span>
-<span id="L29"><span class="lineNum">      29</span>         [<span class="tlaGBC" title="Branch 0 was taken 906 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2307127 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">     2308033 :   if (kCount == 0) {</span></span>
+<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">      670854 :   const LobWindNode* pnodes = &amp;ctx.wind_nodes[0];</span></span>
+<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">      670854 :   const size_t kCount = std::min&lt;size_t&gt;(ctx.wind_count, LOB_WIND_POINTS);</span></span>
+<span id="L29"><span class="lineNum">      29</span>         [<span class="tlaGBC" title="Branch 0 was taken 906 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 669948 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">      670854 :   if (kCount == 0) {</span></span>
 <span id="L30"><span class="lineNum">      30</span>                 :              :<span class="tlaGNC">         906 :     return {FpsT(0.0), FpsT(0.0), FpsT(0.0)};</span></span>
 <span id="L31"><span class="lineNum">      31</span>                 :              :             :   }</span>
-<span id="L32"><span class="lineNum">      32</span>                 :              :<span class="tlaGNC">     2307127 :   const bool kShear = HasWindShear(ctx.wind_shear_exponent);</span></span>
-<span id="L33"><span class="lineNum">      33</span>   [<span class="tlaGBC" title="Branch 0 was taken 2210648 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 96479 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 2209639 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1009 times"> + </span>]:[<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">     2307127 :   if (kCount == 1 &amp;&amp; !kShear) {</span></span>
-<span id="L34"><span class="lineNum">      34</span>                 :              :<span class="tlaGNC">     2209639 :     return {FpsT(pnodes[0].x_fps), FpsT(pnodes[0].y_fps),</span></span>
-<span id="L35"><span class="lineNum">      35</span>                 :              :<span class="tlaGNC">     2209639 :             FpsT(pnodes[0].z_fps)};</span></span>
+<span id="L32"><span class="lineNum">      32</span>                 :              :<span class="tlaGNC">      669948 :   const bool kShear = HasWindShear(ctx.wind_shear_exponent);</span></span>
+<span id="L33"><span class="lineNum">      33</span>   [<span class="tlaGBC" title="Branch 0 was taken 573469 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 96479 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 572460 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1009 times"> + </span>]:[<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">      669948 :   if (kCount == 1 &amp;&amp; !kShear) {</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :              :<span class="tlaGNC">      572460 :     return {FpsT(pnodes[0].x_fps), FpsT(pnodes[0].y_fps),</span></span>
+<span id="L35"><span class="lineNum">      35</span>                 :              :<span class="tlaGNC">      572460 :             FpsT(pnodes[0].z_fps)};</span></span>
 <span id="L36"><span class="lineNum">      36</span>                 :              :             :   }</span>
 <span id="L37"><span class="lineNum">      37</span>                 :              :<span class="tlaGNC">       97488 :   return GetWind(ctx, s, kCount);</span></span>
 <span id="L38"><span class="lineNum">      38</span>                 :              :             : }</span>

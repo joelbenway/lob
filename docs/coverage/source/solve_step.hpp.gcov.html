@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-15 02:46:46</td>
+            <td class="headerValue">2026-12-15 12:44:26</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -122,38 +122,40 @@
 <span id="L52"><span class="lineNum">      52</span>              : </span>
 <span id="L53"><span class="lineNum">      53</span>              :   const LobContext* pctx_;</span>
 <span id="L54"><span class="lineNum">      54</span>              :   spline::CurveView curve_;</span>
-<span id="L55"><span class="lineNum">      55</span>              :   double step_size_ft_;</span>
-<span id="L56"><span class="lineNum">      56</span>              :   double w0_;</span>
-<span id="L57"><span class="lineNum">      57</span>              :   double w1_;</span>
-<span id="L58"><span class="lineNum">      58</span>              :   double w2_;</span>
-<span id="L59"><span class="lineNum">      59</span>              :   detail::Deriv6 hist0_{};</span>
-<span id="L60"><span class="lineNum">      60</span>              :   detail::Deriv6 hist1_{};</span>
-<span id="L61"><span class="lineNum">      61</span>              :   detail::Deriv6 cached_end_{};</span>
-<span id="L62"><span class="lineNum">      62</span>              :   DensityMode mode_;</span>
-<span id="L63"><span class="lineNum">      63</span>              :   uint8_t stage_{0};</span>
-<span id="L64"><span class="lineNum">      64</span>              :   bool next_is_one_{false};</span>
-<span id="L65"><span class="lineNum">      65</span>              :   bool has_cached_end_{false};</span>
-<span id="L66"><span class="lineNum">      66</span>              : };</span>
-<span id="L67"><span class="lineNum">      67</span>              : </span>
-<span id="L68"><span class="lineNum">      68</span>              : void SolveStep(const LobContext&amp; ctx, TrajectoryStateT* ps,</span>
-<span id="L69"><span class="lineNum">      69</span>              :                spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));</span>
-<span id="L70"><span class="lineNum">      70</span>              : void SolveStepELR(const LobContext&amp; ctx, TrajectoryStateT* ps,</span>
-<span id="L71"><span class="lineNum">      71</span>              :                   spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));</span>
-<span id="L72"><span class="lineNum">      72</span>              : }  // namespace lob</span>
-<span id="L73"><span class="lineNum">      73</span>              : </span>
-<span id="L74"><span class="lineNum">      74</span>              : // This file is part of lob.</span>
-<span id="L75"><span class="lineNum">      75</span>              : //</span>
-<span id="L76"><span class="lineNum">      76</span>              : // lob is free software: you can redistribute it and/or modify it under the</span>
-<span id="L77"><span class="lineNum">      77</span>              : // terms of the GNU General Public License as published by the Free Software</span>
-<span id="L78"><span class="lineNum">      78</span>              : // Foundation, either version 3 of the License, or (at your option) any later</span>
-<span id="L79"><span class="lineNum">      79</span>              : // version.</span>
-<span id="L80"><span class="lineNum">      80</span>              : //</span>
-<span id="L81"><span class="lineNum">      81</span>              : // lob is distributed in the hope that it will be useful, but WITHOUT ANY</span>
-<span id="L82"><span class="lineNum">      82</span>              : // WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR</span>
-<span id="L83"><span class="lineNum">      83</span>              : // A PARTICULAR PURPOSE. See the GNU General Public License for more details.</span>
-<span id="L84"><span class="lineNum">      84</span>              : //</span>
-<span id="L85"><span class="lineNum">      85</span>              : // You should have received a copy of the GNU General Public License along with</span>
-<span id="L86"><span class="lineNum">      86</span>              : // lob. If not, see &lt;https://www.gnu.org/licenses/&gt;.</span>
+<span id="L55"><span class="lineNum">      55</span>              :   double inv_speed_of_sound_;</span>
+<span id="L56"><span class="lineNum">      56</span>              :   double step_size_ft_;</span>
+<span id="L57"><span class="lineNum">      57</span>              :   double w0_;</span>
+<span id="L58"><span class="lineNum">      58</span>              :   double w1_;</span>
+<span id="L59"><span class="lineNum">      59</span>              :   double w2_;</span>
+<span id="L60"><span class="lineNum">      60</span>              :   detail::Deriv6 hist0_{};</span>
+<span id="L61"><span class="lineNum">      61</span>              :   detail::Deriv6 hist1_{};</span>
+<span id="L62"><span class="lineNum">      62</span>              :   detail::Deriv6 cached_end_{};</span>
+<span id="L63"><span class="lineNum">      63</span>              :   DensityMode mode_;</span>
+<span id="L64"><span class="lineNum">      64</span>              :   uint8_t stage_{0};</span>
+<span id="L65"><span class="lineNum">      65</span>              :   bool next_is_one_{false};</span>
+<span id="L66"><span class="lineNum">      66</span>              :   bool has_cached_end_{false};</span>
+<span id="L67"><span class="lineNum">      67</span>              :   bool has_wind_{false};</span>
+<span id="L68"><span class="lineNum">      68</span>              : };</span>
+<span id="L69"><span class="lineNum">      69</span>              : </span>
+<span id="L70"><span class="lineNum">      70</span>              : void SolveStep(const LobContext&amp; ctx, TrajectoryStateT* ps,</span>
+<span id="L71"><span class="lineNum">      71</span>              :                spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));</span>
+<span id="L72"><span class="lineNum">      72</span>              : void SolveStepELR(const LobContext&amp; ctx, TrajectoryStateT* ps,</span>
+<span id="L73"><span class="lineNum">      73</span>              :                   spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));</span>
+<span id="L74"><span class="lineNum">      74</span>              : }  // namespace lob</span>
+<span id="L75"><span class="lineNum">      75</span>              : </span>
+<span id="L76"><span class="lineNum">      76</span>              : // This file is part of lob.</span>
+<span id="L77"><span class="lineNum">      77</span>              : //</span>
+<span id="L78"><span class="lineNum">      78</span>              : // lob is free software: you can redistribute it and/or modify it under the</span>
+<span id="L79"><span class="lineNum">      79</span>              : // terms of the GNU General Public License as published by the Free Software</span>
+<span id="L80"><span class="lineNum">      80</span>              : // Foundation, either version 3 of the License, or (at your option) any later</span>
+<span id="L81"><span class="lineNum">      81</span>              : // version.</span>
+<span id="L82"><span class="lineNum">      82</span>              : //</span>
+<span id="L83"><span class="lineNum">      83</span>              : // lob is distributed in the hope that it will be useful, but WITHOUT ANY</span>
+<span id="L84"><span class="lineNum">      84</span>              : // WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR</span>
+<span id="L85"><span class="lineNum">      85</span>              : // A PARTICULAR PURPOSE. See the GNU General Public License for more details.</span>
+<span id="L86"><span class="lineNum">      86</span>              : //</span>
+<span id="L87"><span class="lineNum">      87</span>              : // You should have received a copy of the GNU General Public License along with</span>
+<span id="L88"><span class="lineNum">      88</span>              : // lob. If not, see &lt;https://www.gnu.org/licenses/&gt;.</span>
         </pre>
               </td>
             </tr>

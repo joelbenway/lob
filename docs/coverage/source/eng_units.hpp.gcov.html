@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-15 02:46:46</td>
+            <td class="headerValue">2026-12-15 12:44:26</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">99.4&nbsp;%</td>
@@ -110,15 +110,15 @@
 <span id="L18"><span class="lineNum">      18</span>                 :              :             : template &lt;typename E, E U, typename T&gt;</span>
 <span id="L19"><span class="lineNum">      19</span>                 :              :             : class StrongT {</span>
 <span id="L20"><span class="lineNum">      20</span>                 :              :             :  public:</span>
-<span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">   114641382 :   constexpr explicit StrongT(T value) : value_(value) {}</span></span>
+<span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">    98230105 :   constexpr explicit StrongT(T value) : value_(value) {}</span></span>
 <span id="L22"><span class="lineNum">      22</span>                 :              :             :   template &lt;E OtherUnit&gt;</span>
-<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">     2308070 :   constexpr explicit StrongT(const StrongT&lt;E, OtherUnit, T&gt;&amp; other,</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">          74 :   constexpr explicit StrongT(const StrongT&lt;E, OtherUnit, T&gt;&amp; other,</span></span>
 <span id="L24"><span class="lineNum">      24</span>                 :              :             :                              const StrongT&lt;E, OtherUnit, T&gt;&amp; conversion_factor)</span>
-<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">     2308070 :       : value_(other.Value() * conversion_factor.Value()) {</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">          74 :       : value_(other.Value() * conversion_factor.Value()) {</span></span>
 <span id="L26"><span class="lineNum">      26</span>                 :              :             :     static_assert(std::is_same&lt;E, decltype(OtherUnit)&gt;::value,</span>
 <span id="L27"><span class="lineNum">      27</span>                 :              :             :                   &quot;Units must share the same enum type&quot;);</span>
 <span id="L28"><span class="lineNum">      28</span>                 :              :             :     static_assert(U != OtherUnit, &quot;Units must be of different types&quot;);</span>
-<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">     2308070 :   }</span></span>
+<span id="L29"><span class="lineNum">      29</span>                 :              :<span class="tlaGNC">          74 :   }</span></span>
 <span id="L30"><span class="lineNum">      30</span>                 :              :             :   template &lt;E OtherUnit&gt;</span>
 <span id="L31"><span class="lineNum">      31</span>                 :              :<span class="tlaGNC">         494 :   constexpr explicit StrongT(const StrongT&lt;E, OtherUnit, T&gt;&amp; other,</span></span>
 <span id="L32"><span class="lineNum">      32</span>                 :              :             :                              const StrongT&amp; conversion_factor)</span>
@@ -130,17 +130,17 @@
 <span id="L38"><span class="lineNum">      38</span>                 :              :             :   constexpr StrongT(const StrongT&amp; other) = default;</span>
 <span id="L39"><span class="lineNum">      39</span>                 :              :             :   constexpr StrongT(StrongT&amp;&amp; other) noexcept = default;</span>
 <span id="L40"><span class="lineNum">      40</span>                 :              :             :   ~StrongT() = default;</span>
-<span id="L41"><span class="lineNum">      41</span>                 :              :<span class="tlaGNC">    32399652 :   constexpr StrongT&amp; operator=(const StrongT&amp; rhs) {</span></span>
-<span id="L42"><span class="lineNum">      42</span>         [<span class="tlaGBC" title="Branch 0 was taken 32399651 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">    32399652 :     if (this != &amp;rhs) {</span></span>
-<span id="L43"><span class="lineNum">      43</span>                 :              :<span class="tlaGNC">    32399651 :       value_ = rhs.value_;</span></span>
+<span id="L41"><span class="lineNum">      41</span>                 :              :<span class="tlaGNC">    39323647 :   constexpr StrongT&amp; operator=(const StrongT&amp; rhs) {</span></span>
+<span id="L42"><span class="lineNum">      42</span>         [<span class="tlaGBC" title="Branch 0 was taken 39323646 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">    39323647 :     if (this != &amp;rhs) {</span></span>
+<span id="L43"><span class="lineNum">      43</span>                 :              :<span class="tlaGNC">    39323646 :       value_ = rhs.value_;</span></span>
 <span id="L44"><span class="lineNum">      44</span>                 :              :             :     }</span>
-<span id="L45"><span class="lineNum">      45</span>                 :              :<span class="tlaGNC">    32399652 :     return *this;</span></span>
+<span id="L45"><span class="lineNum">      45</span>                 :              :<span class="tlaGNC">    39323647 :     return *this;</span></span>
 <span id="L46"><span class="lineNum">      46</span>                 :              :             :   }</span>
-<span id="L47"><span class="lineNum">      47</span>                 :              :<span class="tlaGNC">    16253975 :   constexpr StrongT&amp; operator=(StrongT&amp;&amp; rhs) noexcept {</span></span>
-<span id="L48"><span class="lineNum">      48</span>         [<span class="tlaGBC" title="Branch 0 was taken 16253974 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">    16253975 :     if (this != &amp;rhs) {</span></span>
-<span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">    16253974 :       value_ = rhs.value_;</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :              :<span class="tlaGNC">    23180866 :   constexpr StrongT&amp; operator=(StrongT&amp;&amp; rhs) noexcept {</span></span>
+<span id="L48"><span class="lineNum">      48</span>         [<span class="tlaGBC" title="Branch 0 was taken 23180865 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">    23180866 :     if (this != &amp;rhs) {</span></span>
+<span id="L49"><span class="lineNum">      49</span>                 :              :<span class="tlaGNC">    23180865 :       value_ = rhs.value_;</span></span>
 <span id="L50"><span class="lineNum">      50</span>                 :              :             :     }</span>
-<span id="L51"><span class="lineNum">      51</span>                 :              :<span class="tlaGNC">    16253975 :     return *this;</span></span>
+<span id="L51"><span class="lineNum">      51</span>                 :              :<span class="tlaGNC">    23180866 :     return *this;</span></span>
 <span id="L52"><span class="lineNum">      52</span>                 :              :             :   }</span>
 <span id="L53"><span class="lineNum">      53</span>                 :              :             : </span>
 <span id="L54"><span class="lineNum">      54</span>                 :              :             :   // Conversion operators</span>
@@ -154,8 +154,8 @@
 <span id="L62"><span class="lineNum">      62</span>                 :              :<span class="tlaGNC">     7432549 :   constexpr StrongT operator+(const StrongT&amp; rhs) const {</span></span>
 <span id="L63"><span class="lineNum">      63</span>                 :              :<span class="tlaGNC">     7432549 :     return StrongT(value_ + rhs.value_);</span></span>
 <span id="L64"><span class="lineNum">      64</span>                 :              :             :   }</span>
-<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">    21125477 :   constexpr StrongT operator-(const StrongT&amp; rhs) const {</span></span>
-<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">    21125477 :     return StrongT(value_ - rhs.value_);</span></span>
+<span id="L65"><span class="lineNum">      65</span>                 :              :<span class="tlaGNC">     9289952 :   constexpr StrongT operator-(const StrongT&amp; rhs) const {</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :              :<span class="tlaGNC">     9289952 :     return StrongT(value_ - rhs.value_);</span></span>
 <span id="L67"><span class="lineNum">      67</span>                 :              :             :   }</span>
 <span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">      210827 :   constexpr StrongT operator*(const StrongT&amp; rhs) const {</span></span>
 <span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">      210827 :     return StrongT(value_ * rhs.value_);</span></span>
@@ -245,17 +245,17 @@
 <span id="L153"><span class="lineNum">     153</span>                 :              :<span class="tlaGNC">           2 :   constexpr bool operator!=(const StrongT&amp; rhs) const {</span></span>
 <span id="L154"><span class="lineNum">     154</span>                 :              :<span class="tlaGNC">           2 :     return !AreEqual(value_, rhs.value_);</span></span>
 <span id="L155"><span class="lineNum">     155</span>                 :              :             :   }</span>
-<span id="L156"><span class="lineNum">     156</span>                 :              :<span class="tlaGNC">     1079105 :   constexpr bool operator&lt;(const StrongT&amp; rhs) const {</span></span>
-<span id="L157"><span class="lineNum">     157</span>                 :              :<span class="tlaGNC">     1079105 :     return value_ &lt; rhs.value_;</span></span>
+<span id="L156"><span class="lineNum">     156</span>                 :              :<span class="tlaGNC">     1075108 :   constexpr bool operator&lt;(const StrongT&amp; rhs) const {</span></span>
+<span id="L157"><span class="lineNum">     157</span>                 :              :<span class="tlaGNC">     1075108 :     return value_ &lt; rhs.value_;</span></span>
 <span id="L158"><span class="lineNum">     158</span>                 :              :             :   }</span>
-<span id="L159"><span class="lineNum">     159</span>                 :              :<span class="tlaGNC">     3915825 :   constexpr bool operator&gt;(const StrongT&amp; rhs) const {</span></span>
-<span id="L160"><span class="lineNum">     160</span>                 :              :<span class="tlaGNC">     3915825 :     return value_ &gt; rhs.value_;</span></span>
+<span id="L159"><span class="lineNum">     159</span>                 :              :<span class="tlaGNC">     3915837 :   constexpr bool operator&gt;(const StrongT&amp; rhs) const {</span></span>
+<span id="L160"><span class="lineNum">     160</span>                 :              :<span class="tlaGNC">     3915837 :     return value_ &gt; rhs.value_;</span></span>
 <span id="L161"><span class="lineNum">     161</span>                 :              :             :   }</span>
-<span id="L162"><span class="lineNum">     162</span>                 :              :<span class="tlaGNC">     6674315 :   constexpr bool operator&lt;=(const StrongT&amp; rhs) const {</span></span>
-<span id="L163"><span class="lineNum">     163</span>                 :              :<span class="tlaGNC">     6674315 :     return value_ &lt;= rhs.value_;</span></span>
+<span id="L162"><span class="lineNum">     162</span>                 :              :<span class="tlaGNC">     4384812 :   constexpr bool operator&lt;=(const StrongT&amp; rhs) const {</span></span>
+<span id="L163"><span class="lineNum">     163</span>                 :              :<span class="tlaGNC">     4384812 :     return value_ &lt;= rhs.value_;</span></span>
 <span id="L164"><span class="lineNum">     164</span>                 :              :             :   }</span>
-<span id="L165"><span class="lineNum">     165</span>                 :              :<span class="tlaGNC">     3612903 :   constexpr bool operator&gt;=(const StrongT&amp; rhs) const {</span></span>
-<span id="L166"><span class="lineNum">     166</span>                 :              :<span class="tlaGNC">     3612903 :     return value_ &gt;= rhs.value_;</span></span>
+<span id="L165"><span class="lineNum">     165</span>                 :              :<span class="tlaGNC">     3612925 :   constexpr bool operator&gt;=(const StrongT&amp; rhs) const {</span></span>
+<span id="L166"><span class="lineNum">     166</span>                 :              :<span class="tlaGNC">     3612925 :     return value_ &gt;= rhs.value_;</span></span>
 <span id="L167"><span class="lineNum">     167</span>                 :              :             :   }</span>
 <span id="L168"><span class="lineNum">     168</span>                 :              :             : </span>
 <span id="L169"><span class="lineNum">     169</span>                 :              :             :   // Specialized std functions</span>
@@ -330,8 +330,8 @@
 <span id="L238"><span class="lineNum">     238</span>                 :              :             :       typename std::enable_if_t&lt;!std::is_floating_point&lt;TT&gt;::value, bool&gt; {</span>
 <span id="L239"><span class="lineNum">     239</span>                 :              :             :     return false;</span>
 <span id="L240"><span class="lineNum">     240</span>                 :              :             :   }</span>
-<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">     2309669 :   constexpr StrongT Inverse() const { return StrongT(T(1) / value_); }</span></span>
-<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">    85109440 :   constexpr T Value() const { return value_; }</span></span>
+<span id="L241"><span class="lineNum">     241</span>                 :              :<span class="tlaGNC">        1673 :   constexpr StrongT Inverse() const { return StrongT(T(1) / value_); }</span></span>
+<span id="L242"><span class="lineNum">     242</span>                 :              :<span class="tlaGNC">    78803022 :   constexpr T Value() const { return value_; }</span></span>
 <span id="L243"><span class="lineNum">     243</span>                 :              :<span class="tlaGNC">     2309899 :   constexpr float Float() const { return static_cast&lt;float&gt;(value_); }</span></span>
 <span id="L244"><span class="lineNum">     244</span>                 :              :<span class="tlaGNC">        8374 :   constexpr uint32_t U32() const {</span></span>
 <span id="L245"><span class="lineNum">     245</span>   [<span class="tlaGBC" title="Branch 0 was taken 8143 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 231 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 175 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 7968 times"> + </span> :      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; in group &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">        8374 :     if (IsNaN() || value_ &lt;= 0) {</span></span>
