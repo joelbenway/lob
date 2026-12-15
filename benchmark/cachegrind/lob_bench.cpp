@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <limits>
 
 #include "lob/lob.hpp"
 #include "tables.hpp"  // internal: dragtable data used as custom table
@@ -141,6 +142,31 @@ lob::Context BuildZeroSearchCoupled() {
   return kContext;
 }
 
+lob::Context BuildWindShear() {
+  constexpr double kShearExponent = 0.25;
+  constexpr double kStepFt = 250.0;
+  constexpr double kBaseWindMph = 5.0;
+  constexpr double kWindStepMph = 1.5;
+  constexpr double kHeadDeg = 90.0;
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+  std::array<lob::WindPoint, lob::kLobWindPoints> points{};
+  for (std::size_t i = 0; i < lob::kLobWindPoints; ++i) {
+    points.at(i) = {static_cast<double>(i) * kStepFt, kHeadDeg,
+                    kBaseWindMph + (static_cast<double>(i) * kWindStepMph),
+                    kNaN};
+  }
+  const auto kContext = lob::Builder()
+                            .BallisticCoefficientPsi(kBC)
+                            .BCAtmosphere(lob::AtmosphereReferenceT::kIcao)
+                            .BCDragFunction(lob::DragFunctionT::kG7)
+                            .InitialVelocityFps(kVelocity)
+                            .ZeroAngleMOA(kZeroAngle)
+                            .WindProfile(points)
+                            .WindShearExponent(kShearExponent)
+                            .Build();
+  return kContext;
+}
+
 // Exit 3 if the builder bailed early, so a broken chain is never measured
 // silently.
 int RequireOk(const lob::Context& ctx, const char* what) {
@@ -239,7 +265,7 @@ struct Case {
   lob::Context (*build)();
 };
 
-constexpr std::array<Case, 11> kCases = {{
+constexpr std::array<Case, 12> kCases = {{
     {"build_basic", &RunBuild<&BuildBasic>, &BuildBasic},
     {"build_full", &RunBuild<&BuildFull>, &BuildFull},
     {"build_custom_table", &RunBuild<&BuildCustomTable>, &BuildCustomTable},
@@ -248,6 +274,7 @@ constexpr std::array<Case, 11> kCases = {{
     {"build_zero_search_coupled", &RunBuild<&BuildZeroSearchCoupled>,
      &BuildZeroSearchCoupled},
     {"solve_basic", &RunSolve<&BuildBasic>, &BuildBasic},
+    {"solve_wind_shear", &RunSolve<&BuildWindShear>, &BuildWindShear},
     {"solve_elr", &RunSolveELR<&BuildBasic>, &BuildBasic},
     {"solve_inverse", &RunSolveInverse<&BuildBasic>, &BuildBasic},
     {"solve_inverse_elr", &RunSolveInverseELR<&BuildBasic>, &BuildBasic},

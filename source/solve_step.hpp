@@ -11,6 +11,7 @@
 #include "lob/lob.h"
 #include "ode.hpp"
 #include "splines.hpp"
+#include "wind.hpp"
 
 namespace lob {
 
@@ -52,6 +53,7 @@ class TrajectoryStepper {
 
   const LobContext* pctx_;
   spline::CurveView curve_;
+  WindSampler wind_;
   double inv_speed_of_sound_;
   double step_size_ft_;
   double w0_;

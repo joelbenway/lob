@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -24,6 +25,30 @@ lob::TrajectoryStateT MakeStateAtPosition(double x_ft, double y_ft) {
                                       lob::FeetT(0.0)),
           lob::CartesianT<lob::FpsT>(lob::FpsT(0.0), lob::FpsT(0.0),
                                      lob::FpsT(0.0))};
+}
+
+void ExpectSamplerNearGetWind(const LobContext& ctx, lob::WindSampler* psampler,
+                              double x_ft, double y_ft, double rel_tol) {
+  const lob::TrajectoryStateT kState = MakeStateAtPosition(x_ft, y_ft);
+  const lob::CartesianT<lob::FpsT> kExact = lob::GetWind(ctx, kState);
+  const lob::CartesianT<lob::FpsT> kApprox = psampler->Sample(kState);
+  EXPECT_NEAR(kApprox.X().Value(), kExact.X().Value(),
+              (rel_tol * std::abs(kExact.X().Value())) + rel_tol);
+  EXPECT_NEAR(kApprox.Y().Value(), kExact.Y().Value(),
+              (rel_tol * std::abs(kExact.Y().Value())) + rel_tol);
+  EXPECT_NEAR(kApprox.Z().Value(), kExact.Z().Value(),
+              (rel_tol * std::abs(kExact.Z().Value())) + rel_tol);
+}
+
+void ExpectSamplerMatchesGetWindAt(const LobContext& ctx, double x_ft,
+                                   double y_ft, double tol) {
+  lob::WindSampler sampler(ctx);
+  const lob::TrajectoryStateT kState = MakeStateAtPosition(x_ft, y_ft);
+  const lob::CartesianT<lob::FpsT> kGot = sampler.Sample(kState);
+  const lob::CartesianT<lob::FpsT> kExpected = lob::GetWind(ctx, kState);
+  EXPECT_NEAR(kGot.X().Value(), kExpected.X().Value(), tol);
+  EXPECT_NEAR(kGot.Y().Value(), kExpected.Y().Value(), tol);
+  EXPECT_NEAR(kGot.Z().Value(), kExpected.Z().Value(), tol);
 }
 
 }  // namespace
@@ -133,6 +158,83 @@ TEST(WindTest, WindShearExponentPositiveZeroAndNaN) {
   EXPECT_DOUBLE_EQ(kNanSingle.X().Value(), kBaseWindX);
   EXPECT_DOUBLE_EQ(kNanSingle.Y().Value(), kBaseWindY);
   EXPECT_DOUBLE_EQ(kNanSingle.Z().Value(), kBaseWindZ);
+}
+
+TEST(WindTest, WindSamplerPowerLawMatchesGetWindWithinTightTolerance) {
+  constexpr double kBaseWindX = 12.0;
+  constexpr double kBaseWindY = -1.5;
+  constexpr double kBaseWindZ = 8.0;
+  constexpr double kGravX = -5.0;
+  constexpr double kGravY = -31.78;
+  constexpr double kRelTol = 1.0e-5;
+  constexpr std::array<double, 6> kExponents = {0.05, 0.143, 0.25,
+                                                0.5,  0.75,  1.0};
+  constexpr std::array<double, 9> kHeights = {-5.0, 0.0,   1.0,   1.7,  12.3,
+                                              47.8, 128.0, 299.5, 450.0};
+
+  LobContext ctx{};
+  ctx.wind_count = 1U;
+  ctx.wind_nodes[0] = {0U, kBaseWindX, kBaseWindY, kBaseWindZ};
+  ctx.gravity = {kGravX, kGravY};
+
+  for (const double kAlpha : kExponents) {
+    ctx.wind_shear_exponent = kAlpha;
+    lob::WindSampler sampler(ctx);
+    for (const double kY : kHeights) {
+      ExpectSamplerNearGetWind(ctx, &sampler, 0.0, kY, kRelTol);
+    }
+  }
+}
+
+TEST(WindTest, WindSamplerEmptyAndCursorSeekMatchGetWind) {
+  constexpr uint32_t kR0 = 0U;
+  constexpr uint32_t kR1 = 300U;
+  constexpr uint32_t kR2 = 300U;
+  constexpr uint32_t kR3 = 900U;
+  constexpr double kW0 = 4.0;
+  constexpr double kW1 = 8.0;
+  constexpr double kW2 = 8.0;
+  constexpr double kW3 = 20.0;
+  constexpr double kGravityFps2 = -32.174;
+  constexpr double kExactTol = 1.0e-12;
+
+  LobContext empty_ctx{};
+  empty_ctx.wind_count = 0U;
+  ExpectSamplerMatchesGetWindAt(empty_ctx, 0.0, 0.0, kExactTol);
+
+  LobContext ctx{};
+  ctx.wind_count = 4U;
+  ctx.wind_nodes[0] = {kR0, kW0, 0.0, kW0};
+  ctx.wind_nodes[1] = {kR1, kW1, 0.0, kW1};
+  ctx.wind_nodes[2] = {kR2, kW2, 0.0, kW2};
+  ctx.wind_nodes[3] = {kR3, kW3, 0.0, kW3};
+  ctx.gravity = {0.0, kGravityFps2};
+
+  lob::WindSampler sampler(ctx);
+  constexpr std::array<double, 7> kSequenceFt = {-10.0, 150.0, 600.0, 1200.0,
+                                                 450.0, 100.0, 0.0};
+  for (const double kX : kSequenceFt) {
+    ExpectSamplerNearGetWind(ctx, &sampler, kX, 0.0, kExactTol);
+  }
+}
+
+TEST(WindTest, WindSamplerNonDownwardGravityFallBacksMatchGetWind) {
+  constexpr double kWindX = 6.0;
+  constexpr double kWindZ = 9.0;
+  constexpr double kGravityFps2 = 32.174;
+  constexpr double kShearExp = 0.25;
+  constexpr double kRelTol = 1.0e-5;
+
+  LobContext ctx{};
+  ctx.wind_count = 1U;
+  ctx.wind_nodes[0] = {0U, kWindX, 0.0, kWindZ};
+  ctx.wind_shear_exponent = kShearExp;
+
+  ctx.gravity = {0.0, 0.0};
+  ExpectSamplerMatchesGetWindAt(ctx, 0.0, 0.0, kRelTol);
+
+  ctx.gravity = {0.0, kGravityFps2};
+  ExpectSamplerMatchesGetWindAt(ctx, 0.0, 0.0, kRelTol);
 }
 
 }  // namespace tests
