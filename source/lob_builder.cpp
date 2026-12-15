@@ -72,6 +72,11 @@ bool HasLateralPerturbation(const LobContext& ctx) noexcept {
       [](const LobWindNode& node) { return std::fabs(node.z_fps) > 0.0; });
 }
 
+bool HasCoupledLateralZero(const LobContext& ctx) noexcept {
+  return HasLateralPerturbation(ctx) ||
+         (std::fabs(ctx.optic_offset) > 0.0 && !AreEqual(ctx.gravity.x, 0.0));
+}
+
 }  // namespace
 
 class Impl {
@@ -1182,10 +1187,8 @@ void BuildZeroAzimuth(Impl* pimpl, LobContext* pout) {
   // the horizontal trajectory is a straight line. For centered optics
   // (optic_offset = 0), zero_azimuth is identically 0.0. For offset optics,
   // the analytic closed-form geometric angle is exact.
-  const bool kHasOffset = std::fabs(pout->optic_offset) > 0.0;
-  if (!HasLateralPerturbation(*pout) &&
-      (!kHasOffset || AreEqual(pout->gravity.x, 0.0))) {
-    if (!kHasOffset) {
+  if (!HasCoupledLateralZero(*pout)) {
+    if (std::fabs(pout->optic_offset) <= 0.0) {
       pout->zero_azimuth = 0.0;
     } else {
       AssignGeometricZeroAzimuth(pout->optic_offset, pimpl->zero_distance_ft,
@@ -1198,57 +1201,16 @@ void BuildZeroAzimuth(Impl* pimpl, LobContext* pout) {
       MoaT(EstimateAzimuthSeed(*pout, pimpl->zero_distance_ft)).Value();
 }
 
-void RefineCoupledZero(Impl* pimpl, LobContext* pout, size_t* step_budget) {
-  assert(pimpl != nullptr && pout != nullptr && step_budget != nullptr);
-
-  const bool kHasOffset = std::fabs(pout->optic_offset) > 0.0;
-  if (!std::isnan(pimpl->zero_azimuth_moa) ||
-      (!HasLateralPerturbation(*pout) &&
-       (!kHasOffset || AreEqual(pout->gravity.x, 0.0)))) {
-    return;
-  }
-
-  constexpr size_t kMaxCoupledIterations = 4;
-  for (size_t iter = 0; iter < kMaxCoupledIterations; ++iter) {
-    const MoaT kAzimuth =
-        SolveAngleAzimuth(*pout, pimpl->zero_distance_ft, RadiansT(NaN()),
-                          constant::kDefaultAngleTolerance, step_budget);
-    if (std::isnan(kAzimuth)) {
-      pout->error = kLobErrorZeroUnreachable;
-      return;
-    }
-    const double kAzDiff = std::abs(kAzimuth.Value() - pout->zero_azimuth);
-    pout->zero_azimuth = kAzimuth.Value();
-
-    const MoaT kRefinedAngle = SolveAngle(
-        *pout, pimpl->zero_distance_ft, pimpl->zero_impact_height,
-        RadiansT(NaN()), constant::kDefaultAngleTolerance, step_budget);
-    if (std::isnan(kRefinedAngle)) {
-      pout->error = kLobErrorZeroUnreachable;
-      return;
-    }
-    const double kAngleDiff =
-        std::abs(kRefinedAngle.Value() - pout->zero_angle);
-    pout->zero_angle = kRefinedAngle.Value();
-
-    if (kAzDiff <= MoaT(constant::kDefaultAngleTolerance).Value() &&
-        kAngleDiff <= MoaT(constant::kDefaultAngleTolerance).Value()) {
-      break;
-    }
+inline void ValidateExplicitZeroAngle(MoaT zero_angle_moa, LobContext* pout) {
+  if (!std::isfinite(zero_angle_moa.Value()) ||
+      zero_angle_moa > constant::kMaxAngle ||
+      zero_angle_moa < constant::kMinAngle) {
+    pout->error = kLobErrorZeroAngleOOR;
   }
 }
 
 void BuildZeroAngle(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
-
-  if (!std::isnan(pimpl->zero_angle_moa)) {
-    if (!std::isfinite(pimpl->zero_angle_moa.Value()) ||
-        pimpl->zero_angle_moa > constant::kMaxAngle ||
-        pimpl->zero_angle_moa < constant::kMinAngle) {
-      pout->error = kLobErrorZeroAngleOOR;
-    }
-    return;
-  }
 
   if (pimpl->zero_distance_ft.IsNaN()) {
     pout->error = kLobErrorLaunchAngleRequired;
@@ -1277,6 +1239,20 @@ void BuildZeroAngle(Impl* pimpl, LobContext* pout) {
   }
 
   size_t step_budget = constant::kMaxZeroSearchSteps;
+  if (std::isnan(pimpl->zero_azimuth_moa) && HasCoupledLateralZero(*pout)) {
+    const ZeroAngles kAngles = SolveZeroAngles(
+        *pout, pimpl->zero_distance_ft, pimpl->zero_impact_height,
+        RadiansT(NaN()), RadiansT(MoaT(pout->zero_azimuth)),
+        constant::kDefaultAngleTolerance, &step_budget);
+    if (std::isnan(kAngles.elevation)) {
+      pout->error = kLobErrorZeroUnreachable;
+      return;
+    }
+    pout->zero_angle = kAngles.elevation.Value();
+    pout->zero_azimuth = kAngles.azimuth.Value();
+    return;
+  }
+
   const MoaT kAngle = SolveAngle(
       *pout, pimpl->zero_distance_ft, pimpl->zero_impact_height,
       RadiansT(NaN()), constant::kDefaultAngleTolerance, &step_budget);
@@ -1285,8 +1261,6 @@ void BuildZeroAngle(Impl* pimpl, LobContext* pout) {
     return;
   }
   pout->zero_angle = kAngle.Value();
-
-  RefineCoupledZero(pimpl, pout, &step_budget);
 }
 
 void BuildOptions(Impl* pimpl, LobContext* pout) {
@@ -1895,7 +1869,11 @@ void LobBuilderBuild(LobBuilder* pbuilder, LobContext* presult) {
     BuildZeroAzimuth(pimpl, presult);
   }
   if (presult->error == kLobErrorNotFormed) {
-    BuildZeroAngle(pimpl, presult);
+    if (!std::isnan(pimpl->zero_angle_moa)) {
+      ValidateExplicitZeroAngle(pimpl->zero_angle_moa, presult);
+    } else {
+      BuildZeroAngle(pimpl, presult);
+    }
   }
 
   if (presult->error == kLobErrorNotFormed) {

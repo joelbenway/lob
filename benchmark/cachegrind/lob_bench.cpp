@@ -33,6 +33,7 @@ constexpr double kTailLength = 0.140;
 constexpr double kOgiveRtR = 0.90;
 constexpr double kMass = 168.0;
 constexpr double kOpticHeight = 2.5;
+constexpr double kOpticOffset = 1.5;
 constexpr double kTwist = 10.0;
 constexpr double kPressure = 30.3;
 constexpr double kTemperature = 63.1;
@@ -118,6 +119,23 @@ lob::Context BuildZeroSearch() {
                             .BCAtmosphere(lob::AtmosphereReferenceT::kIcao)
                             .BCDragFunction(lob::DragFunctionT::kG7)
                             .InitialVelocityFps(kVelocity)
+                            .ZeroDistanceYds(kZeroDistance)
+                            .Build();
+  return kContext;
+}
+
+lob::Context BuildZeroSearchCoupled() {
+  const auto kContext = lob::Builder()
+                            .BallisticCoefficientPsi(kBC)
+                            .BCAtmosphere(lob::AtmosphereReferenceT::kIcao)
+                            .BCDragFunction(lob::DragFunctionT::kG7)
+                            .InitialVelocityFps(kVelocity)
+                            .OpticHeightInches(kOpticHeight)
+                            .OpticLateralOffsetInches(kOpticOffset)
+                            .WindHeading(lob::ClockAngleT::kIII)
+                            .WindSpeedMph(kWindSpeed)
+                            .LatitudeDeg(kLatitude)
+                            .AzimuthDeg(kAzimuth)
                             .ZeroDistanceYds(kZeroDistance)
                             .Build();
   return kContext;
@@ -221,12 +239,14 @@ struct Case {
   lob::Context (*build)();
 };
 
-constexpr std::array<Case, 10> kCases = {{
+constexpr std::array<Case, 11> kCases = {{
     {"build_basic", &RunBuild<&BuildBasic>, &BuildBasic},
     {"build_full", &RunBuild<&BuildFull>, &BuildFull},
     {"build_custom_table", &RunBuild<&BuildCustomTable>, &BuildCustomTable},
     {"build_boatright", &RunBuild<&BuildBoatright>, &BuildBoatright},
     {"build_zero_search", &RunBuild<&BuildZeroSearch>, &BuildZeroSearch},
+    {"build_zero_search_coupled", &RunBuild<&BuildZeroSearchCoupled>,
+     &BuildZeroSearchCoupled},
     {"solve_basic", &RunSolve<&BuildBasic>, &BuildBasic},
     {"solve_elr", &RunSolveELR<&BuildBasic>, &BuildBasic},
     {"solve_inverse", &RunSolveInverse<&BuildBasic>, &BuildBasic},
