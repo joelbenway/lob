@@ -3415,6 +3415,26 @@ TEST(LobBuilderTest, CoupledZeroingExplicitAzimuthMaxIterAndAzimuthFirst) {
   EXPECT_NEAR(az_first_out.deflection, 0.0, kStrictResidualTolIn);
 }
 
+TEST(LobBuilderTest, UniformWindClockAngleOutOfRangeRejected) {
+  constexpr double kBc = 0.5;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kWindSpeedMph = 10.0;
+  constexpr std::array<uint8_t, 3> kInvalidClocks = {0U, 13U, 255U};
+
+  for (const uint8_t kClock : kInvalidClocks) {
+    const lob::Context kCtx =
+        lob::Builder()
+            .BallisticCoefficientPsi(kBc)
+            .InitialVelocityFps(kVelocityFps)
+            .ZeroAngleMOA(kZeroAngleMoa)
+            .WindSpeedMph(kWindSpeedMph)
+            .WindHeading(static_cast<lob::ClockAngleT>(kClock))
+            .Build();
+    EXPECT_EQ(kCtx.error, lob::ErrorT::kWindHeadingOOR);
+  }
+}
+
 }  // namespace tests
 
 // This file is part of lob.
