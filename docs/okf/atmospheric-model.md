@@ -111,10 +111,10 @@ atmospheric model at every step.
   elaborate exponential variant that also appears in the literature.
   The linear form is what the atmosphere model implements; the variant
   is retained in the source for reference, not used.
-- The per-step density correction is gated by the inverse solver rather
-  than always on, because most shots do not climb far enough for it to
-  matter and it is not free. See
-  [Point-Mass Model](point-mass-model.md) for how that choice is made.
+- The per-step density correction is opted into explicitly via
+  `LobSolveELR` and `LobSolveInverseELR` rather than always on, because
+  most shots do not climb far enough for it to matter and it is not free.
+  See [Point-Mass Model](point-mass-model.md) for how that choice is made.
 
 ## Related
 

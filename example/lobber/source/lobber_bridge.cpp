@@ -247,7 +247,7 @@ std::vector<uint32_t> ParseExplicitRanges(const nlohmann::json& arr) {
     if (!std::isfinite(kYards) || kYards < 0.0) {
       return {};
     }
-    const double kFeet = kYards * kYardsToFeet;
+    const double kFeet = std::round(kYards * kYardsToFeet);
     if (!std::isfinite(kFeet) ||
         kFeet > static_cast<double>(std::numeric_limits<uint32_t>::max())) {
       return {};
@@ -278,20 +278,23 @@ std::vector<uint32_t> ParseSpanRanges(double max_yds, double step_yds) {
   for (size_t step_idx = 0; step_idx <= kSteps; ++step_idx) {
     const double kYards =
         std::min(static_cast<double>(step_idx) * effective_step, max_yds);
-    const double kFeet = kYards * kYardsToFeet;
+    const double kFeet = std::round(kYards * kYardsToFeet);
     if (!std::isfinite(kFeet) ||
         kFeet > static_cast<double>(std::numeric_limits<uint32_t>::max())) {
       return {};
     }
-    ranges.push_back(static_cast<uint32_t>(kFeet));
+    const auto kFeetU32 = static_cast<uint32_t>(kFeet);
+    if (ranges.empty() || kFeetU32 > ranges.back()) {
+      ranges.push_back(kFeetU32);
+    }
   }
-  const double kMaxFeet = max_yds * kYardsToFeet;
+  const double kMaxFeet = std::round(max_yds * kYardsToFeet);
   if (!std::isfinite(kMaxFeet) ||
       kMaxFeet > static_cast<double>(std::numeric_limits<uint32_t>::max())) {
     return {};
   }
   const auto kMaxFeetU32 = static_cast<uint32_t>(kMaxFeet);
-  if (ranges.empty() || ranges.back() != kMaxFeetU32) {
+  if (ranges.empty() || ranges.back() < kMaxFeetU32) {
     ranges.push_back(kMaxFeetU32);
   }
   return ranges;
@@ -411,6 +414,12 @@ void ApplyDrag(lob::Builder* builder, const nlohmann::json& j,
   ApplySingleBc(builder, j);
 }
 
+double JsonDoubleAny(const nlohmann::json& j, const char* primary,
+                     const char* fallback) {
+  const double kVal = JsonToDouble(j, primary);
+  return std::isnan(kVal) ? JsonToDouble(j, fallback) : kVal;
+}
+
 void ApplyProjectile(lob::Builder* builder, const nlohmann::json& j) {
   uint16_t mv = JsonToU16(j, "InitialVelocityFps");
   if (mv == 0) {
@@ -420,49 +429,32 @@ void ApplyProjectile(lob::Builder* builder, const nlohmann::json& j) {
     builder->InitialVelocityFps(mv);
   }
 
-  double mass = JsonToDouble(j, "MassGrains");
-  if (std::isnan(mass)) {
-    mass = JsonToDouble(j, "massGrains");
-  }
-  if (!std::isnan(mass) && mass > 0.0) {
-    builder->MassGrains(mass);
+  const double kMass = JsonDoubleAny(j, "MassGrains", "massGrains");
+  if (!std::isnan(kMass) && kMass > 0.0) {
+    builder->MassGrains(kMass);
   }
 
-  const double kDia = std::isnan(JsonToDouble(j, "DiameterInch"))
-                          ? JsonToDouble(j, "diameterInch")
-                          : JsonToDouble(j, "DiameterInch");
-  const double kLen = std::isnan(JsonToDouble(j, "LengthInch"))
-                          ? JsonToDouble(j, "lengthInch")
-                          : JsonToDouble(j, "LengthInch");
-  const double kTwist = std::isnan(JsonToDouble(j, "TwistInchesPerTurn"))
-                            ? JsonToDouble(j, "twistInchesPerTurn")
-                            : JsonToDouble(j, "TwistInchesPerTurn");
+  const double kDia = JsonDoubleAny(j, "DiameterInch", "diameterInch");
+  const double kLen = JsonDoubleAny(j, "LengthInch", "lengthInch");
+  const double kTwist =
+      JsonDoubleAny(j, "TwistInchesPerTurn", "twistInchesPerTurn");
   if (!std::isnan(kDia) && kDia > 0.0 && !std::isnan(kLen) && kLen > 0.0 &&
-      !std::isnan(kTwist) && kTwist > 0.0) {
+      std::abs(kTwist) > 0.0) {
     builder->DiameterInch(kDia).LengthInch(kLen).TwistInchesPerTurn(kTwist);
   }
 
-  const double kNose = std::isnan(JsonToDouble(j, "NoseLengthInch"))
-                           ? JsonToDouble(j, "noseLengthInch")
-                           : JsonToDouble(j, "NoseLengthInch");
-  const double kBase = std::isnan(JsonToDouble(j, "BaseDiameterInch"))
-                           ? JsonToDouble(j, "baseDiameterInch")
-                           : JsonToDouble(j, "BaseDiameterInch");
-  const double kOgive = std::isnan(JsonToDouble(j, "OgiveRtR"))
-                            ? JsonToDouble(j, "ogiveRtR")
-                            : JsonToDouble(j, "OgiveRtR");
+  const double kNose = JsonDoubleAny(j, "NoseLengthInch", "noseLengthInch");
+  const double kBase = JsonDoubleAny(j, "BaseDiameterInch", "baseDiameterInch");
+  const double kOgive = JsonDoubleAny(j, "OgiveRtR", "ogiveRtR");
   if (!std::isnan(kNose) && kNose > 0.0 && !std::isnan(kBase) && kBase > 0.0 &&
       !std::isnan(kOgive) && kOgive > 0.0) {
     builder->NoseLengthInch(kNose).BaseDiameterInch(kBase).OgiveRtR(kOgive);
-    const double kMeplat = std::isnan(JsonToDouble(j, "MeplatDiameterInch"))
-                               ? JsonToDouble(j, "meplatDiameterInch")
-                               : JsonToDouble(j, "MeplatDiameterInch");
+    const double kMeplat =
+        JsonDoubleAny(j, "MeplatDiameterInch", "meplatDiameterInch");
     if (!std::isnan(kMeplat) && kMeplat >= 0.0) {
       builder->MeplatDiameterInch(kMeplat);
     }
-    const double kTail = std::isnan(JsonToDouble(j, "TailLengthInch"))
-                             ? JsonToDouble(j, "tailLengthInch")
-                             : JsonToDouble(j, "TailLengthInch");
+    const double kTail = JsonDoubleAny(j, "TailLengthInch", "tailLengthInch");
     if (!std::isnan(kTail) && kTail >= 0.0) {
       builder->TailLengthInch(kTail);
     }
@@ -484,7 +476,8 @@ void ApplyZero(lob::Builder* builder, const nlohmann::json& j) {
   }
   if (!std::isnan(zero_angle)) {
     builder->ZeroAngleMOA(zero_angle);
-  } else if (!std::isnan(zero_dist) && zero_dist > 0.0) {
+  }
+  if (!std::isnan(zero_dist) && zero_dist > 0.0) {
     builder->ZeroDistanceYds(zero_dist);
     if (!std::isnan(zero_impact)) {
       builder->ZeroImpactHeightInches(zero_impact);
@@ -577,7 +570,13 @@ void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
     }
     if (!std::isnan(wspd) && wspd > 0.0) {
       builder->WindSpeedMph(wspd);
-      if (j.contains("WindHeading")) {
+      double wdeg = JsonToDouble(j, "WindHeadingDeg");
+      if (std::isnan(wdeg)) {
+        wdeg = JsonToDouble(j, "windHeadingDeg");
+      }
+      if (!std::isnan(wdeg)) {
+        builder->WindHeadingDeg(wdeg);
+      } else if (j.contains("WindHeading")) {
         builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
       } else if (j.contains("windClock")) {
         builder->WindHeading(JsonToClockAngle(j, "windClock"));

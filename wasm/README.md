@@ -67,6 +67,8 @@ context.dispose();
   const context = new Builder()
     .ballisticCoefficientPsi(0.243)
     .bcDragFunction(DragFunction.G7)
+    .initialVelocityFps(2700)
+    .zeroDistanceYds(100)
     .build();
 
   const rows = context.solveYds([100, 200, 300]);

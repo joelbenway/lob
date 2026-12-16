@@ -102,6 +102,25 @@ if(NOT FOUND_LAT)
 endif()
 message(STATUS "PASS: optic lateral offset")
 
+# --json bridge fixes: fractional SpanRanges deduplication, WindHeadingDeg, negative Twist, paired ZeroAngleMOA + ZeroDistanceYds
+set(BRIDGE_FIX_TEMP "bridge_fix_${FIXTURE_STEM}_temp.json")
+file(WRITE "${BRIDGE_FIX_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"MassGrains\":168,\"InitialVelocityFps\":2700,\"DiameterInch\":0.308,\"LengthInch\":1.24,\"TwistInchesPerTurn\":-10,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroAngleMOA\":3.5,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindHeadingDeg\":90,\"MaxRangeYds\":100.1,\"RangeStepYds\":100}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${BRIDGE_FIX_TEMP}"
+  RESULT_VARIABLE BF_RES
+  OUTPUT_VARIABLE BF_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${BRIDGE_FIX_TEMP}")
+if(NOT BF_RES EQUAL 0)
+  message(FATAL_ERROR "bridge fix solve exited ${BF_RES}")
+endif()
+string(REGEX MATCH "\"range\":[ ]*300" FOUND_R300 "${BF_OUT}")
+if(NOT FOUND_R300)
+  message(FATAL_ERROR "fractional MaxRangeYds solve missing range 300: ${BF_OUT}")
+endif()
+message(STATUS "PASS: lobber JSON bridge fixes")
+
 # forward table mode
 execute_process(
   COMMAND "${LOBBER}"

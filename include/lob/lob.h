@@ -448,7 +448,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderTwistInchesPerTurn(LobBuilder* pbuilder,
  * @note This is a portable zero value useful when firing conditions differ
  * from zeroing conditions.
  * @param pbuilder Pointer to the builder.
- * @param value The zero angle in MOA.
+ * @param value The zero angle in MOA, finite in [-2700, 2700] (+/-45 deg).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderZeroAngleMOA(LobBuilder* pbuilder,
@@ -460,8 +460,9 @@ LOB_EXPORT extern LobBuilder* LobBuilderZeroAngleMOA(LobBuilder* pbuilder,
  * @note Useful for calibrated offset optics or when firing conditions differ
  * from zeroing conditions.
  * @param pbuilder Pointer to the builder.
- * @param value The zero azimuth angle in MOA (+ = bore aimed left in frame Z,
- * toward shooter-left offset optic).
+ * @param value The zero azimuth angle in MOA, finite in [-2700, 2700]
+ * (+/-45 deg; + = bore aimed left in frame Z, toward shooter-left offset
+ * optic).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderZeroAzimuthMOA(LobBuilder* pbuilder,
@@ -560,7 +561,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderRelativeHumidityPercent(
  * @brief Sets the wind heading using a clock angle.
  * @note Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind.
  * @param pbuilder Pointer to the builder.
- * @param value The wind heading as a clock angle.
+ * @param value The wind heading as a clock angle in [1, 12].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderWindHeading(LobBuilder* pbuilder,
@@ -570,7 +571,8 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindHeading(LobBuilder* pbuilder,
  * @brief Sets the wind heading in degrees.
  * @note 0 is pure tailwind, 180 is pure headwind.
  * @param pbuilder Pointer to the builder.
- * @param value The wind heading in degrees.
+ * @param value The wind heading in degrees, finite with wrapped heading in
+ * [-360, 360] deg (i.e. [-270, 810] deg).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderWindHeadingDeg(LobBuilder* pbuilder,
@@ -626,7 +628,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindShearExponent(LobBuilder* pbuilder,
  * @brief Sets the azimuth (bearing) of the target in degrees.
  * @note Used for making coriolis effect corrections.
  * @param pbuilder Pointer to the builder.
- * @param value The azimuth in degrees.
+ * @param value The azimuth in degrees, finite in [-360, 360].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderAzimuthDeg(LobBuilder* pbuilder,
@@ -636,7 +638,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderAzimuthDeg(LobBuilder* pbuilder,
  * @brief Sets the latitude of the firing location in degrees.
  * @note Used for making coriolis effect corrections.
  * @param pbuilder Pointer to the builder.
- * @param value The latitude in degrees.
+ * @param value The latitude in degrees, finite in [-90, 90].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderLatitudeDeg(LobBuilder* pbuilder,
@@ -645,7 +647,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderLatitudeDeg(LobBuilder* pbuilder,
 /**
  * @brief Sets the range angle (inclination) to the target in degrees.
  * @param pbuilder Pointer to the builder.
- * @param value The range angle in degrees.
+ * @param value The range angle in degrees, finite in (-90, 90).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderRangeAngleDeg(LobBuilder* pbuilder,
@@ -764,7 +766,8 @@ LOB_EXPORT extern size_t LobSolveInverse(const LobContext* pctx,
  * @note Starts from the cheap LobSolveInverse answer, then refines every
  * nonzero reached range with the lapse-scaled angle solver: there is no
  * drop threshold, every nonzero range uses the expensive path. Only
- * elevation is re-solved; deflection retains the cheap geometric hold-off.
+ * elevation is re-solved; velocity, energy, time_of_flight, and deflection
+ * retain the values from the initial flat-density LobSolveInverse pass.
  * Entries with zero range are counted and their adjustments
  * are zeroed; solving stops at the first unreachable or non-converging entry.
  * @param pctx Pointer to context parameters for the calculation.
