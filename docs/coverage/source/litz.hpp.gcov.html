@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-16 04:20:13</td>
+            <td class="headerValue">2026-12-16 22:39:13</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -112,16 +112,16 @@
 <span id="L20"><span class="lineNum">      20</span>                 :              :             : }</span>
 <span id="L21"><span class="lineNum">      21</span>                 :              :             : </span>
 <span id="L22"><span class="lineNum">      22</span>                 :              :             : // Page 422 of Applied Ballistics for Long-Range Shooting 3e - Litz</span>
-<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">         169 : inline MoaT CalculateAerodynamicJump(double stability, InchT caliber,</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">         171 : inline MoaT CalculateAerodynamicJump(double stability, InchT caliber,</span></span>
 <span id="L24"><span class="lineNum">      24</span>                 :              :             :                                      InchT length, MphT zwind) {</span>
-<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">         169 :   const double kSgCoeff = 0.01;</span></span>
-<span id="L26"><span class="lineNum">      26</span>                 :              :<span class="tlaGNC">         169 :   const double kLCoeff = 0.0024;</span></span>
-<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">         169 :   const double kIntercept = 0.032;</span></span>
-<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">         169 :   const double kAbsSg = std::abs(stability);</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :              :<span class="tlaGNC">         171 :   const double kSgCoeff = 0.01;</span></span>
+<span id="L26"><span class="lineNum">      26</span>                 :              :<span class="tlaGNC">         171 :   const double kLCoeff = 0.0024;</span></span>
+<span id="L27"><span class="lineNum">      27</span>                 :              :<span class="tlaGNC">         171 :   const double kIntercept = 0.032;</span></span>
+<span id="L28"><span class="lineNum">      28</span>                 :              :<span class="tlaGNC">         171 :   const double kAbsSg = std::abs(stability);</span></span>
 <span id="L29"><span class="lineNum">      29</span>                 :              :             :   const double kY =</span>
-<span id="L30"><span class="lineNum">      30</span>            [<span class="tlaGBC" title="Branch 0 was taken 169 times"> + </span>]:              :<span class="tlaGNC">         169 :       (kSgCoeff * kAbsSg) - (kLCoeff * (length / caliber).Value()) + kIntercept;</span></span>
-<span id="L31"><span class="lineNum">      31</span>         [<span class="tlaGBC" title="Branch 0 was taken 167 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         169 :   const double kDirection = stability &gt;= 0 ? -1.0 : 1.0;</span></span>
-<span id="L32"><span class="lineNum">      32</span>                 :              :<span class="tlaGNC">         169 :   return MoaT(kDirection * kY * zwind.Value());</span></span>
+<span id="L30"><span class="lineNum">      30</span>            [<span class="tlaGBC" title="Branch 0 was taken 171 times"> + </span>]:              :<span class="tlaGNC">         171 :       (kSgCoeff * kAbsSg) - (kLCoeff * (length / caliber).Value()) + kIntercept;</span></span>
+<span id="L31"><span class="lineNum">      31</span>         [<span class="tlaGBC" title="Branch 0 was taken 169 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">         171 :   const double kDirection = stability &gt;= 0 ? -1.0 : 1.0;</span></span>
+<span id="L32"><span class="lineNum">      32</span>                 :              :<span class="tlaGNC">         171 :   return MoaT(kDirection * kY * zwind.Value());</span></span>
 <span id="L33"><span class="lineNum">      33</span>                 :              :             : }</span>
 <span id="L34"><span class="lineNum">      34</span>                 :              :             : </span>
 <span id="L35"><span class="lineNum">      35</span>                 :              :             : // Page 423 of Applied Ballistics for Long-Range Shooting 3e - Litz</span>
