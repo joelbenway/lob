@@ -43,7 +43,8 @@ void ApplyGyroscopicSpinDrift(const LobContext& ctx, LobOutput* pouts,
   if (!std::isnan(ctx.spindrift_factor)) {
     for (size_t i = 0; i < size; i++) {
       if (pouts[i].elevation < kThresholdInches) {
-        const double kD = ctx.spindrift_factor * std::fabs(pouts[i].elevation);
+        const double kD =
+            ctx.spindrift_factor * (kThresholdInches - pouts[i].elevation);
         pouts[i].deflection += kD;
       }
     }
@@ -188,15 +189,23 @@ LobOutput BuildTerminalOutput(TrajectoryStepper* pstepper,
   return out;
 }
 
+struct SolveResult {
+  size_t count{0};
+  size_t reached{0};
+};
+
 inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
                               const SightAnchor& anchor, uint32_t range0,
-                              LobOutput* pouts, size_t size, size_t* pindex) {
+                              LobOutput* pouts, size_t size,
+                              SolveResult* presult) {
   size_t index = 0;
+  size_t reached = 0;
   if (range0 == 0U) {
     pouts[0] = OutputAtState(s, ctx.mass, anchor);
     index = 1;
+    reached = 1;
     if (index >= size) {
-      *pindex = index;
+      *presult = {index, reached};
       return true;
     }
   }
@@ -208,16 +217,16 @@ inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
       pouts[0] = OutputAtState(s, ctx.mass, anchor);
       index = 1;
     }
-    *pindex = index;
+    *presult = {index, reached};
     return true;
   }
 
-  *pindex = index;
+  *presult = {index, reached};
   return false;
 }
 
-size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
-                   LobOutput* pouts, size_t size, DensityMode mode) {
+SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
+                        LobOutput* pouts, size_t size, DensityMode mode) {
   const FpsT kMinimumSpeed(ctx.minimum_speed);
   const SightAnchor kAnchor = GetSightAnchor(ctx);
   const double kTheta =
@@ -229,15 +238,15 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
                      CartesianT<FpsT>(kV * std::cos(kTheta) * std::cos(kPhi),
                                       kV * std::sin(kTheta),
                                       kV * std::cos(kTheta) * std::sin(kPhi)));
-  size_t index = 0;
-  if (TryFinishAtLaunch(ctx, s, kAnchor, pranges[0], pouts, size, &index)) {
-    ApplyGyroscopicSpinDrift(ctx, pouts, index);
-    return index;
+  SolveResult result{};
+  if (TryFinishAtLaunch(ctx, s, kAnchor, pranges[0], pouts, size, &result)) {
+    ApplyGyroscopicSpinDrift(ctx, pouts, result.count);
+    return result;
   }
 
-  assert(index < size);
+  assert(result.count < size);
   const double kMinSpeedSq = kMinimumSpeed.Value() * kMinimumSpeed.Value();
-  FeetT next_range(pranges[index]);
+  FeetT next_range(pranges[result.count]);
   TrajectoryStepper stepper(ctx, mode);
   TrajectoryStateT alt_term_state;
 
@@ -263,31 +272,48 @@ size_t SolveRanges(const LobContext& ctx, const uint32_t* pranges,
         }
         break;
       }
-      pouts[index] = OutputAtState(kAtRange, ctx.mass, kAnchor);
-      index++;
-      if (index >= size) {
+      pouts[result.count] = OutputAtState(kAtRange, ctx.mass, kAnchor);
+      result.count++;
+      result.reached = result.count;
+      if (result.count >= size) {
         break;
       }
-      next_range = FeetT(pranges[index]);
+      next_range = FeetT(pranges[result.count]);
     }
 
-    if (index >= size) {
+    if (result.count >= size) {
       break;
     }
 
     if (term_now) {
-      const uint32_t kMinRangeFt = index > 0 ? pouts[index - 1].range : 0U;
+      const uint32_t kMinRangeFt =
+          result.count > 0 ? pouts[result.count - 1].range : 0U;
       const TerminationFlags kFlags =
           CheckTermination(*pterm_state, ctx, kMinSpeedSq);
-      pouts[index] =
+      pouts[result.count] =
           BuildTerminalOutput(&stepper, kS, s, ctx, kMinSpeedSq, kFlags,
                               kAnchor, kMinRangeFt, term_hi_x);
-      index++;
+      result.count++;
       break;
     }
   }
-  ApplyGyroscopicSpinDrift(ctx, pouts, index);
-  return index;
+  ApplyGyroscopicSpinDrift(ctx, pouts, result.count);
+  return result;
+}
+
+SolveResult ValidateAndSolve(const LobContext* pctx, const uint32_t* pranges,
+                             LobOutput* pouts, size_t size, DensityMode mode) {
+  if (pctx == nullptr || pranges == nullptr || pouts == nullptr || size == 0 ||
+      pctx->error != kLobErrorNone || pctx->velocity == 0 ||
+      pctx->speed_of_sound <= 0.0 || MoaT(pctx->zero_angle).IsNaN()) {
+    return {};
+  }
+  for (size_t i = 1; i < size; i++) {
+    if (pranges[i] <= pranges[i - 1]) {
+      return {};
+    }
+  }
+  return SolveRanges(*pctx, pranges, pouts, size, mode);
 }
 
 }  // namespace
@@ -299,46 +325,24 @@ using namespace lob;  // NOLINT(google-build-using-namespace)
 
 size_t LobSolve(const LobContext* pctx, const uint32_t* pranges,
                 LobOutput* pouts, size_t size) {
-  if (pctx == nullptr || pranges == nullptr || pouts == nullptr || size == 0 ||
-      pctx->error != kLobErrorNone || pctx->velocity == 0 ||
-      pctx->speed_of_sound <= 0.0 || MoaT(pctx->zero_angle).IsNaN()) {
-    return 0;
-  }
-  for (size_t i = 1; i < size; i++) {
-    if (pranges[i] <= pranges[i - 1]) {
-      return 0;
-    }
-  }
-  return SolveRanges(*pctx, pranges, pouts, size, DensityMode::kFixed);
+  return ValidateAndSolve(pctx, pranges, pouts, size, DensityMode::kFixed)
+      .count;
 }
 
 size_t LobSolveELR(const LobContext* pctx, const uint32_t* pranges,
                    LobOutput* pouts, size_t size) {
-  if (pctx == nullptr || pranges == nullptr || pouts == nullptr || size == 0 ||
-      pctx->error != kLobErrorNone || pctx->velocity == 0 ||
-      pctx->speed_of_sound <= 0.0 || MoaT(pctx->zero_angle).IsNaN()) {
-    return 0;
-  }
-  for (size_t i = 1; i < size; i++) {
-    if (pranges[i] <= pranges[i - 1]) {
-      return 0;
-    }
-  }
-  return SolveRanges(*pctx, pranges, pouts, size, DensityMode::kLapse);
+  return ValidateAndSolve(pctx, pranges, pouts, size, DensityMode::kLapse)
+      .count;
 }
 
 size_t LobSolveInverse(const LobContext* pctx, const uint32_t* pranges,
                        LobOutput* pouts, size_t size) {
-  if (pctx == nullptr || pranges == nullptr || pouts == nullptr || size == 0 ||
-      pctx->error != kLobErrorNone || MoaT(pctx->zero_angle).IsNaN()) {
+  const SolveResult kFwd =
+      ValidateAndSolve(pctx, pranges, pouts, size, DensityMode::kFixed);
+  if (kFwd.reached == 0) {
     return 0;
   }
-  const size_t kForwardSolves = LobSolve(pctx, pranges, pouts, size);
-  size_t reached = 0;
-  while (reached < kForwardSolves && pouts[reached].range >= pranges[reached]) {
-    reached++;
-  }
-  return ConvertForwardToInverse(*pctx, pouts, reached);
+  return ConvertForwardToInverse(*pctx, pouts, kFwd.reached);
 }
 
 size_t LobSolveInverseELR(const LobContext* pctx, const uint32_t* pranges,

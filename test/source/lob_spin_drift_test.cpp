@@ -577,6 +577,81 @@ TEST_F(LobSpinTestFixture, BoatrightRejectsSubnormalWindHeight) {
   EXPECT_EQ(kContext.error, lob::ErrorT::kWindProfileInvalid);
 }
 
+TEST_F(LobSpinTestFixture, BoatrightSubsonicCrosswindAvoidsNanJump) {
+  ASSERT_NE(puut, nullptr);
+  constexpr uint16_t kSubsonicVelocityFps = 800U;
+  constexpr double kBarrelTwist = 11.0;
+  constexpr double kCrosswindMph = 10.0;
+  constexpr double kCrosswindDeg = 90.0;
+  const lob::Context kLitzRef = puut->TwistInchesPerTurn(kBarrelTwist)
+                                    .InitialVelocityFps(kSubsonicVelocityFps)
+                                    .WindSpeedMph(kCrosswindMph)
+                                    .WindHeadingDeg(kCrosswindDeg)
+                                    .Build();
+  ASSERT_EQ(kLitzRef.error, lob::ErrorT::kNone);
+  ASSERT_TRUE(std::isfinite(kLitzRef.aerodynamic_jump));
+
+  const lob::Context kBoatrightSub = puut->NoseLengthInch(kOgiveLength)
+                                         .TailLengthInch(kTailLength)
+                                         .BaseDiameterInch(kBaseDiameter)
+                                         .MeplatDiameterInch(kMeplatDiameter)
+                                         .OgiveRtR(kRtR)
+                                         .Build();
+  ASSERT_EQ(kBoatrightSub.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kBoatrightSub.spindrift_factor, 0.0);
+  EXPECT_DOUBLE_EQ(kBoatrightSub.aerodynamic_jump, kLitzRef.aerodynamic_jump);
+}
+
+namespace {
+double FindBoreCrossingJump(const lob::Output* pouts, size_t count,
+                            double threshold, bool* pcrossed) {
+  for (size_t i = 1; i < count; ++i) {
+    if (pouts[i - 1].elevation >= threshold && pouts[i].elevation < threshold) {
+      *pcrossed = true;
+      return std::abs(pouts[i].deflection - pouts[i - 1].deflection);
+    }
+  }
+  *pcrossed = false;
+  return 0.0;
+}
+}  // namespace
+
+TEST_F(LobSpinTestFixture, BoatrightSpinDriftContinuousAcrossBoreCrossing) {
+  ASSERT_NE(puut, nullptr);
+  constexpr double kBarrelTwist = 9.375;
+  constexpr double kTallOpticHeightIn = 24.0;
+  constexpr double kRiseZeroAngleMoa = 5.0;
+  constexpr double kMaxContinuousDeltaIn = 2.0;
+  const lob::Context kCtx = puut->TwistInchesPerTurn(kBarrelTwist)
+                                .OpticHeightInches(kTallOpticHeightIn)
+                                .ZeroAngleMOA(kRiseZeroAngleMoa)
+                                .NoseLengthInch(kOgiveLength)
+                                .TailLengthInch(kTailLength)
+                                .BaseDiameterInch(kBaseDiameter)
+                                .MeplatDiameterInch(kMeplatDiameter)
+                                .OgiveRtR(kRtR)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+  ASSERT_GT(kCtx.spindrift_factor, 0.0);
+
+  constexpr uint32_t kStartFt = 100U;
+  constexpr uint32_t kStepFt = 5U;
+  constexpr size_t kCount = 261U;
+  std::array<uint32_t, kCount> ranges{};
+  for (size_t i = 0; i < kCount; ++i) {
+    ranges.at(i) = kStartFt + (static_cast<uint32_t>(i) * kStepFt);
+  }
+  std::array<lob::Output, kCount> outs{};
+  ASSERT_EQ(lob::Solve(kCtx, ranges, &outs), kCount);
+
+  bool crossed = false;
+  const double kJump = FindBoreCrossingJump(outs.data(), outs.size(),
+                                            -kTallOpticHeightIn, &crossed);
+  ASSERT_TRUE(crossed);
+  // With the discontinuity, crossing -24 in adds ~24 * spindrift_factor.
+  EXPECT_LT(kJump, kCtx.spindrift_factor * kMaxContinuousDeltaIn);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

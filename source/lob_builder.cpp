@@ -1013,12 +1013,16 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
       !(kChord < kChordDiameterMultiple * kRhoOgive.Value())) {
     return;
   }
-  const PsiT kQ = boatright::CalculateDynamicPressure(kAirDensity, kVelocity);
-  const SqInT kS = CalculateProjectileReferenceArea(kD);
   const auto kAR = boatright::CalculateAspectRatio(kL, kLFN, kLBT, kDB);
   if (!(kAR > 0.0)) {
     return;
   }
+  if (!(kVelocity > kTransonicBarrier)) {
+    pout->spindrift_factor = 0.0;
+    return;
+  }
+  const PsiT kQ = boatright::CalculateDynamicPressure(kAirDensity, kVelocity);
+  const SqInT kS = CalculateProjectileReferenceArea(kD);
   const auto kM = MachT(kVelocity, kSos.Inverse());
   spline::CurveView drag_curve(spline::kKnots.data(), &pout->drags[0]);
   const auto kCdRef = drag_curve.Eval(kM);
@@ -1057,11 +1061,6 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   const MoaT kJump = (kGamma < 0.0 || kGamma > 0.0)
                          ? MoaT(RadiansT(-1 * kJv / kMOM))
                          : MoaT(0);
-  if (!(kVelocity > kTransonicBarrier)) {
-    pout->aerodynamic_jump = kJump.Value();
-    pout->spindrift_factor = 0.0;
-    return;
-  }
 
   const double kIntegral = lob::IntegrateGaussLegendre<8>(
       kTransonicBarrier.Value(), kVelocity.Value(), [&](double v) {
@@ -1693,8 +1692,14 @@ LobBuilder* LobBuilderWindHeading(LobBuilder* pbuilder, LobClockAngleT value) {
     return nullptr;
   }
   auto* pimpl = Pimpl(pbuilder);
+  const auto kClock = static_cast<uint8_t>(value);
+  if (kClock < kLobClockAngleI || kClock > kLobClockAngleXII) {
+    pimpl->wind_heading_rad = RadiansT(std::numeric_limits<double>::infinity());
+    pimpl->wind_table_mode = WindTableMode::kUniform;
+    return pbuilder;
+  }
   const DegreesT kDegreesPerClockNumber = DegreesT(kDegreesPerTurn) / 12;
-  const DegreesT kPosition(3 - static_cast<uint8_t>(value));
+  const DegreesT kPosition(3 - kClock);
   if (kPosition.Value() > 0) {
     pimpl->wind_heading_rad = kDegreesPerClockNumber * kPosition;
   } else {

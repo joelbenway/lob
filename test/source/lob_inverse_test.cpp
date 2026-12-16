@@ -579,9 +579,37 @@ TEST(LobELRInverseTest, SparseNonUniformTableMatchesIndependentSolves) {
 
   const std::array<uint32_t, 3> kThreePointGap = {100U, 200U, 12000U};
   std::array<lob::Output, 3> three_out{};
-  ASSERT_EQ(lob::SolveInverseELR(kCtx, kThreePointGap, &three_out), 3U);
+  EXPECT_EQ(lob::SolveInverseELR(kCtx, kThreePointGap, &three_out), 3U);
   ExpectSingleElrMatchesBatch(kCtx, kThreePointGap.at(2),
                               three_out.at(2).elevation, kAngleTolMoa);
+}
+
+TEST_F(LobInverseTest, SolveInverseDoesNotClassifyRoundedTerminalRowAsReached) {
+  constexpr uint32_t kTargetRangeFt = 300U;
+  constexpr uint32_t kBeforeTargetFt = 299U;
+  constexpr double kFracToBeforeTarget = 0.7;
+  lob::Output r299{};
+  lob::Output r300{};
+  ASSERT_EQ(lob::Solve(context, kBeforeTargetFt, &r299), 1U);
+  ASSERT_EQ(lob::Solve(context, kTargetRangeFt, &r300), 1U);
+
+  const double kCutoffTimeSec =
+      r299.time_of_flight +
+      (kFracToBeforeTarget * (r300.time_of_flight - r299.time_of_flight));
+  const lob::Context kShortCtx = lob::Builder()
+                                     .BallisticCoefficientPsi(kTestBC)
+                                     .InitialVelocityFps(kTestMuzzleVelocity)
+                                     .ZeroAngleMOA(kTestZeroAngle)
+                                     .MaximumTime(kCutoffTimeSec)
+                                     .Build();
+  ASSERT_EQ(kShortCtx.error, lob::ErrorT::kNone);
+
+  lob::Output fwd{};
+  ASSERT_EQ(lob::Solve(kShortCtx, kTargetRangeFt, &fwd), 1U);
+  ASSERT_EQ(fwd.range, kTargetRangeFt);
+
+  lob::Output inv{};
+  EXPECT_EQ(lob::SolveInverse(kShortCtx, kTargetRangeFt, &inv), 0U);
 }
 
 }  // namespace tests
