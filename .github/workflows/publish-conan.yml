@@ -72,6 +72,9 @@ jobs:
         else:
             tag = ref_name
 
+        if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+            raise SystemExit(f"Invalid release tag (expected vX.Y.Z): {tag!r}")
+
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
             fh.write(f"tag={tag}\n")
         print(f"Resolved tag: {tag}")
@@ -79,10 +82,12 @@ jobs:
 
     - name: Check upstream ConanCenter status
       id: upstream
+      env:
+        TAG: ${{ steps.resolve-tag.outputs.tag }}
       run: |
         python3 .github/scripts/upstream_package_bump.py check-upstream \
           --registry conan \
-          --tag "${{ steps.resolve-tag.outputs.tag }}"
+          --tag "$TAG"
 
   bump-pr:
     needs: check

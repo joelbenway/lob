@@ -242,7 +242,11 @@ def update_conan_recipe(
     target_test_pkg = target_all / "test_package"
     if target_test_pkg.exists():
         shutil.rmtree(target_test_pkg)
-    shutil.copytree(staged_dir / "all" / "test_package", target_test_pkg)
+    shutil.copytree(
+        staged_dir / "all" / "test_package",
+        target_test_pkg,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
 
 
 def compute_hashes(archive_path: pathlib.Path) -> tuple[str, str]:

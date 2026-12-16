@@ -223,6 +223,15 @@ class UpstreamPackageBumpTest(unittest.TestCase):
             (staged / "all" / "test_package" / "test_package.cpp").write_text(
                 "// new\n"
             )
+            (staged / "all" / "test_package" / "__pycache__").mkdir()
+            (
+                staged
+                / "all"
+                / "test_package"
+                / "__pycache__"
+                / "conanfile.cpython-312.pyc"
+            ).write_bytes(b"pyc")
+            (staged / "all" / "test_package" / "stray.pyc").write_bytes(b"pyc")
 
             target = td_path / "target"
             (target / "all" / "test_package").mkdir(parents=True)
@@ -264,6 +273,10 @@ class UpstreamPackageBumpTest(unittest.TestCase):
                 "# new recipe\n",
             )
             self.assertFalse((target / "all" / "test_package" / "stale.txt").exists())
+            self.assertFalse(
+                (target / "all" / "test_package" / "__pycache__").exists()
+            )
+            self.assertFalse((target / "all" / "test_package" / "stray.pyc").exists())
             self.assertTrue(
                 (target / "all" / "test_package" / "test_package.cpp").exists()
             )
