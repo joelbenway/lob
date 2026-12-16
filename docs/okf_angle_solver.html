@@ -201,11 +201,12 @@ Seeds carry intent</h2>
 <h2><a class="anchor" id="autotoc_md16"></a>
 The Lateral Zero</h2>
 <p>Just as the vertical zero angle $\theta$ converges the trajectory to cross the optical line-of-sight in elevation at zero range $R_0$, a lateral zero azimuth $\phi$ converges the trajectory to cross the sight plane laterally:</p>
-<div class="fragment"><div class="line">f_z(φ) = Z_at_range(φ) - optic_offset</div>
-</div><!-- fragment --><p><code>BuildZeroAzimuth</code> solves for $\phi$ through the same shared geometric-first and safeguarded Secant search, with elevation fixed at $\theta + \text{aerodynamic_jump}$.</p>
+<div class="fragment"><div class="line">r_y(θ, φ) = Y_at_range(θ, φ) - optic_height - impact_height</div>
+<div class="line">r_z(θ, φ) = Z_at_range(θ, φ) - optic_offset</div>
+</div><!-- fragment --><p>When no lateral perturbation is active (no crosswind, Coriolis, or inclined lateral offset), azimuth is computed analytically (or fixed at <code>0.0</code> when centered) and <code>BuildZeroAngle</code> solves elevation alone via 1D <code>SolveAngle</code>. When lateral coupling is present without an explicit <code>zero_azimuth_moa</code>, <code>BuildZeroAngle</code> dispatches to <code>SolveZeroAngles</code>, which updates elevation $\theta$ and azimuth $\phi$ simultaneously from a single trajectory integration per iteration through the same shared tolerance, bounds, step budget, and safeguarded secant/geometric updates.</p>
 <ul>
 <li><b>Convergence with lateral offset:</b> When the optic is offset laterally (e.g., $1.5\text{ in}$ to the right, $Z = -0.125\text{ ft}$), the bore must angle towards the right ($\phi &lt; 0$) by approximately $\operatorname{atan}(\text{optic_offset} / R_0)$ so that the trajectory intersects the sight plane at $R_0$.</li>
-<li><b>Convergence in wind:</b> If zeroing in crosswind, Coriolis, or sheared wind, <code>BuildZeroAzimuth</code> absorbs the lateral drift at $R_0$, matching real-world zeroing practice where the shooter dials the windage turret dead-on at the zero range.</li>
+<li><b>Convergence in wind:</b> If zeroing in crosswind, Coriolis, or sheared wind, <code>SolveZeroAngles</code> absorbs both vertical drop and lateral drift at $R_0$ simultaneously, matching real-world zeroing practice where the shooter dials elevation and windage dead-on at the zero range.</li>
 </ul>
 <h2><a class="anchor" id="autotoc_md17"></a>
 Why sharing matters</h2>
