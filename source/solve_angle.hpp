@@ -399,6 +399,55 @@ inline Residual2D FireToTarget2D(const LobContext& ctx, FeetT range,
           kAtTarget.P().Z() - FeetT(ctx.optic_offset)};
 }
 
+template <typename FireFunc>
+inline ZeroAngles SolveZeroAnglesWithFire(FeetT range, RadiansT elevation_seed,
+                                          RadiansT azimuth_seed,
+                                          RadiansT tolerance, FireFunc fire) {
+  constexpr size_t kMaxIterations = 12;
+  RadiansT theta = elevation_seed;
+  RadiansT phi = azimuth_seed;
+  RadiansT theta_prev(0.0);
+  RadiansT phi_prev(0.0);
+  Residual2D res = fire(theta, phi);
+  Residual2D res_prev{};
+  bool allow_secant = false;
+  for (size_t iter = 0; iter < kMaxIterations && IsFiniteResidual(res);
+       ++iter) {
+    bool used_theta_secant = false;
+    bool used_phi_secant = false;
+    const RadiansT kThetaNext =
+        allow_secant
+            ? ComputeSecantOrGeometricStep(theta, res.y, theta_prev, res_prev.y,
+                                           range, &used_theta_secant)
+            : FastInverseAngle(theta, res.y, range);
+    const RadiansT kPhiNext =
+        allow_secant
+            ? ComputeSecantOrGeometricStep(phi, res.z, phi_prev, res_prev.z,
+                                           range, &used_phi_secant)
+            : FastInverseAngle(phi, res.z, range);
+    if (!IsValidLaunchAngle(kThetaNext) || !IsValidLaunchAngle(kPhiNext)) {
+      return {};
+    }
+    if (std::abs((kThetaNext - theta).Value()) <= tolerance.Value() &&
+        std::abs((kPhiNext - phi).Value()) <= tolerance.Value()) {
+      return {MoaT(kThetaNext), MoaT(kPhiNext)};
+    }
+    const Residual2D kNextRes = fire(kThetaNext, kPhiNext);
+    if (!IsFiniteResidual(kNextRes) && (used_theta_secant || used_phi_secant)) {
+      allow_secant = false;
+      continue;
+    }
+    theta_prev = theta;
+    phi_prev = phi;
+    res_prev = res;
+    theta = kThetaNext;
+    phi = kPhiNext;
+    res = kNextRes;
+    allow_secant = true;
+  }
+  return {};
+}
+
 template <typename Stepper>
 inline FeetT FireToTargetAzimuth(const LobContext& ctx, FeetT range,
                                  RadiansT launch_azimuth, Stepper stepper) {
@@ -482,47 +531,19 @@ inline ZeroAngles SolveZeroAngles(
     RadiansT azimuth_seed = RadiansT(NaN()),
     RadiansT tolerance = constant::kDefaultAngleTolerance,
     size_t* remaining_steps = nullptr) {
-  constexpr size_t kMaxIterations = 12;
-  RadiansT theta = std::isnan(elevation_seed.Value())
-                       ? EstimateAerodynamicSeed(ctx, range, impact_height)
-                       : elevation_seed;
-  RadiansT phi = std::isnan(azimuth_seed.Value())
-                     ? EstimateAzimuthSeed(ctx, range)
-                     : azimuth_seed;
-  RadiansT theta_prev(0.0);
-  RadiansT phi_prev(0.0);
-  detail::Residual2D res = detail::FireToTarget2D(ctx, range, impact_height,
-                                                  theta, phi, remaining_steps);
-  detail::Residual2D res_prev{};
-  bool allow_secant = false;
-  for (size_t iter = 0; iter < kMaxIterations && detail::IsFiniteResidual(res);
-       ++iter) {
-    const RadiansT kThetaNext =
-        allow_secant ? detail::ComputeSecantOrGeometricStep(
-                           theta, res.y, theta_prev, res_prev.y, range)
-                     : FastInverseAngle(theta, res.y, range);
-    const RadiansT kPhiNext = allow_secant
-                                  ? detail::ComputeSecantOrGeometricStep(
-                                        phi, res.z, phi_prev, res_prev.z, range)
-                                  : FastInverseAngle(phi, res.z, range);
-    if (!detail::IsValidLaunchAngle(kThetaNext) ||
-        !detail::IsValidLaunchAngle(kPhiNext)) {
-      return {};
-    }
-    if (std::abs((kThetaNext - theta).Value()) <= tolerance.Value() &&
-        std::abs((kPhiNext - phi).Value()) <= tolerance.Value()) {
-      return {MoaT(kThetaNext), MoaT(kPhiNext)};
-    }
-    theta_prev = theta;
-    phi_prev = phi;
-    res_prev = res;
-    theta = kThetaNext;
-    phi = kPhiNext;
-    res = detail::FireToTarget2D(ctx, range, impact_height, theta, phi,
-                                 remaining_steps);
-    allow_secant = true;
-  }
-  return {};
+  const RadiansT kThetaSeed =
+      std::isnan(elevation_seed.Value())
+          ? EstimateAerodynamicSeed(ctx, range, impact_height)
+          : elevation_seed;
+  const RadiansT kPhiSeed = std::isnan(azimuth_seed.Value())
+                                ? EstimateAzimuthSeed(ctx, range)
+                                : azimuth_seed;
+  return detail::SolveZeroAnglesWithFire(
+      range, kThetaSeed, kPhiSeed, tolerance,
+      [&](RadiansT launch_angle, RadiansT launch_azimuth) {
+        return detail::FireToTarget2D(ctx, range, impact_height, launch_angle,
+                                      launch_azimuth, remaining_steps);
+      });
 }
 
 }  // namespace lob

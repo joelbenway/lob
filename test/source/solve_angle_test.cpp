@@ -1126,6 +1126,87 @@ TEST(SolveAngleTest, SolveZeroAnglesUnreachableReturnsNaN) {
   EXPECT_TRUE(std::isnan(kTimedOut.azimuth));
 }
 
+lob::FeetT EvalPiecewiseWithCutoff(double angle_rad, double cutoff_rad,
+                                   size_t* pnan_count) {
+  constexpr double kKneeRad = 0.03;
+  constexpr double kRootRad = 0.05;
+  constexpr double kLowerSlope = 500.0;
+  constexpr double kUpperSlope = 750.0;
+  constexpr double kKneeResidualFt = -15.0;
+  if (angle_rad > cutoff_rad) {
+    ++(*pnan_count);
+    return lob::FeetT(lob::NaN());
+  }
+  if (angle_rad <= kKneeRad) {
+    return lob::FeetT(kKneeResidualFt + (kLowerSlope * (angle_rad - kKneeRad)));
+  }
+  return lob::FeetT(kUpperSlope * (angle_rad - kRootRad));
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesWithFireRecoversElevationSecant) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kZeroSeed(0.0);
+  constexpr double kRootRad = 0.05;
+  constexpr double kTerminalAngleRad = 0.055;
+  constexpr double kMoaTol = 0.05;
+
+  size_t theta_nans = 0U;
+  const lob::ZeroAngles kRecovered = lob::detail::SolveZeroAnglesWithFire(
+      kRange, kZeroSeed, kZeroSeed, lob::constant::kDefaultAngleTolerance,
+      [&](lob::RadiansT theta,
+          lob::RadiansT /*phi*/) -> lob::detail::Residual2D {
+        return {EvalPiecewiseWithCutoff(theta.Value(), kTerminalAngleRad,
+                                        &theta_nans),
+                lob::FeetT(0.0)};
+      });
+  ASSERT_FALSE(std::isnan(kRecovered.elevation));
+  ASSERT_FALSE(std::isnan(kRecovered.azimuth));
+  EXPECT_GE(theta_nans, 1U);
+  EXPECT_NEAR(kRecovered.elevation.Value(),
+              lob::MoaT(lob::RadiansT(kRootRad)).Value(), kMoaTol);
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesWithFireRecoversAzimuthSecant) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kZeroSeed(0.0);
+  constexpr double kRootRad = 0.05;
+  constexpr double kTerminalAngleRad = 0.055;
+  constexpr double kMoaTol = 0.05;
+
+  size_t phi_nans = 0U;
+  const lob::ZeroAngles kRecovered = lob::detail::SolveZeroAnglesWithFire(
+      kRange, kZeroSeed, kZeroSeed, lob::constant::kDefaultAngleTolerance,
+      [&](lob::RadiansT /*theta*/,
+          lob::RadiansT phi) -> lob::detail::Residual2D {
+        return {
+            lob::FeetT(0.0),
+            EvalPiecewiseWithCutoff(phi.Value(), kTerminalAngleRad, &phi_nans)};
+      });
+  ASSERT_FALSE(std::isnan(kRecovered.elevation));
+  ASSERT_FALSE(std::isnan(kRecovered.azimuth));
+  EXPECT_GE(phi_nans, 1U);
+  EXPECT_NEAR(kRecovered.azimuth.Value(),
+              lob::MoaT(lob::RadiansT(kRootRad)).Value(), kMoaTol);
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesWithFireGeometricNaNReturnsNaN) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kZeroSeed(0.0);
+  constexpr double kStrictCutoffRad = 0.04;
+
+  size_t strict_nans = 0U;
+  const lob::ZeroAngles kUnreachable = lob::detail::SolveZeroAnglesWithFire(
+      kRange, kZeroSeed, kZeroSeed, lob::constant::kDefaultAngleTolerance,
+      [&](lob::RadiansT theta,
+          lob::RadiansT /*phi*/) -> lob::detail::Residual2D {
+        return {EvalPiecewiseWithCutoff(theta.Value(), kStrictCutoffRad,
+                                        &strict_nans),
+                lob::FeetT(0.0)};
+      });
+  EXPECT_TRUE(std::isnan(kUnreachable.elevation));
+  EXPECT_TRUE(std::isnan(kUnreachable.azimuth));
+}
+
 }  // namespace
 }  // namespace tests
 
