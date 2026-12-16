@@ -78,9 +78,8 @@ target_link_libraries(
 
 ### Note to packagers
 
-The `CMAKE_INSTALL_INCLUDEDIR` is set to a path other than just `include` if
-the project is configured as a top level project to avoid indirectly including
-other libraries when installed to a common prefix. Please review the
+`lob` uses standard `GNUInstallDirs` install paths (`include/lob/` for headers
+and `lib/cmake/lob/` for CMake package config files). Please review the
 [install-rules.cmake](cmake/install-rules.cmake) file for the full set of
 install rules.
 

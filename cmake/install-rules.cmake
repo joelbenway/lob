@@ -2,13 +2,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Please see end of file for extended copyright information
 
-if(PROJECT_IS_TOP_LEVEL)
-  set(CMAKE_INSTALL_INCLUDEDIR
-      "include/lob-${PROJECT_VERSION}"
-      CACHE STRING "")
-  set_property(CACHE CMAKE_INSTALL_INCLUDEDIR PROPERTY TYPE PATH)
-endif()
-
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
@@ -32,8 +25,13 @@ install(
   INCLUDES #
   DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 
-write_basic_package_version_file("${package}ConfigVersion.cmake"
-                                 COMPATIBILITY SameMajorVersion)
+if(PROJECT_VERSION_MAJOR EQUAL 0)
+  set(_lob_package_compat SameMinorVersion)
+else()
+  set(_lob_package_compat SameMajorVersion)
+endif()
+write_basic_package_version_file(
+  "${package}ConfigVersion.cmake" COMPATIBILITY "${_lob_package_compat}")
 
 # Allow package maintainers to freely override the path for the configs
 set(lob_INSTALL_CMAKEDIR
