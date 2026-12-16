@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797394894742,
+  "lastUpdate": 1797460819962,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -2270,6 +2270,85 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr_long",
             "value": 5835068.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "dba220d73e7473f6c9a89098a5c2ecb1f3f28db5",
+          "message": "Merge pull request #73 from joelbenway/fix/solver-builder-correctness\n\nfix(solver,builder): fix Boatright jump/continuity, LobSolveInverse reachability, and wind clock validation",
+          "timestamp": "2026-12-16T16:39:13-06:00",
+          "tree_id": "806747aaa44cf0159234b3bf3c45926c35188242",
+          "url": "https://github.com/joelbenway/lob/commit/dba220d73e7473f6c9a89098a5c2ecb1f3f28db5"
+        },
+        "date": 1797460819322,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 687,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1934,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6701.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2986.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31299.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search_coupled",
+            "value": 68006.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 173967.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 187666.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 174985.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 820323.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 5834953.9,
             "unit": "Ir/op"
           }
         ]
