@@ -1018,6 +1018,195 @@ TEST_F(SolveAngleELRTest,
   EXPECT_DOUBLE_EQ(kDefaultAngle.Value(), kExplicitAngle.Value());
 }
 
+LobContext BuildCoupledZeroContext(double bc, uint16_t velocity_fps,
+                                   double zero_dist_yds, double wind_speed_mph,
+                                   bool with_offset_and_coriolis) {
+  constexpr double kWindHeadingDeg = 90.0;
+  constexpr double kOpticHeightIn = 1.5;
+  constexpr double kOpticOffsetIn = 1.25;
+  constexpr double kLatitudeDeg = 45.0;
+  constexpr double kAzimuthDeg = 30.0;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, bc);
+  LobBuilderInitialVelocityFps(&builder, velocity_fps);
+  LobBuilderZeroDistanceYds(&builder, zero_dist_yds);
+  LobBuilderWindSpeedMph(&builder, wind_speed_mph);
+  LobBuilderWindHeadingDeg(&builder, kWindHeadingDeg);
+  if (with_offset_and_coriolis) {
+    LobBuilderOpticHeightInches(&builder, kOpticHeightIn);
+    LobBuilderOpticLateralOffsetInches(&builder, kOpticOffsetIn);
+    LobBuilderLatitudeDeg(&builder, kLatitudeDeg);
+    LobBuilderAzimuthDeg(&builder, kAzimuthDeg);
+  }
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  EXPECT_EQ(ctx.error, kLobErrorNone);
+  LobBuilderDestroy(&builder);
+  return ctx;
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesConvergesAndMatches1DSolvers) {
+  constexpr double kBc = 0.436;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 200.0;
+  constexpr uint32_t kZeroDistFt = 600U;
+  constexpr double kWindSpeedMph = 12.0;
+  const LobContext kCtx =
+      BuildCoupledZeroContext(kBc, kVelocityFps, kZeroDistYds, kWindSpeedMph,
+                              /*with_offset_and_coriolis=*/true);
+  ASSERT_EQ(kCtx.error, kLobErrorNone);
+
+  const lob::FeetT kRange = lob::FeetT(lob::YardT(kZeroDistYds));
+  const lob::ZeroAngles kSolved = lob::SolveZeroAngles(kCtx, kRange);
+  ASSERT_FALSE(std::isnan(kSolved.elevation));
+  ASSERT_FALSE(std::isnan(kSolved.azimuth));
+
+  constexpr double kMoaTol = 0.01;
+  EXPECT_NEAR(kSolved.elevation.Value(), kCtx.zero_angle, kMoaTol);
+  EXPECT_NEAR(kSolved.azimuth.Value(), kCtx.zero_azimuth, kMoaTol);
+
+  const lob::MoaT kElev1D = lob::SolveAngle(kCtx, kRange);
+  const lob::MoaT kAz1D = lob::SolveAngleAzimuth(kCtx, kRange);
+  EXPECT_NEAR(kSolved.elevation.Value(), kElev1D.Value(), kMoaTol);
+  EXPECT_NEAR(kSolved.azimuth.Value(), kAz1D.Value(), kMoaTol);
+
+  LobOutput out{};
+  ASSERT_EQ(LobSolve(&kCtx, &kZeroDistFt, &out, 1U), 1U);
+  constexpr double kResidualTolIn = 0.05;
+  EXPECT_NEAR(out.elevation, 0.0, kResidualTolIn);
+  EXPECT_NEAR(out.deflection, 0.0, kResidualTolIn);
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesExplicitSeedsMatchDefault) {
+  constexpr double kBc = 0.436;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 200.0;
+  constexpr double kWindSpeedMph = 10.0;
+  const LobContext kCtx =
+      BuildCoupledZeroContext(kBc, kVelocityFps, kZeroDistYds, kWindSpeedMph,
+                              /*with_offset_and_coriolis=*/false);
+  ASSERT_EQ(kCtx.error, kLobErrorNone);
+
+  const lob::FeetT kRange = lob::FeetT(lob::YardT(kZeroDistYds));
+  const lob::RadiansT kElevSeed =
+      lob::EstimateAerodynamicSeed(kCtx, kRange, lob::FeetT(0.0));
+  const lob::RadiansT kAzSeed = lob::EstimateAzimuthSeed(kCtx, kRange);
+  const lob::ZeroAngles kSeeded =
+      lob::SolveZeroAngles(kCtx, kRange, lob::FeetT(0.0), kElevSeed, kAzSeed);
+  ASSERT_FALSE(std::isnan(kSeeded.elevation));
+  ASSERT_FALSE(std::isnan(kSeeded.azimuth));
+
+  constexpr double kExactTolMoa = 1.0e-6;
+  EXPECT_NEAR(kSeeded.elevation.Value(), kCtx.zero_angle, kExactTolMoa);
+  EXPECT_NEAR(kSeeded.azimuth.Value(), kCtx.zero_azimuth, kExactTolMoa);
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesUnreachableReturnsNaN) {
+  constexpr double kBc = 0.436;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroDistYds = 200.0;
+  constexpr double kWindSpeedMph = 10.0;
+  LobContext ctx =
+      BuildCoupledZeroContext(kBc, kVelocityFps, kZeroDistYds, kWindSpeedMph,
+                              /*with_offset_and_coriolis=*/false);
+  ASSERT_EQ(ctx.error, kLobErrorNone);
+
+  const lob::FeetT kRange = lob::FeetT(lob::YardT(kZeroDistYds));
+  constexpr double kHugeImpactFt = 1.0e5;
+  const lob::ZeroAngles kElevOor =
+      lob::SolveZeroAngles(ctx, kRange, lob::FeetT(kHugeImpactFt));
+  EXPECT_TRUE(std::isnan(kElevOor.elevation));
+  EXPECT_TRUE(std::isnan(kElevOor.azimuth));
+
+  constexpr double kShortMaxTimeSec = 0.05;
+  ctx.max_time = kShortMaxTimeSec;
+  const lob::ZeroAngles kTimedOut = lob::SolveZeroAngles(ctx, kRange);
+  EXPECT_TRUE(std::isnan(kTimedOut.elevation));
+  EXPECT_TRUE(std::isnan(kTimedOut.azimuth));
+}
+
+lob::FeetT EvalPiecewiseWithCutoff(double angle_rad, double cutoff_rad,
+                                   size_t* pnan_count) {
+  constexpr double kKneeRad = 0.03;
+  constexpr double kRootRad = 0.05;
+  constexpr double kLowerSlope = 500.0;
+  constexpr double kUpperSlope = 750.0;
+  constexpr double kKneeResidualFt = -15.0;
+  if (angle_rad > cutoff_rad) {
+    ++(*pnan_count);
+    return lob::FeetT(lob::NaN());
+  }
+  if (angle_rad <= kKneeRad) {
+    return lob::FeetT(kKneeResidualFt + (kLowerSlope * (angle_rad - kKneeRad)));
+  }
+  return lob::FeetT(kUpperSlope * (angle_rad - kRootRad));
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesWithFireRecoversElevationSecant) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kZeroSeed(0.0);
+  constexpr double kRootRad = 0.05;
+  constexpr double kTerminalAngleRad = 0.055;
+  constexpr double kMoaTol = 0.05;
+
+  size_t theta_nans = 0U;
+  const lob::ZeroAngles kRecovered = lob::detail::SolveZeroAnglesWithFire(
+      kRange, kZeroSeed, kZeroSeed, lob::constant::kDefaultAngleTolerance,
+      [&](lob::RadiansT theta,
+          lob::RadiansT /*phi*/) -> lob::detail::Residual2D {
+        return {EvalPiecewiseWithCutoff(theta.Value(), kTerminalAngleRad,
+                                        &theta_nans),
+                lob::FeetT(0.0)};
+      });
+  ASSERT_FALSE(std::isnan(kRecovered.elevation));
+  ASSERT_FALSE(std::isnan(kRecovered.azimuth));
+  EXPECT_GE(theta_nans, 1U);
+  EXPECT_NEAR(kRecovered.elevation.Value(),
+              lob::MoaT(lob::RadiansT(kRootRad)).Value(), kMoaTol);
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesWithFireRecoversAzimuthSecant) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kZeroSeed(0.0);
+  constexpr double kRootRad = 0.05;
+  constexpr double kTerminalAngleRad = 0.055;
+  constexpr double kMoaTol = 0.05;
+
+  size_t phi_nans = 0U;
+  const lob::ZeroAngles kRecovered = lob::detail::SolveZeroAnglesWithFire(
+      kRange, kZeroSeed, kZeroSeed, lob::constant::kDefaultAngleTolerance,
+      [&](lob::RadiansT /*theta*/,
+          lob::RadiansT phi) -> lob::detail::Residual2D {
+        return {
+            lob::FeetT(0.0),
+            EvalPiecewiseWithCutoff(phi.Value(), kTerminalAngleRad, &phi_nans)};
+      });
+  ASSERT_FALSE(std::isnan(kRecovered.elevation));
+  ASSERT_FALSE(std::isnan(kRecovered.azimuth));
+  EXPECT_GE(phi_nans, 1U);
+  EXPECT_NEAR(kRecovered.azimuth.Value(),
+              lob::MoaT(lob::RadiansT(kRootRad)).Value(), kMoaTol);
+}
+
+TEST(SolveAngleTest, SolveZeroAnglesWithFireGeometricNaNReturnsNaN) {
+  constexpr lob::FeetT kRange(1000.0);
+  constexpr lob::RadiansT kZeroSeed(0.0);
+  constexpr double kStrictCutoffRad = 0.04;
+
+  size_t strict_nans = 0U;
+  const lob::ZeroAngles kUnreachable = lob::detail::SolveZeroAnglesWithFire(
+      kRange, kZeroSeed, kZeroSeed, lob::constant::kDefaultAngleTolerance,
+      [&](lob::RadiansT theta,
+          lob::RadiansT /*phi*/) -> lob::detail::Residual2D {
+        return {EvalPiecewiseWithCutoff(theta.Value(), kStrictCutoffRad,
+                                        &strict_nans),
+                lob::FeetT(0.0)};
+      });
+  EXPECT_TRUE(std::isnan(kUnreachable.elevation));
+  EXPECT_TRUE(std::isnan(kUnreachable.azimuth));
+}
+
 }  // namespace
 }  // namespace tests
 

@@ -169,15 +169,14 @@ remember to apply it, which is one more way the two paths cannot drift.
 Just as the vertical zero angle $\theta$ converges the trajectory to cross the optical line-of-sight in elevation at zero range $R_0$, a lateral zero azimuth $\phi$ converges the trajectory to cross the sight plane laterally:
 
 ```text
-f_z(φ) = Z_at_range(φ) - optic_offset
+r_y(θ, φ) = Y_at_range(θ, φ) - optic_height - impact_height
+r_z(θ, φ) = Z_at_range(θ, φ) - optic_offset
 ```
 
-`BuildZeroAzimuth` solves for $\phi$ through the same shared geometric-first
-and safeguarded Secant search, with elevation fixed at
-$\theta + \text{aerodynamic\_jump}$.
+When no lateral perturbation is active (no crosswind, Coriolis, or inclined lateral offset), azimuth is computed analytically (or fixed at `0.0` when centered) and `BuildZeroAngle` solves elevation alone via 1D `SolveAngle`. When lateral coupling is present without an explicit `zero_azimuth_moa`, `BuildZeroAngle` dispatches to `SolveZeroAngles`, which updates elevation $\theta$ and azimuth $\phi$ simultaneously from a single trajectory integration per iteration through the same shared tolerance, bounds, step budget, and safeguarded secant/geometric updates.
 
 - **Convergence with lateral offset:** When the optic is offset laterally (e.g., $1.5\text{ in}$ to the right, $Z = -0.125\text{ ft}$), the bore must angle towards the right ($\phi < 0$) by approximately $\operatorname{atan}(\text{optic\_offset} / R_0)$ so that the trajectory intersects the sight plane at $R_0$.
-- **Convergence in wind:** If zeroing in crosswind, Coriolis, or sheared wind, `BuildZeroAzimuth` absorbs the lateral drift at $R_0$, matching real-world zeroing practice where the shooter dials the windage turret dead-on at the zero range.
+- **Convergence in wind:** If zeroing in crosswind, Coriolis, or sheared wind, `SolveZeroAngles` absorbs both vertical drop and lateral drift at $R_0$ simultaneously, matching real-world zeroing practice where the shooter dials elevation and windage dead-on at the zero range.
 
 ## Why sharing matters
 
