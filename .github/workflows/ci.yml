@@ -320,6 +320,9 @@ jobs:
           if [[ "$triplet" == *-dynamic ]]; then
             cmake_args+=("-DVCPKG_OVERLAY_TRIPLETS=$vcpkg_dir/triplets/community")
           fi
+          if [ "$triplet" = "x64-windows-static" ]; then
+            cmake_args+=('-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>')
+          fi
           if [ "$RUNNER_OS" != "Windows" ]; then
             cmake_args+=("-DCMAKE_BUILD_TYPE=Release")
           fi

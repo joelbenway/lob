@@ -45,7 +45,7 @@ Both packaging integrations are tested across Linux, macOS, and Windows in [ci.y
    done
    ```
 
-   Verify `<installed>/<triplet>/include/lob/` contains `lob.h`, `lob.hpp`, and `lob_export.hpp` with no `include/lob-*` or `debug/include` directories.
+   Verify `<installed>/<triplet>/include/lob/` contains `lob.h`, `lob.hpp`, and `lob_export.hpp` with no `include/lob-*` or `debug/include` directories. On Windows with `x64-windows-static`, also pass `-DCMAKE_MSVC_RUNTIME_LIBRARY='MultiThreaded$<$<CONFIG:Debug>:Debug>'` when configuring the consumer project to match vcpkg's `/MT` CRT linkage.
 
 ### Conan 2 (local offline mode)
 
