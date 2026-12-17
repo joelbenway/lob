@@ -23,6 +23,8 @@ export interface ForwardTrajectoryRow {
   readonly deflectionInch: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
+  /** Arrival Mach number (speed divided by local speed of sound). */
+  readonly mach: number;
 }
 
 /**
@@ -44,6 +46,8 @@ export interface InverseTrajectoryRow {
   readonly deflectionMoa: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
+  /** Arrival Mach number (speed divided by local speed of sound). */
+  readonly mach: number;
 }
 
 /**
@@ -152,7 +156,7 @@ export class Builder {
   /** Set projectile mass, in grains. */
   massGrains(value: number): this;
 
-  /** Set projectile muzzle velocity, in feet per second (0..65535). */
+  /** Set projectile muzzle velocity, in feet per second, finite in (0, 65535]. */
   initialVelocityFps(value: number): this;
 
   /** Set sight height above bore axis, in inches. */

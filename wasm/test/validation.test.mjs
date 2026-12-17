@@ -21,6 +21,7 @@ test("scalar float setters reject wrong primitive types with TypeError", () => {
     "tailLengthInch",
     "ogiveRtR",
     "massGrains",
+    "initialVelocityFps",
     "opticHeightInches",
     "opticLateralOffsetInches",
     "twistInchesPerTurn",
@@ -70,6 +71,7 @@ test("scalar float setters reject non-finite numbers with RangeError", () => {
     "tailLengthInch",
     "ogiveRtR",
     "massGrains",
+    "initialVelocityFps",
     "opticHeightInches",
     "opticLateralOffsetInches",
     "twistInchesPerTurn",
@@ -109,12 +111,7 @@ test("scalar float setters reject non-finite numbers with RangeError", () => {
 });
 
 test("uint16 setters enforce types, finiteness, and integer bounds", () => {
-  const uint16Setters = [
-    "initialVelocityFps",
-    "minimumSpeed",
-    "minimumEnergy",
-    "stepSize",
-  ];
+  const uint16Setters = ["minimumSpeed", "minimumEnergy", "stepSize"];
 
   for (const setter of uint16Setters) {
     const builder = new Builder();

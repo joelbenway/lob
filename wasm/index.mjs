@@ -61,7 +61,7 @@ const BUILDER_SIZE = wasm._LobBuilderSize();
 const CONTEXT_SIZE = wasm._LobContextSize();
 const OUTPUT_SIZE = wasm._LobWasmOutputSize();
 const WIND_POINT_SIZE = wasm._LobWasmWindPointSize();
-const OUTPUT_FIELDS = 6;
+const OUTPUT_FIELDS = 7;
 const UINT32_MAX = 0xffffffff;
 const WIND_POINT_KEYS = new Set([
   "rangeFt",
@@ -293,6 +293,7 @@ function readRows(count, pointer, inverse) {
       [elevation]: values[base + 3],
       [deflection]: values[base + 4],
       timeOfFlightSec: values[base + 5],
+      mach: values[base + 6],
     });
   }
   return rows;
@@ -678,15 +679,15 @@ export class Builder {
   /**
    * Set projectile muzzle velocity, in feet per second.
    *
-   * @param {number} value Muzzle velocity in fps. Must be an integer in 0..65535.
+   * @param {number} value Muzzle velocity in fps. Must be finite in (0, 65535].
    * @returns {this}
    * @throws {TypeError} If `value` is not a number.
-   * @throws {RangeError} If `value` is not an integer in 0..65535.
+   * @throws {RangeError} If `value` is non-finite.
    */
   initialVelocityFps(value) {
     return this.#call(
       "_LobBuilderInitialVelocityFps",
-      uint16(value, "initialVelocityFps"),
+      finiteNumber(value, "initialVelocityFps"),
     );
   }
 

@@ -9,16 +9,18 @@ const { Builder, LobError } = await import(
   new URL("../../build/wasm/index.mjs", import.meta.url).href
 );
 
-test("build throws LobError for missing initial velocity", () => {
-  assert.throws(
-    () =>
-      new Builder()
-        .ballisticCoefficientPsi(0.243)
-        .initialVelocityFps(0)
-        .zeroDistanceYds(100)
-        .build(),
-    (error) => error instanceof LobError && error.code === 14,
-  );
+test("build throws LobError for missing or out-of-range initial velocity", () => {
+  for (const badMv of [0, -1.5, 65535.1]) {
+    assert.throws(
+      () =>
+        new Builder()
+          .ballisticCoefficientPsi(0.243)
+          .initialVelocityFps(badMv)
+          .zeroDistanceYds(100)
+          .build(),
+      (error) => error instanceof LobError && error.code === 14,
+    );
+  }
 });
 
 test("build throws LobError for missing ballistic coefficient", () => {

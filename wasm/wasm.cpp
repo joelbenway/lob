@@ -7,7 +7,7 @@
 #include "lob/lob.h"
 
 namespace {
-constexpr size_t kFieldsPerOutput = 6;
+constexpr size_t kFieldsPerOutput = 7;
 
 static_assert(sizeof(LobWindPoint) == 4 * sizeof(double),
               "JS wrapper writes four doubles per wind point");
@@ -20,8 +20,8 @@ size_t LobWasmWindPointSize(void) { return sizeof(LobWindPoint); }
 
 size_t LobWasmOutputSize(void) { return sizeof(LobOutput); }
 
-// Flattens six fields per output row: range, velocity, energy, elevation,
-// deflection, and time of flight.
+// Flattens seven fields per output row: range, velocity, energy, elevation,
+// deflection, time of flight, and mach.
 void LobWasmOutputsToDoubles(const LobOutput* pouts, size_t size,
                              double* pdst) {
   if (pouts == nullptr || pdst == nullptr) {
@@ -30,11 +30,12 @@ void LobWasmOutputsToDoubles(const LobOutput* pouts, size_t size,
   for (size_t i = 0; i < size; i++) {
     double* prow = pdst + (i * kFieldsPerOutput);
     *prow++ = static_cast<double>(pouts[i].range);
-    *prow++ = static_cast<double>(pouts[i].velocity);
+    *prow++ = pouts[i].velocity;
     *prow++ = static_cast<double>(pouts[i].energy);
     *prow++ = pouts[i].elevation;
     *prow++ = pouts[i].deflection;
-    *prow = pouts[i].time_of_flight;
+    *prow++ = pouts[i].time_of_flight;
+    *prow = pouts[i].mach;
   }
 }
 
