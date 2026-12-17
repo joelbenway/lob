@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-16 22:39:13</td>
+            <td class="headerValue">2026-12-17 04:30:40</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">98.1&nbsp;%</td>
@@ -108,8 +108,8 @@
 <span id="L16"><span class="lineNum">      16</span>                 :              :             : class CartesianT {</span>
 <span id="L17"><span class="lineNum">      17</span>                 :              :             :  public:</span>
 <span id="L18"><span class="lineNum">      18</span>                 :              :<span class="tlaGNC">           2 :   constexpr CartesianT() = default;</span></span>
-<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">     8141958 :   constexpr CartesianT(T x, T y, T z)</span></span>
-<span id="L20"><span class="lineNum">      20</span>                 :              :<span class="tlaGNC">     8141958 :       : x_(std::move(x)), y_(std::move(y)), z_(std::move(z)) {}</span></span>
+<span id="L19"><span class="lineNum">      19</span>                 :              :<span class="tlaGNC">     8218132 :   constexpr CartesianT(T x, T y, T z)</span></span>
+<span id="L20"><span class="lineNum">      20</span>                 :              :<span class="tlaGNC">     8218132 :       : x_(std::move(x)), y_(std::move(y)), z_(std::move(z)) {}</span></span>
 <span id="L21"><span class="lineNum">      21</span>                 :              :<span class="tlaGNC">        2006 :   constexpr explicit CartesianT(T value) : x_(value), y_(value), z_(value) {}</span></span>
 <span id="L22"><span class="lineNum">      22</span>                 :              :             :   constexpr CartesianT(const CartesianT&amp; other) = default;</span>
 <span id="L23"><span class="lineNum">      23</span>                 :              :             :   constexpr CartesianT(CartesianT&amp;&amp; other) noexcept = default;</span>
@@ -156,9 +156,9 @@
 <span id="L64"><span class="lineNum">      64</span>                 :              :             :   template &lt;typename U = T, std::enable_if_t&lt;!std::is_same&lt;U, double&gt;::value &amp;&amp;</span>
 <span id="L65"><span class="lineNum">      65</span>                 :              :             :                                                  !std::is_same&lt;U, float&gt;::value,</span>
 <span id="L66"><span class="lineNum">      66</span>                 :              :             :                                              int&gt; = 0&gt;</span>
-<span id="L67"><span class="lineNum">      67</span>                 :              :<span class="tlaGNC">     2251749 :   constexpr CartesianT operator*(double rhs) const {</span></span>
-<span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">     2251749 :     return CartesianT{T(x_.Value() * rhs), T(y_.Value() * rhs),</span></span>
-<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">     2251749 :                       T(z_.Value() * rhs)};</span></span>
+<span id="L67"><span class="lineNum">      67</span>                 :              :<span class="tlaGNC">     2327655 :   constexpr CartesianT operator*(double rhs) const {</span></span>
+<span id="L68"><span class="lineNum">      68</span>                 :              :<span class="tlaGNC">     2327655 :     return CartesianT{T(x_.Value() * rhs), T(y_.Value() * rhs),</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">     2327655 :                       T(z_.Value() * rhs)};</span></span>
 <span id="L70"><span class="lineNum">      70</span>                 :              :             :   }</span>
 <span id="L71"><span class="lineNum">      71</span>                 :              :<span class="tlaGNC">           1 :   constexpr CartesianT operator/(const CartesianT&amp; rhs) const {</span></span>
 <span id="L72"><span class="lineNum">      72</span>                 :              :<span class="tlaGNC">           1 :     return CartesianT{x_ / rhs.x_, y_ / rhs.y_, z_ / rhs.z_};</span></span>
@@ -174,9 +174,9 @@
 <span id="L82"><span class="lineNum">      82</span>                 :              :             :                       T(z_.Value() / rhs)};</span>
 <span id="L83"><span class="lineNum">      83</span>                 :              :             :   }</span>
 <span id="L84"><span class="lineNum">      84</span>                 :              :             : </span>
-<span id="L85"><span class="lineNum">      85</span>                 :              :<span class="tlaGNC">    28906009 :   constexpr T X() const { return x_; }</span></span>
-<span id="L86"><span class="lineNum">      86</span>                 :              :<span class="tlaGNC">    19904070 :   constexpr T Y() const { return y_; }</span></span>
-<span id="L87"><span class="lineNum">      87</span>                 :              :<span class="tlaGNC">    15727152 :   constexpr T Z() const { return z_; }</span></span>
+<span id="L85"><span class="lineNum">      85</span>                 :              :<span class="tlaGNC">    28906339 :   constexpr T X() const { return x_; }</span></span>
+<span id="L86"><span class="lineNum">      86</span>                 :              :<span class="tlaGNC">    19904380 :   constexpr T Y() const { return y_; }</span></span>
+<span id="L87"><span class="lineNum">      87</span>                 :              :<span class="tlaGNC">    15727350 :   constexpr T Z() const { return z_; }</span></span>
 <span id="L88"><span class="lineNum">      88</span>                 :              :<span class="tlaGNC">     4503499 :   constexpr void X(const T&amp; x_in) { x_ = x_in; }</span></span>
 <span id="L89"><span class="lineNum">      89</span>                 :              :<span class="tlaGNC">     4503499 :   constexpr void Y(const T&amp; y_in) { y_ = y_in; }</span></span>
 <span id="L90"><span class="lineNum">      90</span>                 :              :<span class="tlaGNC">     2251750 :   constexpr void Z(const T&amp; z_in) { z_ = z_in; }</span></span>
