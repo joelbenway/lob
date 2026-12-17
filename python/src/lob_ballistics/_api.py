@@ -124,11 +124,12 @@ class ForwardRow:
 
     range_ft: int
     range_yds: float
-    velocity_fps: int
+    velocity_fps: float
     energy_ft_lbs: int
     elevation_inch: float
     deflection_inch: float
     time_of_flight_sec: float
+    mach: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,11 +138,12 @@ class InverseRow:
 
     range_ft: int
     range_yds: float
-    velocity_fps: int
+    velocity_fps: float
     energy_ft_lbs: int
     elevation_moa: float
     deflection_moa: float
     time_of_flight_sec: float
+    mach: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -478,9 +480,9 @@ class Builder:
             _ffi.lib.LobBuilderMassGrains, value, "mass_grains"
         )
 
-    def initial_velocity_fps(self, value: int) -> Builder:
+    def initial_velocity_fps(self, value: float) -> Builder:
         """Set projectile muzzle velocity in feet per second."""
-        return self._set_uint16(
+        return self._set_float(
             _ffi.lib.LobBuilderInitialVelocityFps, value, "initial_velocity_fps"
         )
 
@@ -737,7 +739,7 @@ class Context:
         yards: bool,
         solver_fn: Callable[[Any, Any, Any, int], int],
         row_factory: Callable[
-            [int, float, int, int, float, float, float], _RowT
+            [int, float, float, int, float, float, float, float], _RowT
         ],
     ) -> list[_RowT]:
         buf = self._require_buf()
@@ -756,11 +758,12 @@ class Context:
                 row_factory(
                     int(out.range),
                     float(ft_to_yd(float(out.range))),
-                    int(out.velocity),
+                    float(out.velocity),
                     int(out.energy),
                     float(out.elevation),
                     float(out.deflection),
                     float(out.time_of_flight),
+                    float(out.mach),
                 )
             )
         return rows

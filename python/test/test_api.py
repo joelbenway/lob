@@ -93,12 +93,16 @@ class PublicApiTest(unittest.TestCase):
                     self.assertIsInstance(row, ForwardRow)
                     self.assertIs(type(row.range_ft), int)
                     self.assertIs(type(row.range_yds), float)
-                    self.assertIs(type(row.velocity_fps), int)
+                    self.assertIs(type(row.velocity_fps), float)
                     self.assertIs(type(row.energy_ft_lbs), int)
                     self.assertIs(type(row.elevation_inch), float)
                     self.assertIs(type(row.deflection_inch), float)
                     self.assertIs(type(row.time_of_flight_sec), float)
-                    self.assertGreater(row.velocity_fps, 0)
+                    self.assertIs(type(row.mach), float)
+                    self.assertGreater(row.velocity_fps, 0.0)
+                    self.assertGreater(row.mach, 0.0)
+                    self.assertTrue(math.isfinite(row.velocity_fps))
+                    self.assertTrue(math.isfinite(row.mach))
                     self.assertTrue(math.isfinite(row.elevation_inch))
                     self.assertTrue(math.isfinite(row.deflection_inch))
                     self.assertTrue(math.isfinite(row.time_of_flight_sec))
@@ -128,11 +132,13 @@ class PublicApiTest(unittest.TestCase):
                 for row in inv:
                     self.assertIsInstance(row, InverseRow)
                     self.assertIs(type(row.range_ft), int)
-                    self.assertIs(type(row.velocity_fps), int)
+                    self.assertIs(type(row.velocity_fps), float)
                     self.assertIs(type(row.energy_ft_lbs), int)
                     self.assertIs(type(row.elevation_moa), float)
                     self.assertIs(type(row.deflection_moa), float)
                     self.assertIs(type(row.time_of_flight_sec), float)
+                    self.assertIs(type(row.mach), float)
+                    self.assertGreater(row.mach, 0.0)
                 with self.assertRaises(FrozenInstanceError):
                     inv[0].elevation_moa = 1.0  # type: ignore[misc]
 
@@ -334,6 +340,47 @@ class PublicApiTest(unittest.TestCase):
         for _ in range(10):
             build_and_drop()
         gc.collect()
+
+    def test_fractional_initial_velocity_and_arrival_mach(self) -> None:
+        from lob_ballistics import Builder, DragFunction
+
+        def solve_mv(mv: float):
+            with (
+                Builder()
+                .ballistic_coefficient_psi(0.243)
+                .bc_drag_function(DragFunction.G7)
+                .diameter_inch(0.308)
+                .mass_grains(168.0)
+                .initial_velocity_fps(mv)
+                .zero_distance_yds(100.0)
+                .build()
+            ) as ctx:
+                return ctx.solve_yds([0, 500]), ctx.solve_inverse_yds([0, 500])
+
+        fwd_a, _ = solve_mv(2700.0)
+        fwd_b, inv_b = solve_mv(2700.5)
+        self.assertEqual(fwd_b[0].velocity_fps, 2700.5)
+        self.assertGreater(fwd_b[1].velocity_fps, fwd_a[1].velocity_fps)
+        self.assertGreater(fwd_b[1].elevation_inch, fwd_a[1].elevation_inch)
+        self.assertGreater(fwd_b[1].mach, fwd_a[1].mach)
+        self.assertAlmostEqual(inv_b[1].velocity_fps, fwd_b[1].velocity_fps)
+        self.assertAlmostEqual(inv_b[1].mach, fwd_b[1].mach)
+
+        # Steep upward ELR shot lowers local speed of sound at altitude.
+        with (
+            Builder()
+            .ballistic_coefficient_psi(0.243)
+            .bc_drag_function(DragFunction.G7)
+            .initial_velocity_fps(2700.5)
+            .zero_angle_moa(1800.0)
+            .build()
+        ) as elr_ctx:
+            [elr_row] = elr_ctx.solve_elr_yds([1000])
+            [flat_row] = elr_ctx.solve_yds([1000])
+            self.assertGreater(
+                elr_row.mach / elr_row.velocity_fps,
+                flat_row.mach / flat_row.velocity_fps,
+            )
 
 
 if __name__ == "__main__":

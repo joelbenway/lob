@@ -22,6 +22,7 @@ _FLOAT_SETTERS = (
     "tail_length_inch",
     "ogive_rt_r",
     "mass_grains",
+    "initial_velocity_fps",
     "optic_height_inches",
     "optic_lateral_offset_inches",
     "twist_inches_per_turn",
@@ -46,7 +47,6 @@ _FLOAT_SETTERS = (
 )
 
 _UINT16_SETTERS = (
-    "initial_velocity_fps",
     "minimum_speed",
     "minimum_energy",
     "step_size",
@@ -136,19 +136,21 @@ class DataclassAndVersionTest(unittest.TestCase):
         row = ForwardRow(
             range_ft=300,
             range_yds=100.0,
-            velocity_fps=2500,
+            velocity_fps=2500.5,
             energy_ft_lbs=1942,
             elevation_inch=-1.5,
             deflection_inch=0.75,
             time_of_flight_sec=0.115,
+            mach=2.24,
         )
         self.assertEqual(row.range_ft, 300)
         self.assertEqual(row.range_yds, 100.0)
-        self.assertEqual(row.velocity_fps, 2500)
+        self.assertEqual(row.velocity_fps, 2500.5)
         self.assertEqual(row.energy_ft_lbs, 1942)
         self.assertEqual(row.elevation_inch, -1.5)
         self.assertEqual(row.deflection_inch, 0.75)
         self.assertEqual(row.time_of_flight_sec, 0.115)
+        self.assertEqual(row.mach, 2.24)
         self.assertFalse(hasattr(row, "__dict__"))
         with self.assertRaises(FrozenInstanceError):
             row.range_ft = 600  # type: ignore[misc]
@@ -159,19 +161,21 @@ class DataclassAndVersionTest(unittest.TestCase):
         row = InverseRow(
             range_ft=1500,
             range_yds=500.0,
-            velocity_fps=1900,
+            velocity_fps=1900.25,
             energy_ft_lbs=1120,
             elevation_moa=10.25,
             deflection_moa=2.5,
             time_of_flight_sec=0.68,
+            mach=1.70,
         )
         self.assertEqual(row.range_ft, 1500)
         self.assertEqual(row.range_yds, 500.0)
-        self.assertEqual(row.velocity_fps, 1900)
+        self.assertEqual(row.velocity_fps, 1900.25)
         self.assertEqual(row.energy_ft_lbs, 1120)
         self.assertEqual(row.elevation_moa, 10.25)
         self.assertEqual(row.deflection_moa, 2.5)
         self.assertEqual(row.time_of_flight_sec, 0.68)
+        self.assertEqual(row.mach, 1.70)
         self.assertFalse(hasattr(row, "__dict__"))
         with self.assertRaises(FrozenInstanceError):
             row.elevation_moa = 11.0  # type: ignore[misc]
@@ -494,10 +498,10 @@ class ApiValidatorTest(unittest.TestCase):
 
 
 class BuilderAndContextValidationTest(unittest.TestCase):
-    def test_all_30_float_setters_validate_types_and_finiteness(self) -> None:
+    def test_all_31_float_setters_validate_types_and_finiteness(self) -> None:
         from lob_ballistics import Builder
 
-        self.assertEqual(len(_FLOAT_SETTERS), 30)
+        self.assertEqual(len(_FLOAT_SETTERS), 31)
         with Builder() as builder:
             for setter_name in _FLOAT_SETTERS:
                 setter = getattr(builder, setter_name)
