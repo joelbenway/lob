@@ -313,17 +313,20 @@ jobs:
         if [ -n "$existing_pr" ]; then
           echo "Open PR #${existing_pr} already exists for ${OWNER}:${branch}; leaving existing PR branch untouched."
           echo "should_push=false" >> "$GITHUB_OUTPUT"
+          echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
           exit 0
         fi
 
         existing_branch="$(git ls-remote --heads "https://github.com/${OWNER}/vcpkg.git" "refs/heads/${branch}")"
         if [ -n "$existing_branch" ]; then
-          echo "::warning::Branch ${branch} already exists on ${OWNER}/vcpkg without an open PR; skipping push to avoid overwriting existing commits."
+          echo "Branch ${branch} already exists on ${OWNER}/vcpkg without an open PR; skipping push to preserve existing commits and creating PR."
           echo "should_push=false" >> "$GITHUB_OUTPUT"
+          echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
           exit 0
         fi
 
         echo "should_push=true" >> "$GITHUB_OUTPUT"
+        echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
 
     - name: Download validated vcpkg port artifact
       if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
@@ -332,7 +335,7 @@ jobs:
         name: vcpkg-port-lob-${{ needs.check.outputs.version }}
         path: ${{ runner.temp }}/vcpkg-release
 
-    - name: Push branch and open upstream vcpkg PR
+    - name: Push branch to fork
       if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
       env:
         OWNER: ${{ github.repository_owner }}
@@ -357,6 +360,14 @@ jobs:
         git remote add fork "https://github.com/${OWNER}/vcpkg.git"
         git push fork "HEAD:refs/heads/lob-v${VERSION}"
 
+    - name: Open upstream vcpkg PR
+      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_create_pr == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
         gh pr create \
           --repo microsoft/vcpkg \
           --base master \
