@@ -528,9 +528,9 @@ TEST(LobCAPITest, FloatInitialVelocityRejectsInvalidValues) {
   constexpr double kTooFastVelocity = 65535.1;
   constexpr double kNegativeVelocity = -10.0;
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
-  const double kInf = std::numeric_limits<double>::infinity();
+  const double kInfinity = std::numeric_limits<double>::infinity();
   const std::array<double, 6> kInvalidVelocities = {
-      kNaN, kInf, -kInf, 0.0, kNegativeVelocity, kTooFastVelocity};
+      kNaN, kInfinity, -kInfinity, 0.0, kNegativeVelocity, kTooFastVelocity};
 
   for (const double kMv : kInvalidVelocities) {
     EXPECT_EQ(BuildWithVelocity(kMv).error, kLobErrorInitialVelocityRequired);
