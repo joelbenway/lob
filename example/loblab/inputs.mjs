@@ -277,7 +277,9 @@ export function readConfig(values) {
       Infinity,
     );
     if (config.twistInchesPerTurn === 0) {
-      throw new RangeError(`${fieldLabel("twistInchesPerTurn")} must be nonzero`);
+      throw new RangeError(
+        `${fieldLabel("twistInchesPerTurn")} must be nonzero`,
+      );
     }
   }
   if (config.projectileTier === "full") {
