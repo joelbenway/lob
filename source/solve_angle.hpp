@@ -514,16 +514,37 @@ inline MoaT SolveAngleAzimuth(
                                        DensityMode::kFixed, remaining_steps);
 }
 
-inline MoaT SolveAngleELR(
-    const LobContext& ctx, FeetT range, FeetT impact_height = FeetT(0.0),
-    RadiansT seed = RadiansT(NaN()),
+inline MoaT SolveAngleELRWithState(
+    const LobContext& ctx, FeetT range, FeetT impact_height, RadiansT seed,
+    TrajectoryStateT* pout_state,
     RadiansT tolerance = constant::kDefaultAngleTolerance) {
   const RadiansT kEffectiveSeed =
       std::isnan(seed.Value())
           ? EstimateAerodynamicSeed(ctx, range, impact_height)
           : seed;
-  return detail::SolveAngleImpl(ctx, range, impact_height, kEffectiveSeed,
-                                tolerance, DensityMode::kLapse, nullptr);
+  TrajectoryStateT last_valid = detail::MakeTerminalState();
+  const MoaT kAngle = detail::SolveAngleWithFire(
+      range, kEffectiveSeed, tolerance, [&](RadiansT launch_angle) {
+        const TrajectoryStateT kAtTarget = detail::FireStateToTarget(
+            ctx, detail::MakeInitialState(ctx, launch_angle), range,
+            DensityMode::kLapse, nullptr);
+        if (std::isfinite(kAtTarget.P().Y().Value())) {
+          last_valid = kAtTarget;
+        }
+        return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
+      });
+  if (!kAngle.IsNaN() && pout_state != nullptr) {
+    *pout_state = last_valid;
+  }
+  return kAngle;
+}
+
+inline MoaT SolveAngleELR(
+    const LobContext& ctx, FeetT range, FeetT impact_height = FeetT(0.0),
+    RadiansT seed = RadiansT(NaN()),
+    RadiansT tolerance = constant::kDefaultAngleTolerance) {
+  return SolveAngleELRWithState(ctx, range, impact_height, seed, nullptr,
+                                tolerance);
 }
 
 inline ZeroAngles SolveZeroAngles(

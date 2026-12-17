@@ -1022,6 +1022,31 @@ TEST_F(SolveAngleELRTest,
   EXPECT_DOUBLE_EQ(kDefaultAngle.Value(), kExplicitAngle.Value());
 }
 
+TEST_F(SolveAngleELRTest,
+       SolveAngleELRWithStateCapturesTargetStateAndGuardsNullAndFail) {
+  constexpr double kRangeYds = 1000.0;
+  const lob::FeetT kRange = lob::FeetT(lob::YardT(kRangeYds));
+  const lob::RadiansT kDefaultSeed =
+      lob::EstimateAerodynamicSeed(ctx, kRange, lob::FeetT(0.0));
+  lob::TrajectoryStateT state;
+  const lob::MoaT kWithState = lob::SolveAngleELRWithState(
+      ctx, kRange, lob::FeetT(0.0), kDefaultSeed, &state);
+  const lob::MoaT kExpected = lob::SolveAngleELR(ctx, kRange);
+  ASSERT_FALSE(kWithState.IsNaN());
+  EXPECT_DOUBLE_EQ(kWithState.Value(), kExpected.Value());
+  EXPECT_NEAR(state.P().X().Value(), kRange.Value(), 1e-6);
+  EXPECT_GT(state.V().Magnitude().Value(), 0.0);
+  EXPECT_GT(state.TOF().Value(), 0.0);
+
+  const lob::MoaT kNullPtrState = lob::SolveAngleELRWithState(
+      ctx, kRange, lob::FeetT(0.0), lob::RadiansT(lob::NaN<double>()), nullptr);
+  EXPECT_DOUBLE_EQ(kNullPtrState.Value(), kExpected.Value());
+
+  const lob::MoaT kUnreachable = lob::SolveAngleELRWithState(
+      ctx, lob::FeetT(100000.0), lob::FeetT(0.0), lob::RadiansT(0.0), &state);
+  EXPECT_TRUE(kUnreachable.IsNaN());
+}
+
 LobContext BuildCoupledZeroContext(double bc, uint16_t velocity_fps,
                                    double zero_dist_yds, double wind_speed_mph,
                                    bool with_offset_and_coriolis) {

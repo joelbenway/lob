@@ -612,6 +612,147 @@ TEST_F(LobInverseTest, SolveInverseDoesNotClassifyRoundedTerminalRowAsReached) {
   EXPECT_EQ(lob::SolveInverse(kShortCtx, kTargetRangeFt, &inv), 0U);
 }
 
+namespace {
+
+void ExpectElrArrivalMatchesForwardShot(const lob::Context& ctx,
+                                        uint32_t range_ft,
+                                        const lob::Output& inv_out) {
+  constexpr double kVelTolFps = 0.05;
+  constexpr double kMachTol = 0.0001;
+  constexpr double kTofTolSec = 0.0002;
+  constexpr double kDeflTolMoa = 0.01;
+  lob::Context fired = ctx;
+  fired.zero_angle = ctx.zero_angle + inv_out.elevation;
+  lob::Output fwd{};
+  ASSERT_EQ(lob::SolveELR(fired, range_ft, &fwd), 1U);
+  const double kExpectedDeflMoa =
+      LobInchToMoa(-fwd.deflection, static_cast<double>(range_ft));
+  EXPECT_NEAR(inv_out.deflection, kExpectedDeflMoa, kDeflTolMoa)
+      << "range=" << range_ft;
+  EXPECT_NEAR(inv_out.velocity, fwd.velocity, kVelTolFps)
+      << "range=" << range_ft;
+  EXPECT_NEAR(inv_out.mach, fwd.mach, kMachTol) << "range=" << range_ft;
+  EXPECT_NEAR(inv_out.time_of_flight, fwd.time_of_flight, kTofTolSec)
+      << "range=" << range_ft;
+  EXPECT_LE(std::abs(static_cast<int64_t>(inv_out.energy) -
+                     static_cast<int64_t>(fwd.energy)),
+            1)
+      << "range=" << range_ft;
+}
+
+}  // namespace
+
+TEST(LobELRInverseTest, ContinuationTableArrivalMatchesForwardElrShot) {
+  constexpr double kTestBC = 0.436;
+  constexpr double kTestMuzzleVelocity = 3100.0;
+  constexpr double kMassGrains = 300.0;
+  constexpr double kTestZeroAngle = 6.11;
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .InitialVelocityFps(kTestMuzzleVelocity)
+                                .MassGrains(kMassGrains)
+                                .ZeroAngleMOA(kTestZeroAngle)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  constexpr size_t kNumRanges = 9;
+  const std::array<uint32_t, kNumRanges> kRanges = {
+      900U, 1800U, 3000U, 4500U, 6000U, 7500U, 9000U, 10500U, 12000U};
+  std::array<lob::Output, kNumRanges> batch{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, kRanges, &batch), kNumRanges);
+
+  for (size_t i = 0; i < kNumRanges; ++i) {
+    ExpectElrArrivalMatchesForwardShot(kCtx, kRanges.at(i), batch.at(i));
+  }
+}
+
+TEST(LobELRInverseTest, UphillWindShearCoriolisSpinMatchesForwardElrShot) {
+  constexpr double kTestBC = 0.436;
+  constexpr double kVelocityFps = 3100.0;
+  constexpr double kDiameterInch = 0.338;
+  constexpr double kLengthInch = 1.5;
+  constexpr double kMassGrains = 300.0;
+  constexpr double kTwistIn = 9.5;
+  constexpr double kZeroAngleMoa = 6.11;
+  constexpr double kRangeAngleDeg = 15.0;
+  constexpr double kWindHeadingDeg = 90.0;
+  constexpr double kWindSpeedMph = 15.0;
+  constexpr double kWindShear = 0.2;
+  constexpr double kLatitudeDeg = 45.0;
+  constexpr double kAzimuthDeg = 90.0;
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .InitialVelocityFps(kVelocityFps)
+                                .DiameterInch(kDiameterInch)
+                                .LengthInch(kLengthInch)
+                                .MassGrains(kMassGrains)
+                                .TwistInchesPerTurn(kTwistIn)
+                                .ZeroAngleMOA(kZeroAngleMoa)
+                                .RangeAngleDeg(kRangeAngleDeg)
+                                .WindHeadingDeg(kWindHeadingDeg)
+                                .WindSpeedMph(kWindSpeedMph)
+                                .WindShearExponent(kWindShear)
+                                .LatitudeDeg(kLatitudeDeg)
+                                .AzimuthDeg(kAzimuthDeg)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+  ASSERT_TRUE(std::isnan(kCtx.spindrift_factor));
+
+  constexpr size_t kNumUphillRanges = 5;
+  const std::array<uint32_t, kNumUphillRanges> kRanges = {0U, 900U, 3300U,
+                                                          6000U, 9000U};
+  std::array<lob::Output, kNumUphillRanges> batch{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, kRanges, &batch), kRanges.size());
+  EXPECT_DOUBLE_EQ(batch.at(0).elevation, 0.0);
+  EXPECT_DOUBLE_EQ(batch.at(0).deflection, 0.0);
+
+  for (size_t i = 1; i < kNumUphillRanges; ++i) {
+    ExpectElrArrivalMatchesForwardShot(kCtx, kRanges.at(i), batch.at(i));
+  }
+}
+
+TEST(LobELRInverseTest, BoatrightSpinDriftActiveInSolveInverseELR) {
+  constexpr double kTestBC = 0.425;
+  constexpr double kDiameterInch = 0.308;
+  constexpr double kMeplatInch = 0.065;
+  constexpr double kBaseInch = 0.242;
+  constexpr double kLengthInch = 1.215;
+  constexpr double kNoseInch = 0.690;
+  constexpr double kTailInch = 0.140;
+  constexpr double kOgiveRtR = 0.90;
+  constexpr double kMassGrains = 168.0;
+  constexpr double kTwistIn = 10.0;
+  constexpr double kOpticHeightIn = 2.5;
+  constexpr double kVelocityFps = 2700.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kTestBC)
+                                .BCDragFunction(lob::DragFunctionT::kG7)
+                                .DiameterInch(kDiameterInch)
+                                .MeplatDiameterInch(kMeplatInch)
+                                .BaseDiameterInch(kBaseInch)
+                                .LengthInch(kLengthInch)
+                                .NoseLengthInch(kNoseInch)
+                                .TailLengthInch(kTailInch)
+                                .OgiveRtR(kOgiveRtR)
+                                .MassGrains(kMassGrains)
+                                .TwistInchesPerTurn(kTwistIn)
+                                .OpticHeightInches(kOpticHeightIn)
+                                .InitialVelocityFps(kVelocityFps)
+                                .ZeroAngleMOA(kZeroAngleMoa)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+  ASSERT_FALSE(std::isnan(kCtx.spindrift_factor));
+  ASSERT_GT(kCtx.spindrift_factor, 0.0);
+
+  constexpr size_t kNumRanges = 3;
+  const std::array<uint32_t, kNumRanges> kRanges = {900U, 1800U, 3000U};
+  std::array<lob::Output, kNumRanges> outs{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, kRanges, &outs), kRanges.size());
+  EXPECT_LT(outs.at(2).deflection, 0.0);
+  EXPECT_LT(outs.at(2).deflection, outs.at(1).deflection);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

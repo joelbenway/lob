@@ -38,29 +38,50 @@ LobOutput OutputAtState(const TrajectoryStateT& s, const LobContext& ctx,
   return out;
 }
 
-void ApplyGyroscopicSpinDrift(const LobContext& ctx, LobOutput* pouts,
-                              size_t size) {
-  assert(pouts != nullptr);
-  const double kThresholdInches = InchT(FeetT(-ctx.optic_height)).Value();
-
+void AddGyroscopicSpinDriftIn(const LobContext& ctx, double drop_below_bore_in,
+                              double tof_s, double* pdeflection_in) {
+  assert(pdeflection_in != nullptr);
   if (!std::isnan(ctx.spindrift_factor)) {
-    for (size_t i = 0; i < size; i++) {
-      if (pouts[i].elevation < kThresholdInches) {
-        const double kD =
-            ctx.spindrift_factor * (kThresholdInches - pouts[i].elevation);
-        pouts[i].deflection += kD;
-      }
+    if (drop_below_bore_in > 0.0) {
+      *pdeflection_in += ctx.spindrift_factor * drop_below_bore_in;
     }
     return;
   }
   if (HasGyroscopicSpin(ctx.stability_factor)) {
-    for (size_t i = 0; i < size; i++) {
-      pouts[i].deflection +=
-          litz::CalculateGyroscopicSpinDrift(ctx.stability_factor,
-                                             SecT(pouts[i].time_of_flight))
-              .Value();
-    }
+    *pdeflection_in +=
+        litz::CalculateGyroscopicSpinDrift(ctx.stability_factor, SecT(tof_s))
+            .Value();
   }
+}
+
+void ApplyGyroscopicSpinDrift(const LobContext& ctx, LobOutput* pouts,
+                              size_t size) {
+  assert(pouts != nullptr);
+  const double kThresholdInches = InchT(FeetT(-ctx.optic_height)).Value();
+  for (size_t i = 0; i < size; i++) {
+    AddGyroscopicSpinDriftIn(ctx, kThresholdInches - pouts[i].elevation,
+                             pouts[i].time_of_flight, &pouts[i].deflection);
+  }
+}
+
+void ApplyElrStateToInverseRow(const LobContext& ctx,
+                               const TrajectoryStateT& state, MoaT theta,
+                               double range_ft, LobOutput* pout) {
+  assert(pout != nullptr);
+  const SightAnchor kAnchor = GetSightAnchor(ctx);
+  LobOutput elr_out = OutputAtState(state, ctx, kAnchor, DensityMode::kLapse);
+  const double kLaunchTheta =
+      (RadiansT(theta) + RadiansT(MoaT(ctx.aerodynamic_jump))).Value();
+  const double kDropBelowBoreIn =
+      InchT(FeetT(range_ft * std::tan(kLaunchTheta)) - state.P().Y()).Value();
+  AddGyroscopicSpinDriftIn(ctx, kDropBelowBoreIn, elr_out.time_of_flight,
+                           &elr_out.deflection);
+  pout->velocity = elr_out.velocity;
+  pout->energy = elr_out.energy;
+  pout->elevation = (theta - MoaT(ctx.zero_angle)).Value();
+  pout->deflection = LobInchToMoa(-elr_out.deflection, range_ft);
+  pout->time_of_flight = elr_out.time_of_flight;
+  pout->mach = elr_out.mach;
 }
 
 size_t ConvertForwardToInverse(const LobContext& ctx, LobOutput* pouts,
@@ -357,16 +378,14 @@ size_t LobSolveInverseELR(const LobContext* pctx, const uint32_t* pranges,
     return 0;
   }
   const size_t kCheapSolves = LobSolveInverse(pctx, pranges, pouts, size);
-  const MoaT kZeroAngle = MoaT(pctx->zero_angle);
   detail::DeltaContinuation continuation;
   for (size_t i = 0; i < kCheapSolves; i++) {
     if (pouts[i].range == 0) {
       continue;
     }
     // Seed combines the cheap geometric angle with extrapolated ELR delta(R)
-    // from prior rows. SolveAngleELR adds aerodynamic_jump internally during
-    // trajectory evaluation. Deflection keeps the cheap geometric hold-off;
-    // only the elevation is re-solved here.
+    // from prior rows, then overwrites elevation and arrival fields from the
+    // converged lapse-scaled ELR trajectory state.
     const auto kRangeFt = static_cast<double>(pouts[i].range);
     const double kCheapElevation = pouts[i].elevation;
     const double kPredictedDelta = continuation.Predict(kRangeFt);
@@ -376,16 +395,18 @@ size_t LobSolveInverseELR(const LobContext* pctx, const uint32_t* pranges,
         RadiansT(MoaT(pctx->zero_angle + kCheapElevation + kPredictedDelta));
     const RadiansT kSeed =
         std::max(constant::kMinAngle, std::min(constant::kMaxAngle, kRawSeed));
-    MoaT theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kSeed);
+    TrajectoryStateT elr_state;
+    MoaT theta = SolveAngleELRWithState(*pctx, FeetT(kRangeFt), FeetT(0.0),
+                                        kSeed, &elr_state);
     if (theta.IsNaN() && std::abs(kPredictedDelta) > 0.0) {
-      theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kCheapSeed);
+      theta = SolveAngleELRWithState(*pctx, FeetT(kRangeFt), FeetT(0.0),
+                                     kCheapSeed, &elr_state);
     }
     if (theta.IsNaN()) {
       return i;
     }
-    const double kElrElevation = (theta - kZeroAngle).Value();
-    pouts[i].elevation = kElrElevation;
-    continuation.Record(kRangeFt, kElrElevation - kCheapElevation);
+    ApplyElrStateToInverseRow(*pctx, elr_state, theta, kRangeFt, &pouts[i]);
+    continuation.Record(kRangeFt, pouts[i].elevation - kCheapElevation);
   }
   return kCheapSolves;
 }

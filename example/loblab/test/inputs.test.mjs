@@ -55,6 +55,7 @@ test("readConfig parses the standard BC path", () => {
   assert.equal(config.velocityFps, 2700.5);
   assert.equal(config.zeroYds, 100);
   assert.equal(config.windClock, 3);
+  assert.equal(readConfig({ ...valid, velocityFps: "0.5" }).velocityFps, 0.5);
 });
 
 test("readConfig reports readable field names and bounds", () => {
@@ -64,7 +65,11 @@ test("readConfig reports readable field names and bounds", () => {
   );
   assert.throws(
     () => readConfig({ ...valid, velocityFps: "70000" }),
-    /Muzzle velocity must be in 1\.\.65535/,
+    /Muzzle velocity must be greater than 0 and at most 65535/,
+  );
+  assert.throws(
+    () => readConfig({ ...valid, velocityFps: "0" }),
+    /Muzzle velocity must be greater than 0 and at most 65535/,
   );
   assert.throws(
     () =>
