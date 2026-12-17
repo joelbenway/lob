@@ -93,7 +93,7 @@ CartesianT<FpsT> WindSampler::SampleBaseWind(double downrange_ft) noexcept {
             FpsT(pnodes_[0].z_fps)};
   }
   const size_t kLastIdx = count_ - 1U;
-  if (downrange_ft >= static_cast<double>(pnodes_[kLastIdx].range_ft)) {
+  if (downrange_ft > static_cast<double>(pnodes_[kLastIdx].range_ft)) {
     return {FpsT(pnodes_[kLastIdx].x_fps), FpsT(pnodes_[kLastIdx].y_fps),
             FpsT(pnodes_[kLastIdx].z_fps)};
   }
@@ -103,7 +103,7 @@ CartesianT<FpsT> WindSampler::SampleBaseWind(double downrange_ft) noexcept {
     ++segment_idx_;
   }
   while (segment_idx_ > 0U &&
-         downrange_ft < static_cast<double>(pnodes_[segment_idx_].range_ft)) {
+         downrange_ft <= static_cast<double>(pnodes_[segment_idx_].range_ft)) {
     --segment_idx_;
   }
   const auto kStartRange = static_cast<double>(pnodes_[segment_idx_].range_ft);

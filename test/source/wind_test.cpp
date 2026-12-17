@@ -193,7 +193,7 @@ TEST(WindTest, WindSamplerEmptyAndCursorSeekMatchGetWind) {
   constexpr uint32_t kR3 = 900U;
   constexpr double kW0 = 4.0;
   constexpr double kW1 = 8.0;
-  constexpr double kW2 = 8.0;
+  constexpr double kW2 = 30.0;
   constexpr double kW3 = 20.0;
   constexpr double kGravityFps2 = -32.174;
   constexpr double kExactTol = 1.0e-12;
@@ -211,11 +211,26 @@ TEST(WindTest, WindSamplerEmptyAndCursorSeekMatchGetWind) {
   ctx.gravity = {0.0, kGravityFps2};
 
   lob::WindSampler sampler(ctx);
-  constexpr std::array<double, 7> kSequenceFt = {-10.0, 150.0, 600.0, 1200.0,
-                                                 450.0, 100.0, 0.0};
+  constexpr std::array<double, 8> kSequenceFt = {-10.0,  150.0, 600.0, 300.0,
+                                                 1200.0, 450.0, 100.0, 0.0};
   for (const double kX : kSequenceFt) {
     ExpectSamplerNearGetWind(ctx, &sampler, kX, 0.0, kExactTol);
   }
+
+  LobContext trailing_dup_ctx{};
+  trailing_dup_ctx.wind_count = 3U;
+  trailing_dup_ctx.wind_nodes[0] = {kR0, kW0, 0.0, kW0};
+  trailing_dup_ctx.wind_nodes[1] = {kR1, kW1, 0.0, kW1};
+  trailing_dup_ctx.wind_nodes[2] = {kR2, kW2, 0.0, kW2};
+  trailing_dup_ctx.gravity = {0.0, kGravityFps2};
+
+  lob::WindSampler trailing_sampler(trailing_dup_ctx);
+  constexpr double kAtDupRangeFt = 300.0;
+  constexpr double kBeyondDupRangeFt = 400.0;
+  ExpectSamplerNearGetWind(trailing_dup_ctx, &trailing_sampler, kAtDupRangeFt,
+                           0.0, kExactTol);
+  ExpectSamplerNearGetWind(trailing_dup_ctx, &trailing_sampler,
+                           kBeyondDupRangeFt, 0.0, kExactTol);
 }
 
 TEST(WindTest, WindSamplerNonDownwardGravityFallBacksMatchGetWind) {
