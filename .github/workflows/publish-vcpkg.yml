@@ -61,24 +61,38 @@ jobs:
         if event_name == "workflow_dispatch":
             if input_tag:
                 tag = input_tag
+                checked_out_tag = "true"
             elif re.fullmatch(r"v\d+\.\d+\.\d+", ref_name):
                 tag = ref_name
+                checked_out_tag = "false"
             else:
                 cmake_text = pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")
                 match = re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", cmake_text)
                 if not match:
                     raise SystemExit("VERSION not found in CMakeLists.txt")
                 tag = f"v{match.group(1)}"
+                checked_out_tag = "false"
         else:
             tag = ref_name
+            checked_out_tag = "false"
 
         if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
             raise SystemExit(f"Invalid release tag (expected vX.Y.Z): {tag!r}")
 
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
             fh.write(f"tag={tag}\n")
+            fh.write(f"needs_tag_checkout={checked_out_tag}\n")
         print(f"Resolved tag: {tag}")
         EOF
+
+    - name: Check out resolved release tag
+      if: steps.resolve-tag.outputs.needs_tag_checkout == 'true'
+      env:
+        TAG: ${{ steps.resolve-tag.outputs.tag }}
+      run: |
+        set -euo pipefail
+        git fetch --depth 1 origin "refs/tags/${TAG}:refs/tags/${TAG}"
+        git checkout --detach "refs/tags/${TAG}"
 
     - name: Check upstream vcpkg status
       id: upstream
@@ -97,6 +111,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
+        ref: ${{ needs.check.outputs.tag }}
         persist-credentials: false
 
     - uses: actions/setup-python@v7
@@ -147,24 +162,11 @@ jobs:
         fi
 
     - name: Clone and bootstrap vcpkg
-      env:
-        OWNER: ${{ github.repository_owner }}
-        VERSION: ${{ needs.check.outputs.version }}
-        SHOULD_OPEN_PR: ${{ steps.pr-mode.outputs.should_open_pr }}
-        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
       run: |
         set -euo pipefail
         vcpkg_dir="$RUNNER_TEMP/vcpkg"
         rm -rf "$vcpkg_dir"
-        if [ "$SHOULD_OPEN_PR" = "true" ]; then
-          gh auth setup-git
-          git clone "https://github.com/${OWNER}/vcpkg.git" "$vcpkg_dir"
-          git -C "$vcpkg_dir" remote add upstream https://github.com/microsoft/vcpkg.git
-          git -C "$vcpkg_dir" fetch upstream master
-          git -C "$vcpkg_dir" checkout -B "lob-v${VERSION}" upstream/master
-        else
-          git clone --depth 1 https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
-        fi
+        git clone --filter=blob:none https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
         "$vcpkg_dir/bootstrap-vcpkg.sh" -disableMetrics
 
     - name: Validate rendered vcpkg port locally
@@ -226,18 +228,57 @@ jobs:
         path: ${{ runner.temp }}/vcpkg-release/lob
         retention-days: 14
 
-    - name: Commit, push, and open upstream vcpkg PR
+    - name: Prepare vcpkg bump commits and verify upstream eligibility
+      id: prepare-pr
       if: steps.pr-mode.outputs.should_open_pr == 'true'
       env:
         OWNER: ${{ github.repository_owner }}
         VERSION: ${{ needs.check.outputs.version }}
-        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+        GH_TOKEN: ${{ github.token }}
         VCPKG_DISABLE_METRICS: "1"
       run: |
         set -euo pipefail
-        vcpkg_dir="$RUNNER_TEMP/vcpkg"
-        cd "$vcpkg_dir"
+        existing_pr="$(gh pr list \
+          --repo microsoft/vcpkg \
+          --state open \
+          --head "${OWNER}:lob-v${VERSION}" \
+          --json number \
+          --jq '.[0].number // empty')"
+        if [ -n "$existing_pr" ]; then
+          echo "Open PR #${existing_pr} already exists for ${OWNER}:lob-v${VERSION}; leaving existing PR branch untouched."
+          echo "ready_to_push=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
 
+        vcpkg_dir="$RUNNER_TEMP/vcpkg"
+        eligible="$(
+          VCPKG_DIR="$vcpkg_dir" VERSION="$VERSION" python3 - <<'EOF'
+        import os
+        import pathlib
+        import sys
+
+        sys.path.insert(0, ".github/scripts")
+        import upstream_package_bump as bump
+
+        vcpkg_dir = pathlib.Path(os.environ["VCPKG_DIR"])
+        manifest = vcpkg_dir / "ports" / "lob" / "vcpkg.json"
+        versions = vcpkg_dir / "versions" / "l-" / "lob.json"
+        should, reason = bump.check_vcpkg_status(
+            os.environ["VERSION"],
+            manifest.read_bytes() if manifest.is_file() else None,
+            versions.read_bytes() if versions.is_file() else None,
+        )
+        print(reason, file=sys.stderr)
+        print("true" if should else "false")
+        EOF
+        )"
+        if [ "$eligible" != "true" ]; then
+          echo "ready_to_push=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        cd "$vcpkg_dir"
+        git checkout -B "lob-v${VERSION}" origin/master
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -252,23 +293,27 @@ jobs:
         "$vcpkg_dir/vcpkg" x-add-version lob
         git add versions
         git commit -m "[lob] Update version database for ${VERSION}"
+        echo "ready_to_push=true" >> "$GITHUB_OUTPUT"
 
-        git push --force origin "lob-v${VERSION}"
+    - name: Push branch and open upstream vcpkg PR
+      if: steps.pr-mode.outputs.should_open_pr == 'true' && steps.prepare-pr.outputs.ready_to_push == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
+        vcpkg_dir="$RUNNER_TEMP/vcpkg"
+        cd "$vcpkg_dir"
 
-        existing_pr="$(gh pr list \
+        gh auth setup-git
+        git remote remove fork 2>/dev/null || true
+        git remote add fork "https://github.com/${OWNER}/vcpkg.git"
+        git push --force fork "HEAD:refs/heads/lob-v${VERSION}"
+
+        gh pr create \
           --repo microsoft/vcpkg \
-          --state open \
+          --base master \
           --head "${OWNER}:lob-v${VERSION}" \
-          --json number \
-          --jq '.[0].number // empty')"
-
-        if [ -n "$existing_pr" ]; then
-          echo "Open PR #${existing_pr} already exists for ${OWNER}:lob-v${VERSION}; branch force-pushed."
-        else
-          gh pr create \
-            --repo microsoft/vcpkg \
-            --base master \
-            --head "${OWNER}:lob-v${VERSION}" \
-            --title "[lob] Update to version ${VERSION}" \
-            --body "Automated bump PR for \`lob\` \`v${VERSION}\` triggered from \`joelbenway/lob\` release tag."
-        fi
+          --title "[lob] Update to version ${VERSION}" \
+          --body "Automated bump PR for \`lob\` \`v${VERSION}\` triggered from \`joelbenway/lob\` release tag."

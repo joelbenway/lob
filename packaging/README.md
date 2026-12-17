@@ -32,6 +32,7 @@ Both packaging integrations are tested across Linux, macOS, and Windows in [ci.y
    ```bash
    export VCPKG_DISABLE_METRICS=1
    for triplet in x64-linux x64-linux-dynamic; do
+     rm -rf "/tmp/build-vcpkg-${triplet}" "/tmp/vcpkg-installed-${triplet}"
      cmake -S packaging/vcpkg/test-consumer \
        -B "/tmp/build-vcpkg-${triplet}" \
        -DCMAKE_TOOLCHAIN_FILE=/tmp/vcpkg/scripts/buildsystems/vcpkg.cmake \
@@ -41,11 +42,13 @@ Both packaging integrations are tested across Linux, macOS, and Windows in [ci.y
        -DVCPKG_OVERLAY_TRIPLETS=/tmp/vcpkg/triplets/community \
        -DCMAKE_BUILD_TYPE=Release
      cmake --build "/tmp/build-vcpkg-${triplet}" --config Release --parallel
+     # On Windows Visual Studio generators, run:
+     #   "/tmp/build-vcpkg-${triplet}/Release/lob_consumer_test.exe"
      "/tmp/build-vcpkg-${triplet}/lob_consumer_test"
    done
    ```
 
-   Verify `<installed>/<triplet>/include/lob/` contains `lob.h`, `lob.hpp`, and `lob_export.hpp` with no `include/lob-*` or `debug/include` directories. On Windows with `x64-windows-static`, also pass `-DCMAKE_MSVC_RUNTIME_LIBRARY='MultiThreaded$<$<CONFIG:Debug>:Debug>'` when configuring the consumer project to match vcpkg's `/MT` CRT linkage.
+   Re-run `packaging/vcpkg/stage.py --mode local` after workspace edits (`stage.py` embeds a SHA-256 fingerprint of `CMakeLists.txt`, `cmake/`, `include/`, and `source/` into the staged `portfile.cmake` so vcpkg invalidates its ABI hash automatically; you can also set `VCPKG_BINARY_SOURCES=clear` for uncached builds). Verify `<installed>/<triplet>/include/lob/` contains `lob.h`, `lob.hpp`, and `lob_export.hpp` with no `include/lob-*` or `debug/include` directories. On Windows with `x64-windows-static`, pass `-DCMAKE_MSVC_RUNTIME_LIBRARY='MultiThreaded$<$<CONFIG:Debug>:Debug>'` when configuring the consumer project to match vcpkg's `/MT` CRT linkage.
 
 ### Conan 2 (local offline mode)
 
@@ -178,13 +181,18 @@ Because `microsoft/vcpkg` and `conan-io/conan-center-index` require human review
 
    (With `ports/lob` already committed in `/tmp/vcpkg-fork`, `--overlay-ports` is not needed for the manifest build.)
 
-6. Push `lob-v${VERSION}` to `joelbenway/vcpkg` and open a PR against `microsoft/vcpkg` (`master`), completing the upstream PR checklist.
+6. Push `lob-v${VERSION}` to `joelbenway/vcpkg` and open a PR against `microsoft/vcpkg` (`master`), completing the upstream PR checklist:
+
+   ```bash
+   git -C /tmp/vcpkg-fork push -u origin "lob-v${VERSION}"
+   ```
 
 ### Step C: Submit initial PR to `conan-io/conan-center-index`
 
-1. Stage the release recipe from `packaging/conan/recipes/lob/`:
+1. Return to your `lob` checkout and stage the release recipe from `packaging/conan/recipes/lob/`:
 
    ```bash
+   cd /path/to/lob
    rm -rf /tmp/conan-release
    python3 packaging/conan/stage.py \
      --mode release \
@@ -200,9 +208,10 @@ Because `microsoft/vcpkg` and `conan-io/conan-center-index` require human review
    conan create /tmp/conan-release/all --version="${VERSION}" -o "lob/*:shared=True" -s build_type=Release --build=missing
    ```
 
-3. Clone `joelbenway/conan-center-index`, sync with `conan-io/conan-center-index`, and populate `recipes/lob/`:
+3. From your `lob` checkout, clone `joelbenway/conan-center-index`, sync with `conan-io/conan-center-index`, and populate `recipes/lob/`:
 
    ```bash
+   cd /path/to/lob
    git clone --filter=blob:none https://github.com/joelbenway/conan-center-index.git /tmp/cci-fork
    git -C /tmp/cci-fork remote add upstream https://github.com/conan-io/conan-center-index.git
    git -C /tmp/cci-fork fetch upstream master

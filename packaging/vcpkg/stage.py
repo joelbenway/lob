@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import re
@@ -17,7 +18,9 @@ REPO_ROOT = SCRIPT_DIR.parents[1]
 TEMPLATE_DIR = SCRIPT_DIR / "ports" / "lob"
 
 VERSION_RE = re.compile(r"(?m)^\s*VERSION\s+(?P<value>\d+\.\d+\.\d+)\s*$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 SHA512_RE = re.compile(r"^[0-9a-fA-F]{128}$")
+LOCAL_INPUTS = ("CMakeLists.txt", "COPYING.md", "cmake", "include", "source")
 VCPKG_FROM_GITHUB_RE = re.compile(
     r"vcpkg_from_github\([^)]*\)", re.MULTILINE | re.DOTALL
 )
@@ -38,14 +41,45 @@ def read_project_version(cmakelists_path: pathlib.Path) -> str:
 
 def validate_sha512(sha512: str | None) -> str:
     """Validate and normalize a 128-character hexadecimal SHA-512 digest."""
-    if sha512 is None or not SHA512_RE.fullmatch(sha512):
+    if sha512 is None or not SHA512_RE.fullmatch(sha512) or sha512 == "0" * 128:
         raise ValueError(
-            "--sha512 must be a 128-character hexadecimal digest in release mode"
+            "--sha512 must be a non-zero 128-character hexadecimal digest in "
+            "release mode"
         )
     return sha512.lower()
 
 
-def render_portfile(template: str, *, mode: str, sha512: str | None) -> str:
+def compute_workspace_fingerprint(repo_root: pathlib.Path = REPO_ROOT) -> str:
+    """Compute a deterministic SHA-256 fingerprint over local build/source inputs."""
+    digest = hashlib.sha256()
+    for rel in LOCAL_INPUTS:
+        entry = repo_root / rel
+        if entry.is_file():
+            files = [entry]
+        elif entry.is_dir():
+            files = sorted(
+                p
+                for p in entry.rglob("*")
+                if p.is_file()
+                and "__pycache__" not in p.parts
+                and p.suffix != ".pyc"
+            )
+        else:
+            continue
+        for file_path in files:
+            rel_posix = file_path.relative_to(repo_root).as_posix().encode("utf-8")
+            digest.update(rel_posix + b"\0")
+            digest.update(file_path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def render_portfile(
+    template: str,
+    *,
+    mode: str,
+    sha512: str | None,
+    workspace_fingerprint: str | None = None,
+) -> str:
     """Render portfile.cmake for local workspace or release GitHub tarball mode."""
     cleaned = TEMPLATE_NOTE_RE.sub("", template, count=1)
     if mode == "local":
@@ -57,7 +91,8 @@ def render_portfile(template: str, *, mode: str, sha512: str | None) -> str:
         )
         if count != 1:
             raise ValueError("Template portfile.cmake is missing vcpkg_from_github()")
-        return rendered
+        fingerprint = workspace_fingerprint or compute_workspace_fingerprint()
+        return f"# workspace-source-sha256: {fingerprint}\n{rendered}"
 
     normalized_sha = validate_sha512(sha512)
     rendered, count = PORTFILE_SHA512_RE.subn(
@@ -86,6 +121,10 @@ def stage_port(
 ) -> pathlib.Path:
     """Stage vcpkg port files into <out_dir>/lob/."""
     resolved_version = version or read_project_version(REPO_ROOT / "CMakeLists.txt")
+    if not SEMVER_RE.fullmatch(resolved_version):
+        raise ValueError(
+            f"--version must be SemVer X.Y.Z, got: {resolved_version!r}"
+        )
     portfile_template = (TEMPLATE_DIR / "portfile.cmake").read_text(encoding="utf-8")
     rendered_portfile = render_portfile(portfile_template, mode=mode, sha512=sha512)
     rendered_manifest = render_manifest(TEMPLATE_DIR / "vcpkg.json", resolved_version)

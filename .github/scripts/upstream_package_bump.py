@@ -19,6 +19,9 @@ import urllib.request
 VCPKG_MANIFEST_URL = (
     "https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/lob/vcpkg.json"
 )
+VCPKG_VERSIONS_URL = (
+    "https://raw.githubusercontent.com/microsoft/vcpkg/master/versions/l-/lob.json"
+)
 CONAN_CONFIG_URL = (
     "https://raw.githubusercontent.com/conan-io/conan-center-index/"
     "master/recipes/lob/config.yml"
@@ -31,8 +34,9 @@ CHUNK_SIZE = 65536
 
 CMAKE_VERSION_RE = re.compile(r"(?m)^\s*VERSION\s+(?P<value>\d+\.\d+\.\d+)\s*$")
 SEMVER_RE = re.compile(r"\d+\.\d+\.\d+")
+SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 YAML_KEY_RE = re.compile(
-    r'^\s*(?:"(?P<dq>[^"]+)"|\'(?P<sq>[^\']+)\'|(?P<uq>[^:\s#]+))\s*:\s*(?:#.*)?$'
+    r'^\s*(?:"(?P<dq>[^"]+)"|\'(?P<sq>[^\']+)\'|(?P<uq>[^:\s#]+))\s*:(?:\s.*)?$'
 )
 
 
@@ -56,7 +60,9 @@ def verify_tag_matches_cmake(tag_name: str, cmake_text: str) -> str:
 
 
 def check_vcpkg_status(
-    version: str, manifest_json_bytes: bytes | None
+    version: str,
+    manifest_json_bytes: bytes | None,
+    versions_json_bytes: bytes | None = None,
 ) -> tuple[bool, str]:
     """Decide whether to open a vcpkg bump PR for the given version."""
     if manifest_json_bytes is None:
@@ -77,6 +83,24 @@ def check_vcpkg_status(
             False,
             f"Version {version} is already present in microsoft/vcpkg. Skipping.",
         )
+
+    if versions_json_bytes is not None:
+        versions_doc = json.loads(versions_json_bytes.decode("utf-8"))
+        for entry in versions_doc.get("versions", []):
+            if not isinstance(entry, dict):
+                continue
+            recorded = (
+                entry.get("version")
+                or entry.get("version-semver")
+                or entry.get("version-string")
+            )
+            if recorded == version:
+                return (
+                    False,
+                    f"Version {version} is already recorded in microsoft/vcpkg "
+                    "version database. Skipping.",
+                )
+
     return (
         True,
         f"microsoft/vcpkg has version {upstream_version!r}; proceeding with {version}.",
@@ -217,6 +241,12 @@ def update_conan_recipe(
     sha256: str,
 ) -> None:
     """Update a ConanCenter recipes/lob directory from staged release files."""
+    if not SEMVER_RE.fullmatch(version):
+        raise ValueError(f"Expected SemVer X.Y.Z version, got: {version!r}")
+    if not SHA256_RE.fullmatch(sha256):
+        raise ValueError("--sha256 must be a 64-character hexadecimal digest")
+    normalized_sha = sha256.lower()
+
     target_all = target_dir / "all"
     target_all.mkdir(parents=True, exist_ok=True)
 
@@ -234,7 +264,8 @@ def update_conan_recipe(
     )
     url = RELEASE_URL_TEMPLATE.format(version=version)
     conandata_path.write_text(
-        merge_conan_data(existing_data, version, url, sha256), encoding="utf-8"
+        merge_conan_data(existing_data, version, url, normalized_sha),
+        encoding="utf-8",
     )
 
     shutil.copyfile(staged_dir / "all" / "conanfile.py", target_all / "conanfile.py")
@@ -297,8 +328,15 @@ def _cmd_check_upstream(args: argparse.Namespace) -> int:
     version = verify_tag_matches_cmake(args.tag, cmake_text)
 
     if args.registry == "vcpkg":
-        payload = fetch_bytes_or_none(VCPKG_MANIFEST_URL)
-        should_publish, reason = check_vcpkg_status(version, payload)
+        manifest_payload = fetch_bytes_or_none(VCPKG_MANIFEST_URL)
+        versions_payload = (
+            fetch_bytes_or_none(VCPKG_VERSIONS_URL)
+            if manifest_payload is not None
+            else None
+        )
+        should_publish, reason = check_vcpkg_status(
+            version, manifest_payload, versions_payload
+        )
     else:
         payload = fetch_bytes_or_none(CONAN_CONFIG_URL)
         text = payload.decode("utf-8") if payload is not None else None

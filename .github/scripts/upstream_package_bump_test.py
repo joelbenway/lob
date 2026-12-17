@@ -46,6 +46,21 @@ class UpstreamPackageBumpTest(unittest.TestCase):
         older = json.dumps({"name": "lob", "version": "0.16.4"}).encode("utf-8")
         should, _ = bump.check_vcpkg_status("0.16.5", older)
         self.assertTrue(should)
+        newer_manifest = json.dumps({"name": "lob", "version": "0.16.6"}).encode(
+            "utf-8"
+        )
+        versions_history = json.dumps(
+            {
+                "versions": [
+                    {"git-tree": "2" * 40, "version": "0.16.6", "port-version": 0},
+                    {"git-tree": "1" * 40, "version": "0.16.5", "port-version": 0},
+                ]
+            }
+        ).encode("utf-8")
+        should, _ = bump.check_vcpkg_status("0.16.5", newer_manifest, versions_history)
+        self.assertFalse(should)
+        should, _ = bump.check_vcpkg_status("0.16.7", newer_manifest, versions_history)
+        self.assertTrue(should)
 
     def test_conan_status_skips_when_not_onboarded_or_already_published(self) -> None:
         should, _ = bump.check_conan_status("0.16.5", None)
@@ -58,6 +73,9 @@ class UpstreamPackageBumpTest(unittest.TestCase):
         self.assertFalse(should)
         same_unquoted = "versions:\n  0.16.5: # current\n    folder: all\n"
         should, _ = bump.check_conan_status("0.16.5", same_unquoted)
+        self.assertFalse(should)
+        same_inline = 'versions:\n  "0.16.5": {folder: all}\n'
+        should, _ = bump.check_conan_status("0.16.5", same_inline)
         self.assertFalse(should)
         older = (
             'versions:\n  "0.16.4":\n    folder: all\n'
@@ -181,11 +199,12 @@ class UpstreamPackageBumpTest(unittest.TestCase):
             )
 
     def test_merge_conan_config_and_data_preserves_existing_versions(self) -> None:
-        existing_cfg = 'versions:\n  "0.16.4":\n    folder: all\n'
+        existing_cfg = 'versions:\n  "0.16.4": {folder: all}\n'
         merged_cfg = bump.merge_conan_config(existing_cfg, "0.16.5")
-        self.assertIn('"0.16.4":\n    folder: all', merged_cfg)
+        self.assertIn('"0.16.4": {folder: all}', merged_cfg)
         self.assertIn('"0.16.5":\n    folder: all', merged_cfg)
         self.assertEqual(bump.merge_conan_config(merged_cfg, "0.16.5"), merged_cfg)
+        self.assertEqual(bump.merge_conan_config(existing_cfg, "0.16.4"), existing_cfg)
 
         existing_data = (
             "sources:\n"
@@ -247,6 +266,21 @@ class UpstreamPackageBumpTest(unittest.TestCase):
             )
             (target / "all" / "conanfile.py").write_text("# old recipe\n")
             (target / "all" / "test_package" / "stale.txt").write_text("stale\n")
+
+            with self.assertRaises(ValueError):
+                bump.update_conan_recipe(
+                    staged_dir=staged,
+                    target_dir=target,
+                    version="v0.16.5",
+                    sha256="b" * 64,
+                )
+            with self.assertRaises(ValueError):
+                bump.update_conan_recipe(
+                    staged_dir=staged,
+                    target_dir=target,
+                    version="0.16.5",
+                    sha256="not-sha",
+                )
 
             bump.main(
                 [
