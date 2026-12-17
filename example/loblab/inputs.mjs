@@ -305,7 +305,12 @@ export function readConfig(values) {
     config.ogiveRtR = requiredNumber(values, "ogiveRtR", MIN_POSITIVE, 1);
   }
 
-  config.velocityFps = requiredNumber(values, "velocityFps", MIN_POSITIVE, 65535);
+  config.velocityFps = requiredNumber(
+    values,
+    "velocityFps",
+    MIN_POSITIVE,
+    65535,
+  );
 
   config.zeroMode = choice(values, "zeroMode", ["distance", "angle"]);
   if (config.zeroMode === "distance") {
