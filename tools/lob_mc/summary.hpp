@@ -596,8 +596,7 @@ inline void WriteSampleRow(std::ostream& out, const TrajectorySample& sample,
         (pos < sample.forward_count) && (pos < sample.forward.size());
     const double kElev = kHit ? sample.forward.at(pos).elevation : kMissing;
     const double kDefl = kHit ? sample.forward.at(pos).deflection : kMissing;
-    const std::uint32_t kVel =
-        kHit ? sample.forward.at(pos).velocity : kMissingInt;
+    const double kVel = kHit ? sample.forward.at(pos).velocity : kMissing;
     const std::uint32_t kEnergy =
         kHit ? sample.forward.at(pos).energy : kMissingInt;
     const double kTof = kHit ? sample.forward.at(pos).time_of_flight : kMissing;

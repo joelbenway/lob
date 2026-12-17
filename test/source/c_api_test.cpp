@@ -177,8 +177,16 @@ TEST(LobCAPITest, SolveFunctionsRejectIndividualContextFieldGuards) {
   ExpectAllSolversReturnZero(error_ctx);
 
   LobContext zero_vel_ctx = kValidCtx;
-  zero_vel_ctx.velocity = 0U;
+  zero_vel_ctx.velocity = 0.0;
   ExpectAllSolversReturnZero(zero_vel_ctx);
+
+  LobContext neg_vel_ctx = kValidCtx;
+  neg_vel_ctx.velocity = -100.0;
+  ExpectAllSolversReturnZero(neg_vel_ctx);
+
+  LobContext nan_vel_ctx = kValidCtx;
+  nan_vel_ctx.velocity = kNaN;
+  ExpectAllSolversReturnZero(nan_vel_ctx);
 
   LobOutput out{};
   LobContext zero_sos_ctx = kValidCtx;
@@ -245,7 +253,7 @@ TEST(LobCAPITest, BuilderCopySelfIsNoOp) {
   LobBuilderBuild(&builder, &after);
   LobBuilderDestroy(&builder);
   ASSERT_EQ(after.error, kLobErrorNone);
-  EXPECT_EQ(after.velocity, before.velocity);
+  EXPECT_DOUBLE_EQ(after.velocity, before.velocity);
   EXPECT_DOUBLE_EQ(after.zero_angle, before.zero_angle);
   EXPECT_DOUBLE_EQ(after.drag_coeff, before.drag_coeff);
 }
@@ -285,8 +293,11 @@ TEST(LobCAPITest, WindContextPacksWithoutWaste) {
             offsetof(LobContext, drags) + sizeof(LobContext::drags));
   EXPECT_EQ(offsetof(LobContext, velocity),
             offsetof(LobContext, wind_shear_exponent) + sizeof(double));
-  EXPECT_EQ(sizeof(LobContext),
-            offsetof(LobContext, wind_count) + sizeof(uint8_t));
+  constexpr size_t kTailEnd =
+      offsetof(LobContext, wind_count) + sizeof(uint8_t);
+  constexpr size_t kAlignedSize =
+      ((kTailEnd + alignof(double) - 1U) / alignof(double)) * alignof(double);
+  EXPECT_EQ(sizeof(LobContext), kAlignedSize);
 }
 
 TEST(LobCAPITest, WindProfileErrorCodesAppended) {
@@ -441,8 +452,10 @@ TEST(LobCAPITest, SizeErrorAndAlignmentQueries) {
 
 TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
   constexpr size_t kDoubleAlign = alignof(double);
-  constexpr size_t kOutputEnergyEnd =
-      offsetof(LobOutput, energy) + sizeof(uint32_t);
+  constexpr size_t kOutputVelocityOffset =
+      ((sizeof(uint32_t) + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
+  constexpr size_t kOutputEnergyOffset = kOutputVelocityOffset + sizeof(double);
+  constexpr size_t kOutputEnergyEnd = kOutputEnergyOffset + sizeof(uint32_t);
   constexpr size_t kOutputElevationOffset =
       ((kOutputEnergyEnd + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
 
@@ -462,14 +475,16 @@ TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
   EXPECT_EQ(offsetof(LobWindPoint, height_ft), 3U * sizeof(double));
 
   EXPECT_EQ(offsetof(LobOutput, range), 0U);
-  EXPECT_EQ(offsetof(LobOutput, velocity), sizeof(uint32_t));
-  EXPECT_EQ(offsetof(LobOutput, energy), 2U * sizeof(uint32_t));
+  EXPECT_EQ(offsetof(LobOutput, velocity), kOutputVelocityOffset);
+  EXPECT_EQ(offsetof(LobOutput, energy), kOutputEnergyOffset);
   EXPECT_EQ(offsetof(LobOutput, elevation), kOutputElevationOffset);
   EXPECT_EQ(offsetof(LobOutput, deflection),
             kOutputElevationOffset + sizeof(double));
   EXPECT_EQ(offsetof(LobOutput, time_of_flight),
             kOutputElevationOffset + (2U * sizeof(double)));
-  EXPECT_EQ(sizeof(LobOutput), kOutputElevationOffset + (3U * sizeof(double)));
+  EXPECT_EQ(offsetof(LobOutput, mach),
+            kOutputElevationOffset + (3U * sizeof(double)));
+  EXPECT_EQ(sizeof(LobOutput), kOutputElevationOffset + (4U * sizeof(double)));
 
   EXPECT_EQ(sizeof(LobBuilder), static_cast<size_t>(LOB_BUILDER_BUFFER_SIZE));
 
@@ -481,6 +496,122 @@ TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
   EXPECT_EQ(kLobErrorNotFormed, kExpectedNotFormed);
   EXPECT_EQ(kLobErrorZeroUnreachable, kExpectedZeroUnreachable);
   EXPECT_EQ(kLobErrorNumberOfErrors, kExpectedNumberOfErrors);
+}
+
+namespace {
+LobContext BuildWithVelocity(double mv, bool use_zero_angle = false) {
+  constexpr double kBc = 0.243;
+  constexpr double kZeroDistYds = 100.0;
+  constexpr double kMassGrains = 168.0;
+  constexpr double kDiameterIn = 0.308;
+  constexpr double kZeroAngleMoa = 10.0;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
+  LobBuilderBCDragFunction(&builder, kLobDragFunctionG7);
+  LobBuilderDiameterInch(&builder, kDiameterIn);
+  LobBuilderMassGrains(&builder, kMassGrains);
+  if (use_zero_angle) {
+    LobBuilderZeroAngleMOA(&builder, kZeroAngleMoa);
+  } else {
+    LobBuilderZeroDistanceYds(&builder, kZeroDistYds);
+  }
+  LobBuilderInitialVelocityFps(&builder, mv);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  LobBuilderDestroy(&builder);
+  return ctx;
+}
+}  // namespace
+
+TEST(LobCAPITest, FloatInitialVelocityRejectsInvalidValues) {
+  constexpr double kTooFastVelocity = 65535.1;
+  constexpr double kNegativeVelocity = -10.0;
+  const double kNaN = std::numeric_limits<double>::quiet_NaN();
+  const double kInf = std::numeric_limits<double>::infinity();
+  const std::array<double, 6> kInvalidVelocities = {
+      kNaN, kInf, -kInf, 0.0, kNegativeVelocity, kTooFastVelocity};
+
+  for (const double kMv : kInvalidVelocities) {
+    EXPECT_EQ(BuildWithVelocity(kMv).error, kLobErrorInitialVelocityRequired);
+  }
+}
+
+TEST(LobCAPITest, FloatInitialVelocityBoundsAndSubFpsSensitivity) {
+  constexpr double kMaxValidVelocity = 65535.0;
+  constexpr double kMinValidVelocity = 0.5;
+  constexpr double kMvA = 2700.0;
+  constexpr double kMvB = 2700.5;
+  constexpr uint32_t kFarRangeFt = 1500U;
+
+  const LobContext kMaxCtx = BuildWithVelocity(kMaxValidVelocity);
+  EXPECT_EQ(kMaxCtx.error, kLobErrorNone);
+  EXPECT_DOUBLE_EQ(kMaxCtx.velocity, kMaxValidVelocity);
+
+  const LobContext kMinCtx =
+      BuildWithVelocity(kMinValidVelocity, /*use_zero_angle=*/true);
+  EXPECT_EQ(kMinCtx.error, kLobErrorNone);
+  EXPECT_DOUBLE_EQ(kMinCtx.velocity, kMinValidVelocity);
+
+  const LobContext kCtxA = BuildWithVelocity(kMvA);
+  const LobContext kCtxB = BuildWithVelocity(kMvB);
+  ASSERT_EQ(kCtxA.error, kLobErrorNone);
+  ASSERT_EQ(kCtxB.error, kLobErrorNone);
+
+  LobOutput fwd_a{};
+  LobOutput fwd_b{};
+  ASSERT_EQ(LobSolve(&kCtxA, &kFarRangeFt, &fwd_a, 1U), 1U);
+  ASSERT_EQ(LobSolve(&kCtxB, &kFarRangeFt, &fwd_b, 1U), 1U);
+  EXPECT_GT(fwd_b.velocity, fwd_a.velocity);
+  EXPECT_GT(fwd_b.elevation, fwd_a.elevation);
+}
+
+TEST(LobCAPITest, OutputFloatVelocityAndMach) {
+  constexpr double kBc = 0.243;
+  constexpr double kZeroDistYds = 100.0;
+  constexpr double kMassGrains = 168.0;
+  constexpr double kDiameterIn = 0.308;
+  constexpr double kMvB = 2700.5;
+  constexpr double kSteepLaunchMoa = 1800.0;
+  constexpr double kMachTol = 1e-12;
+  constexpr uint32_t kElrRangeFt = 3000U;
+
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
+  LobBuilderBCDragFunction(&builder, kLobDragFunctionG7);
+  LobBuilderDiameterInch(&builder, kDiameterIn);
+  LobBuilderMassGrains(&builder, kMassGrains);
+  LobBuilderZeroDistanceYds(&builder, kZeroDistYds);
+  LobBuilderInitialVelocityFps(&builder, kMvB);
+
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  ASSERT_EQ(ctx.error, kLobErrorNone);
+
+  const std::array<uint32_t, 2> kRanges = {0U, 1500U};
+  std::array<LobOutput, 2> fwd{};
+  std::array<LobOutput, 2> inv{};
+  ASSERT_EQ(LobSolve(&ctx, kRanges.data(), fwd.data(), 2U), 2U);
+  ASSERT_EQ(LobSolveInverse(&ctx, kRanges.data(), inv.data(), 2U), 2U);
+
+  EXPECT_DOUBLE_EQ(fwd[0].velocity, kMvB);
+  EXPECT_DOUBLE_EQ(fwd[0].mach, kMvB / ctx.speed_of_sound);
+  EXPECT_NEAR(fwd[1].mach, fwd[1].velocity / ctx.speed_of_sound, kMachTol);
+  EXPECT_NEAR(inv[1].velocity, fwd[1].velocity, kMachTol);
+  EXPECT_NEAR(inv[1].mach, fwd[1].mach, kMachTol);
+
+  // Steep upward ELR shot cools the atmosphere so local speed of sound drops,
+  // raising arrival Mach above speed / firing-site speed_of_sound.
+  LobBuilderZeroAngleMOA(&builder, kSteepLaunchMoa);
+  LobContext elr_ctx{};
+  LobBuilderBuild(&builder, &elr_ctx);
+  ASSERT_EQ(elr_ctx.error, kLobErrorNone);
+  LobOutput elr_out{};
+  ASSERT_EQ(LobSolveELR(&elr_ctx, &kElrRangeFt, &elr_out, 1U), 1U);
+  EXPECT_GT(elr_out.mach, elr_out.velocity / elr_ctx.speed_of_sound);
+
+  LobBuilderDestroy(&builder);
 }
 
 }  // namespace tests

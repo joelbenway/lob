@@ -58,6 +58,7 @@ constexpr double kMinLengthIn = 1e-2;
 constexpr double kMaxLengthIn = 1e4;
 constexpr double kMinMassGrains = 1e-2;
 constexpr double kMaxMassGrains = 1e9;
+constexpr double kMaxInitialVelocityFps = 65535.0;
 constexpr double kMinOgiveRtR = 0.01;
 constexpr double kMaxStabilityFactor = 1e6;
 constexpr double kMaxBoatrightStability = 1e4;
@@ -791,12 +792,13 @@ void BuildOpticHeight(Impl* pimpl, LobContext* pout) {
 void BuildStability(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
 
-  // velocity_fps is initialized to NaN or set from uint16_t (always finite).
-  if (pimpl->velocity_fps.IsNaN() || pimpl->velocity_fps <= FpsT(0)) {
+  if (pimpl->velocity_fps.IsNaN() ||
+      !std::isfinite(pimpl->velocity_fps.Value()) ||
+      pimpl->velocity_fps <= FpsT(0) ||
+      pimpl->velocity_fps > FpsT(kMaxInitialVelocityFps)) {
     pout->error = kLobErrorInitialVelocityRequired;
     return;
   }
-  assert(std::isfinite(pimpl->velocity_fps.Value()));
 
   if (!pimpl->diameter_in.IsNaN() &&
       (!std::isfinite(pimpl->diameter_in.Value()) ||
@@ -1362,20 +1364,24 @@ void LobBuilderInit(LobBuilder* pbuilder) {
               kWindNodeXOffset + (2U * sizeof(double)) &&
           sizeof(LobWindNode) == kWindNodeXOffset + (3U * sizeof(double)),
       "LobWindNode ABI layout drift");
-  constexpr size_t kOutputEnergyEnd =
-      offsetof(LobOutput, energy) + sizeof(uint32_t);
+  constexpr size_t kOutputVelocityOffset =
+      ((sizeof(uint32_t) + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
+  constexpr size_t kOutputEnergyOffset = kOutputVelocityOffset + sizeof(double);
+  constexpr size_t kOutputEnergyEnd = kOutputEnergyOffset + sizeof(uint32_t);
   constexpr size_t kOutputElevationOffset =
       ((kOutputEnergyEnd + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
   static_assert(
       offsetof(LobOutput, range) == 0U &&
-          offsetof(LobOutput, velocity) == sizeof(uint32_t) &&
-          offsetof(LobOutput, energy) == 2U * sizeof(uint32_t) &&
+          offsetof(LobOutput, velocity) == kOutputVelocityOffset &&
+          offsetof(LobOutput, energy) == kOutputEnergyOffset &&
           offsetof(LobOutput, elevation) == kOutputElevationOffset &&
           offsetof(LobOutput, deflection) ==
               kOutputElevationOffset + sizeof(double) &&
           offsetof(LobOutput, time_of_flight) ==
               kOutputElevationOffset + (2U * sizeof(double)) &&
-          sizeof(LobOutput) == kOutputElevationOffset + (3U * sizeof(double)),
+          offsetof(LobOutput, mach) ==
+              kOutputElevationOffset + (3U * sizeof(double)) &&
+          sizeof(LobOutput) == kOutputElevationOffset + (4U * sizeof(double)),
       "LobOutput ABI layout drift");
   static_assert(sizeof(LobDragFunctionT) == 1U &&
                     sizeof(LobAtmosphereReferenceT) == 1U &&
@@ -1554,7 +1560,7 @@ LobBuilder* LobBuilderMassGrains(LobBuilder* pbuilder, double value) {
   return pbuilder;
 }
 
-LobBuilder* LobBuilderInitialVelocityFps(LobBuilder* pbuilder, uint16_t value) {
+LobBuilder* LobBuilderInitialVelocityFps(LobBuilder* pbuilder, double value) {
   if (pbuilder == nullptr) {
     return nullptr;
   }
@@ -1840,7 +1846,7 @@ void LobBuilderBuild(LobBuilder* pbuilder, LobContext* presult) {
   presult->coriolis = LobCoriolis{};
 
   presult->mass = pimpl->mass_lbs.Value();
-  presult->velocity = pimpl->velocity_fps.U16();
+  presult->velocity = pimpl->velocity_fps.Value();
   presult->minimum_speed = pimpl->minimum_speed_fps.U16();
   presult->step_size = pimpl->step_size_in;
   presult->max_time = pimpl->max_time_sec.Value();

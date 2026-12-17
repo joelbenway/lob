@@ -170,7 +170,7 @@ typedef struct {
                                             ///< nodes; [0] is the muzzle.
   double wind_shear_exponent;  ///< @brief Hellmann exponent alpha; scaling
                                ///< is always active, 0 disables it exactly.
-  uint16_t velocity;       ///< @brief Initial velocity of projectile in Fps.
+  double velocity;         ///< @brief Initial velocity of projectile in Fps.
   uint16_t minimum_speed;  ///< @brief Minimum speed for solver.
   uint16_t step_size;      ///< @brief Solver step size in inches.
   LobErrorT error;         ///< @brief Error status after build.
@@ -179,15 +179,16 @@ typedef struct {
 
 /** @brief Structure holding the output results of a ballistic calculation. */
 typedef struct {
-  uint32_t range;     ///< @brief Associated range in feet.
-  uint16_t velocity;  ///< @brief Calculated velocity in feet per second.
-  uint32_t energy;    ///< @brief Calculated energy in foot-pounds.
-  double elevation;   ///< @brief Elevation change in inches (forward-solution)
-                      ///< or MOA adjustment (inverse-solution).
+  uint32_t range;    ///< @brief Associated range in feet.
+  double velocity;   ///< @brief Calculated velocity in feet per second.
+  uint32_t energy;   ///< @brief Calculated energy in foot-pounds.
+  double elevation;  ///< @brief Elevation change in inches (forward-solution)
+                     ///< or MOA adjustment (inverse-solution).
   double
       deflection;  ///< @brief Windage deflection in inches (forward-solution)
                    ///< or MOA adjustment (inverse-solution).
   double time_of_flight;  ///< @brief Time of flight in seconds.
+  double mach;  ///< @brief Arrival Mach number (speed / local speed of sound).
 } LobOutput;
 
 /** @brief Opaque builder type for constructing LobContext objects. */
@@ -406,11 +407,11 @@ LOB_EXPORT extern LobBuilder* LobBuilderMassGrains(LobBuilder* pbuilder,
 /**
  * @brief Sets the initial velocity of the projectile in feet per second.
  * @param pbuilder Pointer to the builder.
- * @param value The initial velocity in fps.
+ * @param value The initial velocity in fps, finite in (0, 65535].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderInitialVelocityFps(LobBuilder* pbuilder,
-                                                           uint16_t value);
+                                                           double value);
 
 /**
  * @brief Sets the height of the optic above the bore in inches.

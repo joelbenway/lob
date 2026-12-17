@@ -153,7 +153,8 @@ TEST(LobAPITest, MinimumVelocity) {
   lob::Output out;
   const auto kSize = lob::Solve(kResult, &kRange, &out, 1U);
   EXPECT_EQ(kSize, 1);
-  EXPECT_EQ(out.velocity, kMinimumVelocity);
+  constexpr double kVelTolFps = 1e-6;
+  EXPECT_NEAR(out.velocity, static_cast<double>(kMinimumVelocity), kVelTolFps);
 }
 
 TEST(LobAPITest, MinimumEnergy) {
@@ -992,7 +993,7 @@ TEST(LobApiTest, BuilderSelfAssignment) {
   const lob::Context kAfterCopy = builder.Build();
   EXPECT_EQ(kAfterCopy.error, kExpected.error);
   EXPECT_DOUBLE_EQ(kAfterCopy.drag_coeff, kExpected.drag_coeff);
-  EXPECT_EQ(kAfterCopy.velocity, kExpected.velocity);
+  EXPECT_DOUBLE_EQ(kAfterCopy.velocity, kExpected.velocity);
   EXPECT_DOUBLE_EQ(kAfterCopy.zero_angle, kExpected.zero_angle);
 
   lob::Builder& move_ref = builder;
@@ -1000,7 +1001,7 @@ TEST(LobApiTest, BuilderSelfAssignment) {
   const lob::Context kAfterMove = builder.Build();
   EXPECT_EQ(kAfterMove.error, kExpected.error);
   EXPECT_DOUBLE_EQ(kAfterMove.drag_coeff, kExpected.drag_coeff);
-  EXPECT_EQ(kAfterMove.velocity, kExpected.velocity);
+  EXPECT_DOUBLE_EQ(kAfterMove.velocity, kExpected.velocity);
   EXPECT_DOUBLE_EQ(kAfterMove.zero_angle, kExpected.zero_angle);
 }
 
@@ -1029,8 +1030,10 @@ TEST(LobAPITest, SameStepMultipleTerminationsPickEarliestRangeInBothOrders) {
 
   const double kEarlyTimeSec = base_outs[0].time_of_flight;
   const double kLateTimeSec = base_outs[1].time_of_flight;
-  const uint16_t kEarlySpeedFps = base_outs[0].velocity;
-  const uint16_t kLateSpeedFps = base_outs[1].velocity;
+  const auto kEarlySpeedFps =
+      static_cast<uint16_t>(std::lround(base_outs[0].velocity));
+  const auto kLateSpeedFps =
+      static_cast<uint16_t>(std::lround(base_outs[1].velocity));
   ASSERT_LT(kEarlyTimeSec, kLateTimeSec);
   ASSERT_GT(kEarlySpeedFps, kLateSpeedFps);
 
@@ -1064,8 +1067,8 @@ TEST(LobAPITest, SameStepMultipleTerminationsPickEarliestRangeInBothOrders) {
   lob::Output speed_first_out{};
   ASSERT_EQ(lob::Solve(kSpeedFirstCtx, kFarRangeFt, &speed_first_out), 1U);
   EXPECT_LT(speed_first_out.range, kMidpointRangeFt);
-  EXPECT_NEAR(static_cast<double>(speed_first_out.velocity),
-              static_cast<double>(kEarlySpeedFps), kSpeedTolFps);
+  EXPECT_NEAR(speed_first_out.velocity, static_cast<double>(kEarlySpeedFps),
+              kSpeedTolFps);
 }
 
 TEST(LobAPITest, SteepUphillHeadwindStallTerminatesMidFlight) {

@@ -140,7 +140,7 @@ struct Context {
       wind_nodes;              ///< @brief Frame-resolved nodes; [0] is muzzle.
   double wind_shear_exponent;  ///< @brief Hellmann exponent alpha; scaling
                                ///< is always active, 0 disables it exactly.
-  uint16_t velocity;       ///< @brief Initial velocity of projectile in Fps.
+  double velocity;         ///< @brief Initial velocity of projectile in Fps.
   uint16_t minimum_speed;  ///< @brief Minimum speed for solver.
   uint16_t step_size;      ///< @brief Solver step size in inches.
   ErrorT error;            ///< @brief Error status after build.
@@ -567,10 +567,10 @@ class Builder {
 
   /**
    * @brief Sets the initial velocity of the projectile in feet per second.
-   * @param value The initial velocity in fps.
+   * @param value The initial velocity in fps, finite in (0, 65535].
    * @return A reference to the Builder object.
    */
-  Builder& InitialVelocityFps(uint16_t value) {
+  Builder& InitialVelocityFps(double value) {
     ::LobBuilderInitialVelocityFps(&builder_, value);
     return *this;
   }

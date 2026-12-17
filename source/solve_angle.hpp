@@ -63,11 +63,11 @@ inline double EstimateDragPerDistance(const LobContext& ctx,
 inline RadiansT EstimateAerodynamicSeed(const LobContext& ctx, FeetT range,
                                         FeetT impact_height) noexcept {
   if (!std::isfinite(range.Value()) || range <= FeetT(0.0) ||
-      ctx.velocity == 0) {
+      !std::isfinite(ctx.velocity) || ctx.velocity <= 0.0) {
     return RadiansT(0.0);
   }
   const double kDist = range.Value();
-  const auto kV = static_cast<double>(ctx.velocity);
+  const double kV = ctx.velocity;
   const double kG = kStandardGravityFtPerSecSq;
   const double kKdrag = EstimateDragPerDistance(ctx, kV);
   const double kAnchorY = std::isnan(ctx.optic_height) ? 0.0 : ctx.optic_height;

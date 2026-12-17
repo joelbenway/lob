@@ -385,6 +385,16 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
                           d1.dtof, kSpan, kH00, kH10, kH01, kH11)});
 }
 
+double LocalInvSpeedOfSound(const LobContext& ctx, const TrajectoryStateT& s,
+                            DensityMode mode) noexcept {
+  assert(ctx.speed_of_sound > 0.0);
+  const double kInvSos = 1.0 / ctx.speed_of_sound;
+  if (mode == DensityMode::kLapse) {
+    return GetScaledInvSpeedOfSound(kInvSos, GetDimensionlessAltitude(ctx, s));
+  }
+  return kInvSos;
+}
+
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,
                spline::CurveView* pcurve, FeetT target_x) {
   assert(ps != nullptr && pcurve != nullptr && ctx.speed_of_sound > 0.0);

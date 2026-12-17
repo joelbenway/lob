@@ -21,17 +21,20 @@
 namespace lob {
 namespace {
 
-LobOutput OutputAtState(const TrajectoryStateT& s, double mass,
-                        const SightAnchor& anchor) {
+LobOutput OutputAtState(const TrajectoryStateT& s, const LobContext& ctx,
+                        const SightAnchor& anchor, DensityMode mode) {
   const FpsT kVelocity = s.V().Magnitude();
-  const FtLbsT kEnergy = CalculateKineticEnergy(kVelocity, SlugT(LbsT(mass)));
+  const FtLbsT kEnergy =
+      CalculateKineticEnergy(kVelocity, SlugT(LbsT(ctx.mass)));
+  const double kLocalInvSos = LocalInvSpeedOfSound(ctx, s, mode);
   LobOutput out{};
   out.range = s.P().X().U32();
-  out.velocity = kVelocity.U16();
+  out.velocity = kVelocity.Value();
   out.energy = kEnergy.U32();
   out.elevation = InchT(s.P().Y() - anchor.y).Value();
   out.deflection = InchT(s.P().Z() - anchor.z).Value();
   out.time_of_flight = s.TOF().Value();
+  out.mach = kVelocity.Value() * kLocalInvSos;
   return out;
 }
 
@@ -153,7 +156,7 @@ LobOutput BuildTerminalOutput(TrajectoryStepper* pstepper,
                               const LobContext& ctx, double min_speed_sq,
                               const TerminationFlags& flags,
                               const SightAnchor& anchor, uint32_t min_range_ft,
-                              double hi_x) {
+                              double hi_x, DensityMode mode) {
   const double kLoX =
       std::max(s_prev.P().X().Value(), static_cast<double>(min_range_ft));
   TrajectoryStateT terminal = s_now;
@@ -184,7 +187,7 @@ LobOutput BuildTerminalOutput(TrajectoryStepper* pstepper,
                                           return IsSteepDropOrStalled(state);
                                         }));
   }
-  LobOutput out = OutputAtState(terminal, ctx.mass, anchor);
+  LobOutput out = OutputAtState(terminal, ctx, anchor, mode);
   out.range = std::max(out.range, min_range_ft);
   return out;
 }
@@ -196,12 +199,12 @@ struct SolveResult {
 
 inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
                               const SightAnchor& anchor, uint32_t range0,
-                              LobOutput* pouts, size_t size,
+                              LobOutput* pouts, size_t size, DensityMode mode,
                               SolveResult* presult) {
   size_t index = 0;
   size_t reached = 0;
   if (range0 == 0U) {
-    pouts[0] = OutputAtState(s, ctx.mass, anchor);
+    pouts[0] = OutputAtState(s, ctx, anchor, mode);
     index = 1;
     reached = 1;
     if (index >= size) {
@@ -214,7 +217,7 @@ inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
   // launch; emit the launch state only when range 0 was not already recorded.
   if (IsTerminalAtLaunch(s, ctx, FpsT(ctx.velocity), FpsT(ctx.minimum_speed))) {
     if (index == 0) {
-      pouts[0] = OutputAtState(s, ctx.mass, anchor);
+      pouts[0] = OutputAtState(s, ctx, anchor, mode);
       index = 1;
     }
     *presult = {index, reached};
@@ -239,7 +242,8 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
                                       kV * std::sin(kTheta),
                                       kV * std::cos(kTheta) * std::sin(kPhi)));
   SolveResult result{};
-  if (TryFinishAtLaunch(ctx, s, kAnchor, pranges[0], pouts, size, &result)) {
+  if (TryFinishAtLaunch(ctx, s, kAnchor, pranges[0], pouts, size, mode,
+                        &result)) {
     ApplyGyroscopicSpinDrift(ctx, pouts, result.count);
     return result;
   }
@@ -272,7 +276,7 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
         }
         break;
       }
-      pouts[result.count] = OutputAtState(kAtRange, ctx.mass, kAnchor);
+      pouts[result.count] = OutputAtState(kAtRange, ctx, kAnchor, mode);
       result.count++;
       result.reached = result.count;
       if (result.count >= size) {
@@ -292,7 +296,7 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
           CheckTermination(*pterm_state, ctx, kMinSpeedSq);
       pouts[result.count] =
           BuildTerminalOutput(&stepper, kS, s, ctx, kMinSpeedSq, kFlags,
-                              kAnchor, kMinRangeFt, term_hi_x);
+                              kAnchor, kMinRangeFt, term_hi_x, mode);
       result.count++;
       break;
     }
@@ -304,8 +308,9 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
 SolveResult ValidateAndSolve(const LobContext* pctx, const uint32_t* pranges,
                              LobOutput* pouts, size_t size, DensityMode mode) {
   if (pctx == nullptr || pranges == nullptr || pouts == nullptr || size == 0 ||
-      pctx->error != kLobErrorNone || pctx->velocity == 0 ||
-      pctx->speed_of_sound <= 0.0 || MoaT(pctx->zero_angle).IsNaN()) {
+      pctx->error != kLobErrorNone || !std::isfinite(pctx->velocity) ||
+      pctx->velocity <= 0.0 || pctx->speed_of_sound <= 0.0 ||
+      MoaT(pctx->zero_angle).IsNaN()) {
     return {};
   }
   for (size_t i = 1; i < size; i++) {
