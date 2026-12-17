@@ -423,7 +423,11 @@ TEST(SolveAngleTest, EstimateAerodynamicSeedInvalidInputsReturnZero) {
                        ctx, lob::FeetT(lob::NaN<double>()), lob::FeetT(0.0))
                        .Value(),
                    0.0);
-  ctx.velocity = 0;
+  ctx.velocity = 0.0;
+  EXPECT_DOUBLE_EQ(
+      lob::EstimateAerodynamicSeed(ctx, kRangePos, lob::FeetT(0.0)).Value(),
+      0.0);
+  ctx.velocity = lob::NaN<double>();
   EXPECT_DOUBLE_EQ(
       lob::EstimateAerodynamicSeed(ctx, kRangePos, lob::FeetT(0.0)).Value(),
       0.0);

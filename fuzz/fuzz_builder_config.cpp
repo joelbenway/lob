@@ -23,7 +23,7 @@
 //              8: LobBuilderTailLengthInch(double)
 //              9: LobBuilderOgiveRtR(double)
 //             10: LobBuilderMassGrains(double)
-//             11: LobBuilderInitialVelocityFps(uint16_t)
+//             11: LobBuilderInitialVelocityFps(double)
 //             12: LobBuilderOpticHeightInches(double)
 //             13: LobBuilderOpticLateralOffsetInches(double)
 //             14: LobBuilderTwistInchesPerTurn(double)
@@ -99,7 +99,7 @@ const std::array<ScalarSetterEntry, 37U> kScalarSetters = {{
     DoubleSetter(&LobBuilderTailLengthInch),            // 8
     DoubleSetter(&LobBuilderOgiveRtR),                  // 9
     DoubleSetter(&LobBuilderMassGrains),                // 10
-    U16Setter(&LobBuilderInitialVelocityFps),           // 11
+    DoubleSetter(&LobBuilderInitialVelocityFps),        // 11
     DoubleSetter(&LobBuilderOpticHeightInches),         // 12
     DoubleSetter(&LobBuilderOpticLateralOffsetInches),  // 13
     DoubleSetter(&LobBuilderTwistInchesPerTurn),        // 14
@@ -180,7 +180,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
       std::abort();
     }
     LobBuilderBallisticCoefficientPsi(&builder, 0.5);
-    LobBuilderInitialVelocityFps(&builder, 2700U);
+    LobBuilderInitialVelocityFps(&builder, 2700.0);
     LobBuilderZeroDistanceYds(&builder, 100.0);
     LobContext reset_ctx{};
     LobBuilderBuild(&builder, &reset_ctx);

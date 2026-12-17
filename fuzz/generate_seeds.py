@@ -21,7 +21,7 @@ SETTER_SPECS = {
     "tail_length_in": (8, "double"),
     "ogive_rtr": (9, "double"),
     "mass_grains": (10, "double"),
-    "initial_velocity_fps": (11, "u16"),
+    "initial_velocity_fps": (11, "double"),
     "optic_height_in": (12, "double"),
     "optic_lateral_offset_in": (13, "double"),
     "twist_in_per_turn": (14, "double"),
@@ -100,7 +100,7 @@ def generate_builder_config_seeds(out_dir: Path) -> None:
     minimal_g1 = {
         "bc": 0.45,
         "bc_drag_function": 1,
-        "initial_velocity_fps": 2800,
+        "initial_velocity_fps": 2800.0,
         "zero_distance_yds": 100.0,
     }
 
@@ -117,7 +117,7 @@ def generate_builder_config_seeds(out_dir: Path) -> None:
                 "diameter_in": 0.308,
                 "length_in": 1.38,
                 "mass_grains": 175.0,
-                "initial_velocity_fps": 2650,
+                "initial_velocity_fps": 2650.0,
                 "optic_height_in": 2.0,
                 "optic_lateral_offset_in": 0.5,
                 "twist_in_per_turn": 10.0,
@@ -143,7 +143,7 @@ def generate_builder_config_seeds(out_dir: Path) -> None:
                 "tail_length_in": 0.25,
                 "ogive_rtr": 0.75,
                 "mass_grains": 300.0,
-                "initial_velocity_fps": 2750,
+                "initial_velocity_fps": 2750.0,
                 "optic_height_in": 2.2,
                 "twist_in_per_turn": 9.5,
                 "zero_distance_yds": 200.0,

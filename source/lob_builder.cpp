@@ -792,8 +792,7 @@ void BuildOpticHeight(Impl* pimpl, LobContext* pout) {
 void BuildStability(Impl* pimpl, LobContext* pout) {
   assert(pimpl != nullptr && pout != nullptr);
 
-  if (pimpl->velocity_fps.IsNaN() ||
-      !std::isfinite(pimpl->velocity_fps.Value()) ||
+  if (!std::isfinite(pimpl->velocity_fps.Value()) ||
       pimpl->velocity_fps <= FpsT(0) ||
       pimpl->velocity_fps > FpsT(kMaxInitialVelocityFps)) {
     pout->error = kLobErrorInitialVelocityRequired;
