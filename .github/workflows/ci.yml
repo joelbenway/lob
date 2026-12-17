@@ -43,9 +43,12 @@ jobs:
           run_check "OKF unit tests" python3 -m unittest discover -s docs -p "okf_to_doxygen_test.py"
           run_check "Dart Doxygen filter unit tests" python3 -m unittest discover -s docs -p "filter_dart_test.py"
           run_check "CLA check unit tests" python3 -m unittest discover -s .github/scripts -p "cla_check_test.py"
+          run_check "Upstream package bump tests" python3 -m unittest discover -s .github/scripts -p "upstream_package_bump_test.py"
+          run_check "vcpkg stage tests" python3 -m unittest discover -s packaging/vcpkg -p "*_test.py"
+          run_check "Conan stage tests" python3 -m unittest discover -s packaging/conan -p "*_test.py"
           run_check "Spell check" cmake -P cmake/spell.cmake
           run_check "JavaScript lint" bash -c "npm ci && npm run lint && npm run format:check"
-          run_check "Python lint" flake8 --max-line-length=88 python/src python/test .github/scripts docs/filter_dart.py docs/filter_dart_test.py
+          run_check "Python lint" flake8 --max-line-length=88 python/src python/test .github/scripts docs/filter_dart.py docs/filter_dart_test.py packaging/vcpkg/stage.py packaging/vcpkg/vcpkg_stage_test.py packaging/conan/stage.py packaging/conan/conan_stage_test.py packaging/conan/recipes/lob/all/conanfile.py packaging/conan/recipes/lob/all/test_package/conanfile.py
           exit "$failed"
         '
 
@@ -215,6 +218,185 @@ jobs:
       working-directory: build
       run: ctest --output-on-failure --no-tests=error -C Release -j 4
 
+  test-vcpkg:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Clone vcpkg
+      shell: bash
+      run: |
+        set -euo pipefail
+        if command -v cygpath >/dev/null 2>&1; then
+          temp_dir="$(cygpath -m "$RUNNER_TEMP")"
+        else
+          temp_dir="$RUNNER_TEMP"
+        fi
+        vcpkg_dir="$temp_dir/vcpkg"
+        rm -rf "$vcpkg_dir"
+        git clone --depth 1 https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
+
+    - name: Bootstrap vcpkg (Unix)
+      if: matrix.os != 'windows-latest'
+      shell: bash
+      run: |
+        set -euo pipefail
+        "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+
+    - name: Bootstrap vcpkg (Windows)
+      if: matrix.os == 'windows-latest'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & "$env:RUNNER_TEMP\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Stage port and run consumer smoke tests
+      shell: bash
+      env:
+        VCPKG_DISABLE_METRICS: "1"
+      run: |
+        set -euo pipefail
+        if command -v cygpath >/dev/null 2>&1; then
+          temp_dir="$(cygpath -m "$RUNNER_TEMP")"
+        else
+          temp_dir="$RUNNER_TEMP"
+        fi
+
+        vcpkg_dir="$temp_dir/vcpkg"
+        overlay_dir="$temp_dir/vcpkg-overlay"
+        rm -rf "$overlay_dir"
+        python packaging/vcpkg/stage.py --mode local --out-dir "$overlay_dir"
+
+        arch="$(uname -m)"
+        case "${RUNNER_OS}:${arch}" in
+          Linux:x86_64)
+            triplets=("x64-linux" "x64-linux-dynamic")
+            ;;
+          Linux:aarch64|Linux:arm64)
+            triplets=("arm64-linux" "arm64-linux-dynamic")
+            ;;
+          macOS:arm64)
+            triplets=("arm64-osx" "arm64-osx-dynamic")
+            ;;
+          macOS:x86_64)
+            triplets=("x64-osx" "x64-osx-dynamic")
+            ;;
+          Windows:*)
+            triplets=("x64-windows-static" "x64-windows")
+            ;;
+          *)
+            echo "Unsupported runner OS/arch: ${RUNNER_OS}:${arch}" >&2
+            exit 1
+            ;;
+        esac
+
+        for triplet in "${triplets[@]}"; do
+          echo "::group::vcpkg test-consumer ($triplet)"
+          build_dir="$temp_dir/build-vcpkg-$triplet"
+          installed_dir="$temp_dir/vcpkg-installed-$triplet"
+          rm -rf "$build_dir" "$installed_dir"
+
+          cmake_args=(
+            -S packaging/vcpkg/test-consumer
+            -B "$build_dir"
+            "-DCMAKE_TOOLCHAIN_FILE=$vcpkg_dir/scripts/buildsystems/vcpkg.cmake"
+            "-DVCPKG_OVERLAY_PORTS=$overlay_dir"
+            "-DVCPKG_TARGET_TRIPLET=$triplet"
+            "-DVCPKG_INSTALLED_DIR=$installed_dir"
+          )
+          if [[ "$triplet" == *-dynamic ]]; then
+            cmake_args+=("-DVCPKG_OVERLAY_TRIPLETS=$vcpkg_dir/triplets/community")
+          fi
+          if [ "$triplet" = "x64-windows-static" ]; then
+            cmake_args+=('-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>')
+          fi
+          if [ "$RUNNER_OS" != "Windows" ]; then
+            cmake_args+=("-DCMAKE_BUILD_TYPE=Release")
+          fi
+
+          cmake "${cmake_args[@]}"
+          cmake --build "$build_dir" --config Release --parallel
+
+          test -f "$installed_dir/$triplet/include/lob/lob.h"
+          test -f "$installed_dir/$triplet/include/lob/lob.hpp"
+          test -f "$installed_dir/$triplet/include/lob/lob_export.hpp"
+          test ! -e "$installed_dir/$triplet/debug/include"
+          if compgen -G "$installed_dir/$triplet/include/lob-*" >/dev/null; then
+            echo "Unexpected versioned include directory under $installed_dir/$triplet/include" >&2
+            exit 1
+          fi
+
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            "$build_dir/Release/lob_consumer_test.exe"
+          else
+            "$build_dir/lob_consumer_test"
+          fi
+          echo "::endgroup::"
+        done
+
+  test-conan:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Install Conan 2 and detect profile
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m pip install --upgrade pip
+        python -m pip install "conan>=2.0.9"
+        conan profile detect --force
+
+    - name: Stage and test Conan package
+      shell: bash
+      env:
+        MATRIX_OS: ${{ matrix.os }}
+      run: |
+        set -euo pipefail
+        if command -v cygpath >/dev/null 2>&1; then
+          temp_dir="$(cygpath -m "$RUNNER_TEMP")"
+        else
+          temp_dir="$RUNNER_TEMP"
+        fi
+
+        recipe_dir="$temp_dir/conan-recipe"
+        rm -rf "$recipe_dir"
+        python packaging/conan/stage.py --mode local --out-dir "$recipe_dir"
+
+        version="$(python -c 'import pathlib, re; print(re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")).group(1))')"
+
+        conan create "$recipe_dir/all" --version="$version" -o "lob/*:shared=False" -s build_type=Release --build=missing
+        conan create "$recipe_dir/all" --version="$version" -o "lob/*:shared=True" -s build_type=Release --build=missing
+
+        if [ "$MATRIX_OS" = "windows-latest" ]; then
+          conan create "$recipe_dir/all" --version="$version" -o "lob/*:shared=False" -s build_type=Debug --build=missing
+        fi
+
   nix:
     strategy:
       fail-fast: false
@@ -235,7 +417,7 @@ jobs:
       run: nix build .#${{ matrix.package }}
 
   docs:
-    needs: [lint, coverage, sanitize, test, nix]
+    needs: [lint, coverage, sanitize, test, test-vcpkg, test-conan, nix]
 
     runs-on: ubuntu-latest
 

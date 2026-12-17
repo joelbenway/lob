@@ -1,0 +1,344 @@
+name: Publish to ConanCenter
+
+on:
+  push:
+    tags:
+    - 'v[0-9]+.[0-9]+.[0-9]+'
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (validate and upload artifact without pushing or opening PR)'
+        required: false
+        type: boolean
+        default: true
+      tag:
+        description: 'Release tag to test (defaults to ref_name on tag, or v<PROJECT_VERSION>)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-conan
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.upstream.outputs.should_publish }}
+      version: ${{ steps.upstream.outputs.version }}
+      tag: ${{ steps.resolve-tag.outputs.tag }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Resolve release tag
+      id: resolve-tag
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        REF_NAME: ${{ github.ref_name }}
+        INPUT_TAG: ${{ inputs.tag }}
+      run: |
+        python3 - <<'EOF'
+        import os
+        import pathlib
+        import re
+
+        event_name = os.environ["EVENT_NAME"]
+        ref_name = os.environ["REF_NAME"]
+        input_tag = os.environ.get("INPUT_TAG", "").strip()
+
+        if event_name == "workflow_dispatch":
+            if input_tag:
+                tag = input_tag
+                needs_tag_cmakelists = "true"
+            elif re.fullmatch(r"v\d+\.\d+\.\d+", ref_name):
+                tag = ref_name
+                needs_tag_cmakelists = "false"
+            else:
+                cmake_text = pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")
+                match = re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", cmake_text)
+                if not match:
+                    raise SystemExit("VERSION not found in CMakeLists.txt")
+                tag = f"v{match.group(1)}"
+                needs_tag_cmakelists = "false"
+        else:
+            tag = ref_name
+            needs_tag_cmakelists = "false"
+
+        if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+            raise SystemExit(f"Invalid release tag (expected vX.Y.Z): {tag!r}")
+
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(f"tag={tag}\n")
+            fh.write(f"needs_tag_cmakelists={needs_tag_cmakelists}\n")
+        print(f"Resolved tag: {tag}")
+        EOF
+
+    - name: Read CMakeLists.txt from resolved release tag
+      if: steps.resolve-tag.outputs.needs_tag_cmakelists == 'true'
+      env:
+        TAG: ${{ steps.resolve-tag.outputs.tag }}
+      run: |
+        set -euo pipefail
+        git fetch --depth 1 origin "refs/tags/${TAG}:refs/tags/${TAG}"
+        git show "refs/tags/${TAG}:CMakeLists.txt" > "$RUNNER_TEMP/tag-CMakeLists.txt"
+
+    - name: Check upstream ConanCenter status
+      id: upstream
+      env:
+        TAG: ${{ steps.resolve-tag.outputs.tag }}
+        NEEDS_TAG_CMAKELISTS: ${{ steps.resolve-tag.outputs.needs_tag_cmakelists }}
+      run: |
+        cmakelists_path="CMakeLists.txt"
+        if [ "$NEEDS_TAG_CMAKELISTS" = "true" ]; then
+          cmakelists_path="$RUNNER_TEMP/tag-CMakeLists.txt"
+        fi
+        python3 .github/scripts/upstream_package_bump.py check-upstream \
+          --registry conan \
+          --tag "$TAG" \
+          --cmakelists "$cmakelists_path"
+
+  validate:
+    needs: check
+    if: needs.check.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.merge-and-validate.outputs.eligible }}
+      upstream_sha: ${{ steps.merge-and-validate.outputs.upstream_sha }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Install Conan 2 and detect profile
+      run: |
+        set -euo pipefail
+        python -m pip install --upgrade pip
+        python -m pip install "conan>=2.0.9"
+        conan profile detect --force
+
+    - name: Download release tarball and compute SHA-256
+      id: release
+      env:
+        VERSION: ${{ needs.check.outputs.version }}
+      run: |
+        set -euo pipefail
+        archive="$RUNNER_TEMP/lob-v${VERSION}.tar.gz"
+        url="https://github.com/joelbenway/lob/archive/refs/tags/v${VERSION}.tar.gz"
+        curl -fsSL "$url" -o "$archive"
+        python3 .github/scripts/upstream_package_bump.py hashes \
+          --archive "$archive" >> "$GITHUB_OUTPUT"
+
+    - name: Stage release Conan recipe
+      env:
+        VERSION: ${{ needs.check.outputs.version }}
+        SHA256: ${{ steps.release.outputs.sha256 }}
+      run: |
+        set -euo pipefail
+        rm -rf "$RUNNER_TEMP/conan-release"
+        python3 packaging/conan/stage.py \
+          --mode release \
+          --version "$VERSION" \
+          --sha256 "$SHA256" \
+          --out-dir "$RUNNER_TEMP/conan-release"
+
+    - name: Merge with upstream recipe and validate via conan create
+      id: merge-and-validate
+      env:
+        VERSION: ${{ needs.check.outputs.version }}
+        SHA256: ${{ steps.release.outputs.sha256 }}
+      run: |
+        set -euo pipefail
+        cci_dir="$RUNNER_TEMP/conan-center-index"
+        rm -rf "$cci_dir"
+        git clone --filter=blob:none --branch master --single-branch https://github.com/conan-io/conan-center-index.git "$cci_dir"
+        upstream_sha="$(git -C "$cci_dir" rev-parse HEAD)"
+        echo "upstream_sha=$upstream_sha" >> "$GITHUB_OUTPUT"
+
+        eligible="$(
+          CCI_DIR="$cci_dir" VERSION="$VERSION" python3 - <<'EOF'
+        import os
+        import pathlib
+        import sys
+
+        sys.path.insert(0, ".github/scripts")
+        import upstream_package_bump as bump
+
+        cfg = pathlib.Path(os.environ["CCI_DIR"]) / "recipes" / "lob" / "config.yml"
+        should, reason = bump.check_conan_status(
+            os.environ["VERSION"],
+            cfg.read_text(encoding="utf-8") if cfg.is_file() else None,
+        )
+        print(reason, file=sys.stderr)
+        print("true" if should else "false")
+        EOF
+        )"
+        echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
+        if [ "$eligible" != "true" ]; then
+          exit 0
+        fi
+
+        python3 .github/scripts/upstream_package_bump.py update-conan \
+          --staged-dir "$RUNNER_TEMP/conan-release" \
+          --target-dir "$cci_dir/recipes/lob" \
+          --version "$VERSION" \
+          --sha256 "$SHA256"
+
+        conan create "$cci_dir/recipes/lob/all" \
+          --version="$VERSION" \
+          -o "lob/*:shared=False" \
+          -s build_type=Release \
+          --build=missing
+        conan create "$cci_dir/recipes/lob/all" \
+          --version="$VERSION" \
+          -o "lob/*:shared=True" \
+          -s build_type=Release \
+          --build=missing
+
+        CCI_DIR="$cci_dir" OUT_DIR="$RUNNER_TEMP/conan-validated" python3 - <<'EOF'
+        import os
+        import pathlib
+        import shutil
+
+        out = pathlib.Path(os.environ["OUT_DIR"])
+        if out.exists():
+            shutil.rmtree(out)
+        shutil.copytree(
+            pathlib.Path(os.environ["CCI_DIR"]) / "recipes" / "lob",
+            out,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        )
+        EOF
+
+    - name: Upload validated Conan recipe artifact
+      if: steps.merge-and-validate.outputs.eligible == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: conan-recipe-lob-${{ needs.check.outputs.version }}
+        path: ${{ runner.temp }}/conan-validated
+        retention-days: 14
+
+  publish-pr:
+    needs: [check, validate]
+    if: >-
+      needs.check.outputs.should_publish == 'true' &&
+      needs.validate.outputs.eligible == 'true' &&
+      (github.event_name != 'workflow_dispatch' || inputs.dry_run != true)
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check publishing token availability
+      id: token-check
+      env:
+        UPSTREAM_PR_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
+        if [ -z "$UPSTREAM_PR_TOKEN" ]; then
+          echo "::warning::UPSTREAM_PR_TOKEN is unset; skipping upstream PR (validated artifact uploaded by validate job)."
+          echo "has_token=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "has_token=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Check existing upstream PR and fork branch
+      id: guard
+      if: steps.token-check.outputs.has_token == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        branch="lob-v${VERSION}"
+        existing_pr="$(gh pr list \
+          --repo conan-io/conan-center-index \
+          --state open \
+          --head "$branch" \
+          --json number,headRepositoryOwner \
+          --jq "[.[] | select(.headRepositoryOwner.login == \"${OWNER}\")][0].number // empty")"
+        if [ -n "$existing_pr" ]; then
+          echo "Open PR #${existing_pr} already exists for ${OWNER}:${branch}; leaving existing PR branch untouched."
+          echo "should_push=false" >> "$GITHUB_OUTPUT"
+          echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        existing_branch="$(git ls-remote --heads "https://github.com/${OWNER}/conan-center-index.git" "refs/heads/${branch}")"
+        if [ -n "$existing_branch" ]; then
+          echo "Branch ${branch} already exists on ${OWNER}/conan-center-index without an open PR; skipping push to preserve existing commits and creating PR."
+          echo "should_push=false" >> "$GITHUB_OUTPUT"
+          echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        echo "should_push=true" >> "$GITHUB_OUTPUT"
+        echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
+
+    - name: Download validated Conan recipe artifact
+      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: conan-recipe-lob-${{ needs.check.outputs.version }}
+        path: ${{ runner.temp }}/conan-validated
+
+    - name: Push branch to fork
+      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        UPSTREAM_SHA: ${{ needs.validate.outputs.upstream_sha }}
+        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
+        cci_dir="$RUNNER_TEMP/conan-push"
+        rm -rf "$cci_dir"
+        mkdir -p "$cci_dir"
+        cd "$cci_dir"
+
+        git init
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git fetch --depth 1 https://github.com/conan-io/conan-center-index.git "$UPSTREAM_SHA"
+        git checkout -B "lob-v${VERSION}" FETCH_HEAD
+
+        rm -rf recipes/lob
+        mkdir -p recipes/lob
+        cp -R "$RUNNER_TEMP/conan-validated/." recipes/lob/
+
+        git add recipes/lob
+        git commit -m "lob: add ${VERSION}"
+
+        gh auth setup-git
+        git remote add fork "https://github.com/${OWNER}/conan-center-index.git"
+        git push fork "HEAD:refs/heads/lob-v${VERSION}"
+
+    - name: Open upstream ConanCenter PR
+      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_create_pr == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
+        gh pr create \
+          --repo conan-io/conan-center-index \
+          --base master \
+          --head "${OWNER}:lob-v${VERSION}" \
+          --title "lob: add ${VERSION}" \
+          --body "Automated bump PR for \`lob/${VERSION}\` triggered from \`joelbenway/lob\` release tag."

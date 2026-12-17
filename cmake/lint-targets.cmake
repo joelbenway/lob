@@ -13,9 +13,10 @@ set(FORMAT_PATTERNS_DEFAULT
     example/*.hpp
     wasm/*.cpp
     fuzz/*.cpp
-    fuzz/*.hpp)
+    fuzz/*.hpp
+    packaging/*.cpp)
 
-set(FORMAT_PATTERNS_PREV_DEFAULT
+set(FORMAT_PATTERNS_PREV_DEFAULT_1
     source/*.cpp
     source/*.hpp
     include/*.h
@@ -26,8 +27,14 @@ set(FORMAT_PATTERNS_PREV_DEFAULT
     example/*.hpp
     wasm/*.cpp)
 
+set(FORMAT_PATTERNS_PREV_DEFAULT_2
+    ${FORMAT_PATTERNS_PREV_DEFAULT_1}
+    fuzz/*.cpp
+    fuzz/*.hpp)
+
 if(DEFINED CACHE{FORMAT_PATTERNS})
-  if("$CACHE{FORMAT_PATTERNS}" STREQUAL "${FORMAT_PATTERNS_PREV_DEFAULT}")
+  if("$CACHE{FORMAT_PATTERNS}" STREQUAL "${FORMAT_PATTERNS_PREV_DEFAULT_1}"
+     OR "$CACHE{FORMAT_PATTERNS}" STREQUAL "${FORMAT_PATTERNS_PREV_DEFAULT_2}")
     set(FORMAT_PATTERNS
         "${FORMAT_PATTERNS_DEFAULT}"
         CACHE STRING
