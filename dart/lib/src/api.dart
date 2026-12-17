@@ -295,6 +295,7 @@ final class ForwardRow {
     required this.elevationInch,
     required this.deflectionInch,
     required this.timeOfFlightSec,
+    required this.mach,
   });
 
   /// Downrange distance in whole feet.
@@ -304,7 +305,7 @@ final class ForwardRow {
   final double rangeYds;
 
   /// Projectile velocity in feet per second.
-  final int velocityFps;
+  final double velocityFps;
 
   /// Projectile kinetic energy in foot-pounds.
   final int energyFtLbs;
@@ -318,6 +319,9 @@ final class ForwardRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
+  /// Arrival Mach number (speed divided by local speed of sound).
+  final double mach;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -328,7 +332,8 @@ final class ForwardRow {
           energyFtLbs == other.energyFtLbs &&
           elevationInch == other.elevationInch &&
           deflectionInch == other.deflectionInch &&
-          timeOfFlightSec == other.timeOfFlightSec;
+          timeOfFlightSec == other.timeOfFlightSec &&
+          mach == other.mach;
 
   @override
   int get hashCode => Object.hash(
@@ -339,6 +344,7 @@ final class ForwardRow {
     elevationInch,
     deflectionInch,
     timeOfFlightSec,
+    mach,
   );
 
   @override
@@ -350,7 +356,8 @@ final class ForwardRow {
       'energyFtLbs: $energyFtLbs, '
       'elevationInch: $elevationInch, '
       'deflectionInch: $deflectionInch, '
-      'timeOfFlightSec: $timeOfFlightSec'
+      'timeOfFlightSec: $timeOfFlightSec, '
+      'mach: $mach'
       ')';
 }
 
@@ -365,6 +372,7 @@ final class InverseRow {
     required this.elevationMoa,
     required this.deflectionMoa,
     required this.timeOfFlightSec,
+    required this.mach,
   });
 
   /// Downrange distance in whole feet.
@@ -374,7 +382,7 @@ final class InverseRow {
   final double rangeYds;
 
   /// Projectile velocity in feet per second.
-  final int velocityFps;
+  final double velocityFps;
 
   /// Projectile kinetic energy in foot-pounds.
   final int energyFtLbs;
@@ -388,6 +396,9 @@ final class InverseRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
+  /// Arrival Mach number (speed divided by local speed of sound).
+  final double mach;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -398,7 +409,8 @@ final class InverseRow {
           energyFtLbs == other.energyFtLbs &&
           elevationMoa == other.elevationMoa &&
           deflectionMoa == other.deflectionMoa &&
-          timeOfFlightSec == other.timeOfFlightSec;
+          timeOfFlightSec == other.timeOfFlightSec &&
+          mach == other.mach;
 
   @override
   int get hashCode => Object.hash(
@@ -409,6 +421,7 @@ final class InverseRow {
     elevationMoa,
     deflectionMoa,
     timeOfFlightSec,
+    mach,
   );
 
   @override
@@ -420,7 +433,8 @@ final class InverseRow {
       'energyFtLbs: $energyFtLbs, '
       'elevationMoa: $elevationMoa, '
       'deflectionMoa: $deflectionMoa, '
-      'timeOfFlightSec: $timeOfFlightSec'
+      'timeOfFlightSec: $timeOfFlightSec, '
+      'mach: $mach'
       ')';
 }
 
@@ -593,9 +607,9 @@ final class Builder {
   /// Sets the projectile mass in grains.
   Builder massGrains(double value) => _setFloat(value, _handle.massGrains);
 
-  /// Sets the initial muzzle velocity in feet per second (`0..65535`).
-  Builder initialVelocityFps(int value) =>
-      _setUint16(value, _handle.initialVelocityFps);
+  /// Sets the initial muzzle velocity in feet per second, finite in `(0, 65535]`.
+  Builder initialVelocityFps(double value) =>
+      _setFloat(value, _handle.initialVelocityFps);
 
   /// Sets the optic height above bore centerline in inches.
   Builder opticHeightInches(double value) =>

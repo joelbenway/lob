@@ -194,8 +194,8 @@ abstract interface class BuilderHandle {
   /// Sets the projectile mass in grains.
   void massGrains(double value);
 
-  /// Sets the initial muzzle velocity in feet per second (`uint16_t`).
-  void initialVelocityFps(int value);
+  /// Sets the initial muzzle velocity in feet per second, finite in `(0, 65535]`.
+  void initialVelocityFps(double value);
 
   /// Sets the optic height above bore in inches.
   void opticHeightInches(double value);
