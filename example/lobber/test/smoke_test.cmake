@@ -104,7 +104,7 @@ message(STATUS "PASS: optic lateral offset")
 
 # --json bridge fixes: fractional SpanRanges deduplication, WindHeadingDeg, negative Twist, paired ZeroAngleMOA + ZeroDistanceYds
 set(BRIDGE_FIX_TEMP "bridge_fix_${FIXTURE_STEM}_temp.json")
-file(WRITE "${BRIDGE_FIX_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"MassGrains\":168,\"InitialVelocityFps\":2700,\"DiameterInch\":0.308,\"LengthInch\":1.24,\"TwistInchesPerTurn\":-10,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroAngleMOA\":3.5,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindHeadingDeg\":90,\"MaxRangeYds\":100.1,\"RangeStepYds\":100}")
+file(WRITE "${BRIDGE_FIX_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"MassGrains\":168,\"InitialVelocityFps\":2700,\"DiameterInch\":0.308,\"LengthInch\":1.24,\"TwistInchesPerTurn\":-10,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroAngleMOA\":3.5,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindHeadingDeg\":90,\"MaxYds\":100.1,\"StepYds\":100}")
 execute_process(
   COMMAND "${LOBBER}" --json
   INPUT_FILE "${BRIDGE_FIX_TEMP}"
@@ -115,9 +115,50 @@ file(REMOVE "${BRIDGE_FIX_TEMP}")
 if(NOT BF_RES EQUAL 0)
   message(FATAL_ERROR "bridge fix solve exited ${BF_RES}")
 endif()
-string(REGEX MATCH "\"range\":[ ]*300" FOUND_R300 "${BF_OUT}")
-if(NOT FOUND_R300)
-  message(FATAL_ERROR "fractional MaxRangeYds solve missing range 300: ${BF_OUT}")
+string(JSON BF_LEN LENGTH "${BF_OUT}")
+if(NOT BF_LEN EQUAL 2)
+  message(FATAL_ERROR "fractional MaxYds solve expected exactly 2 rows [0, 300], got ${BF_LEN}: ${BF_OUT}")
+endif()
+string(JSON BF_R0 GET "${BF_OUT}" 0 "range")
+string(JSON BF_R1 GET "${BF_OUT}" 1 "range")
+if(NOT BF_R0 EQUAL 0 OR NOT BF_R1 EQUAL 300)
+  message(FATAL_ERROR "fractional MaxYds solve expected ranges [0, 300], got [${BF_R0}, ${BF_R1}]")
+endif()
+
+# --json explicit ranges rounding collision deduplication and decreasing rejection
+set(COLLIDE_TEMP "collide_${FIXTURE_STEM}_temp.json")
+file(WRITE "${COLLIDE_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[0,100.5,100.75]}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${COLLIDE_TEMP}"
+  RESULT_VARIABLE COL_RES
+  OUTPUT_VARIABLE COL_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${COLLIDE_TEMP}")
+if(NOT COL_RES EQUAL 0)
+  message(FATAL_ERROR "explicit rounding collision solve exited ${COL_RES}")
+endif()
+string(JSON COL_LEN LENGTH "${COL_OUT}")
+if(NOT COL_LEN EQUAL 2)
+  message(FATAL_ERROR "explicit rounding collision expected 2 rows [0, 302], got ${COL_LEN}: ${COL_OUT}")
+endif()
+string(JSON COL_R0 GET "${COL_OUT}" 0 "range")
+string(JSON COL_R1 GET "${COL_OUT}" 1 "range")
+if(NOT COL_R0 EQUAL 0 OR NOT COL_R1 EQUAL 302)
+  message(FATAL_ERROR "explicit rounding collision expected ranges [0, 302], got [${COL_R0}, ${COL_R1}]")
+endif()
+
+set(DECREASING_TEMP "decreasing_${FIXTURE_STEM}_temp.json")
+file(WRITE "${DECREASING_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[100,50]}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${DECREASING_TEMP}"
+  RESULT_VARIABLE DEC_RES
+  OUTPUT_VARIABLE DEC_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${DECREASING_TEMP}")
+if(DEC_RES EQUAL 0)
+  message(FATAL_ERROR "decreasing explicit ranges should have failed, got: ${DEC_OUT}")
 endif()
 message(STATUS "PASS: lobber JSON bridge fixes")
 

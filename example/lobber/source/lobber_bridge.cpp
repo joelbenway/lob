@@ -239,12 +239,15 @@ std::vector<DragTablePoint> ParseDragTableFromArray(
 
 std::vector<uint32_t> ParseExplicitRanges(const nlohmann::json& arr) {
   std::vector<uint32_t> ranges;
+  bool has_prev = false;
+  double prev_yards = 0.0;
   for (const auto& r : arr) {
     if (!r.is_number()) {
       return {};
     }
     const double kYards = r.get<double>();
-    if (!std::isfinite(kYards) || kYards < 0.0) {
+    if (!std::isfinite(kYards) || kYards < 0.0 ||
+        (has_prev && kYards <= prev_yards)) {
       return {};
     }
     const double kFeet = std::round(kYards * kYardsToFeet);
@@ -252,7 +255,12 @@ std::vector<uint32_t> ParseExplicitRanges(const nlohmann::json& arr) {
         kFeet > static_cast<double>(std::numeric_limits<uint32_t>::max())) {
       return {};
     }
-    ranges.push_back(static_cast<uint32_t>(kFeet));
+    const auto kFeetU32 = static_cast<uint32_t>(kFeet);
+    if (!has_prev || kFeetU32 > ranges.back()) {
+      ranges.push_back(kFeetU32);
+    }
+    has_prev = true;
+    prev_yards = kYards;
   }
   return ranges;
 }
