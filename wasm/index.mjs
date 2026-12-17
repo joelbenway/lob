@@ -1310,7 +1310,7 @@ export class Context {
    * Trajectories that fall short of distant ranges return fewer rows without throwing.
    *
    * @param {NumberSequence} rangesFt Strictly ascending array or numeric TypedArray of ranges in feet.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesFt` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    * @see @ref okf_point_mass_model
@@ -1326,7 +1326,7 @@ export class Context {
    * Returns vertical drop and horizontal deflection in inches relative to line of sight.
    *
    * @param {NumberSequence} rangesYd Strictly ascending array or numeric TypedArray of ranges in yards.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesYd` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    */
@@ -1341,7 +1341,7 @@ export class Context {
    * as projectile altitude changes along the flight path.
    *
    * @param {NumberSequence} rangesFt Strictly ascending array or numeric TypedArray of ranges in feet.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesFt` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    */
@@ -1353,7 +1353,7 @@ export class Context {
    * Extended Long Range (ELR) forward trajectory solution in yards.
    *
    * @param {NumberSequence} rangesYd Strictly ascending array or numeric TypedArray of ranges in yards.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesYd` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    */
@@ -1372,7 +1372,7 @@ export class Context {
    * Range 0 returns 0 MOA elevation and 0 MOA deflection.
    *
    * @param {NumberSequence} rangesFt Strictly ascending array or numeric TypedArray of ranges in feet.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesFt` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    * @see @ref okf_inverse_solving
@@ -1388,7 +1388,7 @@ export class Context {
    * Returns sight adjustments in Minutes of Angle (MOA).
    *
    * @param {NumberSequence} rangesYd Strictly ascending array or numeric TypedArray of ranges in yards.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesYd` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    * @see @ref okf_inverse_solving
@@ -1403,7 +1403,7 @@ export class Context {
    * Returns MOA sight adjustments with altitude-dependent atmospheric recalculation.
    *
    * @param {NumberSequence} rangesFt Strictly ascending array or numeric TypedArray of ranges in feet.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesFt` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    */
@@ -1415,7 +1415,7 @@ export class Context {
    * Extended Long Range (ELR) inverse trajectory solution taking ranges in yards.
    *
    * @param {NumberSequence} rangesYd Strictly ascending array or numeric TypedArray of ranges in yards.
-   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number}>}
+   * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationMoa: number, deflectionMoa: number, timeOfFlightSec: number, mach: number}>}
    * @throws {TypeError} If `rangesYd` is not an array of numbers.
    * @throws {RangeError} If ranges are negative, non-finite, or not strictly ascending.
    */

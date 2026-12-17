@@ -1102,9 +1102,10 @@ inline size_t SolveInverse(const Context& ctx, uint32_t range, Output* pout) {
 /**
  * @brief Solves the exterior ballistics problem with lapse-scaled air.
  * Results contain an inverse-solution.
- * @note Starts from the cheap SolveInverse answer, then refines every nonzero
- * reached range with the lapse-scaled angle solver. Only elevation is
- * re-solved; deflection retains the cheap geometric hold-off.
+ * @note Starts from the cheap SolveInverse answer as a seed, then solves
+ * every nonzero reached range with the lapse-scaled angle solver (no drop
+ * threshold). Both elevation and the lapse-scaled arrival fields (velocity,
+ * energy, deflection, time_of_flight, mach) reflect the converged ELR shot.
  * @param ctx Context parameters for the calculation.
  * @param pranges Pointer to an array of ranges (in feet) to solve for.
  * @param pouts Pointer to an array where the output results will be stored.

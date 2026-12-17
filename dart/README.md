@@ -68,9 +68,9 @@ Future<void> main() async {
 
 `Context` provides eight solver methods covering distance units (`Ft` in whole feet, `Yds` in yards), solver direction, and atmospheric lapse modeling:
 
-- **Forward solvers** (`solveFt`, `solveYds`): Return a `List<ForwardRow>` with `rangeFt`, `rangeYds`, `velocityFps`, `energyFtLbs`, `elevationInch`, `deflectionInch`, and `timeOfFlightSec`.
-- **Inverse solvers** (`solveInverseFt`, `solveInverseYds`): Return a `List<InverseRow>` with `elevationMoa` and `deflectionMoa` sight dial adjustments using a closed-form geometric correction on top of the forward solution.
-- **Extended Long Range (ELR) solvers** (`solveElrFt`, `solveElrYds`, `solveInverseElrFt`, `solveInverseElrYds`): Continuously recalculate ambient air density, pressure, and speed of sound along the flight path as altitude changes.
+- **Forward solvers** (`solveFt`, `solveYds`): Return a `List<ForwardRow>` with `rangeFt`, `rangeYds`, `velocityFps`, `energyFtLbs`, `elevationInch`, `deflectionInch`, `timeOfFlightSec`, and `mach`.
+- **Inverse solvers** (`solveInverseFt`, `solveInverseYds`): Return a `List<InverseRow>` with `elevationMoa` and `deflectionMoa` sight dial adjustments (alongside arrival `velocityFps`, `energyFtLbs`, `timeOfFlightSec`, and `mach`) using a closed-form geometric correction on top of the forward solution.
+- **Extended Long Range (ELR) solvers** (`solveElrFt`, `solveElrYds`, `solveInverseElrFt`, `solveInverseElrYds`): Continuously recalculate ambient air density, pressure, and speed of sound along the flight path as altitude changes; `solveInverseElr*` solves each nonzero range with lapse-scaled atmosphere recalculation for all output fields.
 
 Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without throwing.
 
