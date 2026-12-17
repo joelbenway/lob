@@ -19,7 +19,7 @@ add_cachegrind_benchmark(lob_bench
     solve_wind_shear:200
     solve_elr:200
     solve_inverse:200
-    solve_inverse_elr:50
+    solve_inverse_elr:100
     solve_inverse_elr_long:10)
 
 # Cheap gate so a broken builder chain fails the test job instead of

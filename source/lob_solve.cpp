@@ -3,6 +3,7 @@
 // Please see end of file for extended copyright information
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstddef>
@@ -17,6 +18,7 @@
 #include "ode.hpp"
 #include "solve_angle.hpp"
 #include "solve_step.hpp"
+#include "splines.hpp"
 
 namespace lob {
 namespace {
@@ -316,6 +318,211 @@ SolveResult ValidateAndSolve(const LobContext* pctx, const uint32_t* pranges,
   return SolveRanges(*pctx, pranges, pouts, size, mode);
 }
 
+constexpr size_t kMinSparseElrRows = 5U;
+constexpr size_t kMaxSparseElrKnots = 33U;
+constexpr size_t kHermiteCoefs = 4U;
+constexpr double kMaxMidpointDeltaErrorMoa = 0.005;
+
+bool SolveElrAtRange(const LobContext& ctx, double range_ft,
+                     double cheap_elevation, double seed_delta,
+                     double* out_elr_elevation, double* out_delta) {
+  const RadiansT kCheapSeed = RadiansT(MoaT(ctx.zero_angle + cheap_elevation));
+  const RadiansT kRawSeed =
+      RadiansT(MoaT(ctx.zero_angle + cheap_elevation + seed_delta));
+  const RadiansT kSeed =
+      std::max(constant::kMinAngle, std::min(constant::kMaxAngle, kRawSeed));
+  MoaT theta = SolveAngleELR(ctx, FeetT(range_ft), FeetT(0.0), kSeed);
+  if (theta.IsNaN() && std::abs(seed_delta) > 0.0) {
+    theta = SolveAngleELR(ctx, FeetT(range_ft), FeetT(0.0), kCheapSeed);
+  }
+  if (theta.IsNaN()) {
+    return false;
+  }
+  const double kElrElevation = (theta - MoaT(ctx.zero_angle)).Value();
+  *out_elr_elevation = kElrElevation;
+  *out_delta = kElrElevation - cheap_elevation;
+  return true;
+}
+
+size_t RunSequentialElr(const LobContext& ctx, LobOutput* pouts,
+                        size_t start_index, size_t count,
+                        const detail::DeltaContinuation& initial) {
+  detail::DeltaContinuation continuation = initial;
+  for (size_t i = start_index; i < count; ++i) {
+    const auto kRangeFt = static_cast<double>(pouts[i].range);
+    const double kCheapElevation = pouts[i].elevation;
+    const double kPredictedDelta = continuation.Predict(kRangeFt);
+    double elr_elevation = 0.0;
+    double delta = 0.0;
+    if (!SolveElrAtRange(ctx, kRangeFt, kCheapElevation, kPredictedDelta,
+                         &elr_elevation, &delta)) {
+      return i;
+    }
+    pouts[i].elevation = elr_elevation;
+    continuation.Record(kRangeFt, delta);
+  }
+  return count;
+}
+
+bool HasWindNodeBetween(const LobContext& ctx, double lo_ft,
+                        double hi_ft) noexcept {
+  if (ctx.wind_count <= 1U) {
+    return false;
+  }
+  const LobWindNode* pnodes = &ctx.wind_nodes[0];
+  const size_t kLimit = std::min<size_t>(ctx.wind_count, LOB_WIND_POINTS);
+  for (size_t i = 0U; i < kLimit; ++i) {
+    const auto kNodeRangeFt = static_cast<double>(pnodes[i].range_ft);
+    if (kNodeRangeFt > lo_ft && kNodeRangeFt < hi_ft) {
+      return true;
+    }
+  }
+  return false;
+}
+
+struct RangeInterval {
+  size_t lo_row{0U};
+  size_t hi_row{0U};
+};
+
+class SparseElrKnots {
+ public:
+  void Init(size_t first_row, double first_range_ft, double first_delta,
+            double first_elr_elev) noexcept {
+    ranges_.at(0U) = 0.0;
+    deltas_.at(0U) = 0.0;
+    rows_.at(0U) = 0U;
+    elr_elevs_.at(0U) = 0.0;
+    ranges_.at(1U) = first_range_ft;
+    deltas_.at(1U) = first_delta;
+    rows_.at(1U) = first_row;
+    elr_elevs_.at(1U) = first_elr_elev;
+    count_ = 2U;
+  }
+
+  bool IsFull() const noexcept { return count_ >= kMaxSparseElrKnots; }
+
+  void Insert(size_t row, double range_ft, double delta,
+              double elr_elev) noexcept {
+    assert(count_ < kMaxSparseElrKnots && range_ft > 0.0);
+    size_t pos = count_;
+    while (range_ft < ranges_.at(pos - 1U)) {
+      rows_.at(pos) = rows_.at(pos - 1U);
+      ranges_.at(pos) = ranges_.at(pos - 1U);
+      deltas_.at(pos) = deltas_.at(pos - 1U);
+      elr_elevs_.at(pos) = elr_elevs_.at(pos - 1U);
+      --pos;
+      assert(pos > 0U);
+    }
+    rows_.at(pos) = row;
+    ranges_.at(pos) = range_ft;
+    deltas_.at(pos) = delta;
+    elr_elevs_.at(pos) = elr_elev;
+    ++count_;
+  }
+
+  double EvalDelta(double range_ft) const noexcept {
+    const size_t kSeg =
+        spline::detail::FindInterval(ranges_.data(), count_, range_ft);
+    std::array<double, kHermiteCoefs> coefs{};
+    ComputeSegmentCoefs(kSeg, &coefs);
+    return spline::detail::PolyVal(coefs.data(), range_ft - ranges_.at(kSeg));
+  }
+
+  void ApplyToOutputs(LobOutput* pouts, size_t last_row) const noexcept {
+    for (size_t seg = 1U; seg + 1U < count_; ++seg) {
+      std::array<double, kHermiteCoefs> coefs{};
+      ComputeSegmentCoefs(seg, &coefs);
+      const size_t kStartRow = rows_.at(seg);
+      const size_t kEndRow = rows_.at(seg + 1U);
+      pouts[kStartRow].elevation = elr_elevs_.at(seg);
+      const double kX0 = ranges_.at(seg);
+      for (size_t row = kStartRow + 1U; row < kEndRow; ++row) {
+        const double kT = static_cast<double>(pouts[row].range) - kX0;
+        pouts[row].elevation += spline::detail::PolyVal(coefs.data(), kT);
+      }
+    }
+    pouts[last_row].elevation = elr_elevs_.at(count_ - 1U);
+  }
+
+ private:
+  void ComputeSegmentCoefs(
+      size_t seg, std::array<double, kHermiteCoefs>* pcoefs) const noexcept {
+    const double kM0 =
+        spline::detail::Tangent(ranges_.data(), deltas_.data(), count_, seg);
+    const double kM1 = spline::detail::Tangent(ranges_.data(), deltas_.data(),
+                                               count_, seg + 1U);
+    spline::detail::Hermite(ranges_.at(seg), ranges_.at(seg + 1U),
+                            deltas_.at(seg), deltas_.at(seg + 1U), kM0, kM1,
+                            pcoefs->data());
+  }
+
+  std::array<double, kMaxSparseElrKnots> ranges_{};
+  std::array<double, kMaxSparseElrKnots> deltas_{};
+  std::array<size_t, kMaxSparseElrKnots> rows_{};
+  std::array<double, kMaxSparseElrKnots> elr_elevs_{};
+  size_t count_{0U};
+};
+
+size_t RunSparseElr(const LobContext& ctx, LobOutput* pouts, size_t first_nz,
+                    size_t count, double first_elr_elev, double first_delta,
+                    const detail::DeltaContinuation& initial_continuation) {
+  const size_t kLastNz = count - 1U;
+  const auto kFirstRangeFt = static_cast<double>(pouts[first_nz].range);
+  const auto kLastRangeFt = static_cast<double>(pouts[kLastNz].range);
+  const double kLastPredDelta = initial_continuation.Predict(kLastRangeFt);
+  double last_elr_elev = 0.0;
+  double last_delta = 0.0;
+  if (!SolveElrAtRange(ctx, kLastRangeFt, pouts[kLastNz].elevation,
+                       kLastPredDelta, &last_elr_elev, &last_delta)) {
+    return RunSequentialElr(ctx, pouts, first_nz + 1U, count,
+                            initial_continuation);
+  }
+
+  SparseElrKnots knots;
+  knots.Init(first_nz, kFirstRangeFt, first_delta, first_elr_elev);
+  knots.Insert(kLastNz, kLastRangeFt, last_delta, last_elr_elev);
+
+  std::array<RangeInterval, kMaxSparseElrKnots> stack{};
+  size_t stack_size = 0U;
+  stack.at(stack_size++) = {first_nz, kLastNz};
+
+  while (stack_size > 0U && !knots.IsFull()) {
+    const RangeInterval kSpan = stack.at(--stack_size);
+    const size_t kMid = kSpan.lo_row + ((kSpan.hi_row - kSpan.lo_row) / 2U);
+    const auto kMidRangeFt = static_cast<double>(pouts[kMid].range);
+    const double kPredDelta = knots.EvalDelta(kMidRangeFt);
+    double mid_elr_elev = 0.0;
+    double mid_delta = 0.0;
+    // Endpoints first_nz and kLastNz already reached ELR target range, so
+    // any intermediate range kMid < kLastNz is strictly reachable.
+    const bool kSolvedMid =
+        SolveElrAtRange(ctx, kMidRangeFt, pouts[kMid].elevation, kPredDelta,
+                        &mid_elr_elev, &mid_delta);
+    assert(kSolvedMid);
+    (void)kSolvedMid;
+    knots.Insert(kMid, kMidRangeFt, mid_delta, mid_elr_elev);
+    const auto kLoRangeFt = static_cast<double>(pouts[kSpan.lo_row].range);
+    const auto kHiRangeFt = static_cast<double>(pouts[kSpan.hi_row].range);
+    const bool kNeedsSplit =
+        std::abs(mid_delta - kPredDelta) > kMaxMidpointDeltaErrorMoa ||
+        HasWindNodeBetween(ctx, kLoRangeFt, kHiRangeFt);
+    if (kNeedsSplit) {
+      if (kMid - kSpan.lo_row >= 2U) {
+        assert(stack_size < stack.size());
+        stack.at(stack_size++) = {kSpan.lo_row, kMid};
+      }
+      if (kSpan.hi_row - kMid >= 2U) {
+        assert(stack_size < stack.size());
+        stack.at(stack_size++) = {kMid, kSpan.hi_row};
+      }
+    }
+  }
+
+  knots.ApplyToOutputs(pouts, kLastNz);
+  return count;
+}
+
 }  // namespace
 
 }  // namespace lob
@@ -352,37 +559,29 @@ size_t LobSolveInverseELR(const LobContext* pctx, const uint32_t* pranges,
     return 0;
   }
   const size_t kCheapSolves = LobSolveInverse(pctx, pranges, pouts, size);
-  const MoaT kZeroAngle = MoaT(pctx->zero_angle);
-  detail::DeltaContinuation continuation;
-  for (size_t i = 0; i < kCheapSolves; i++) {
-    if (pouts[i].range == 0) {
-      continue;
-    }
-    // Seed combines the cheap geometric angle with extrapolated ELR delta(R)
-    // from prior rows. SolveAngleELR adds aerodynamic_jump internally during
-    // trajectory evaluation. Deflection keeps the cheap geometric hold-off;
-    // only the elevation is re-solved here.
-    const auto kRangeFt = static_cast<double>(pouts[i].range);
-    const double kCheapElevation = pouts[i].elevation;
-    const double kPredictedDelta = continuation.Predict(kRangeFt);
-    const RadiansT kCheapSeed =
-        RadiansT(MoaT(pctx->zero_angle + kCheapElevation));
-    const RadiansT kRawSeed =
-        RadiansT(MoaT(pctx->zero_angle + kCheapElevation + kPredictedDelta));
-    const RadiansT kSeed =
-        std::max(constant::kMinAngle, std::min(constant::kMaxAngle, kRawSeed));
-    MoaT theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kSeed);
-    if (theta.IsNaN() && std::abs(kPredictedDelta) > 0.0) {
-      theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kCheapSeed);
-    }
-    if (theta.IsNaN()) {
-      return i;
-    }
-    const double kElrElevation = (theta - kZeroAngle).Value();
-    pouts[i].elevation = kElrElevation;
-    continuation.Record(kRangeFt, kElrElevation - kCheapElevation);
+  if (kCheapSolves == 0U) {
+    return 0U;
   }
-  return kCheapSolves;
+  const size_t kFirstNz = pouts[0].range == 0U ? 1U : 0U;
+  if (kFirstNz >= kCheapSolves) {
+    return kCheapSolves;
+  }
+  const auto kFirstRangeFt = static_cast<double>(pouts[kFirstNz].range);
+  double first_elr_elev = 0.0;
+  double first_delta = 0.0;
+  if (!SolveElrAtRange(*pctx, kFirstRangeFt, pouts[kFirstNz].elevation, 0.0,
+                       &first_elr_elev, &first_delta)) {
+    return kFirstNz;
+  }
+  pouts[kFirstNz].elevation = first_elr_elev;
+  detail::DeltaContinuation continuation;
+  continuation.Record(kFirstRangeFt, first_delta);
+  if (kCheapSolves - kFirstNz < kMinSparseElrRows) {
+    return RunSequentialElr(*pctx, pouts, kFirstNz + 1U, kCheapSolves,
+                            continuation);
+  }
+  return RunSparseElr(*pctx, pouts, kFirstNz, kCheapSolves, first_elr_elev,
+                      first_delta, continuation);
 }
 
 }  // extern "C"

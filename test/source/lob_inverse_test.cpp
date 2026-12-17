@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 #include "eng_units.hpp"
 #include "lob/lob.h"
@@ -610,6 +611,112 @@ TEST_F(LobInverseTest, SolveInverseDoesNotClassifyRoundedTerminalRowAsReached) {
 
   lob::Output inv{};
   EXPECT_EQ(lob::SolveInverse(kShortCtx, kTargetRangeFt, &inv), 0U);
+}
+
+TEST(LobELRInverseTest, SparseDenseTableMatchesIndependentPerRangeSolves) {
+  constexpr double kBc = 0.425;
+  constexpr uint16_t kVelocityFps = 2700U;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kAngleTolMoa = 0.01;
+  constexpr size_t kNumRanges = 50U;
+  constexpr uint32_t kStepFt = 150U;
+
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kBc)
+                                .BCAtmosphere(lob::AtmosphereReferenceT::kIcao)
+                                .BCDragFunction(lob::DragFunctionT::kG7)
+                                .InitialVelocityFps(kVelocityFps)
+                                .ZeroAngleMOA(kZeroAngleMoa)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  std::array<uint32_t, kNumRanges> ranges{};
+  for (size_t i = 0U; i < kNumRanges; ++i) {
+    ranges.at(i) = static_cast<uint32_t>(i + 1U) * kStepFt;
+  }
+  std::array<lob::Output, kNumRanges> batch{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, ranges, &batch), kNumRanges);
+
+  for (size_t i = 0U; i < kNumRanges; ++i) {
+    ExpectSingleElrMatchesBatch(kCtx, ranges.at(i), batch.at(i).elevation,
+                                kAngleTolMoa);
+  }
+}
+
+TEST(LobELRInverseTest, SparseTableWithWindProfileMatchesIndependentSolves) {
+  constexpr double kBc = 0.436;
+  constexpr uint16_t kVelocityFps = 3000U;
+  constexpr double kZeroAngleMoa = 5.5;
+  constexpr double kAngleTolMoa = 0.01;
+  constexpr size_t kNumRanges = 20U;
+  constexpr uint32_t kStepFt = 300U;
+  constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+  const std::array<lob::WindPoint, 4> kWind = {{
+      {0.0, 90.0, 5.0, kNan},
+      {1200.0, 90.0, 15.0, kNan},
+      {3500.0, 270.0, 10.0, kNan},
+      {7000.0, 90.0, 20.0, kNan},
+  }};
+
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kBc)
+                                .InitialVelocityFps(kVelocityFps)
+                                .ZeroAngleMOA(kZeroAngleMoa)
+                                .WindProfile(kWind)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  std::array<uint32_t, kNumRanges> ranges{};
+  for (size_t i = 0U; i < kNumRanges; ++i) {
+    ranges.at(i) = static_cast<uint32_t>(i + 1U) * kStepFt;
+  }
+  std::array<lob::Output, kNumRanges> batch{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, ranges, &batch), kNumRanges);
+
+  for (size_t i = 0U; i < kNumRanges; ++i) {
+    ExpectSingleElrMatchesBatch(kCtx, ranges.at(i), batch.at(i).elevation,
+                                kAngleTolMoa);
+  }
+}
+
+TEST(LobELRInverseTest, SparseTableSaturatesMaxKnotsCleanly) {
+  constexpr double kBc = 0.436;
+  constexpr uint16_t kVelocityFps = 2800U;
+  constexpr double kZeroAngleMoa = 6.0;
+  constexpr double kAngleTolMoa = 0.01;
+  constexpr size_t kNumRanges = 64U;
+  constexpr uint32_t kStepFt = 100U;
+  constexpr double kNan = std::numeric_limits<double>::quiet_NaN();
+  const std::array<lob::WindPoint, 8> kWind = {{
+      {0.0, 0.0, 5.0, kNan},
+      {450.0, 180.0, 25.0, kNan},
+      {950.0, 0.0, 25.0, kNan},
+      {1550.0, 180.0, 25.0, kNan},
+      {2350.0, 0.0, 25.0, kNan},
+      {3150.0, 180.0, 25.0, kNan},
+      {4150.0, 0.0, 25.0, kNan},
+      {5150.0, 180.0, 25.0, kNan},
+  }};
+
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(kBc)
+                                .InitialVelocityFps(kVelocityFps)
+                                .ZeroAngleMOA(kZeroAngleMoa)
+                                .WindProfile(kWind)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  std::array<uint32_t, kNumRanges> ranges{};
+  for (size_t i = 0U; i < kNumRanges; ++i) {
+    ranges.at(i) = static_cast<uint32_t>(i + 1U) * kStepFt;
+  }
+  std::array<lob::Output, kNumRanges> batch{};
+  ASSERT_EQ(lob::SolveInverseELR(kCtx, ranges, &batch), kNumRanges);
+
+  for (size_t i = 0U; i < kNumRanges; ++i) {
+    ExpectSingleElrMatchesBatch(kCtx, ranges.at(i), batch.at(i).elevation,
+                                kAngleTolMoa);
+  }
 }
 
 }  // namespace tests
