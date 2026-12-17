@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797481903286,
+  "lastUpdate": 1797519865892,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -2373,6 +2373,90 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/joelbenway/lob/commit/6c665fdb5ae8bfd5b8fcf0edd0264ed28402fc8b"
         },
         "date": 1797481902183,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 687,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1934,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6701.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2986.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31363.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search_coupled",
+            "value": 68110.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 174031.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_wind_shear",
+            "value": 303271.01,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 187744.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 175049.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 818749.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 5819118.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "15d1aa6d177c35d15cbc7c63f501e117efc77bbf",
+          "message": "Merge pull request #74 from joelbenway/feat/vcpkg-conancenter\n\nbuild: add vcpkg and ConanCenter packaging, CI checks, and bump PR workflows",
+          "timestamp": "2026-12-17T09:03:09-06:00",
+          "tree_id": "09b57870e9ae47582c2f5d90a18eee1ac8e911cf",
+          "url": "https://github.com/joelbenway/lob/commit/15d1aa6d177c35d15cbc7c63f501e117efc77bbf"
+        },
+        "date": 1797519865195,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
