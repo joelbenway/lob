@@ -72,8 +72,11 @@ void ApplyElrStateToInverseRow(const LobContext& ctx,
   LobOutput elr_out = OutputAtState(state, ctx, kAnchor, DensityMode::kLapse);
   const double kLaunchTheta =
       (RadiansT(theta) + RadiansT(MoaT(ctx.aerodynamic_jump))).Value();
+  const double kPhi = RadiansT(MoaT(ctx.zero_azimuth)).Value();
+  const double kBoreHeightFt =
+      (range_ft * std::tan(kLaunchTheta)) / std::cos(kPhi);
   const double kDropBelowBoreIn =
-      InchT(FeetT(range_ft * std::tan(kLaunchTheta)) - state.P().Y()).Value();
+      InchT(FeetT(kBoreHeightFt) - state.P().Y()).Value();
   AddGyroscopicSpinDriftIn(ctx, kDropBelowBoreIn, elr_out.time_of_flight,
                            &elr_out.deflection);
   pout->velocity = elr_out.velocity;

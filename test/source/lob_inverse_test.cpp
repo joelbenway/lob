@@ -753,6 +753,77 @@ TEST(LobELRInverseTest, BoatrightSpinDriftActiveInSolveInverseELR) {
   EXPECT_LT(outs.at(2).deflection, outs.at(1).deflection);
 }
 
+TEST(LobELRInverseTest, BoatrightSpinDriftAccountsForZeroAzimuth) {
+  constexpr double kTestBC = 0.425;
+  constexpr double kDiameterInch = 0.308;
+  constexpr double kMeplatInch = 0.065;
+  constexpr double kBaseInch = 0.242;
+  constexpr double kLengthInch = 1.215;
+  constexpr double kNoseInch = 0.690;
+  constexpr double kTailInch = 0.140;
+  constexpr double kOgiveRtR = 0.90;
+  constexpr double kMassGrains = 168.0;
+  constexpr double kTwistIn = 10.0;
+  constexpr double kOpticHeightIn = 2.5;
+  constexpr double kVelocityFps = 2700.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kZeroAzimuthMoa = 1800.0;
+  const lob::Context kBaseCtx = lob::Builder()
+                                    .BallisticCoefficientPsi(kTestBC)
+                                    .BCDragFunction(lob::DragFunctionT::kG7)
+                                    .MassGrains(kMassGrains)
+                                    .OpticHeightInches(kOpticHeightIn)
+                                    .InitialVelocityFps(kVelocityFps)
+                                    .ZeroAngleMOA(kZeroAngleMoa)
+                                    .ZeroAzimuthMOA(kZeroAzimuthMoa)
+                                    .Build();
+  const lob::Context kSpinCtx = lob::Builder()
+                                    .BallisticCoefficientPsi(kTestBC)
+                                    .BCDragFunction(lob::DragFunctionT::kG7)
+                                    .DiameterInch(kDiameterInch)
+                                    .MeplatDiameterInch(kMeplatInch)
+                                    .BaseDiameterInch(kBaseInch)
+                                    .LengthInch(kLengthInch)
+                                    .NoseLengthInch(kNoseInch)
+                                    .TailLengthInch(kTailInch)
+                                    .OgiveRtR(kOgiveRtR)
+                                    .MassGrains(kMassGrains)
+                                    .TwistInchesPerTurn(kTwistIn)
+                                    .OpticHeightInches(kOpticHeightIn)
+                                    .InitialVelocityFps(kVelocityFps)
+                                    .ZeroAngleMOA(kZeroAngleMoa)
+                                    .ZeroAzimuthMOA(kZeroAzimuthMoa)
+                                    .Build();
+  ASSERT_EQ(kBaseCtx.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kSpinCtx.error, lob::ErrorT::kNone);
+  ASSERT_TRUE(std::isnan(kBaseCtx.spindrift_factor));
+  ASSERT_FALSE(std::isnan(kSpinCtx.spindrift_factor));
+  ASSERT_GT(kSpinCtx.spindrift_factor, 0.0);
+
+  constexpr uint32_t kRangeFt = 3000U;
+  lob::Output base_out{};
+  lob::Output spin_out{};
+  ASSERT_EQ(lob::SolveInverseELR(kBaseCtx, &kRangeFt, &base_out, 1U), 1U);
+  ASSERT_EQ(lob::SolveInverseELR(kSpinCtx, &kRangeFt, &spin_out, 1U), 1U);
+
+  const double kLaunchTheta =
+      lob::RadiansT(lob::MoaT(kSpinCtx.zero_angle + spin_out.elevation +
+                              kSpinCtx.aerodynamic_jump))
+          .Value();
+  const double kPhi = lob::RadiansT(lob::MoaT(kSpinCtx.zero_azimuth)).Value();
+  const double kExpectedDropIn =
+      lob::InchT(
+          lob::FeetT((static_cast<double>(kRangeFt) * std::tan(kLaunchTheta)) /
+                     std::cos(kPhi)) -
+          lob::FeetT(kSpinCtx.optic_height))
+          .Value();
+  const double kExpectedSpinMoa =
+      LobInchToMoa(kSpinCtx.spindrift_factor * kExpectedDropIn,
+                   static_cast<double>(kRangeFt));
+  const double kActualSpinMoa = base_out.deflection - spin_out.deflection;
+  EXPECT_NEAR(kActualSpinMoa, kExpectedSpinMoa, 1.0e-3);
+}
+
 }  // namespace tests
 
 // This file is part of lob.
