@@ -108,19 +108,19 @@ void main() {
     test(
       'verifyAbiVersion accepts compatible and throws StateError otherwise',
       () {
-        expect(() => verifyAbiVersion('0.16.0'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.1'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.99'), returnsNormally);
+        expect(() => verifyAbiVersion('0.17.0'), returnsNormally);
+        expect(() => verifyAbiVersion('0.17.1'), returnsNormally);
+        expect(() => verifyAbiVersion('0.17.99'), returnsNormally);
         expect(() => verifyAbiVersion('not-semver'), throwsStateError);
-        expect(() => verifyAbiVersion('0.15.0'), throwsStateError);
-        expect(() => verifyAbiVersion('0.17.0'), throwsStateError);
+        expect(() => verifyAbiVersion('0.16.0'), throwsStateError);
+        expect(() => verifyAbiVersion('0.18.0'), throwsStateError);
         expect(() => verifyAbiVersion('1.0.0'), throwsStateError);
       },
     );
 
-    test('expectedAbi constants match 0.16', () {
+    test('expectedAbi constants match 0.17', () {
       expect(expectedAbiMajor, equals(0));
-      expect(expectedAbiMinor, equals(16));
+      expect(expectedAbiMinor, equals(17));
     });
   });
 

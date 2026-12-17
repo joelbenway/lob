@@ -25,7 +25,7 @@ import createLobModule from "./lob.mjs";
  */
 
 const EXPECTED_ABI_MAJOR = 0;
-const EXPECTED_ABI_MINOR = 16;
+const EXPECTED_ABI_MINOR = 17;
 
 function isCompatibleAbi(versionString, expectedMajor, expectedMinor) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(versionString);

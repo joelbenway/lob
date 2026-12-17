@@ -12,7 +12,7 @@ import re
 import sys
 from typing import Any
 
-EXPECTED_ABI_VERSION: tuple[int, int] = (0, 16)
+EXPECTED_ABI_VERSION: tuple[int, int] = (0, 17)
 _SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$", re.ASCII)
 
 

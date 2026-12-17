@@ -183,11 +183,11 @@ class FfiExportsTest(unittest.TestCase):
     def test_abi_semver_compatibility_rules(self) -> None:
         from lob_ballistics import _ffi
 
-        self.assertTrue(_ffi._is_compatible_abi((0, 16, 0), (0, 16)))
-        self.assertTrue(_ffi._is_compatible_abi((0, 16, 9), (0, 16)))
-        self.assertFalse(_ffi._is_compatible_abi((0, 15, 0), (0, 16)))
-        self.assertFalse(_ffi._is_compatible_abi((0, 17, 0), (0, 16)))
-        self.assertFalse(_ffi._is_compatible_abi((1, 0, 0), (0, 16)))
+        self.assertTrue(_ffi._is_compatible_abi((0, 17, 0), (0, 17)))
+        self.assertTrue(_ffi._is_compatible_abi((0, 17, 9), (0, 17)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 16, 0), (0, 17)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 18, 0), (0, 17)))
+        self.assertFalse(_ffi._is_compatible_abi((1, 0, 0), (0, 17)))
 
         self.assertTrue(_ffi._is_compatible_abi((1, 0, 0), (1, 0)))
         self.assertTrue(_ffi._is_compatible_abi((1, 2, 3), (1, 0)))
@@ -195,13 +195,13 @@ class FfiExportsTest(unittest.TestCase):
         self.assertFalse(_ffi._is_compatible_abi((2, 0, 0), (1, 0)))
 
         ok_lib = mock.MagicMock()
-        ok_lib.LobVersion.return_value = b"0.16.4"
-        _ffi._verify_abi(ok_lib, (0, 16))
+        ok_lib.LobVersion.return_value = b"0.17.0"
+        _ffi._verify_abi(ok_lib, (0, 17))
 
         mismatch_lib = mock.MagicMock()
-        mismatch_lib.LobVersion.return_value = b"0.17.0"
+        mismatch_lib.LobVersion.return_value = b"0.18.0"
         with self.assertRaisesRegex(ImportError, "incompatible native library"):
-            _ffi._verify_abi(mismatch_lib, (0, 16))
+            _ffi._verify_abi(mismatch_lib, (0, 17))
 
         post_1_mismatch = mock.MagicMock()
         post_1_mismatch.LobVersion.return_value = b"2.0.0"
