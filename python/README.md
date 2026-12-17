@@ -16,6 +16,8 @@ pip install lob-ballistics
 
 ## Quick Start
 
+Both `Builder` and `Context` are Python context managers—prefer `with` blocks over manual `close()` calls:
+
 ```python
 from lob_ballistics import Builder, DragFunction
 
@@ -27,18 +29,39 @@ with (
     .mass_grains(168)
     .initial_velocity_fps(2700)
     .zero_distance_yds(100.0)
-    .build()
-) as ctx:
-    # Forward trajectory in yards (drop and deflection in inches)
-    for row in ctx.solve_yds([0, 100, 200, 300]):
-        print(
-            f"{row.range_yds:.0f} yd: drop {row.elevation_inch:.2f} in, "
-            f"vel {row.velocity_fps} fps"
-        )
+) as builder:
+    with builder.build() as ctx:
+        # Forward trajectory in yards (drop and deflection in inches)
+        for row in ctx.solve_yds([0, 100, 200, 300]):
+            print(
+                f"{row.range_yds:.0f} yd: drop {row.elevation_inch:.2f} in, "
+                f"vel {row.velocity_fps} fps"
+            )
 
-    # Inverse sight adjustments in yards (elevation and windage in MOA)
-    for row in ctx.solve_inverse_yds([100, 200, 300]):
-        print(f"{row.range_yds:.0f} yd: dial {row.elevation_moa:.2f} MOA up")
+        # Inverse sight adjustments in yards (elevation and windage in MOA)
+        for row in ctx.solve_inverse_yds([100, 200, 300]):
+            print(f"{row.range_yds:.0f} yd: dial {row.elevation_moa:.2f} MOA up")
+```
+
+## Builder Reuse and Parameter Sweeps
+
+`Builder` is explicitly reusable across multiple `build()` calls. Each `build()` returns an independent, immutable `Context` snapshot that is unaffected by later `Builder` mutations, `reset()`, or `close()`:
+
+```python
+from lob_ballistics import Builder, DragFunction
+
+with (
+    Builder()
+    .ballistic_coefficient_psi(0.243)
+    .bc_drag_function(DragFunction.G7)
+    .diameter_inch(0.308)
+    .mass_grains(168)
+    .zero_distance_yds(100.0)
+) as builder:
+    for mv in (2650, 2700, 2750):
+        with builder.initial_velocity_fps(mv).build() as ctx:
+            row = ctx.solve_yds([500])[0]
+            print(f"MV {mv}: drop {row.elevation_inch:.2f} in")
 ```
 
 ## Forward, Inverse, and ELR Solvers
@@ -51,7 +74,9 @@ with (
 
 Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without raising an error.
 
-## Wind Profiles
+## Wind Configuration
+
+For uniform wind, specify direction with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire, `0.0` = tailwind, `90.0` = right-to-left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`, `12` = tailwind; `wind_heading(...)` is a deprecated alias for `wind_heading_clock(...)`).
 
 Model multi-point downrange wind with `Builder.wind_profile(...)` using `WindPoint` instances (or mappings with the same keys) and optional power-law boundary layer shear via `Builder.wind_shear_exponent(...)`:
 
@@ -71,9 +96,9 @@ with (
         ]
     )
     .wind_shear_exponent(0.143)
-    .build()
-) as ctx:
-    rows = ctx.solve_yds([300, 600, 900])
+) as builder:
+    with builder.build() as ctx:
+        rows = ctx.solve_yds([300, 600, 900])
 ```
 
 ## Unit Conversions
@@ -98,7 +123,7 @@ mils = moa_to_mil(12.5)
 
 ## Resource Management
 
-Both `Builder` and `Context` support Python context managers (`with ... as ...:`) as well as explicit `close()` and `dispose()` methods to release underlying native buffers deterministically. `Builder` also registers a `weakref.finalize` cleanup hook and `Context` buffers are reclaimed on garbage collection, though using a `with` block or calling `close()` is recommended.
+Prefer Python `with` blocks (`with Builder() as builder:` and `with builder.build() as ctx:`) to release underlying native buffers deterministically when exiting scope. Both classes also provide explicit `close()` (and `dispose()` alias) methods, `Builder` registers a `weakref.finalize` cleanup hook, and `Context` buffers are reclaimed on garbage collection.
 
 ## Documentation
 
