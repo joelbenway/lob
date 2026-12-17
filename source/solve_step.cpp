@@ -70,8 +70,8 @@ inline bool HasAnyWind(const LobContext& ctx) noexcept {
 
 inline detail::Deriv6 DsDxCore6(const LobContext& ctx,
                                 const TrajectoryStateT& s,
-                                spline::CurveView* pcurve, double drag_coeff,
-                                double inv_speed_of_sound,
+                                spline::CurveView* pcurve, WindSampler* pwind,
+                                double drag_coeff, double inv_speed_of_sound,
                                 bool has_wind) noexcept {
   const FpsT kVx = s.V().X();
   if (kVx <= FpsT(0)) {
@@ -83,7 +83,7 @@ inline detail::Deriv6 DsDxCore6(const LobContext& ctx,
   const double kCd = GetCd(pcurve, kMach, drag_coeff);
   CartesianT<FpsT> dv_dt;
   if (has_wind) {
-    const CartesianT<FpsT> kAirVel = s.V() - GetWind(ctx, s);
+    const CartesianT<FpsT> kAirVel = s.V() - pwind->Sample(s);
     dv_dt = GetDvDt(ctx, s, kAirVel, kAirVel.Magnitude(), kCd);
   } else {
     dv_dt = GetDvDt(ctx, s, s.V(), kGroundSpeed, kCd);
@@ -94,20 +94,21 @@ inline detail::Deriv6 DsDxCore6(const LobContext& ctx,
 }
 
 inline detail::Deriv6 DsDx6(const LobContext& ctx, const TrajectoryStateT& s,
-                            spline::CurveView* pcurve,
+                            spline::CurveView* pcurve, WindSampler* pwind,
                             double inv_speed_of_sound, bool has_wind) noexcept {
-  return DsDxCore6(ctx, s, pcurve, ctx.drag_coeff, inv_speed_of_sound,
+  return DsDxCore6(ctx, s, pcurve, pwind, ctx.drag_coeff, inv_speed_of_sound,
                    has_wind);
 }
 
 inline detail::Deriv6 DsDxELR6(const LobContext& ctx, const TrajectoryStateT& s,
-                               spline::CurveView* pcurve,
+                               spline::CurveView* pcurve, WindSampler* pwind,
                                double inv_speed_of_sound,
                                bool has_wind) noexcept {
   const double kU = GetDimensionlessAltitude(ctx, s);
   const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);
   const double kScaledInvSos = GetScaledInvSpeedOfSound(inv_speed_of_sound, kU);
-  return DsDxCore6(ctx, s, pcurve, kScaledDragCoeff, kScaledInvSos, has_wind);
+  return DsDxCore6(ctx, s, pcurve, pwind, kScaledDragCoeff, kScaledInvSos,
+                   has_wind);
 }
 
 inline TrajectoryStateT DerivToState(const detail::Deriv6& d) noexcept {
@@ -118,28 +119,29 @@ inline TrajectoryStateT DerivToState(const detail::Deriv6& d) noexcept {
 
 inline TrajectoryStateT DsDxCore(const LobContext& ctx,
                                  const TrajectoryStateT& s,
-                                 spline::CurveView* pcurve, double drag_coeff,
+                                 spline::CurveView* pcurve, WindSampler* pwind,
+                                 double drag_coeff,
                                  double inv_speed_of_sound) noexcept {
   if (s.V().X() <= FpsT(0)) {
     return {CartesianT<FeetT>(FeetT(0)), CartesianT<FpsT>(FpsT(0))};
   }
-  return DerivToState(DsDxCore6(ctx, s, pcurve, drag_coeff, inv_speed_of_sound,
-                                HasAnyWind(ctx)));
+  return DerivToState(DsDxCore6(ctx, s, pcurve, pwind, drag_coeff,
+                                inv_speed_of_sound, HasAnyWind(ctx)));
 }
 
 TrajectoryStateT DsDx(const LobContext& ctx, const TrajectoryStateT& s,
-                      spline::CurveView* pcurve,
+                      spline::CurveView* pcurve, WindSampler* pwind,
                       double inv_speed_of_sound) noexcept {
-  return DsDxCore(ctx, s, pcurve, ctx.drag_coeff, inv_speed_of_sound);
+  return DsDxCore(ctx, s, pcurve, pwind, ctx.drag_coeff, inv_speed_of_sound);
 }
 
 TrajectoryStateT DsDxELR(const LobContext& ctx, const TrajectoryStateT& s,
-                         spline::CurveView* pcurve,
+                         spline::CurveView* pcurve, WindSampler* pwind,
                          double inv_speed_of_sound) noexcept {
   const double kU = GetDimensionlessAltitude(ctx, s);
   const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);
   const double kScaledInvSos = GetScaledInvSpeedOfSound(inv_speed_of_sound, kU);
-  return DsDxCore(ctx, s, pcurve, kScaledDragCoeff, kScaledInvSos);
+  return DsDxCore(ctx, s, pcurve, pwind, kScaledDragCoeff, kScaledInvSos);
 }
 
 inline FeetT ResolveStepSize(const LobContext& ctx) noexcept {
@@ -212,6 +214,7 @@ TrajectoryStepper::TrajectoryStepper(const LobContext& ctx,
                                      DensityMode mode) noexcept
     : pctx_(&ctx),
       curve_(spline::kKnots.data(), &ctx.drags[0]),
+      wind_(ctx),
       inv_speed_of_sound_(
           (assert(ctx.speed_of_sound > 0.0), 1.0 / ctx.speed_of_sound)),
       step_size_ft_(ResolveStepSize(ctx).Value()),
@@ -233,8 +236,8 @@ bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
                               CartesianT<FpsT>(FpsT(0))};
     }
     return mode_ == DensityMode::kLapse
-               ? DsDxELR(*pctx_, s, &curve_, inv_speed_of_sound_)
-               : DsDx(*pctx_, s, &curve_, inv_speed_of_sound_);
+               ? DsDxELR(*pctx_, s, &curve_, &wind_, inv_speed_of_sound_)
+               : DsDx(*pctx_, s, &curve_, &wind_, inv_speed_of_sound_);
   };
   *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep, eval);
   if (stage_stalled || !(ps->V().X() > FpsT(0))) {
@@ -268,8 +271,10 @@ bool TrajectoryStepper::StepToTarget(TrajectoryStateT* ps,
   for (uint32_t i = 0U; i < kSubsteps; ++i) {
     if (i > 0U) {
       d0 = mode_ == DensityMode::kLapse
-               ? DsDxELR6(*pctx_, *ps, &curve_, inv_speed_of_sound_, has_wind_)
-               : DsDx6(*pctx_, *ps, &curve_, inv_speed_of_sound_, has_wind_);
+               ? DsDxELR6(*pctx_, *ps, &curve_, &wind_, inv_speed_of_sound_,
+                          has_wind_)
+               : DsDx6(*pctx_, *ps, &curve_, &wind_, inv_speed_of_sound_,
+                       has_wind_);
     }
     if (!StepRK4(ps, d0, kSubStep)) {
       return false;
@@ -288,9 +293,10 @@ void TrajectoryStepper::Step(TrajectoryStateT* ps) noexcept {
   }
   detail::Deriv6 d0 = cached_end_;
   if (!has_cached_end_) {
-    d0 = mode_ == DensityMode::kLapse
-             ? DsDxELR6(*pctx_, *ps, &curve_, inv_speed_of_sound_, has_wind_)
-             : DsDx6(*pctx_, *ps, &curve_, inv_speed_of_sound_, has_wind_);
+    d0 = mode_ == DensityMode::kLapse ? DsDxELR6(*pctx_, *ps, &curve_, &wind_,
+                                                 inv_speed_of_sound_, has_wind_)
+                                      : DsDx6(*pctx_, *ps, &curve_, &wind_,
+                                              inv_speed_of_sound_, has_wind_);
   }
   has_cached_end_ = false;
 
@@ -345,10 +351,11 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
   }
   assert(stage_ > 0U);
   if (!has_cached_end_) {
-    cached_end_ =
-        mode_ == DensityMode::kLapse
-            ? DsDxELR6(*pctx_, s_curr, &curve_, inv_speed_of_sound_, has_wind_)
-            : DsDx6(*pctx_, s_curr, &curve_, inv_speed_of_sound_, has_wind_);
+    cached_end_ = mode_ == DensityMode::kLapse
+                      ? DsDxELR6(*pctx_, s_curr, &curve_, &wind_,
+                                 inv_speed_of_sound_, has_wind_)
+                      : DsDx6(*pctx_, s_curr, &curve_, &wind_,
+                              inv_speed_of_sound_, has_wind_);
     has_cached_end_ = true;
   }
   const detail::Deriv6& d0 = next_is_one_ ? hist0_ : hist1_;
@@ -383,8 +390,9 @@ void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,
   assert(ps != nullptr && pcurve != nullptr && ctx.speed_of_sound > 0.0);
   const double kInvSos = 1.0 / ctx.speed_of_sound;
   const FeetT kStep = ComputeStep(ctx, *ps, target_x);
+  WindSampler wind(ctx);
   auto f = [&](FeetT, const TrajectoryStateT& s) {
-    return DsDx(ctx, s, pcurve, kInvSos);
+    return DsDx(ctx, s, pcurve, &wind, kInvSos);
   };
   *ps = HeunStep(FeetT(0), *ps, kStep, f);
   const FpsT kVx = ps->V().X();
@@ -399,8 +407,9 @@ void SolveStepELR(const LobContext& ctx, TrajectoryStateT* ps,
   assert(ps != nullptr && pcurve != nullptr && ctx.speed_of_sound > 0.0);
   const double kInvSos = 1.0 / ctx.speed_of_sound;
   const FeetT kStep = ComputeStep(ctx, *ps, target_x);
+  WindSampler wind(ctx);
   auto f = [&](FeetT, const TrajectoryStateT& s) {
-    return DsDxELR(ctx, s, pcurve, kInvSos);
+    return DsDxELR(ctx, s, pcurve, &wind, kInvSos);
   };
   *ps = HeunStep(FeetT(0), *ps, kStep, f);
   const FpsT kVx = ps->V().X();

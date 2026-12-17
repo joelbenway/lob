@@ -16,6 +16,7 @@ add_cachegrind_benchmark(lob_bench
     build_zero_search:400
     build_zero_search_coupled:600
     solve_basic:200
+    solve_wind_shear:200
     solve_elr:200
     solve_inverse:200
     solve_inverse_elr:50

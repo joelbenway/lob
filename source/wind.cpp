@@ -5,6 +5,8 @@
 #include "wind.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 
@@ -16,6 +18,121 @@
 #include "ode.hpp"
 
 namespace lob {
+namespace {
+double ComputeInvCosRangeAngle(const LobContext& ctx) noexcept {
+  const double kGravityY = ctx.gravity.y;
+  const double kGravityMagnitude =
+      std::sqrt((ctx.gravity.x * ctx.gravity.x) + (kGravityY * kGravityY));
+  return (kGravityMagnitude > 0.0 && -kGravityY > 0.0)
+             ? (kGravityMagnitude / -kGravityY)
+             : 1.0;
+}
+}  // namespace
+
+WindSampler::WindSampler(const LobContext& ctx) noexcept
+    : pnodes_(&ctx.wind_nodes[0]),
+      count_(std::min<size_t>(ctx.wind_count, LOB_WIND_POINTS)),
+      has_shear_(HasWindShear(ctx.wind_shear_exponent)) {
+  if (count_ > 1U) {
+    for (size_t i = 0; i + 1U < count_; ++i) {
+      const double kLen = static_cast<double>(pnodes_[i + 1U].range_ft) -
+                          static_cast<double>(pnodes_[i].range_ft);
+      segment_inv_len_.at(i) = kLen > 0.0 ? 1.0 / kLen : 0.0;
+    }
+  }
+  if (has_shear_) {
+    constexpr double kTwo = 2.0;
+    constexpr double kThree = 3.0;
+    constexpr double kSubStep = 1.0 / static_cast<double>(kShearSubSegments);
+    inv_cos_range_angle_ = ComputeInvCosRangeAngle(ctx);
+    const double kAlpha = ctx.wind_shear_exponent;
+    const double kTwoPowAlpha = std::pow(kTwo, kAlpha);
+    pow2_alpha_.at(0) = 1.0;
+    for (size_t octave = 1U; octave < kMaxOctaves; ++octave) {
+      pow2_alpha_.at(octave) = pow2_alpha_.at(octave - 1U) * kTwoPowAlpha;
+    }
+    double y0 = 1.0;
+    double d0 = kSubStep * kAlpha;
+    for (size_t seg = 0U; seg < kShearSubSegments; ++seg) {
+      const double kX1 = 1.0 + (static_cast<double>(seg + 1U) * kSubStep);
+      const double kY1 = (seg + 1U == kShearSubSegments)
+                             ? kTwoPowAlpha
+                             : std::pow(kX1, kAlpha);
+      const double kD1 = kSubStep * kAlpha * (kY1 / kX1);
+      const double kDeltaY = kY1 - y0;
+      shear_coefs_.at(seg).at(0) = y0;
+      shear_coefs_.at(seg).at(1) = d0;
+      shear_coefs_.at(seg).at(2) = (kThree * kDeltaY) - (kTwo * d0) - kD1;
+      shear_coefs_.at(seg).at(3) = (d0 + kD1) - (kTwo * kDeltaY);
+      y0 = kY1;
+      d0 = kD1;
+    }
+  }
+}
+
+CartesianT<FpsT> WindSampler::SampleSlow(const TrajectoryStateT& s) noexcept {
+  const CartesianT<FpsT> kWind = SampleBaseWind(s.P().X().Value());
+  if (has_shear_) {
+    constexpr double kMinWindHeightFt = 1.0;
+    constexpr double kMaxWindHeightFt = 300.0;
+    double height_ft =
+        (s.P().Y().Value() * inv_cos_range_angle_) + kWindReferenceHeightFt;
+    if (height_ft < kMinWindHeightFt) {
+      height_ft = kMinWindHeightFt;
+    } else if (height_ft > kMaxWindHeightFt) {
+      height_ft = kMaxWindHeightFt;
+    }
+    return kWind * EvaluateShearFactor(height_ft);
+  }
+  return kWind;
+}
+
+CartesianT<FpsT> WindSampler::SampleBaseWind(double downrange_ft) noexcept {
+  if (count_ == 1U || !(downrange_ft > 0.0)) {
+    return {FpsT(pnodes_[0].x_fps), FpsT(pnodes_[0].y_fps),
+            FpsT(pnodes_[0].z_fps)};
+  }
+  const size_t kLastIdx = count_ - 1U;
+  if (downrange_ft > static_cast<double>(pnodes_[kLastIdx].range_ft)) {
+    return {FpsT(pnodes_[kLastIdx].x_fps), FpsT(pnodes_[kLastIdx].y_fps),
+            FpsT(pnodes_[kLastIdx].z_fps)};
+  }
+  while (segment_idx_ + 1U < kLastIdx &&
+         downrange_ft >
+             static_cast<double>(pnodes_[segment_idx_ + 1U].range_ft)) {
+    ++segment_idx_;
+  }
+  while (segment_idx_ > 0U &&
+         downrange_ft <= static_cast<double>(pnodes_[segment_idx_].range_ft)) {
+    --segment_idx_;
+  }
+  const auto kStartRange = static_cast<double>(pnodes_[segment_idx_].range_ft);
+  const double kT =
+      (downrange_ft - kStartRange) * segment_inv_len_.at(segment_idx_);
+  const LobWindNode& a = pnodes_[segment_idx_];
+  const LobWindNode& b = pnodes_[segment_idx_ + 1U];
+  return {Lerp(FpsT(a.x_fps), FpsT(b.x_fps), kT),
+          Lerp(FpsT(a.y_fps), FpsT(b.y_fps), kT),
+          Lerp(FpsT(a.z_fps), FpsT(b.z_fps), kT)};
+}
+
+double WindSampler::EvaluateShearFactor(double height_ft) const noexcept {
+  constexpr double kDouble = 2.0;
+  int exp = 0;
+  const double kMantissa = std::frexp(height_ft, &exp) * kDouble;
+  exp -= 1;
+  assert(exp >= 0 && static_cast<size_t>(exp) < kMaxOctaves);
+  const double kScaled =
+      (kMantissa - 1.0) * static_cast<double>(kShearSubSegments);
+  const auto kSeg = static_cast<size_t>(kScaled);
+  assert(kSeg < kShearSubSegments);
+  const double kT = kScaled - static_cast<double>(kSeg);
+  const auto& coefs = shear_coefs_.at(kSeg);
+  const double kMAlpha =
+      coefs.at(0) +
+      (kT * (coefs.at(1) + (kT * (coefs.at(2) + (kT * coefs.at(3))))));
+  return kMAlpha * pow2_alpha_.at(static_cast<size_t>(exp));
+}
 
 CartesianT<FpsT> GetWind(const LobContext& ctx, const TrajectoryStateT& s,
                          size_t count) noexcept {
