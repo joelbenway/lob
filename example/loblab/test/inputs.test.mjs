@@ -47,11 +47,12 @@ test("buildRanges rejects an unreasonable sample count", () => {
 });
 
 test("readConfig parses the standard BC path", () => {
-  const config = readConfig(valid);
+  const config = readConfig({ ...valid, velocityFps: "2700.5" });
   assert.equal(config.dragSource, "bc");
   assert.equal(config.bc, 0.243);
   assert.equal(config.dragFunction, "G7");
   assert.equal(config.massGrains, 168);
+  assert.equal(config.velocityFps, 2700.5);
   assert.equal(config.zeroYds, 100);
   assert.equal(config.windClock, 3);
 });

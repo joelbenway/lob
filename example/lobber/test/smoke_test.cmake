@@ -56,7 +56,7 @@ if(NOT FOUND)
 endif()
 foreach(
   FIELD
-  range velocity energy elevation
+  range velocity mach energy elevation
   deflection time_of_flight)
   string(REGEX MATCH "\"${FIELD}\"" FOUND "${OUT}")
   if(NOT FOUND)
@@ -84,8 +84,8 @@ if(NOT HAS_WIND EQUAL -1)
 endif()
 message(STATUS "PASS: --json")
 
-# --json with optic lateral offset
-file(WRITE "${LATERAL_OFFSET_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
+# --json with optic lateral offset and fractional initial velocity
+file(WRITE "${LATERAL_OFFSET_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700.5,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
 execute_process(
   COMMAND "${LOBBER}" --json
   INPUT_FILE "${LATERAL_OFFSET_TEMP}"

@@ -411,32 +411,27 @@ void ApplyDrag(lob::Builder* builder, const nlohmann::json& j,
   ApplySingleBc(builder, j);
 }
 
+double JsonDoubleAny(const nlohmann::json& j, const char* primary,
+                     const char* fallback) {
+  const double kVal = JsonToDouble(j, primary);
+  return std::isnan(kVal) ? JsonToDouble(j, fallback) : kVal;
+}
+
 void ApplyProjectile(lob::Builder* builder, const nlohmann::json& j) {
-  uint16_t mv = JsonToU16(j, "InitialVelocityFps");
-  if (mv == 0) {
-    mv = JsonToU16(j, "velocityFps");
-  }
-  if (mv > 0) {
-    builder->InitialVelocityFps(mv);
+  const double kMv = JsonDoubleAny(j, "InitialVelocityFps", "velocityFps");
+  if (!std::isnan(kMv) && kMv > 0.0) {
+    builder->InitialVelocityFps(kMv);
   }
 
-  double mass = JsonToDouble(j, "MassGrains");
-  if (std::isnan(mass)) {
-    mass = JsonToDouble(j, "massGrains");
-  }
-  if (!std::isnan(mass) && mass > 0.0) {
-    builder->MassGrains(mass);
+  const double kMass = JsonDoubleAny(j, "MassGrains", "massGrains");
+  if (!std::isnan(kMass) && kMass > 0.0) {
+    builder->MassGrains(kMass);
   }
 
-  const double kDia = std::isnan(JsonToDouble(j, "DiameterInch"))
-                          ? JsonToDouble(j, "diameterInch")
-                          : JsonToDouble(j, "DiameterInch");
-  const double kLen = std::isnan(JsonToDouble(j, "LengthInch"))
-                          ? JsonToDouble(j, "lengthInch")
-                          : JsonToDouble(j, "LengthInch");
-  const double kTwist = std::isnan(JsonToDouble(j, "TwistInchesPerTurn"))
-                            ? JsonToDouble(j, "twistInchesPerTurn")
-                            : JsonToDouble(j, "TwistInchesPerTurn");
+  const double kDia = JsonDoubleAny(j, "DiameterInch", "diameterInch");
+  const double kLen = JsonDoubleAny(j, "LengthInch", "lengthInch");
+  const double kTwist =
+      JsonDoubleAny(j, "TwistInchesPerTurn", "twistInchesPerTurn");
   if (!std::isnan(kDia) && kDia > 0.0 && !std::isnan(kLen) && kLen > 0.0 &&
       !std::isnan(kTwist) && kTwist > 0.0) {
     builder->DiameterInch(kDia).LengthInch(kLen).TwistInchesPerTurn(kTwist);
@@ -654,8 +649,8 @@ void PrintInverseRow(const lob::Output& out, AngularUnit unit, int width) {
 
   std::cout << std::left << std::setw(width)
             << (out.range / static_cast<uint32_t>(kYardsToFeet))
-            << std::setw(width) << out.velocity << std::setw(width)
-            << out.energy << std::setw(width) << std::fixed
+            << std::setw(width) << std::llround(out.velocity)
+            << std::setw(width) << out.energy << std::setw(width) << std::fixed
             << std::setprecision(2)
             << (unit == AngularUnit::kMil ? kElevMil : kElevMoa)
             << std::setw(width)
@@ -678,8 +673,8 @@ void PrintForwardRow(const lob::Output& out, int width) {
 
   std::cout << std::left << std::setw(width)
             << (out.range / static_cast<uint32_t>(kYardsToFeet))
-            << std::setw(width) << out.velocity << std::setw(width)
-            << out.energy << std::setw(width) << std::fixed
+            << std::setw(width) << std::llround(out.velocity)
+            << std::setw(width) << out.energy << std::setw(width) << std::fixed
             << std::setprecision(2) << kElevInch << std::setw(width) << kElevMoa
             << std::setw(width) << kElevMil << std::setw(width) << kWindInch
             << std::setw(width) << kWindMoa << std::setw(width) << kWindMil
@@ -714,12 +709,19 @@ nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode) {
   }
 
   return {
-      {"range", out.range},           {"velocity", out.velocity},
-      {"energy", out.energy},         {"elevation", out.elevation},
-      {"deflection", out.deflection}, {"time_of_flight", out.time_of_flight},
-      {"elevation_moa", elev_moa},    {"elevation_mil", elev_mil},
-      {"elevation_inch", elev_inch},  {"deflection_moa", wind_moa},
-      {"deflection_mil", wind_mil},   {"deflection_inch", wind_inch},
+      {"range", out.range},
+      {"velocity", out.velocity},
+      {"mach", out.mach},
+      {"energy", out.energy},
+      {"elevation", out.elevation},
+      {"deflection", out.deflection},
+      {"time_of_flight", out.time_of_flight},
+      {"elevation_moa", elev_moa},
+      {"elevation_mil", elev_mil},
+      {"elevation_inch", elev_inch},
+      {"deflection_moa", wind_moa},
+      {"deflection_mil", wind_mil},
+      {"deflection_inch", wind_inch},
   };
 }
 
