@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797568498868,
+  "lastUpdate": 1797575289600,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -2541,6 +2541,90 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/joelbenway/lob/commit/32c6e54457c0ee63f5edc691e919217415c27b5d"
         },
         "date": 1797568498239,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 687,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1934,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6701.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2986.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31363.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search_coupled",
+            "value": 68110.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 174031.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_wind_shear",
+            "value": 303271.01,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 187744.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 175049.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 818749.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 5819118.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "bdd978c5e4cabe6e3e14616b952f74fcd03abf4c",
+          "message": "Merge pull request #75 from joelbenway/fix/examples-and-docs\n\nfix(examples,docs): fix lobber/loblab input gaps and update OKF, WASM, and header docs",
+          "timestamp": "2026-12-18T00:27:00-06:00",
+          "tree_id": "79a4787869043849b8206da37f6f63ac7fb90e81",
+          "url": "https://github.com/joelbenway/lob/commit/bdd978c5e4cabe6e3e14616b952f74fcd03abf4c"
+        },
+        "date": 1797575288660,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
