@@ -42,7 +42,7 @@ test("builder setters are chainable", () => {
   assert.equal(builder.bcAtmosphere(Atmosphere.ICAO), builder);
   assert.equal(builder.initialVelocityFps(2700), builder);
   assert.equal(builder.zeroDistanceYds(100), builder);
-  assert.equal(builder.windHeading(3), builder);
+  assert.equal(builder.windHeadingClock(3), builder);
   assert.equal(builder.minimumSpeed(1000), builder);
   assert.equal(builder.maximumTime(2), builder);
   const context = builder.build();

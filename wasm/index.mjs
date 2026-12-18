@@ -919,10 +919,10 @@ export class Builder {
    * @throws {RangeError} If `value` is not an integer in 1..12.
    * @see @ref okf_wind_and_coriolis
    */
-  windHeading(value) {
+  windHeadingClock(value) {
     return this.#call(
       "_LobBuilderWindHeading",
-      clockAngle(value, "windHeading"),
+      clockAngle(value, "windHeadingClock"),
     );
   }
 

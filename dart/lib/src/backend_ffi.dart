@@ -1201,7 +1201,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
   }
 
   @override
-  void windHeading(int value) {
+  void windHeadingClock(int value) {
     _ensureNotDisposed();
     _lobBuilderWindHeading(_state.builderPtr!, value);
   }

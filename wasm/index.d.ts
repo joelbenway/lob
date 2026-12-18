@@ -201,7 +201,7 @@ export class Builder {
   relativeHumidityPercent(value: number): this;
 
   /** Set wind direction by clock angle (1..12). 12 is tailwind, 3 is right-to-left, 6 is headwind, 9 is left-to-right. */
-  windHeading(value: number): this;
+  windHeadingClock(value: number): this;
 
   /** Set wind direction, in degrees clockwise from line of fire (0 = tailwind, 90 = right-to-left, 180 = headwind, 270 = left-to-right). */
   windHeadingDeg(value: number): this;

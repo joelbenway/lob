@@ -593,7 +593,9 @@ export function applyConfig(builder, config) {
   }
 
   if (config.windSource === "uniform" && config.windSpeedMph > 0) {
-    builder.windSpeedMph(config.windSpeedMph).windHeading(config.windClock);
+    builder
+      .windSpeedMph(config.windSpeedMph)
+      .windHeadingClock(config.windClock);
   }
   if (config.windSource === "profile") {
     builder.windProfile(config.windProfile);

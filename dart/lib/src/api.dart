@@ -663,8 +663,8 @@ final class Builder {
       _setFloat(value, _handle.relativeHumidityPercent);
 
   /// Sets the wind direction as a clock-face position (`i`..`xii`).
-  Builder windHeading(ClockAngle value) =>
-      _setEnum(value.value, _handle.windHeading);
+  Builder windHeadingClock(ClockAngle value) =>
+      _setEnum(value.value, _handle.windHeadingClock);
 
   /// Sets the wind direction in degrees clockwise from line of fire.
   Builder windHeadingDeg(double value) =>

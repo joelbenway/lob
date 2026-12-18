@@ -1145,7 +1145,7 @@ final class _WebBuilderHandle implements BuilderHandle {
   }
 
   @override
-  void windHeading(int value) {
+  void windHeadingClock(int value) {
     _ensureNotDisposed();
     _exports.lobBuilderWindHeading(_state.builderPtr, value);
   }

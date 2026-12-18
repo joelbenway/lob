@@ -309,7 +309,7 @@ test("applyConfig calls only the selected sources", () => {
       "zeroImpactHeightInches",
       "opticHeightInches",
       "windSpeedMph",
-      "windHeading",
+      "windHeadingClock",
     ],
   );
 });
@@ -381,7 +381,7 @@ test("applyConfig selects one zero and one wind source", () => {
   const profileNames = profile.calls.map(([name]) => name);
   assert.ok(profileNames.includes("windProfile"));
   assert.ok(!profileNames.includes("windSpeedMph"));
-  assert.ok(!profileNames.includes("windHeading"));
+  assert.ok(!profileNames.includes("windHeadingClock"));
 });
 
 test("readConfig parses optic lateral offset", () => {

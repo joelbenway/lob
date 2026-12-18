@@ -237,7 +237,7 @@ abstract interface class BuilderHandle {
   void relativeHumidityPercent(double value);
 
   /// Sets the wind heading via a clock angle code (`1..12`).
-  void windHeading(int value);
+  void windHeadingClock(int value);
 
   /// Sets the wind heading in degrees.
   void windHeadingDeg(double value);

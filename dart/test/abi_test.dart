@@ -454,7 +454,7 @@ void main() {
           ..temperatureDegF(59.0)
           ..altitudeOfThermometerFt(0.0)
           ..relativeHumidityPercent(50.0)
-          ..windHeading(ClockAngle.iii.value)
+          ..windHeadingClock(ClockAngle.iii.value)
           ..windHeadingDeg(90.0)
           ..windSpeedFps(14.67)
           ..windSpeedMph(10.0)

@@ -64,7 +64,7 @@ void main() {
         expect(builder.temperatureDegF(59.0), same(builder));
         expect(builder.altitudeOfThermometerFt(0.0), same(builder));
         expect(builder.relativeHumidityPercent(50.0), same(builder));
-        expect(builder.windHeading(ClockAngle.iii), same(builder));
+        expect(builder.windHeadingClock(ClockAngle.iii), same(builder));
         expect(builder.windHeadingDeg(90.0), same(builder));
         expect(builder.windSpeedFps(10.0), same(builder));
         expect(builder.windSpeedMph(10.0), same(builder));

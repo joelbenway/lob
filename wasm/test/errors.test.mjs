@@ -64,8 +64,8 @@ test("range input is validated", () => {
 });
 
 test("invalid builder inputs are rejected early", () => {
-  assert.throws(() => new Builder().windHeading(13), RangeError);
-  assert.throws(() => new Builder().windHeading(0), RangeError);
+  assert.throws(() => new Builder().windHeadingClock(13), RangeError);
+  assert.throws(() => new Builder().windHeadingClock(0), RangeError);
   assert.throws(() => new Builder().bcDragFunction("G9"), RangeError);
   assert.throws(() => new Builder().bcAtmosphere("nope"), RangeError);
   assert.throws(() => new Builder().minimumSpeed(70000), RangeError);
