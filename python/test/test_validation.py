@@ -536,20 +536,21 @@ class BuilderAndContextValidationTest(unittest.TestCase):
                 self.assertIs(setter(0), builder)
                 self.assertIs(setter(65535), builder)
 
-    def test_wind_heading_validates_clock_angles(self) -> None:
+    def test_wind_heading_clock_validates_clock_angles(self) -> None:
         from lob_ballistics import Builder
 
         with Builder() as builder:
+            setter = builder.wind_heading_clock
             for bad_type in ("3", None, True, 3.5):
                 with self.subTest(bad_type=bad_type):
                     with self.assertRaises(TypeError):
-                        builder.wind_heading(bad_type)  # type: ignore[arg-type]
+                        setter(bad_type)  # type: ignore[arg-type]
             for bad_val in (0, 13, -1):
                 with self.subTest(bad_val=bad_val):
                     with self.assertRaises(ValueError):
-                        builder.wind_heading(bad_val)
+                        setter(bad_val)
             for clock_angle in range(1, 13):
-                self.assertIs(builder.wind_heading(clock_angle), builder)
+                self.assertIs(setter(clock_angle), builder)
 
     def test_enum_setters_validate_types_aliases_and_values(self) -> None:
         from lob_ballistics import Atmosphere, Builder, DragFunction

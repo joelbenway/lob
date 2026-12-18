@@ -310,7 +310,14 @@ def _destroy_builder(buf: ctypes.Array[ctypes.c_uint64]) -> None:
 
 
 class Builder:
-    """Fluent builder for configuring exterior ballistics solver parameters."""
+    """Fluent builder for configuring exterior ballistics solver parameters.
+
+    Prefer managing lifecycle with a ``with`` block (``with Builder() as b:``).
+    A ``Builder`` may be mutated and reused across multiple ``build()`` calls
+    (e.g., for parameter sweeps); each ``build()`` produces an independent,
+    immutable ``Context`` snapshot unaffected by later changes, ``reset()``,
+    or ``close()``.
+    """
 
     def __init__(self) -> None:
         """Create a new builder initialized to default solver parameters."""
@@ -578,13 +585,13 @@ class Builder:
             "relative_humidity_percent",
         )
 
-    def wind_heading(self, value: int) -> Builder:
+    def wind_heading_clock(self, value: int) -> Builder:
         """Set wind direction as a clock angle integer in 1..12.
 
         12 is tailwind, 3 is right-to-left, 6 is headwind, and 9 is left-to-right.
         """
         buf = self._require_buf()
-        angle = _clock_angle(value, "wind_heading")
+        angle = _clock_angle(value, "wind_heading_clock")
         _ffi.lib.LobBuilderWindHeading(buf, angle)
         return self
 
@@ -678,7 +685,12 @@ class Builder:
         return self
 
     def build(self) -> Context:
-        """Validate configuration and build an immutable `Context`."""
+        """Validate configuration and build an immutable ``Context`` snapshot.
+
+        Subsequent mutations, ``reset()``, or ``close()`` on this ``Builder``
+        do not affect previously built contexts. Prefer ``with builder.build()
+        as ctx:`` to release context buffers deterministically.
+        """
         buf = self._require_buf()
         ctx_buf = _ffi.alloc_aligned_buffer(int(_ffi.lib.LobContextSize()))
         _ffi.lib.LobBuilderBuild(buf, ctx_buf)
@@ -717,7 +729,13 @@ class Builder:
 
 
 class Context:
-    """Compiled ballistic solver context produced by `Builder.build`."""
+    """Immutable ballistic solver snapshot produced by ``Builder.build``.
+
+    Supports the Python context-manager protocol (``with builder.build() as
+    ctx:``). Built contexts share no mutable state with the originating
+    ``Builder`` and remain valid after the builder is mutated, reset, or
+    closed.
+    """
 
     # @cond INTERNAL
     def __init__(

@@ -1,0 +1,4 @@
+sources:
+  "0.16.5":
+    url: "https://github.com/joelbenway/lob/archive/refs/tags/v0.16.5.tar.gz"
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"

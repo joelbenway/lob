@@ -1,0 +1,376 @@
+name: Publish to vcpkg
+
+on:
+  push:
+    tags:
+    - 'v[0-9]+.[0-9]+.[0-9]+'
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (validate and upload artifact without pushing or opening PR)'
+        required: false
+        type: boolean
+        default: true
+      tag:
+        description: 'Release tag to test (defaults to ref_name on tag, or v<PROJECT_VERSION>)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-vcpkg
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.upstream.outputs.should_publish }}
+      version: ${{ steps.upstream.outputs.version }}
+      tag: ${{ steps.resolve-tag.outputs.tag }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Resolve release tag
+      id: resolve-tag
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        REF_NAME: ${{ github.ref_name }}
+        INPUT_TAG: ${{ inputs.tag }}
+      run: |
+        python3 - <<'EOF'
+        import os
+        import pathlib
+        import re
+
+        event_name = os.environ["EVENT_NAME"]
+        ref_name = os.environ["REF_NAME"]
+        input_tag = os.environ.get("INPUT_TAG", "").strip()
+
+        if event_name == "workflow_dispatch":
+            if input_tag:
+                tag = input_tag
+                needs_tag_cmakelists = "true"
+            elif re.fullmatch(r"v\d+\.\d+\.\d+", ref_name):
+                tag = ref_name
+                needs_tag_cmakelists = "false"
+            else:
+                cmake_text = pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")
+                match = re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", cmake_text)
+                if not match:
+                    raise SystemExit("VERSION not found in CMakeLists.txt")
+                tag = f"v{match.group(1)}"
+                needs_tag_cmakelists = "false"
+        else:
+            tag = ref_name
+            needs_tag_cmakelists = "false"
+
+        if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+            raise SystemExit(f"Invalid release tag (expected vX.Y.Z): {tag!r}")
+
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(f"tag={tag}\n")
+            fh.write(f"needs_tag_cmakelists={needs_tag_cmakelists}\n")
+        print(f"Resolved tag: {tag}")
+        EOF
+
+    - name: Read CMakeLists.txt from resolved release tag
+      if: steps.resolve-tag.outputs.needs_tag_cmakelists == 'true'
+      env:
+        TAG: ${{ steps.resolve-tag.outputs.tag }}
+      run: |
+        set -euo pipefail
+        git fetch --depth 1 origin "refs/tags/${TAG}:refs/tags/${TAG}"
+        git show "refs/tags/${TAG}:CMakeLists.txt" > "$RUNNER_TEMP/tag-CMakeLists.txt"
+
+    - name: Check upstream vcpkg status
+      id: upstream
+      env:
+        TAG: ${{ steps.resolve-tag.outputs.tag }}
+        NEEDS_TAG_CMAKELISTS: ${{ steps.resolve-tag.outputs.needs_tag_cmakelists }}
+      run: |
+        cmakelists_path="CMakeLists.txt"
+        if [ "$NEEDS_TAG_CMAKELISTS" = "true" ]; then
+          cmakelists_path="$RUNNER_TEMP/tag-CMakeLists.txt"
+        fi
+        python3 .github/scripts/upstream_package_bump.py check-upstream \
+          --registry vcpkg \
+          --tag "$TAG" \
+          --cmakelists "$cmakelists_path"
+
+  validate:
+    needs: check
+    if: needs.check.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.prepare-patch.outputs.eligible }}
+      upstream_sha: ${{ steps.prepare-patch.outputs.upstream_sha }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Download release tarball and compute SHA-512
+      id: release
+      env:
+        VERSION: ${{ needs.check.outputs.version }}
+      run: |
+        set -euo pipefail
+        archive="$RUNNER_TEMP/lob-v${VERSION}.tar.gz"
+        url="https://github.com/joelbenway/lob/archive/refs/tags/v${VERSION}.tar.gz"
+        curl -fsSL "$url" -o "$archive"
+        python3 .github/scripts/upstream_package_bump.py hashes \
+          --archive "$archive" >> "$GITHUB_OUTPUT"
+
+    - name: Stage release vcpkg port
+      env:
+        VERSION: ${{ needs.check.outputs.version }}
+        SHA512: ${{ steps.release.outputs.sha512 }}
+      run: |
+        set -euo pipefail
+        rm -rf "$RUNNER_TEMP/vcpkg-release"
+        python3 packaging/vcpkg/stage.py \
+          --mode release \
+          --version "$VERSION" \
+          --sha512 "$SHA512" \
+          --out-dir "$RUNNER_TEMP/vcpkg-release"
+
+    - name: Clone and bootstrap vcpkg
+      run: |
+        set -euo pipefail
+        vcpkg_dir="$RUNNER_TEMP/vcpkg"
+        rm -rf "$vcpkg_dir"
+        git clone --filter=blob:none https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
+        "$vcpkg_dir/bootstrap-vcpkg.sh" -disableMetrics
+
+    - name: Validate rendered vcpkg port locally
+      env:
+        VCPKG_DISABLE_METRICS: "1"
+      run: |
+        set -euo pipefail
+        vcpkg_dir="$RUNNER_TEMP/vcpkg"
+        overlay_dir="$RUNNER_TEMP/vcpkg-release"
+
+        echo "::group::vcpkg install lob (x64-linux)"
+        rm -rf "$RUNNER_TEMP/vcpkg-classic-installed"
+        "$vcpkg_dir/vcpkg" install lob \
+          "--overlay-ports=$overlay_dir" \
+          --triplet=x64-linux \
+          "--x-install-root=$RUNNER_TEMP/vcpkg-classic-installed"
+        echo "::endgroup::"
+
+        for triplet in x64-linux x64-linux-dynamic; do
+          echo "::group::vcpkg test-consumer ($triplet)"
+          build_dir="$RUNNER_TEMP/build-vcpkg-$triplet"
+          installed_dir="$RUNNER_TEMP/vcpkg-installed-$triplet"
+          rm -rf "$build_dir" "$installed_dir"
+
+          cmake_args=(
+            -S packaging/vcpkg/test-consumer
+            -B "$build_dir"
+            "-DCMAKE_TOOLCHAIN_FILE=$vcpkg_dir/scripts/buildsystems/vcpkg.cmake"
+            "-DVCPKG_OVERLAY_PORTS=$overlay_dir"
+            "-DVCPKG_TARGET_TRIPLET=$triplet"
+            "-DVCPKG_INSTALLED_DIR=$installed_dir"
+            -DCMAKE_BUILD_TYPE=Release
+          )
+          if [[ "$triplet" == *-dynamic ]]; then
+            cmake_args+=("-DVCPKG_OVERLAY_TRIPLETS=$vcpkg_dir/triplets/community")
+          fi
+
+          cmake "${cmake_args[@]}"
+          cmake --build "$build_dir" --config Release --parallel
+
+          test -f "$installed_dir/$triplet/include/lob/lob.h"
+          test -f "$installed_dir/$triplet/include/lob/lob.hpp"
+          test -f "$installed_dir/$triplet/include/lob/lob_export.hpp"
+          test ! -e "$installed_dir/$triplet/debug/include"
+          if compgen -G "$installed_dir/$triplet/include/lob-*" >/dev/null; then
+            echo "Unexpected versioned include directory under $installed_dir/$triplet/include" >&2
+            exit 1
+          fi
+
+          "$build_dir/lob_consumer_test"
+          echo "::endgroup::"
+        done
+
+    - name: Re-check upstream eligibility and generate vcpkg bump patch
+      id: prepare-patch
+      env:
+        VERSION: ${{ needs.check.outputs.version }}
+        VCPKG_DISABLE_METRICS: "1"
+      run: |
+        set -euo pipefail
+        vcpkg_dir="$RUNNER_TEMP/vcpkg"
+        upstream_sha="$(git -C "$vcpkg_dir" rev-parse HEAD)"
+        echo "upstream_sha=$upstream_sha" >> "$GITHUB_OUTPUT"
+
+        eligible="$(
+          VCPKG_DIR="$vcpkg_dir" VERSION="$VERSION" python3 - <<'EOF'
+        import os
+        import pathlib
+        import sys
+
+        sys.path.insert(0, ".github/scripts")
+        import upstream_package_bump as bump
+
+        vcpkg_dir = pathlib.Path(os.environ["VCPKG_DIR"])
+        manifest = vcpkg_dir / "ports" / "lob" / "vcpkg.json"
+        versions = vcpkg_dir / "versions" / "l-" / "lob.json"
+        should, reason = bump.check_vcpkg_status(
+            os.environ["VERSION"],
+            manifest.read_bytes() if manifest.is_file() else None,
+            versions.read_bytes() if versions.is_file() else None,
+        )
+        print(reason, file=sys.stderr)
+        print("true" if should else "false")
+        EOF
+        )"
+        echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
+        if [ "$eligible" != "true" ]; then
+          exit 0
+        fi
+
+        cd "$vcpkg_dir"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+        rm -rf ports/lob
+        mkdir -p ports/lob
+        cp -R "$RUNNER_TEMP/vcpkg-release/lob/." ports/lob/
+
+        "$vcpkg_dir/vcpkg" format-manifest ports/lob/vcpkg.json
+        git add ports/lob
+        git commit -m "[lob] Update to version ${VERSION}"
+
+        "$vcpkg_dir/vcpkg" x-add-version lob
+        git add versions
+        git commit -m "[lob] Update version database for ${VERSION}"
+
+        git format-patch "${upstream_sha}..HEAD" --stdout > "$RUNNER_TEMP/vcpkg-release/vcpkg-bump.patch"
+
+    - name: Upload rendered vcpkg port artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: vcpkg-port-lob-${{ needs.check.outputs.version }}
+        path: ${{ runner.temp }}/vcpkg-release
+        retention-days: 14
+
+  publish-pr:
+    needs: [check, validate]
+    if: >-
+      needs.check.outputs.should_publish == 'true' &&
+      needs.validate.outputs.eligible == 'true' &&
+      (github.event_name != 'workflow_dispatch' || inputs.dry_run != true)
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check publishing token availability
+      id: token-check
+      env:
+        UPSTREAM_PR_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
+        if [ -z "$UPSTREAM_PR_TOKEN" ]; then
+          echo "::warning::UPSTREAM_PR_TOKEN is unset; skipping upstream PR (rendered artifact uploaded by validate job)."
+          echo "has_token=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "has_token=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Check existing upstream PR and fork branch
+      id: guard
+      if: steps.token-check.outputs.has_token == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        branch="lob-v${VERSION}"
+        existing_pr="$(gh pr list \
+          --repo microsoft/vcpkg \
+          --state open \
+          --head "$branch" \
+          --json number,headRepositoryOwner \
+          --jq "[.[] | select(.headRepositoryOwner.login == \"${OWNER}\")][0].number // empty")"
+        if [ -n "$existing_pr" ]; then
+          echo "Open PR #${existing_pr} already exists for ${OWNER}:${branch}; leaving existing PR branch untouched."
+          echo "should_push=false" >> "$GITHUB_OUTPUT"
+          echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        existing_branch="$(git ls-remote --heads "https://github.com/${OWNER}/vcpkg.git" "refs/heads/${branch}")"
+        if [ -n "$existing_branch" ]; then
+          echo "Branch ${branch} already exists on ${OWNER}/vcpkg without an open PR; skipping push to preserve existing commits and creating PR."
+          echo "should_push=false" >> "$GITHUB_OUTPUT"
+          echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        echo "should_push=true" >> "$GITHUB_OUTPUT"
+        echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
+
+    - name: Download validated vcpkg port artifact
+      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: vcpkg-port-lob-${{ needs.check.outputs.version }}
+        path: ${{ runner.temp }}/vcpkg-release
+
+    - name: Push branch to fork
+      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        UPSTREAM_SHA: ${{ needs.validate.outputs.upstream_sha }}
+        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
+        vcpkg_dir="$RUNNER_TEMP/vcpkg-push"
+        rm -rf "$vcpkg_dir"
+        mkdir -p "$vcpkg_dir"
+        cd "$vcpkg_dir"
+
+        git init
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git fetch --depth 1 https://github.com/microsoft/vcpkg.git "$UPSTREAM_SHA"
+        git checkout -B "lob-v${VERSION}" FETCH_HEAD
+        git am "$RUNNER_TEMP/vcpkg-release/vcpkg-bump.patch"
+
+        gh auth setup-git
+        git remote add fork "https://github.com/${OWNER}/vcpkg.git"
+        git push fork "HEAD:refs/heads/lob-v${VERSION}"
+
+    - name: Open upstream vcpkg PR
+      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_create_pr == 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+        GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      run: |
+        set -euo pipefail
+        gh pr create \
+          --repo microsoft/vcpkg \
+          --base master \
+          --head "${OWNER}:lob-v${VERSION}" \
+          --title "[lob] Update to version ${VERSION}" \
+          --body "Automated bump PR for \`lob\` \`v${VERSION}\` triggered from \`joelbenway/lob\` release tag."

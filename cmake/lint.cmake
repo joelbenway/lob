@@ -23,7 +23,8 @@ default(
   example/*.hpp
   wasm/*.cpp
   fuzz/*.cpp
-  fuzz/*.hpp)
+  fuzz/*.hpp
+  packaging/*.cpp)
 default(FIX NO)
 
 set(flag --output-replacements-xml)

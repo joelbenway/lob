@@ -81,9 +81,9 @@ class ErrorHandlingTest(unittest.TestCase):
 
         with Builder() as builder:
             with self.assertRaises(ValueError):
-                builder.wind_heading(13)
+                builder.wind_heading_clock(13)
             with self.assertRaises(ValueError):
-                builder.wind_heading(0)
+                builder.wind_heading_clock(0)
             with self.assertRaises(ValueError):
                 builder.bc_drag_function("G9")
             with self.assertRaises(ValueError):
