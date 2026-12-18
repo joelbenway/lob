@@ -184,7 +184,7 @@ From atmosphere to solver</h2>
 Limitations</h2>
 <ul>
 <li>Temperature follows the standard linear lapse rather than a more elaborate exponential variant that also appears in the literature. The linear form is what the atmosphere model implements; the variant is retained in the source for reference, not used.</li>
-<li>The per-step density correction is gated by the inverse solver rather than always on, because most shots do not climb far enough for it to matter and it is not free. See <a class="el" href="okf_point_mass_model.html">Point-Mass Model</a> for how that choice is made.</li>
+<li>The per-step density correction is opted into explicitly via <code>LobSolveELR</code> and <code>LobSolveInverseELR</code> rather than always on, because most shots do not climb far enough for it to matter and it is not free. See <a class="el" href="okf_point_mass_model.html">Point-Mass Model</a> for how that choice is made.</li>
 </ul>
 <h2><a class="anchor" id="autotoc_md26"></a>
 Related</h2>

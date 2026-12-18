@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 04:33:44</td>
+            <td class="headerValue">2026-12-18 06:27:00</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -111,8 +111,8 @@
 <span id="L19"><span class="lineNum">      19</span>                 :              :             : </span>
 <span id="L20"><span class="lineNum">      20</span>                 :              :             : namespace lob {</span>
 <span id="L21"><span class="lineNum">      21</span>                 :              :             : </span>
-<span id="L22"><span class="lineNum">      22</span>                 :              :<span class="tlaGNC">        2049 : inline bool HasWindShear(double exponent) noexcept {</span></span>
-<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">        2049 :   return std::fabs(exponent) &gt; 0.0;</span></span>
+<span id="L22"><span class="lineNum">      22</span>                 :              :<span class="tlaGNC">        2057 : inline bool HasWindShear(double exponent) noexcept {</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :              :<span class="tlaGNC">        2057 :   return std::fabs(exponent) &gt; 0.0;</span></span>
 <span id="L24"><span class="lineNum">      24</span>                 :              :             : }</span>
 <span id="L25"><span class="lineNum">      25</span>                 :              :             : </span>
 <span id="L26"><span class="lineNum">      26</span>                 :              :             : class WindSampler {</span>
@@ -123,13 +123,13 @@
 <span id="L31"><span class="lineNum">      31</span>                 :              :             : </span>
 <span id="L32"><span class="lineNum">      32</span>                 :              :             :   explicit WindSampler(const LobContext&amp; ctx) noexcept;</span>
 <span id="L33"><span class="lineNum">      33</span>                 :              :             : </span>
-<span id="L34"><span class="lineNum">      34</span>                 :              :<span class="tlaGNC">      618951 :   CartesianT&lt;FpsT&gt; Sample(const TrajectoryStateT&amp; s) noexcept {</span></span>
-<span id="L35"><span class="lineNum">      35</span>         [<span class="tlaGBC" title="Branch 0 was taken 907 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 618044 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">      618951 :     if (count_ == 0U) {</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :              :<span class="tlaGNC">      619163 :   CartesianT&lt;FpsT&gt; Sample(const TrajectoryStateT&amp; s) noexcept {</span></span>
+<span id="L35"><span class="lineNum">      35</span>         [<span class="tlaGBC" title="Branch 0 was taken 907 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 618256 times"> + </span>]:      [<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span>]:<span class="tlaGNC">      619163 :     if (count_ == 0U) {</span></span>
 <span id="L36"><span class="lineNum">      36</span>                 :              :<span class="tlaGNC">         907 :       return {FpsT(0.0), FpsT(0.0), FpsT(0.0)};</span></span>
 <span id="L37"><span class="lineNum">      37</span>                 :              :             :     }</span>
-<span id="L38"><span class="lineNum">      38</span>   [<span class="tlaGBC" title="Branch 0 was taken 531476 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 86568 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 530414 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1062 times"> + </span>]:[<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">      618044 :     if (count_ == 1U &amp;&amp; !has_shear_) {</span></span>
-<span id="L39"><span class="lineNum">      39</span>                 :              :<span class="tlaGNC">      530414 :       return {FpsT(pnodes_[0].x_fps), FpsT(pnodes_[0].y_fps),</span></span>
-<span id="L40"><span class="lineNum">      40</span>                 :              :<span class="tlaGNC">      530414 :               FpsT(pnodes_[0].z_fps)};</span></span>
+<span id="L38"><span class="lineNum">      38</span>   [<span class="tlaGBC" title="Branch 0 was taken 531688 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 86568 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 530626 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1062 times"> + </span>]:[<span class="tlaGBC" title="True sense of expression &quot;0&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;0&quot; was sensitized"> F </span><span class="tlaGBC" title="True sense of expression &quot;1&quot; was sensitized"> T </span><span class="tlaGBC" title="False sense of expression &quot;1&quot; was sensitized"> F </span>]:<span class="tlaGNC">      618256 :     if (count_ == 1U &amp;&amp; !has_shear_) {</span></span>
+<span id="L39"><span class="lineNum">      39</span>                 :              :<span class="tlaGNC">      530626 :       return {FpsT(pnodes_[0].x_fps), FpsT(pnodes_[0].y_fps),</span></span>
+<span id="L40"><span class="lineNum">      40</span>                 :              :<span class="tlaGNC">      530626 :               FpsT(pnodes_[0].z_fps)};</span></span>
 <span id="L41"><span class="lineNum">      41</span>                 :              :             :     }</span>
 <span id="L42"><span class="lineNum">      42</span>                 :              :<span class="tlaGNC">       87630 :     return SampleSlow(s);</span></span>
 <span id="L43"><span class="lineNum">      43</span>                 :              :             :   }</span>

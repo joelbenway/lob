@@ -1044,7 +1044,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The azimuth in degrees. </td></tr>
+    <tr><td class="paramname">value</td><td>The azimuth in degrees, finite in [-360, 360]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1247,7 +1247,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Loads ballistic coefficients measured at multiple velocities. </p>
-<p>A projectile's effective BC varies with velocity. Supplying BCs at several velocities tailors the drag function set via LobBuilderBCDragFunction to better fit the projectile's actual velocity-dependent drag. A constant BC across all bands reproduces the result of LobBuilderBallisticCoefficientPsi with that BC. </p><dl class="section note"><dt>Note</dt><dd>The BCs use the same units as LobBuilderBallisticCoefficientPsi and respect the atmosphere reference set via LobBuilderBCAtmosphere. </dd></dl>
+<p>A projectile's effective BC varies with velocity. Supplying BCs at several velocities tailors the drag function set via LobBuilderBCDragFunction to better fit the projectile's actual velocity-dependent drag. A constant BC across all bands reproduces the drag curve of LobBuilderBallisticCoefficientPsi with that BC. </p><dl class="section note"><dt>Note</dt><dd>The BCs use the same units as LobBuilderBallisticCoefficientPsi and respect the atmosphere reference set via LobBuilderBCAtmosphere. </dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>The caller must keep pfps and pbcs valid until LobBuilderBuild is called. The builder copies no data; the pointers are referenced during Build(). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1498,7 +1498,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The latitude in degrees. </td></tr>
+    <tr><td class="paramname">value</td><td>The latitude in degrees, finite in [-90, 90]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1928,7 +1928,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The range angle in degrees. </td></tr>
+    <tr><td class="paramname">value</td><td>The range angle in degrees, finite in (-90, 90). </td></tr>
   </table>
   </dd>
 </dl>
@@ -2315,7 +2315,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The wind heading as a clock angle. </td></tr>
+    <tr><td class="paramname">value</td><td>The wind heading as a clock angle in [1, 12]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2355,7 +2355,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The wind heading in degrees. </td></tr>
+    <tr><td class="paramname">value</td><td>The wind heading in degrees, finite with wrapped heading in [-360, 360] deg (i.e. [-270, 810] deg). </td></tr>
   </table>
   </dd>
 </dl>
@@ -2558,7 +2558,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The zero angle in MOA. </td></tr>
+    <tr><td class="paramname">value</td><td>The zero angle in MOA, finite in [-2700, 2700] (+/-45 deg). </td></tr>
   </table>
   </dd>
 </dl>
@@ -2598,7 +2598,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The zero azimuth angle in MOA (+ = bore aimed left in frame Z, toward shooter-left offset optic). </td></tr>
+    <tr><td class="paramname">value</td><td>The zero azimuth angle in MOA, finite in [-2700, 2700] (+/-45 deg; + = bore aimed left in frame Z, toward shooter-left offset optic). </td></tr>
   </table>
   </dd>
 </dl>
@@ -4258,7 +4258,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Solves the exterior ballistics problem with lapse-scaled air. </p>
-<p>Results contain an inverse-solution. </p><dl class="section note"><dt>Note</dt><dd>Starts from the cheap LobSolveInverse answer, then refines every nonzero reached range with the lapse-scaled angle solver: there is no drop threshold, every nonzero range uses the expensive path. Only elevation is re-solved; deflection retains the cheap geometric hold-off. Entries with zero range are counted and their adjustments are zeroed; solving stops at the first unreachable or non-converging entry. </dd></dl>
+<p>Results contain an inverse-solution. </p><dl class="section note"><dt>Note</dt><dd>Starts from the cheap LobSolveInverse answer, then refines every nonzero reached range with the lapse-scaled angle solver: there is no drop threshold, every nonzero range uses the expensive path. Only elevation is re-solved; velocity, energy, time_of_flight, and deflection retain the values from the initial flat-density LobSolveInverse pass. Entries with zero range are counted and their adjustments are zeroed; solving stops at the first unreachable or non-converging entry. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pctx</td><td>Pointer to context parameters for the calculation. </td></tr>
