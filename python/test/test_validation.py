@@ -11,6 +11,7 @@ import array
 from dataclasses import FrozenInstanceError
 import math
 import unittest
+import warnings
 
 _FLOAT_SETTERS = (
     "ballistic_coefficient_psi",
@@ -536,16 +537,23 @@ class BuilderAndContextValidationTest(unittest.TestCase):
         from lob_ballistics import Builder
 
         with Builder() as builder:
-            for bad_type in ("3", None, True, 3.5):
-                with self.subTest(bad_type=bad_type):
-                    with self.assertRaises(TypeError):
-                        builder.wind_heading(bad_type)  # type: ignore[arg-type]
-            for bad_val in (0, 13, -1):
-                with self.subTest(bad_val=bad_val):
-                    with self.assertRaises(ValueError):
-                        builder.wind_heading(bad_val)
-            for clock_angle in range(1, 13):
-                self.assertIs(builder.wind_heading(clock_angle), builder)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                for setter in (builder.wind_heading_clock, builder.wind_heading):
+                    for bad_type in ("3", None, True, 3.5):
+                        with self.subTest(
+                            setter=setter.__name__, bad_type=bad_type
+                        ):
+                            with self.assertRaises(TypeError):
+                                setter(bad_type)  # type: ignore[arg-type]
+                    for bad_val in (0, 13, -1):
+                        with self.subTest(
+                            setter=setter.__name__, bad_val=bad_val
+                        ):
+                            with self.assertRaises(ValueError):
+                                setter(bad_val)
+                    for clock_angle in range(1, 13):
+                        self.assertIs(setter(clock_angle), builder)
 
     def test_enum_setters_validate_types_aliases_and_values(self) -> None:
         from lob_ballistics import Atmosphere, Builder, DragFunction

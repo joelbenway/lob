@@ -11,6 +11,7 @@ from dataclasses import FrozenInstanceError
 import gc
 import math
 import unittest
+import warnings
 
 
 def _make_308_builder():
@@ -64,7 +65,10 @@ class PublicApiTest(unittest.TestCase):
             self.assertIs(builder.temperature_deg_f(59.0), builder)
             self.assertIs(builder.altitude_of_thermometer_ft(0.0), builder)
             self.assertIs(builder.relative_humidity_percent(50.0), builder)
-            self.assertIs(builder.wind_heading(3), builder)
+            self.assertIs(builder.wind_heading_clock(3), builder)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                self.assertIs(builder.wind_heading(3), builder)
             self.assertIs(builder.wind_heading_deg(90.0), builder)
             self.assertIs(builder.wind_speed_fps(10.0), builder)
             self.assertIs(builder.wind_speed_mph(10.0), builder)
@@ -334,6 +338,53 @@ class PublicApiTest(unittest.TestCase):
         for _ in range(10):
             build_and_drop()
         gc.collect()
+
+    def test_builder_reuse_and_context_snapshot_independence(self) -> None:
+        from lob_ballistics import WindPoint
+
+        with _make_308_builder() as builder:
+            builder.wind_heading_deg(90.0).wind_speed_mph(10.0)
+            ctx1 = builder.build()
+            try:
+                baseline1 = ctx1.solve_yds([100, 300])
+
+                # Mutate builder options, bands, and wind profile and rebuild.
+                builder.initial_velocity_fps(2850)
+                builder.bc_velocity_bands([2000, 3000], [0.28, 0.28])
+                builder.wind_profile([WindPoint(0.0, 270.0, 15.0)])
+                with builder.build() as ctx2:
+                    rows2 = ctx2.solve_yds([100, 300])
+                    self.assertNotEqual(rows2, baseline1)
+
+                # Resetting and closing builder must not affect ctx1.
+                builder.reset()
+                builder.close()
+                self.assertEqual(ctx1.solve_yds([100, 300]), baseline1)
+            finally:
+                ctx1.close()
+
+    def test_wind_heading_clock_matches_deg_and_deprecates_old_name(
+        self,
+    ) -> None:
+        with _make_308_builder() as b_clock:
+            b_clock.wind_heading_clock(3).wind_speed_mph(10.0)
+            with b_clock.build() as ctx_clock:
+                rows_clock = ctx_clock.solve_yds([300])
+
+        with _make_308_builder() as b_deg:
+            b_deg.wind_heading_deg(90.0).wind_speed_mph(10.0)
+            with b_deg.build() as ctx_deg:
+                rows_deg = ctx_deg.solve_yds([300])
+
+        with _make_308_builder() as b_old:
+            with self.assertWarns(DeprecationWarning):
+                b_old.wind_heading(3)
+            b_old.wind_speed_mph(10.0)
+            with b_old.build() as ctx_old:
+                rows_old = ctx_old.solve_yds([300])
+
+        self.assertEqual(rows_clock, rows_old)
+        self.assertEqual(rows_clock, rows_deg)
 
 
 if __name__ == "__main__":
