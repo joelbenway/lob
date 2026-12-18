@@ -353,7 +353,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderSplineFitTable(LobBuilder* pbuilder,
  * several velocities tailors the drag function set via
  * LobBuilderBCDragFunction to better fit the projectile's actual
  * velocity-dependent drag. A constant BC across all bands reproduces the
- * result of LobBuilderBallisticCoefficientPsi with that BC.
+ * drag curve of LobBuilderBallisticCoefficientPsi with that BC.
  * @note The BCs use the same units as LobBuilderBallisticCoefficientPsi and
  * respect the atmosphere reference set via LobBuilderBCAtmosphere.
  * @warning The caller must keep pfps and pbcs valid until LobBuilderBuild

@@ -467,7 +467,7 @@ class Builder {
    * @details A projectile's effective BC varies with velocity. Supplying BCs
    * at several velocities tailors the drag function set via BCDragFunction to
    * better fit the projectile's actual velocity-dependent drag. A constant BC
-   * across all bands reproduces the result of BallisticCoefficientPsi with
+   * across all bands reproduces the drag curve of BallisticCoefficientPsi with
    * that BC.
    * @note The BCs use the same units as BallisticCoefficientPsi and respect
    * the atmosphere reference set via BCAtmosphere.
@@ -490,7 +490,7 @@ class Builder {
    * @details A projectile's effective BC varies with velocity. Supplying BCs
    * at several velocities tailors the drag function set via BCDragFunction to
    * better fit the projectile's actual velocity-dependent drag. A constant BC
-   * across all bands reproduces the result of BallisticCoefficientPsi with
+   * across all bands reproduces the drag curve of BallisticCoefficientPsi with
    * that BC.
    * @note The BCs use the same units as BallisticCoefficientPsi and respect
    * the atmosphere reference set via BCAtmosphere.
