@@ -151,6 +151,21 @@ if(NOT COL_RES EQUAL 0)
 endif()
 assert_lobber_ranges("${COL_OUT}" "0;302" "explicit rounding collision")
 
+# --json velocityFps alias: a non-positive InitialVelocityFps falls back
+set(VEL_ALIAS_TEMP "vel_alias_${FIXTURE_STEM}_temp.json")
+file(WRITE "${VEL_ALIAS_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":0,\"velocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${VEL_ALIAS_TEMP}"
+  RESULT_VARIABLE VA_RES
+  OUTPUT_VARIABLE VA_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${VEL_ALIAS_TEMP}")
+if(NOT VA_RES EQUAL 0)
+  message(FATAL_ERROR "velocityFps alias solve exited ${VA_RES}")
+endif()
+assert_lobber_ranges("${VA_OUT}" "0;300" "velocityFps alias")
+
 set(DECREASING_TEMP "decreasing_${FIXTURE_STEM}_temp.json")
 file(WRITE "${DECREASING_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[100,50]}")
 execute_process(

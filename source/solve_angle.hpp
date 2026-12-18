@@ -522,19 +522,23 @@ inline MoaT SolveAngleELRWithState(
       std::isnan(seed.Value())
           ? EstimateAerodynamicSeed(ctx, range, impact_height)
           : seed;
-  TrajectoryStateT last_valid = detail::MakeTerminalState();
   const MoaT kAngle = detail::SolveAngleWithFire(
       range, kEffectiveSeed, tolerance, [&](RadiansT launch_angle) {
         const TrajectoryStateT kAtTarget = detail::FireStateToTarget(
             ctx, detail::MakeInitialState(ctx, launch_angle), range,
             DensityMode::kLapse, nullptr);
-        if (std::isfinite(kAtTarget.P().Y().Value())) {
-          last_valid = kAtTarget;
-        }
         return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
       });
   if (!kAngle.IsNaN() && pout_state != nullptr) {
-    *pout_state = last_valid;
+    // SolveAngleWithFire may return the last step before firing it, so
+    // evaluate the returned angle rather than a stale shot.
+    const TrajectoryStateT kAtTarget = detail::FireStateToTarget(
+        ctx, detail::MakeInitialState(ctx, RadiansT(kAngle)), range,
+        DensityMode::kLapse, nullptr);
+    *pout_state = kAtTarget;
+    // Unreachable shots report NaN Y; folding it into the angle fails the solve.
+    const FeetT kMiss = kAtTarget.P().Y() - kAtTarget.P().Y();
+    return MoaT(kAngle.Value() + kMiss.Value());
   }
   return kAngle;
 }

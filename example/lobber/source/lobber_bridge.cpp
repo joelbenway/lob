@@ -429,9 +429,12 @@ double JsonDoubleAny(const nlohmann::json& j, const char* primary,
 }
 
 void ApplyProjectile(lob::Builder* builder, const nlohmann::json& j) {
-  const double kMv = JsonDoubleAny(j, "InitialVelocityFps", "velocityFps");
-  if (!std::isnan(kMv) && kMv > 0.0) {
-    builder->InitialVelocityFps(kMv);
+  double mv = JsonToDouble(j, "InitialVelocityFps");
+  if (!(mv > 0.0)) {
+    mv = JsonToDouble(j, "velocityFps");
+  }
+  if (!std::isnan(mv) && mv > 0.0) {
+    builder->InitialVelocityFps(mv);
   }
 
   const double kMass = JsonDoubleAny(j, "MassGrains", "massGrains");

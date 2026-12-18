@@ -1037,6 +1037,12 @@ TEST_F(SolveAngleELRTest,
   EXPECT_NEAR(state.P().X().Value(), kRange.Value(), 1e-6);
   EXPECT_GT(state.V().Magnitude().Value(), 0.0);
   EXPECT_GT(state.TOF().Value(), 0.0);
+  // The published state must belong to the returned angle, not an earlier one.
+  const lob::TrajectoryStateT kAtReturned = lob::detail::FireStateToTarget(
+      ctx, lob::detail::MakeInitialState(ctx, lob::RadiansT(kWithState)),
+      kRange, lob::DensityMode::kLapse, nullptr);
+  EXPECT_DOUBLE_EQ(state.V().X().Value(), kAtReturned.V().X().Value());
+  EXPECT_DOUBLE_EQ(state.TOF().Value(), kAtReturned.TOF().Value());
 
   const lob::MoaT kNullPtrState = lob::SolveAngleELRWithState(
       ctx, kRange, lob::FeetT(0.0), lob::RadiansT(lob::NaN<double>()), nullptr);
