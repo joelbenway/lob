@@ -273,9 +273,14 @@ export function readConfig(values) {
     config.twistInchesPerTurn = requiredNumber(
       values,
       "twistInchesPerTurn",
-      MIN_POSITIVE,
+      -Infinity,
       Infinity,
     );
+    if (config.twistInchesPerTurn === 0) {
+      throw new RangeError(
+        `${fieldLabel("twistInchesPerTurn")} must be nonzero`,
+      );
+    }
   }
   if (config.projectileTier === "full") {
     config.noseLengthInch = requiredNumber(
@@ -438,12 +443,7 @@ export function readConfig(values) {
 
   config.advancedEnabled = checkbox(values, "advancedEnabled");
   if (config.advancedEnabled) {
-    config.maximumTimeSec = optionalNumber(
-      values,
-      "maximumTimeSec",
-      0,
-      Infinity,
-    );
+    config.maximumTimeSec = optionalNumber(values, "maximumTimeSec", 0, 3600);
     config.minimumSpeedFps = optionalNumber(
       values,
       "minimumSpeedFps",

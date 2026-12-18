@@ -102,6 +102,69 @@ if(NOT FOUND_LAT)
 endif()
 message(STATUS "PASS: optic lateral offset")
 
+function(assert_lobber_ranges json_output expected_ranges context_label)
+  string(REGEX MATCH "^\\[.*\\]$" is_json_array "${json_output}")
+  if(NOT is_json_array)
+    message(FATAL_ERROR "${context_label} expected JSON array, got: ${json_output}")
+  endif()
+  string(REGEX MATCHALL "\"range\":[ ]*[0-9]+" range_matches "${json_output}")
+  set(actual_ranges "")
+  foreach(entry IN LISTS range_matches)
+    string(REGEX REPLACE "\"range\":[ ]*" "" range_val "${entry}")
+    list(APPEND actual_ranges "${range_val}")
+  endforeach()
+  if(NOT "${actual_ranges}" STREQUAL "${expected_ranges}")
+    message(
+      FATAL_ERROR
+        "${context_label} expected ranges [${expected_ranges}], got [${actual_ranges}]: ${json_output}"
+    )
+  endif()
+endfunction()
+
+# --json bridge fixes: fractional SpanRanges deduplication, WindHeadingDeg, negative Twist, paired ZeroAngleMOA + ZeroDistanceYds
+set(BRIDGE_FIX_TEMP "bridge_fix_${FIXTURE_STEM}_temp.json")
+file(WRITE "${BRIDGE_FIX_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"MassGrains\":168,\"InitialVelocityFps\":2700,\"DiameterInch\":0.308,\"LengthInch\":1.24,\"TwistInchesPerTurn\":-10,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroAngleMOA\":3.5,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindHeadingDeg\":90,\"MaxYds\":100.1,\"StepYds\":100}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${BRIDGE_FIX_TEMP}"
+  RESULT_VARIABLE BF_RES
+  OUTPUT_VARIABLE BF_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${BRIDGE_FIX_TEMP}")
+if(NOT BF_RES EQUAL 0)
+  message(FATAL_ERROR "bridge fix solve exited ${BF_RES}")
+endif()
+assert_lobber_ranges("${BF_OUT}" "0;300" "fractional MaxYds solve")
+
+# --json explicit ranges rounding collision deduplication and decreasing rejection
+set(COLLIDE_TEMP "collide_${FIXTURE_STEM}_temp.json")
+file(WRITE "${COLLIDE_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[0,100.5,100.75]}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${COLLIDE_TEMP}"
+  RESULT_VARIABLE COL_RES
+  OUTPUT_VARIABLE COL_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${COLLIDE_TEMP}")
+if(NOT COL_RES EQUAL 0)
+  message(FATAL_ERROR "explicit rounding collision solve exited ${COL_RES}")
+endif()
+assert_lobber_ranges("${COL_OUT}" "0;302" "explicit rounding collision")
+
+set(DECREASING_TEMP "decreasing_${FIXTURE_STEM}_temp.json")
+file(WRITE "${DECREASING_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[100,50]}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${DECREASING_TEMP}"
+  RESULT_VARIABLE DEC_RES
+  OUTPUT_VARIABLE DEC_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${DECREASING_TEMP}")
+if(DEC_RES EQUAL 0)
+  message(FATAL_ERROR "decreasing explicit ranges should have failed, got: ${DEC_OUT}")
+endif()
+message(STATUS "PASS: lobber JSON bridge fixes")
+
 # forward table mode
 execute_process(
   COMMAND "${LOBBER}"

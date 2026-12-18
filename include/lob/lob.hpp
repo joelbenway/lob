@@ -65,7 +65,12 @@ enum class ClockAngleT : LobClockAngleT {
   kXII = ::kLobClockAngleXII     ///< @brief twelve o'clock
 };
 
-/** @brief Error codes returned by the builder. */
+/**
+ * @brief Error codes returned by the builder.
+ * @note Values mirror @c LobErrorT; error codes in @c lob.h are append-only
+ * before @c kLobErrorNumberOfErrors without renumbering or reusing existing
+ * values.
+ */
 enum class ErrorT : LobErrorT {
   kNone = ::kLobErrorNone,
   kAirPressureOOR = ::kLobErrorAirPressureOOR,
@@ -460,8 +465,10 @@ class Builder {
   /**
    * @brief Loads ballistic coefficients measured at multiple velocities.
    * @details A projectile's effective BC varies with velocity. Supplying BCs
-   * at several velocities tailors the reference drag function to better fit
-   * the projectile's actual velocity-dependent drag.
+   * at several velocities tailors the drag function set via BCDragFunction to
+   * better fit the projectile's actual velocity-dependent drag. A constant BC
+   * across all bands reproduces the drag curve of BallisticCoefficientPsi with
+   * that BC.
    * @note The BCs use the same units as BallisticCoefficientPsi and respect
    * the atmosphere reference set via BCAtmosphere.
    * @warning The caller must keep pfps and pbcvs valid until Build is called.
@@ -481,8 +488,10 @@ class Builder {
   /**
    * @brief Loads ballistic coefficients measured at multiple velocities.
    * @details A projectile's effective BC varies with velocity. Supplying BCs
-   * at several velocities tailors the reference drag function to better fit
-   * the projectile's actual velocity-dependent drag.
+   * at several velocities tailors the drag function set via BCDragFunction to
+   * better fit the projectile's actual velocity-dependent drag. A constant BC
+   * across all bands reproduces the drag curve of BallisticCoefficientPsi with
+   * that BC.
    * @note The BCs use the same units as BallisticCoefficientPsi and respect
    * the atmosphere reference set via BCAtmosphere.
    * @warning The arrays must remain valid until Build is called; the builder
@@ -613,7 +622,7 @@ class Builder {
    * zero.
    * @note This is a portable zero value useful when firing conditions differ
    * from zeroing conditions.
-   * @param value The zero angle in MOA.
+   * @param value The zero angle in MOA, finite in [-2700, 2700] (+/-45 deg).
    * @return A reference to the Builder object.
    */
   Builder& ZeroAngleMOA(double value) {
@@ -622,10 +631,13 @@ class Builder {
   }
 
   /**
-   * @brief Sets the zero azimuth angle directly in MOA, bypassing numerical
-   * zero search.
-   * @param value The zero azimuth angle in MOA (+ = bore aimed to the left
-   * in frame Z, pointing toward shooter-left offset optic).
+   * @brief Sets the lateral angle between the sight and launch vector used to
+   * achieve zero (bypassing numerical zero search).
+   * @note Useful for calibrated offset optics or when firing conditions differ
+   * from zeroing conditions.
+   * @param value The zero azimuth angle in MOA, finite in [-2700, 2700]
+   * (+/-45 deg; + = bore aimed left in frame Z, toward shooter-left offset
+   * optic).
    * @return A reference to the Builder object.
    */
   Builder& ZeroAzimuthMOA(double value) {
@@ -733,7 +745,7 @@ class Builder {
   /**
    * @brief Sets the wind heading using a clock angle.
    * @note Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind.
-   * @param value The wind heading as a clock angle.
+   * @param value The wind heading as a clock angle in [1, 12].
    * @return A reference to the Builder object.
    */
   Builder& WindHeading(ClockAngleT value) {
@@ -744,7 +756,7 @@ class Builder {
   /**
    * @brief Sets the wind heading using a clock angle.
    * @note Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind.
-   * @param value The wind heading as a clock angle.
+   * @param value The wind heading as a clock angle in [1, 12].
    * @return A reference to the Builder object.
    */
   Builder& WindHeading(LobClockAngleT value) {
@@ -755,7 +767,8 @@ class Builder {
   /**
    * @brief Sets the wind heading in degrees.
    * @note 0 is pure tailwind, 180 is pure headwind.
-   * @param value The wind heading in degrees.
+   * @param value The wind heading in degrees, finite with wrapped heading in
+   * [-360, 360] deg (i.e. [-270, 810] deg).
    * @return A reference to the Builder object.
    */
   Builder& WindHeadingDeg(double value) {
@@ -850,7 +863,7 @@ class Builder {
   /**
    * @brief Sets the azimuth (bearing) of the target in degrees.
    * @note Used for making coriolis effect corrections.
-   * @param value The azimuth in degrees.
+   * @param value The azimuth in degrees, finite in [-360, 360].
    * @return A reference to the Builder object.
    */
   Builder& AzimuthDeg(double value) {
@@ -861,7 +874,7 @@ class Builder {
   /**
    * @brief Sets the latitude of the firing location in degrees.
    * @note Used for making coriolis effect corrections.
-   * @param value The latitude in degrees.
+   * @param value The latitude in degrees, finite in [-90, 90].
    * @return A reference to the Builder object.
    */
   Builder& LatitudeDeg(double value) {
@@ -871,7 +884,7 @@ class Builder {
 
   /**
    * @brief Sets the range angle (inclination) to the target in degrees.
-   * @param value The range angle in degrees.
+   * @param value The range angle in degrees, finite in (-90, 90).
    * @return A reference to the Builder object.
    */
   Builder& RangeAngleDeg(double value) {
@@ -1000,6 +1013,8 @@ inline size_t Solve(const Context& ctx, uint32_t range, Output* pout) {
  * @brief Solves the exterior ballistics problem with lapse-scaled air.
  * Results contain a forward-solution.
  * @note Air density and the speed of sound are recomputed along the flight.
+ * Use this path when altitude changes can matter, including extreme range or
+ * high-arc shots. Ordinary short-range trajectories should use Solve.
  * @param ctx Context parameters for the calculation.
  * @param pranges Pointer to an array of ranges (in feet) to solve for.
  * @param pouts Pointer to an array where the output results will be stored.
@@ -1103,8 +1118,12 @@ inline size_t SolveInverse(const Context& ctx, uint32_t range, Output* pout) {
  * @brief Solves the exterior ballistics problem with lapse-scaled air.
  * Results contain an inverse-solution.
  * @note Starts from the cheap SolveInverse answer, then refines every nonzero
- * reached range with the lapse-scaled angle solver. Only elevation is
- * re-solved; deflection retains the cheap geometric hold-off.
+ * reached range with the lapse-scaled angle solver: there is no drop
+ * threshold, every nonzero range uses the expensive path. Only elevation is
+ * re-solved; velocity, energy, time_of_flight, and deflection retain the
+ * values from the initial flat-density SolveInverse pass. Entries with zero
+ * range are counted and their adjustments are zeroed; solving stops at the
+ * first unreachable or non-converging entry.
  * @param ctx Context parameters for the calculation.
  * @param pranges Pointer to an array of ranges (in feet) to solve for.
  * @param pouts Pointer to an array where the output results will be stored.

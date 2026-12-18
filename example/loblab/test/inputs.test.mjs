@@ -158,6 +158,37 @@ test("readConfig enforces projectile tiers", () => {
   assert.equal(stability.diameterInch, 0.308);
   assert.equal(stability.noseLengthInch, undefined);
 
+  const leftHandStability = readConfig({
+    ...valid,
+    projectileTier: "stability",
+    diameterInch: "0.308",
+    lengthInch: "1.24",
+    twistInchesPerTurn: "-11",
+  });
+  assert.equal(leftHandStability.twistInchesPerTurn, -11);
+
+  assert.throws(
+    () =>
+      readConfig({
+        ...valid,
+        projectileTier: "stability",
+        diameterInch: "0.308",
+        lengthInch: "1.24",
+        twistInchesPerTurn: "0",
+      }),
+    /Twist must be nonzero/,
+  );
+
+  assert.throws(
+    () =>
+      readConfig({
+        ...valid,
+        advancedEnabled: "on",
+        maximumTimeSec: "3601",
+      }),
+    /Maximum time must be in 0\.\.3600/,
+  );
+
   const full = readConfig({
     ...valid,
     projectileTier: "full",

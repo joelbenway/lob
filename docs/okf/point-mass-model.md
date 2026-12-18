@@ -172,8 +172,7 @@ Stated plainly, because they bound what the solutions mean:
 - **Flat Earth** over the horizon a trajectory actually covers.
   Altitude-dependent air density comes from the lapse variant, not
   from a curved gravity field.
-- **Uniform wind.** One vector for the whole flight. Wind shear along
-  the trajectory is not part of the point-mass model.
+- **Stationary, horizontally planar wind field.** Wind can vary piecewise linearly along down-range stations (`WindProfile`) and scale vertically with height via a Hellmann power-law exponent (`WindShearExponent`), or be supplied as a uniform vector, rather than modeling unsteady turbulence.
 
 ## Related
 
