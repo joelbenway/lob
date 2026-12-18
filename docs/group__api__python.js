@@ -61,6 +61,7 @@ var group__api__python =
       [ "temperature_deg_f", "classlob__ballistics_1_1__api_1_1Builder.html#a6e868472364dfdf0102aadf7cc7dec19", null ],
       [ "twist_inches_per_turn", "classlob__ballistics_1_1__api_1_1Builder.html#a9f92d447ae629d53dc98afc29a512a02", null ],
       [ "wind_heading", "classlob__ballistics_1_1__api_1_1Builder.html#aa8e015309c93547c8557cffc9ade8e78", null ],
+      [ "wind_heading_clock", "classlob__ballistics_1_1__api_1_1Builder.html#aed1bef80340c4f687f6bdb0f9052dc61", null ],
       [ "wind_heading_deg", "classlob__ballistics_1_1__api_1_1Builder.html#a2401ca22eaea83253e2b12b671e5d07a", null ],
       [ "wind_profile", "classlob__ballistics_1_1__api_1_1Builder.html#a39917fc1861fbf07316acaf0a7ec5f57", null ],
       [ "wind_shear_exponent", "classlob__ballistics_1_1__api_1_1Builder.html#a4eb094f5742b198eaa64b333297eb5dc", null ],

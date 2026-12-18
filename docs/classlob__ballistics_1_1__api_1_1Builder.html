@@ -245,6 +245,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab5f69b5053aed649ef840fe521f1d181" id="r_ab5f69b5053aed649ef840fe521f1d181"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5f69b5053aed649ef840fe521f1d181">relative_humidity_percent</a> (self, float value)</td></tr>
 <tr class="memdesc:ab5f69b5053aed649ef840fe521f1d181"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ambient relative humidity in percent.  <br /></td></tr>
 <tr class="separator:ab5f69b5053aed649ef840fe521f1d181"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aed1bef80340c4f687f6bdb0f9052dc61" id="r_aed1bef80340c4f687f6bdb0f9052dc61"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed1bef80340c4f687f6bdb0f9052dc61">wind_heading_clock</a> (self, int value)</td></tr>
+<tr class="memdesc:aed1bef80340c4f687f6bdb0f9052dc61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction as a clock angle integer in 1..12.  <br /></td></tr>
+<tr class="separator:aed1bef80340c4f687f6bdb0f9052dc61"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa8e015309c93547c8557cffc9ade8e78" id="r_aa8e015309c93547c8557cffc9ade8e78"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8e015309c93547c8557cffc9ade8e78">wind_heading</a> (self, int value)</td></tr>
 <tr class="memdesc:aa8e015309c93547c8557cffc9ade8e78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction as a clock angle integer in 1..12.  <br /></td></tr>
 <tr class="separator:aa8e015309c93547c8557cffc9ade8e78"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -288,7 +291,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:adf77f9c5037a15d0617a02e807586be5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset all builder options to defaults and release retained arrays.  <br /></td></tr>
 <tr class="separator:adf77f9c5037a15d0617a02e807586be5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a639f730a1548b84a8ed7215d189e96d7" id="r_a639f730a1548b84a8ed7215d189e96d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html">Context</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a639f730a1548b84a8ed7215d189e96d7">build</a> (self)</td></tr>
-<tr class="memdesc:a639f730a1548b84a8ed7215d189e96d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate configuration and build an immutable <code><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html" title="Compiled ballistic solver context produced by Builder.build.">Context</a></code>.  <br /></td></tr>
+<tr class="memdesc:a639f730a1548b84a8ed7215d189e96d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate configuration and build an immutable <code><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html" title="Immutable ballistic solver snapshot produced by Builder.build.">Context</a></code> snapshot.  <br /></td></tr>
 <tr class="separator:a639f730a1548b84a8ed7215d189e96d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6710bcc057b5faa8a2569486e72b2c07" id="r_a6710bcc057b5faa8a2569486e72b2c07"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6710bcc057b5faa8a2569486e72b2c07">close</a> (self)</td></tr>
 <tr class="memdesc:a6710bcc057b5faa8a2569486e72b2c07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the underlying C builder and retained array buffers.  <br /></td></tr>
@@ -316,6 +319,7 @@ Protected Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Fluent builder for configuring exterior ballistics solver parameters. </p>
+<p>Prefer managing lifecycle with a <code>with</code> block (<code>with <a class="el" href="classBuilder.html" title="Fluent builder for configuring external ballistics simulation parameters.">Builder()</a> as b:</code>). A <code><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html" title="Fluent builder for configuring exterior ballistics solver parameters.">Builder</a></code> may be mutated and reused across multiple <code><a class="el" href="#a639f730a1548b84a8ed7215d189e96d7" title="Validate configuration and build an immutable Context snapshot.">build()</a></code> calls (e.g., for parameter sweeps); each <code><a class="el" href="#a639f730a1548b84a8ed7215d189e96d7" title="Validate configuration and build an immutable Context snapshot.">build()</a></code> produces an independent, immutable <code><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html" title="Immutable ballistic solver snapshot produced by Builder.build.">Context</a></code> snapshot unaffected by later changes, <code><a class="el" href="#adf77f9c5037a15d0617a02e807586be5" title="Reset all builder options to defaults and release retained arrays.">reset()</a></code>, or <code><a class="el" href="#a6710bcc057b5faa8a2569486e72b2c07" title="Release the underlying C builder and retained array buffers.">close()</a></code>. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a48005f1289478cdf14b072139454f24c" name="a48005f1289478cdf14b072139454f24c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a48005f1289478cdf14b072139454f24c">&#9670;&#160;</a></span>__init__()</h2>
@@ -643,7 +647,8 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Validate configuration and build an immutable <code><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html" title="Compiled ballistic solver context produced by Builder.build.">Context</a></code>. </p>
+<p>Validate configuration and build an immutable <code><a class="el" href="classlob__ballistics_1_1__api_1_1Context.html" title="Immutable ballistic solver snapshot produced by Builder.build.">Context</a></code> snapshot. </p>
+<p>Subsequent mutations, <code><a class="el" href="#adf77f9c5037a15d0617a02e807586be5" title="Reset all builder options to defaults and release retained arrays.">reset()</a></code>, or <code><a class="el" href="#a6710bcc057b5faa8a2569486e72b2c07" title="Release the underlying C builder and retained array buffers.">close()</a></code> on this <code><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html" title="Fluent builder for configuring exterior ballistics solver parameters.">Builder</a></code> do not affect previously built contexts. Prefer <code>with builder.build() as ctx:</code> to release context buffers deterministically. </p>
 
 </div>
 </div>
@@ -1201,6 +1206,30 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_heading </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set wind direction as a clock angle integer in 1..12. </p>
+<p>Deprecated: use <code><a class="el" href="#aed1bef80340c4f687f6bdb0f9052dc61" title="Set wind direction as a clock angle integer in 1..12.">wind_heading_clock()</a></code> for clock hours (1..12) or <code><a class="el" href="#a2401ca22eaea83253e2b12b671e5d07a" title="Set wind direction in degrees clockwise from line of fire.">wind_heading_deg()</a></code> for degrees clockwise from line of fire (0..360). </p>
+
+</div>
+</div>
+<a id="aed1bef80340c4f687f6bdb0f9052dc61" name="aed1bef80340c4f687f6bdb0f9052dc61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed1bef80340c4f687f6bdb0f9052dc61">&#9670;&#160;</a></span>wind_heading_clock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_heading_clock </td>
           <td>(</td>
           <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
         </tr>
