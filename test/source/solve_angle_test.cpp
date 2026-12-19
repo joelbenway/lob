@@ -1053,6 +1053,23 @@ TEST_F(SolveAngleELRTest,
   EXPECT_TRUE(kUnreachable.IsNaN());
 }
 
+TEST(SolveAngleWithFireTest, ReturnsRefinedAngleWithinTolerance) {
+  constexpr double kTargetAngleRad = 0.01;
+  constexpr double kSeedRad = 0.01005;
+  const lob::FeetT kRange(3000.0);
+  const lob::RadiansT kTolerance(lob::MoaT(1.0));
+  int calls = 0;
+  const lob::MoaT kSolved = lob::detail::SolveAngleWithFire(
+      kRange, lob::RadiansT(kSeedRad), kTolerance, [&](lob::RadiansT angle) {
+        ++calls;
+        return lob::FeetT(kRange.Value() * (std::tan(angle.Value()) -
+                                            std::tan(kTargetAngleRad)));
+      });
+  ASSERT_FALSE(kSolved.IsNaN());
+  EXPECT_EQ(calls, 1);
+  EXPECT_NEAR(lob::RadiansT(kSolved).Value(), kTargetAngleRad, 1e-8);
+}
+
 LobContext BuildCoupledZeroContext(double bc, uint16_t velocity_fps,
                                    double zero_dist_yds, double wind_speed_mph,
                                    bool with_offset_and_coriolis) {
