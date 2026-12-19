@@ -1363,16 +1363,12 @@ void LobBuilderInit(LobBuilder* pbuilder) {
               kWindNodeXOffset + (2U * sizeof(double)) &&
           sizeof(LobWindNode) == kWindNodeXOffset + (3U * sizeof(double)),
       "LobWindNode ABI layout drift");
-  constexpr size_t kOutputVelocityOffset =
-      ((sizeof(uint32_t) + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
-  constexpr size_t kOutputEnergyOffset = kOutputVelocityOffset + sizeof(double);
-  constexpr size_t kOutputEnergyEnd = kOutputEnergyOffset + sizeof(uint32_t);
   constexpr size_t kOutputElevationOffset =
-      ((kOutputEnergyEnd + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
+      (2U * sizeof(uint32_t)) + sizeof(double);
   static_assert(
       offsetof(LobOutput, range) == 0U &&
-          offsetof(LobOutput, velocity) == kOutputVelocityOffset &&
-          offsetof(LobOutput, energy) == kOutputEnergyOffset &&
+          offsetof(LobOutput, energy) == sizeof(uint32_t) &&
+          offsetof(LobOutput, velocity) == 2U * sizeof(uint32_t) &&
           offsetof(LobOutput, elevation) == kOutputElevationOffset &&
           offsetof(LobOutput, deflection) ==
               kOutputElevationOffset + sizeof(double) &&

@@ -32,11 +32,11 @@ final class _LobOutput extends Struct {
   @Uint32()
   external int range;
 
-  @Double()
-  external double velocity;
-
   @Uint32()
   external int energy;
+
+  @Double()
+  external double velocity;
 
   @Double()
   external double elevation;
@@ -50,6 +50,9 @@ final class _LobOutput extends Struct {
   @Double()
   external double mach;
 }
+
+/// Exposed for ABI layout testing without adding a `meta` dependency.
+int get lobOutputStructSizeForTest => sizeOf<_LobOutput>();
 
 // ---- Native C ABI declarations (all 97 LOB_EXPORT symbols in lob.h) ----
 

@@ -122,6 +122,10 @@ void main() {
       expect(expectedAbiMajor, equals(0));
       expect(expectedAbiMinor, equals(17));
     });
+
+    test('LobOutput FFI struct is packed to 48 bytes', () {
+      expect(lobOutputStructSizeForTest, equals(48));
+    });
   });
 
   group('Native FFI backend ABI and lifetime', () {

@@ -451,13 +451,8 @@ TEST(LobCAPITest, SizeErrorAndAlignmentQueries) {
 }
 
 TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
-  constexpr size_t kDoubleAlign = alignof(double);
-  constexpr size_t kOutputVelocityOffset =
-      ((sizeof(uint32_t) + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
-  constexpr size_t kOutputEnergyOffset = kOutputVelocityOffset + sizeof(double);
-  constexpr size_t kOutputEnergyEnd = kOutputEnergyOffset + sizeof(uint32_t);
   constexpr size_t kOutputElevationOffset =
-      ((kOutputEnergyEnd + kDoubleAlign - 1U) / kDoubleAlign) * kDoubleAlign;
+      (2U * sizeof(uint32_t)) + sizeof(double);
 
   EXPECT_EQ(sizeof(LobGravity), 2U * sizeof(double));
   EXPECT_EQ(offsetof(LobGravity, x), 0U);
@@ -475,8 +470,8 @@ TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
   EXPECT_EQ(offsetof(LobWindPoint, height_ft), 3U * sizeof(double));
 
   EXPECT_EQ(offsetof(LobOutput, range), 0U);
-  EXPECT_EQ(offsetof(LobOutput, velocity), kOutputVelocityOffset);
-  EXPECT_EQ(offsetof(LobOutput, energy), kOutputEnergyOffset);
+  EXPECT_EQ(offsetof(LobOutput, energy), sizeof(uint32_t));
+  EXPECT_EQ(offsetof(LobOutput, velocity), 2U * sizeof(uint32_t));
   EXPECT_EQ(offsetof(LobOutput, elevation), kOutputElevationOffset);
   EXPECT_EQ(offsetof(LobOutput, deflection),
             kOutputElevationOffset + sizeof(double));
@@ -484,7 +479,7 @@ TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
             kOutputElevationOffset + (2U * sizeof(double)));
   EXPECT_EQ(offsetof(LobOutput, mach),
             kOutputElevationOffset + (3U * sizeof(double)));
-  EXPECT_EQ(sizeof(LobOutput), kOutputElevationOffset + (4U * sizeof(double)));
+  EXPECT_EQ(sizeof(LobOutput), 48U);
 
   EXPECT_EQ(sizeof(LobBuilder), static_cast<size_t>(LOB_BUILDER_BUFFER_SIZE));
 

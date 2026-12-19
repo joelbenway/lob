@@ -32,8 +32,8 @@ class LobOutputStruct(ctypes.Structure):
 
     _fields_ = [
         ("range", ctypes.c_uint32),
-        ("velocity", ctypes.c_double),
         ("energy", ctypes.c_uint32),
+        ("velocity", ctypes.c_double),
         ("elevation", ctypes.c_double),
         ("deflection", ctypes.c_double),
         ("time_of_flight", ctypes.c_double),

@@ -44,18 +44,15 @@ characteristics:
 2. **Tier 2 — By-Value Data Structs (Fixed Layout).**
    - `LobWindPoint`: four contiguous IEEE-754 `double` fields (`range_ft`,
      `heading_deg`, `speed_mph`, `height_ft`), no internal padding.
-   - `LobOutput` (epoch `0.17`): `uint32_t range`, `double velocity`,
-     `uint32_t energy`, `double elevation`, `double deflection`,
-     `double time_of_flight`, `double mach`, using standard C natural
-     alignment. On platforms with 8-byte `double` alignment (x86-64, ARM64,
-     Windows x86/x64, WebAssembly), there are 4 bytes of padding after `range`
-     (offset 4) and 4 bytes of padding after `energy` (offset 20), so `velocity`
-     starts at offset 8 and `elevation` at offset 24 (56 bytes total); on
-     4-byte `double` ABIs (such as 32-bit x86 System V Linux), there is no
-     internal padding, so `velocity` starts at offset 4, `energy` at offset 12,
-     and `elevation` at offset 16 (48 bytes total). (In epoch `0.16`, `velocity`
-     was `uint16_t` and `mach` was absent: 40 bytes on 8-byte `double`
-     alignment, 36 bytes on 4-byte `double` alignment.)
+   - `LobOutput` (epoch `0.17`): `uint32_t range`, `uint32_t energy`,
+     `double velocity`, `double elevation`, `double deflection`,
+     `double time_of_flight`, `double mach`. Packing the two `uint32_t` fields
+     ahead of the five `double` fields gives **zero internal padding** and an
+     identical **48-byte** layout on both 4-byte and 8-byte `double` alignment
+     ABIs (`range@0`, `energy@4`, `velocity@8`, `elevation@16`, `deflection@24`,
+     `time_of_flight@32`, `mach@40`). (In epoch `0.16`, `velocity` was
+     `uint16_t` and `mach` was absent: 40 bytes on 8-byte `double` alignment,
+     36 bytes on 4-byte `double` alignment.)
    - Both structs are standard-layout and trivially copyable, enforced by
      compile-time `static_assert` checks in the library build. Any change to
      field order, field types, or alignment is a breaking ABI change.
