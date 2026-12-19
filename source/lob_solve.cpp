@@ -55,13 +55,26 @@ void AddGyroscopicSpinDriftIn(const LobContext& ctx, double drop_below_bore_in,
   }
 }
 
+double BoreHeightIn(double range_ft, double launch_theta_rad,
+                    double azimuth_rad) {
+  return InchT(FeetT(range_ft * std::tan(launch_theta_rad) /
+                     std::cos(azimuth_rad)))
+      .Value();
+}
+
 void ApplyGyroscopicSpinDrift(const LobContext& ctx, LobOutput* pouts,
                               size_t size) {
   assert(pouts != nullptr);
-  const double kThresholdInches = InchT(FeetT(-ctx.optic_height)).Value();
+  const double kLaunchTheta =
+      RadiansT(MoaT(ctx.zero_angle + ctx.aerodynamic_jump)).Value();
+  const double kPhi = RadiansT(MoaT(ctx.zero_azimuth)).Value();
+  const double kOpticHeightIn = InchT(FeetT(ctx.optic_height)).Value();
   for (size_t i = 0; i < size; i++) {
-    AddGyroscopicSpinDriftIn(ctx, kThresholdInches - pouts[i].elevation,
-                             pouts[i].time_of_flight, &pouts[i].deflection);
+    const double kDropBelowBoreIn =
+        BoreHeightIn(static_cast<double>(pouts[i].range), kLaunchTheta, kPhi) -
+        kOpticHeightIn - pouts[i].elevation;
+    AddGyroscopicSpinDriftIn(ctx, kDropBelowBoreIn, pouts[i].time_of_flight,
+                             &pouts[i].deflection);
   }
 }
 
@@ -74,10 +87,8 @@ void ApplyElrStateToInverseRow(const LobContext& ctx,
   const double kLaunchTheta =
       (RadiansT(theta) + RadiansT(MoaT(ctx.aerodynamic_jump))).Value();
   const double kPhi = RadiansT(MoaT(ctx.zero_azimuth)).Value();
-  const double kBoreHeightFt =
-      (range_ft * std::tan(kLaunchTheta)) / std::cos(kPhi);
   const double kDropBelowBoreIn =
-      InchT(FeetT(kBoreHeightFt) - state.P().Y()).Value();
+      BoreHeightIn(range_ft, kLaunchTheta, kPhi) - InchT(state.P().Y()).Value();
   AddGyroscopicSpinDriftIn(ctx, kDropBelowBoreIn, elr_out.time_of_flight,
                            &elr_out.deflection);
   pout->velocity = elr_out.velocity;

@@ -751,6 +751,9 @@ TEST(LobELRInverseTest, BoatrightSpinDriftActiveInSolveInverseELR) {
   ASSERT_EQ(lob::SolveInverseELR(kCtx, kRanges, &outs), kRanges.size());
   EXPECT_LT(outs.at(2).deflection, 0.0);
   EXPECT_LT(outs.at(2).deflection, outs.at(1).deflection);
+  for (size_t i = 0; i < kNumRanges; i++) {
+    ExpectElrArrivalMatchesForwardShot(kCtx, kRanges.at(i), outs.at(i));
+  }
 }
 
 TEST(LobELRInverseTest, BoatrightSpinDriftAccountsForZeroAzimuth) {
