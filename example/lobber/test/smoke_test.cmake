@@ -100,7 +100,15 @@ string(REGEX MATCH "\"deflection\":[ ]*1\\.5" FOUND_LAT "${LAT_OUT}")
 if(NOT FOUND_LAT)
   message(FATAL_ERROR "lateral offset expected deflection 1.5 at range 0, got ${LAT_OUT}")
 endif()
-message(STATUS "PASS: optic lateral offset")
+string(REGEX MATCH "\"velocity\":[ ]*2700\\.5([^0-9.]|$)" FOUND_VEL "${LAT_OUT}")
+if(NOT FOUND_VEL)
+  message(FATAL_ERROR "expected fractional velocity 2700.5 at range 0, got ${LAT_OUT}")
+endif()
+string(REGEX MATCH "\"mach\":[ ]*[1-9][0-9]*\\.[0-9]+" FOUND_MACH "${LAT_OUT}")
+if(NOT FOUND_MACH)
+  message(FATAL_ERROR "expected positive mach at range 0, got ${LAT_OUT}")
+endif()
+message(STATUS "PASS: optic lateral offset and fractional velocity")
 
 function(assert_lobber_ranges json_output expected_ranges context_label)
   string(REGEX MATCH "^\\[.*\\]$" is_json_array "${json_output}")
@@ -279,6 +287,25 @@ if("${OUT}" STREQUAL "${OUT_ELR}")
   message(FATAL_ERROR "--inverse --elr did not distinguish from forward ELR solve")
 endif()
 message(STATUS "PASS: --inverse --elr solve")
+
+# text mode preserves sub-1 fps fractional velocity
+set(SUB_ONE_TEMP "sub_one_${FIXTURE_STEM}_temp.json")
+file(WRITE "${SUB_ONE_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":0.25,\"ZeroAngleMOA\":0,\"Ranges\":[0]}")
+execute_process(
+  COMMAND "${LOBBER}"
+  INPUT_FILE "${SUB_ONE_TEMP}"
+  RESULT_VARIABLE SUB_RES
+  OUTPUT_VARIABLE SUB_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${SUB_ONE_TEMP}")
+if(NOT SUB_RES EQUAL 0)
+  message(FATAL_ERROR "sub-1 fps text solve exited ${SUB_RES}")
+endif()
+string(REGEX MATCH "0\\.25" FOUND_SUB "${SUB_OUT}")
+if(NOT FOUND_SUB)
+  message(FATAL_ERROR "expected text output to preserve 0.25 fps velocity, got:\n${SUB_OUT}")
+endif()
+message(STATUS "PASS: sub-1 fps text output")
 
 # This file is part of lob.
 #
