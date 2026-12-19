@@ -242,8 +242,8 @@ bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
   };
   *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep, eval);
   if (stage_stalled || !(ps->V().X() > FpsT(0))) {
-    if (!std::isfinite(ps->P().Y().Value() + ps->P().Z().Value() +
-                       ps->TOF().Value())) {
+    if (!std::isfinite(ps->P().X().Value() + ps->P().Y().Value() +
+                       ps->P().Z().Value() + ps->TOF().Value())) {
       *ps = kPrev;
     }
     ps->V(FpsT(0));
