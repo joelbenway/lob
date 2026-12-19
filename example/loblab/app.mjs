@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import { formatNumber as format, formatVelocity } from "./format.mjs";
 import { applyConfig, buildRanges, readConfig } from "./inputs.mjs";
 import { trajectoryChart } from "./plot.mjs";
 
@@ -90,24 +91,6 @@ function syncVisibility() {
       control.disabled = !energyActive;
     }
   }
-}
-
-function format(number, digits) {
-  return Number.isFinite(number) ? number.toFixed(digits) : "—";
-}
-
-function formatVelocity(number) {
-  if (!Number.isFinite(number)) {
-    return "—";
-  }
-  const abs = Math.abs(number);
-  if (abs === 0) {
-    return "0";
-  }
-  if (abs < 1) {
-    return Number(number.toPrecision(3)).toString();
-  }
-  return number.toFixed(1);
 }
 
 function makeCell(text, options = {}) {
