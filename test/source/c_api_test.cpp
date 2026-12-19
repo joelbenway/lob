@@ -614,6 +614,32 @@ TEST(LobCAPITest, OutputFloatVelocityAndMach) {
   LobBuilderDestroy(&builder);
 }
 
+TEST(LobCAPITest, TinyPositiveVelocityPreservedInLaunchRow) {
+  constexpr double kTinyVelocity = 1e-200;
+  constexpr double kBc = 0.243;
+  constexpr double kDiameterIn = 0.308;
+  constexpr double kMassGrains = 168.0;
+  constexpr uint32_t kRangeFt = 0U;
+
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
+  LobBuilderBCDragFunction(&builder, kLobDragFunctionG7);
+  LobBuilderDiameterInch(&builder, kDiameterIn);
+  LobBuilderMassGrains(&builder, kMassGrains);
+  LobBuilderZeroAngleMOA(&builder, 0.0);
+  LobBuilderInitialVelocityFps(&builder, kTinyVelocity);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  LobBuilderDestroy(&builder);
+  ASSERT_EQ(ctx.error, kLobErrorNone);
+
+  LobOutput out{};
+  ASSERT_EQ(LobSolve(&ctx, &kRangeFt, &out, 1U), 1U);
+  EXPECT_DOUBLE_EQ(out.velocity, kTinyVelocity);
+  EXPECT_GT(out.mach, 0.0);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

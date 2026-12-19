@@ -23,7 +23,8 @@ namespace {
 
 LobOutput OutputAtState(const TrajectoryStateT& s, const LobContext& ctx,
                         const SightAnchor& anchor, DensityMode mode) {
-  const FpsT kVelocity = s.V().Magnitude();
+  const FpsT kVelocity(std::hypot(
+      std::hypot(s.V().X().Value(), s.V().Y().Value()), s.V().Z().Value()));
   const FtLbsT kEnergy =
       CalculateKineticEnergy(kVelocity, SlugT(LbsT(ctx.mass)));
   const double kLocalInvSos = LocalInvSpeedOfSound(ctx, s, mode);
