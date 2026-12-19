@@ -96,6 +96,20 @@ function format(number, digits) {
   return Number.isFinite(number) ? number.toFixed(digits) : "—";
 }
 
+function formatVelocity(number) {
+  if (!Number.isFinite(number)) {
+    return "—";
+  }
+  const abs = Math.abs(number);
+  if (abs === 0) {
+    return "0";
+  }
+  if (abs < 1) {
+    return Number(number.toPrecision(3)).toString();
+  }
+  return number.toFixed(1);
+}
+
 function makeCell(text, options = {}) {
   const cell = document.createElement("td");
   if (options.energy) {
@@ -114,7 +128,7 @@ function renderRows(rows, config, inverse) {
     const tr = document.createElement("tr");
     tr.append(
       makeCell(format(row.rangeYds, 0)),
-      makeCell(format(row.velocityFps, 0)),
+      makeCell(formatVelocity(row.velocityFps)),
       makeCell(format(row.energyFtLbs, 0), { energy: true }),
       makeCell(inverse ? "—" : format(row.elevationInch, 1), {
         col: "elevIn",

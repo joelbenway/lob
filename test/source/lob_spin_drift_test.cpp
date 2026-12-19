@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -614,6 +615,51 @@ double FindBoreCrossingJump(const lob::Output* pouts, size_t count,
   *pcrossed = false;
   return 0.0;
 }
+struct TerminalBoundarySweep {
+  bool crossed{false};
+  bool ok{true};
+  double max_jump{0.0};
+  double spindrift_factor{0.0};
+};
+
+TerminalBoundarySweep SweepTerminalRangeBoundary(const lob::Builder& base,
+                                                 double barrel_twist,
+                                                 uint32_t far_range_ft) {
+  constexpr double kStartTimeSec = 0.500;
+  constexpr double kTimeStepSec = 0.0001;
+  constexpr int kSamples = 40;
+  TerminalBoundarySweep result{};
+  uint32_t prev_range = 0U;
+  double prev_drift = 0.0;
+  for (int i = 0; i < kSamples; ++i) {
+    const double kMaxTime =
+        kStartTimeSec + (static_cast<double>(i) * kTimeStepSec);
+    lob::Builder no_spin_builder = base;
+    lob::Builder spin_builder = base;
+    const lob::Context kNoSpinCtx =
+        no_spin_builder.MaximumTime(kMaxTime).Build();
+    const lob::Context kSpinCtx = spin_builder.TwistInchesPerTurn(barrel_twist)
+                                      .MaximumTime(kMaxTime)
+                                      .Build();
+    result.spindrift_factor = kSpinCtx.spindrift_factor;
+    lob::Output no_spin_out{};
+    lob::Output spin_out{};
+    if (lob::Solve(kNoSpinCtx, far_range_ft, &no_spin_out) != 1U ||
+        lob::Solve(kSpinCtx, far_range_ft, &spin_out) != 1U) {
+      result.ok = false;
+      return result;
+    }
+    const double kDrift = spin_out.deflection - no_spin_out.deflection;
+    const double kStep = std::abs(kDrift - prev_drift);
+    if (i > 0 && spin_out.range != prev_range) {
+      result.crossed = true;
+      result.max_jump = std::max(kStep, result.max_jump);
+    }
+    prev_range = spin_out.range;
+    prev_drift = kDrift;
+  }
+  return result;
+}
 }  // namespace
 
 TEST_F(LobSpinTestFixture, BoatrightSpinDriftContinuousAcrossBoreCrossing) {
@@ -650,6 +696,29 @@ TEST_F(LobSpinTestFixture, BoatrightSpinDriftContinuousAcrossBoreCrossing) {
   ASSERT_TRUE(crossed);
   // With the discontinuity, crossing -24 in adds ~24 * spindrift_factor.
   EXPECT_LT(kJump, kCtx.spindrift_factor * kMaxContinuousDeltaIn);
+}
+
+TEST_F(LobSpinTestFixture, BoatrightSpinDriftUsesExactTerminalRange) {
+  ASSERT_NE(puut, nullptr);
+  constexpr double kBarrelTwist = 9.375;
+  constexpr double kHighZeroAngleMoa = 60.0;
+  constexpr uint32_t kFarRangeFt = 6000U;
+  constexpr double kMaxJumpFactorIn = 0.05;
+  const lob::Builder kBase = puut->ZeroAngleMOA(kHighZeroAngleMoa)
+                                 .NoseLengthInch(kOgiveLength)
+                                 .TailLengthInch(kTailLength)
+                                 .BaseDiameterInch(kBaseDiameter)
+                                 .MeplatDiameterInch(kMeplatDiameter)
+                                 .OgiveRtR(kRtR);
+
+  const TerminalBoundarySweep kSweep =
+      SweepTerminalRangeBoundary(kBase, kBarrelTwist, kFarRangeFt);
+  ASSERT_TRUE(kSweep.ok);
+  ASSERT_GT(kSweep.spindrift_factor, 0.0);
+  EXPECT_TRUE(kSweep.crossed);
+  // Over 0.1 ms at t=0.5 s, physical drop shifts by ~0.019 in; crossing a
+  // half-foot boundary with a rounded range reference jumps by ~0.21 in.
+  EXPECT_LT(kSweep.max_jump, kSweep.spindrift_factor * kMaxJumpFactorIn);
 }
 
 }  // namespace tests

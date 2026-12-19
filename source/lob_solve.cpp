@@ -62,20 +62,17 @@ double BoreHeightIn(double range_ft, double launch_theta_rad,
       .Value();
 }
 
-void ApplyGyroscopicSpinDrift(const LobContext& ctx, LobOutput* pouts,
-                              size_t size) {
-  assert(pouts != nullptr);
+void ApplyGyroscopicSpinDrift(const LobContext& ctx, const TrajectoryStateT& s,
+                              LobOutput* pout) {
+  assert(pout != nullptr);
   const double kLaunchTheta =
       RadiansT(MoaT(ctx.zero_angle + ctx.aerodynamic_jump)).Value();
   const double kPhi = RadiansT(MoaT(ctx.zero_azimuth)).Value();
-  const double kOpticHeightIn = InchT(FeetT(ctx.optic_height)).Value();
-  for (size_t i = 0; i < size; i++) {
-    const double kDropBelowBoreIn =
-        BoreHeightIn(static_cast<double>(pouts[i].range), kLaunchTheta, kPhi) -
-        kOpticHeightIn - pouts[i].elevation;
-    AddGyroscopicSpinDriftIn(ctx, kDropBelowBoreIn, pouts[i].time_of_flight,
-                             &pouts[i].deflection);
-  }
+  const double kDropBelowBoreIn =
+      BoreHeightIn(s.P().X().Value(), kLaunchTheta, kPhi) -
+      InchT(s.P().Y()).Value();
+  AddGyroscopicSpinDriftIn(ctx, kDropBelowBoreIn, pout->time_of_flight,
+                           &pout->deflection);
 }
 
 void ApplyElrStateToInverseRow(const LobContext& ctx,
@@ -224,6 +221,7 @@ LobOutput BuildTerminalOutput(TrajectoryStepper* pstepper,
                                         }));
   }
   LobOutput out = OutputAtState(terminal, ctx, anchor, mode);
+  ApplyGyroscopicSpinDrift(ctx, terminal, &out);
   out.range = std::max(out.range, min_range_ft);
   return out;
 }
@@ -241,6 +239,7 @@ inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
   size_t reached = 0;
   if (range0 == 0U) {
     pouts[0] = OutputAtState(s, ctx, anchor, mode);
+    ApplyGyroscopicSpinDrift(ctx, s, &pouts[0]);
     index = 1;
     reached = 1;
     if (index >= size) {
@@ -254,6 +253,7 @@ inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
   if (IsTerminalAtLaunch(s, ctx, FpsT(ctx.velocity), FpsT(ctx.minimum_speed))) {
     if (index == 0) {
       pouts[0] = OutputAtState(s, ctx, anchor, mode);
+      ApplyGyroscopicSpinDrift(ctx, s, &pouts[0]);
       index = 1;
     }
     *presult = {index, reached};
@@ -280,7 +280,6 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
   SolveResult result{};
   if (TryFinishAtLaunch(ctx, s, kAnchor, pranges[0], pouts, size, mode,
                         &result)) {
-    ApplyGyroscopicSpinDrift(ctx, pouts, result.count);
     return result;
   }
 
@@ -313,6 +312,7 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
         break;
       }
       pouts[result.count] = OutputAtState(kAtRange, ctx, kAnchor, mode);
+      ApplyGyroscopicSpinDrift(ctx, kAtRange, &pouts[result.count]);
       result.count++;
       result.reached = result.count;
       if (result.count >= size) {
@@ -337,7 +337,6 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
       break;
     }
   }
-  ApplyGyroscopicSpinDrift(ctx, pouts, result.count);
   return result;
 }
 
