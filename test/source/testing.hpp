@@ -60,8 +60,7 @@ class OutputNearMatcher
       *listener << "range " << actual.range << " vs " << expected.range;
       return false;
     }
-    if (std::abs(static_cast<double>(actual.velocity) -
-                 static_cast<double>(expected.velocity)) >
+    if (std::abs(actual.velocity - expected.velocity) >
         tolerances_.velocity.Value()) {
       *listener << "velocity " << actual.velocity << " vs "
                 << expected.velocity;
@@ -221,8 +220,7 @@ inline double DeflMoaDiff(const lob::Output& a, const lob::Output& b) {
 }
 
 inline double VelDiff(const lob::Output& a, const lob::Output& b) {
-  return std::fabs(static_cast<double>(a.velocity) -
-                   static_cast<double>(b.velocity));
+  return std::fabs(a.velocity - b.velocity);
 }
 
 inline double EnergyDiff(const lob::Output& a, const lob::Output& b) {
@@ -334,8 +332,7 @@ inline void AccumulateWorst(const lob::Output& solved, const lob::Output& ref,
                                      lob::InchToMoa(ref.elevation, kRange));
   const double kRDeflMoa = std::fabs(lob::InchToMoa(solved.deflection, kRange) -
                                      lob::InchToMoa(ref.deflection, kRange));
-  const double kRVel = std::fabs(static_cast<double>(solved.velocity) -
-                                 static_cast<double>(ref.velocity));
+  const double kRVel = std::fabs(solved.velocity - ref.velocity);
   const double kREnergy = std::fabs(static_cast<double>(solved.energy) -
                                     static_cast<double>(ref.energy));
   const double kRTof = std::fabs(solved.time_of_flight - ref.time_of_flight);

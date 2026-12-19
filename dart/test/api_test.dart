@@ -64,7 +64,7 @@ void main() {
         expect(builder.temperatureDegF(59.0), same(builder));
         expect(builder.altitudeOfThermometerFt(0.0), same(builder));
         expect(builder.relativeHumidityPercent(50.0), same(builder));
-        expect(builder.windHeading(ClockAngle.iii), same(builder));
+        expect(builder.windHeadingClock(ClockAngle.iii), same(builder));
         expect(builder.windHeadingDeg(90.0), same(builder));
         expect(builder.windSpeedFps(10.0), same(builder));
         expect(builder.windSpeedMph(10.0), same(builder));
@@ -177,6 +177,8 @@ void main() {
 
         for (final row in yards) {
           expect(row.velocityFps, greaterThan(0));
+          expect(row.mach, greaterThan(0));
+          expect(row.mach.isFinite, isTrue);
           expect(row.energyFtLbs, greaterThan(0));
           expect(row.elevationInch.isFinite, isTrue);
           expect(row.deflectionInch.isFinite, isTrue);
@@ -202,6 +204,7 @@ void main() {
         expect(invYds[0].rangeFt, equals(0));
         expect(invYds[0].elevationMoa, equals(0.0));
         expect(invYds[0].deflectionMoa, equals(0.0));
+        expect(invYds[0].mach, greaterThan(0));
 
         final elrYds = context.solveElrYds(const [0, 100, 200, 300]);
         final elrFt = context.solveElrFt(const [0, 300, 600, 900]);
@@ -253,6 +256,34 @@ void main() {
         builder.dispose();
       }
     });
+
+    test(
+      'fractional initialVelocityFps and arrival mach work across solvers',
+      () {
+        (List<ForwardRow>, List<InverseRow>) solveMv(double mv) {
+          final builder = _make308Builder()..initialVelocityFps(mv);
+          final ctx = builder.build();
+          try {
+            return (
+              ctx.solveYds(const [0, 500]),
+              ctx.solveInverseYds(const [0, 500]),
+            );
+          } finally {
+            ctx.dispose();
+            builder.dispose();
+          }
+        }
+
+        final (fwdA, _) = solveMv(2700.0);
+        final (fwdB, invB) = solveMv(2700.5);
+        expect(fwdB[0].velocityFps, equals(2700.5));
+        expect(fwdB[1].velocityFps, greaterThan(fwdA[1].velocityFps));
+        expect(fwdB[1].elevationInch, greaterThan(fwdA[1].elevationInch));
+        expect(fwdB[1].mach, greaterThan(fwdA[1].mach));
+        expect(invB[1].velocityFps, closeTo(fwdB[1].velocityFps, 1e-12));
+        expect(invB[1].mach, closeTo(fwdB[1].mach, 1e-12));
+      },
+    );
 
     test('empty range list returns empty List on all 8 solve methods', () {
       final builder = _make308Builder();

@@ -1,3 +1,10 @@
+## 0.17.0
+
+- Widen `Builder.initialVelocityFps` (`LobBuilderInitialVelocityFps` and `LobContext.velocity`) to `double`, supporting fractional muzzle velocities in `(0, 65535]`.
+- Widen `ForwardRow.velocityFps` and `InverseRow.velocityFps` (`LobOutput.velocity`) to `double` and add `mach` (`LobOutput.mach`) computed from the solver's local speed of sound.
+- Advance ABI epoch check to `0.17.x`.
+- Rename `Builder.windHeading` to `Builder.windHeadingClock` to align with `windHeadingDeg`.
+
 ## 0.16.5
 
 - Harden `LobBuilder` domain validation and solver termination guards discovered via libFuzzer fuzzing.

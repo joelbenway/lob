@@ -56,7 +56,7 @@ if(NOT FOUND)
 endif()
 foreach(
   FIELD
-  range velocity energy elevation
+  range velocity mach energy elevation
   deflection time_of_flight)
   string(REGEX MATCH "\"${FIELD}\"" FOUND "${OUT}")
   if(NOT FOUND)
@@ -84,8 +84,8 @@ if(NOT HAS_WIND EQUAL -1)
 endif()
 message(STATUS "PASS: --json")
 
-# --json with optic lateral offset
-file(WRITE "${LATERAL_OFFSET_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
+# --json with optic lateral offset and fractional initial velocity
+file(WRITE "${LATERAL_OFFSET_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700.5,\"OpticHeightInches\":1.5,\"OpticLateralOffsetInches\":1.5,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
 execute_process(
   COMMAND "${LOBBER}" --json
   INPUT_FILE "${LATERAL_OFFSET_TEMP}"
@@ -150,6 +150,21 @@ if(NOT COL_RES EQUAL 0)
   message(FATAL_ERROR "explicit rounding collision solve exited ${COL_RES}")
 endif()
 assert_lobber_ranges("${COL_OUT}" "0;302" "explicit rounding collision")
+
+# --json velocityFps alias: a non-positive InitialVelocityFps falls back
+set(VEL_ALIAS_TEMP "vel_alias_${FIXTURE_STEM}_temp.json")
+file(WRITE "${VEL_ALIAS_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":0,\"velocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[0,100]}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${VEL_ALIAS_TEMP}"
+  RESULT_VARIABLE VA_RES
+  OUTPUT_VARIABLE VA_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${VEL_ALIAS_TEMP}")
+if(NOT VA_RES EQUAL 0)
+  message(FATAL_ERROR "velocityFps alias solve exited ${VA_RES}")
+endif()
+assert_lobber_ranges("${VA_OUT}" "0;300" "velocityFps alias")
 
 set(DECREASING_TEMP "decreasing_${FIXTURE_STEM}_temp.json")
 file(WRITE "${DECREASING_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"Ranges\":[100,50]}")

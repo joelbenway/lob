@@ -165,10 +165,14 @@ class FfiExportsTest(unittest.TestCase):
         self.assertEqual(_ffi.LobWindPointStruct.height_ft.offset, 24)
 
         double_align = ctypes.alignment(ctypes.c_double)
-        elevation_offset = ((12 + double_align - 1) // double_align) * double_align
+        velocity_offset = ((4 + double_align - 1) // double_align) * double_align
+        energy_offset = velocity_offset + 8
+        elevation_offset = (
+            (energy_offset + 4 + double_align - 1) // double_align
+        ) * double_align
         self.assertEqual(_ffi.LobOutputStruct.range.offset, 0)
-        self.assertEqual(_ffi.LobOutputStruct.velocity.offset, 4)
-        self.assertEqual(_ffi.LobOutputStruct.energy.offset, 8)
+        self.assertEqual(_ffi.LobOutputStruct.velocity.offset, velocity_offset)
+        self.assertEqual(_ffi.LobOutputStruct.energy.offset, energy_offset)
         self.assertEqual(_ffi.LobOutputStruct.elevation.offset, elevation_offset)
         self.assertEqual(
             _ffi.LobOutputStruct.deflection.offset, elevation_offset + 8
@@ -177,17 +181,20 @@ class FfiExportsTest(unittest.TestCase):
             _ffi.LobOutputStruct.time_of_flight.offset, elevation_offset + 16
         )
         self.assertEqual(
-            ctypes.sizeof(_ffi.LobOutputStruct), elevation_offset + 24
+            _ffi.LobOutputStruct.mach.offset, elevation_offset + 24
+        )
+        self.assertEqual(
+            ctypes.sizeof(_ffi.LobOutputStruct), elevation_offset + 32
         )
 
     def test_abi_semver_compatibility_rules(self) -> None:
         from lob_ballistics import _ffi
 
-        self.assertTrue(_ffi._is_compatible_abi((0, 16, 0), (0, 16)))
-        self.assertTrue(_ffi._is_compatible_abi((0, 16, 9), (0, 16)))
-        self.assertFalse(_ffi._is_compatible_abi((0, 15, 0), (0, 16)))
-        self.assertFalse(_ffi._is_compatible_abi((0, 17, 0), (0, 16)))
-        self.assertFalse(_ffi._is_compatible_abi((1, 0, 0), (0, 16)))
+        self.assertTrue(_ffi._is_compatible_abi((0, 17, 0), (0, 17)))
+        self.assertTrue(_ffi._is_compatible_abi((0, 17, 9), (0, 17)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 16, 0), (0, 17)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 18, 0), (0, 17)))
+        self.assertFalse(_ffi._is_compatible_abi((1, 0, 0), (0, 17)))
 
         self.assertTrue(_ffi._is_compatible_abi((1, 0, 0), (1, 0)))
         self.assertTrue(_ffi._is_compatible_abi((1, 2, 3), (1, 0)))
@@ -195,13 +202,13 @@ class FfiExportsTest(unittest.TestCase):
         self.assertFalse(_ffi._is_compatible_abi((2, 0, 0), (1, 0)))
 
         ok_lib = mock.MagicMock()
-        ok_lib.LobVersion.return_value = b"0.16.4"
-        _ffi._verify_abi(ok_lib, (0, 16))
+        ok_lib.LobVersion.return_value = b"0.17.0"
+        _ffi._verify_abi(ok_lib, (0, 17))
 
         mismatch_lib = mock.MagicMock()
-        mismatch_lib.LobVersion.return_value = b"0.17.0"
+        mismatch_lib.LobVersion.return_value = b"0.18.0"
         with self.assertRaisesRegex(ImportError, "incompatible native library"):
-            _ffi._verify_abi(mismatch_lib, (0, 16))
+            _ffi._verify_abi(mismatch_lib, (0, 17))
 
         post_1_mismatch = mock.MagicMock()
         post_1_mismatch.LobVersion.return_value = b"2.0.0"

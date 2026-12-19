@@ -21,43 +21,70 @@
 namespace lob {
 namespace {
 
-LobOutput OutputAtState(const TrajectoryStateT& s, double mass,
-                        const SightAnchor& anchor) {
+LobOutput OutputAtState(const TrajectoryStateT& s, const LobContext& ctx,
+                        const SightAnchor& anchor, DensityMode mode) {
   const FpsT kVelocity = s.V().Magnitude();
-  const FtLbsT kEnergy = CalculateKineticEnergy(kVelocity, SlugT(LbsT(mass)));
+  const FtLbsT kEnergy =
+      CalculateKineticEnergy(kVelocity, SlugT(LbsT(ctx.mass)));
+  const double kLocalInvSos = LocalInvSpeedOfSound(ctx, s, mode);
   LobOutput out{};
   out.range = s.P().X().U32();
-  out.velocity = kVelocity.U16();
+  out.velocity = kVelocity.Value();
   out.energy = kEnergy.U32();
   out.elevation = InchT(s.P().Y() - anchor.y).Value();
   out.deflection = InchT(s.P().Z() - anchor.z).Value();
   out.time_of_flight = s.TOF().Value();
+  out.mach = kVelocity.Value() * kLocalInvSos;
   return out;
+}
+
+void AddGyroscopicSpinDriftIn(const LobContext& ctx, double drop_below_bore_in,
+                              double tof_s, double* pdeflection_in) {
+  assert(pdeflection_in != nullptr);
+  if (!std::isnan(ctx.spindrift_factor)) {
+    if (drop_below_bore_in > 0.0) {
+      *pdeflection_in += ctx.spindrift_factor * drop_below_bore_in;
+    }
+    return;
+  }
+  if (HasGyroscopicSpin(ctx.stability_factor)) {
+    *pdeflection_in +=
+        litz::CalculateGyroscopicSpinDrift(ctx.stability_factor, SecT(tof_s))
+            .Value();
+  }
 }
 
 void ApplyGyroscopicSpinDrift(const LobContext& ctx, LobOutput* pouts,
                               size_t size) {
   assert(pouts != nullptr);
   const double kThresholdInches = InchT(FeetT(-ctx.optic_height)).Value();
+  for (size_t i = 0; i < size; i++) {
+    AddGyroscopicSpinDriftIn(ctx, kThresholdInches - pouts[i].elevation,
+                             pouts[i].time_of_flight, &pouts[i].deflection);
+  }
+}
 
-  if (!std::isnan(ctx.spindrift_factor)) {
-    for (size_t i = 0; i < size; i++) {
-      if (pouts[i].elevation < kThresholdInches) {
-        const double kD =
-            ctx.spindrift_factor * (kThresholdInches - pouts[i].elevation);
-        pouts[i].deflection += kD;
-      }
-    }
-    return;
-  }
-  if (HasGyroscopicSpin(ctx.stability_factor)) {
-    for (size_t i = 0; i < size; i++) {
-      pouts[i].deflection +=
-          litz::CalculateGyroscopicSpinDrift(ctx.stability_factor,
-                                             SecT(pouts[i].time_of_flight))
-              .Value();
-    }
-  }
+void ApplyElrStateToInverseRow(const LobContext& ctx,
+                               const TrajectoryStateT& state, MoaT theta,
+                               double range_ft, LobOutput* pout) {
+  assert(pout != nullptr);
+  const SightAnchor kAnchor = GetSightAnchor(ctx);
+  LobOutput elr_out = OutputAtState(state, ctx, kAnchor, DensityMode::kLapse);
+  const double kLaunchTheta =
+      (RadiansT(theta) + RadiansT(MoaT(ctx.aerodynamic_jump))).Value();
+  const double kPhi = RadiansT(MoaT(ctx.zero_azimuth)).Value();
+  const double kBoreHeightFt =
+      (range_ft * std::tan(kLaunchTheta)) / std::cos(kPhi);
+  const double kDropBelowBoreIn =
+      InchT(FeetT(kBoreHeightFt) - state.P().Y()).Value();
+  AddGyroscopicSpinDriftIn(ctx, kDropBelowBoreIn, elr_out.time_of_flight,
+                           &elr_out.deflection);
+  pout->velocity = elr_out.velocity;
+  pout->energy = elr_out.energy;
+  pout->elevation = (theta - MoaT(ctx.zero_angle)).Value();
+  pout->deflection = LobInchToMoa(-elr_out.deflection, range_ft);
+  pout->time_of_flight = elr_out.time_of_flight;
+  pout->mach = elr_out.mach;
 }
 
 size_t ConvertForwardToInverse(const LobContext& ctx, LobOutput* pouts,
@@ -153,7 +180,7 @@ LobOutput BuildTerminalOutput(TrajectoryStepper* pstepper,
                               const LobContext& ctx, double min_speed_sq,
                               const TerminationFlags& flags,
                               const SightAnchor& anchor, uint32_t min_range_ft,
-                              double hi_x) {
+                              double hi_x, DensityMode mode) {
   const double kLoX =
       std::max(s_prev.P().X().Value(), static_cast<double>(min_range_ft));
   TrajectoryStateT terminal = s_now;
@@ -184,7 +211,7 @@ LobOutput BuildTerminalOutput(TrajectoryStepper* pstepper,
                                           return IsSteepDropOrStalled(state);
                                         }));
   }
-  LobOutput out = OutputAtState(terminal, ctx.mass, anchor);
+  LobOutput out = OutputAtState(terminal, ctx, anchor, mode);
   out.range = std::max(out.range, min_range_ft);
   return out;
 }
@@ -196,12 +223,12 @@ struct SolveResult {
 
 inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
                               const SightAnchor& anchor, uint32_t range0,
-                              LobOutput* pouts, size_t size,
+                              LobOutput* pouts, size_t size, DensityMode mode,
                               SolveResult* presult) {
   size_t index = 0;
   size_t reached = 0;
   if (range0 == 0U) {
-    pouts[0] = OutputAtState(s, ctx.mass, anchor);
+    pouts[0] = OutputAtState(s, ctx, anchor, mode);
     index = 1;
     reached = 1;
     if (index >= size) {
@@ -214,7 +241,7 @@ inline bool TryFinishAtLaunch(const LobContext& ctx, const TrajectoryStateT& s,
   // launch; emit the launch state only when range 0 was not already recorded.
   if (IsTerminalAtLaunch(s, ctx, FpsT(ctx.velocity), FpsT(ctx.minimum_speed))) {
     if (index == 0) {
-      pouts[0] = OutputAtState(s, ctx.mass, anchor);
+      pouts[0] = OutputAtState(s, ctx, anchor, mode);
       index = 1;
     }
     *presult = {index, reached};
@@ -239,7 +266,8 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
                                       kV * std::sin(kTheta),
                                       kV * std::cos(kTheta) * std::sin(kPhi)));
   SolveResult result{};
-  if (TryFinishAtLaunch(ctx, s, kAnchor, pranges[0], pouts, size, &result)) {
+  if (TryFinishAtLaunch(ctx, s, kAnchor, pranges[0], pouts, size, mode,
+                        &result)) {
     ApplyGyroscopicSpinDrift(ctx, pouts, result.count);
     return result;
   }
@@ -272,7 +300,7 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
         }
         break;
       }
-      pouts[result.count] = OutputAtState(kAtRange, ctx.mass, kAnchor);
+      pouts[result.count] = OutputAtState(kAtRange, ctx, kAnchor, mode);
       result.count++;
       result.reached = result.count;
       if (result.count >= size) {
@@ -292,7 +320,7 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
           CheckTermination(*pterm_state, ctx, kMinSpeedSq);
       pouts[result.count] =
           BuildTerminalOutput(&stepper, kS, s, ctx, kMinSpeedSq, kFlags,
-                              kAnchor, kMinRangeFt, term_hi_x);
+                              kAnchor, kMinRangeFt, term_hi_x, mode);
       result.count++;
       break;
     }
@@ -304,8 +332,9 @@ SolveResult SolveRanges(const LobContext& ctx, const uint32_t* pranges,
 SolveResult ValidateAndSolve(const LobContext* pctx, const uint32_t* pranges,
                              LobOutput* pouts, size_t size, DensityMode mode) {
   if (pctx == nullptr || pranges == nullptr || pouts == nullptr || size == 0 ||
-      pctx->error != kLobErrorNone || pctx->velocity == 0 ||
-      pctx->speed_of_sound <= 0.0 || MoaT(pctx->zero_angle).IsNaN()) {
+      pctx->error != kLobErrorNone || !std::isfinite(pctx->velocity) ||
+      pctx->velocity <= 0.0 || pctx->speed_of_sound <= 0.0 ||
+      MoaT(pctx->zero_angle).IsNaN()) {
     return {};
   }
   for (size_t i = 1; i < size; i++) {
@@ -352,16 +381,14 @@ size_t LobSolveInverseELR(const LobContext* pctx, const uint32_t* pranges,
     return 0;
   }
   const size_t kCheapSolves = LobSolveInverse(pctx, pranges, pouts, size);
-  const MoaT kZeroAngle = MoaT(pctx->zero_angle);
   detail::DeltaContinuation continuation;
   for (size_t i = 0; i < kCheapSolves; i++) {
     if (pouts[i].range == 0) {
       continue;
     }
     // Seed combines the cheap geometric angle with extrapolated ELR delta(R)
-    // from prior rows. SolveAngleELR adds aerodynamic_jump internally during
-    // trajectory evaluation. Deflection keeps the cheap geometric hold-off;
-    // only the elevation is re-solved here.
+    // from prior rows, then overwrites elevation and arrival fields from the
+    // converged lapse-scaled ELR trajectory state.
     const auto kRangeFt = static_cast<double>(pouts[i].range);
     const double kCheapElevation = pouts[i].elevation;
     const double kPredictedDelta = continuation.Predict(kRangeFt);
@@ -371,16 +398,18 @@ size_t LobSolveInverseELR(const LobContext* pctx, const uint32_t* pranges,
         RadiansT(MoaT(pctx->zero_angle + kCheapElevation + kPredictedDelta));
     const RadiansT kSeed =
         std::max(constant::kMinAngle, std::min(constant::kMaxAngle, kRawSeed));
-    MoaT theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kSeed);
+    TrajectoryStateT elr_state;
+    MoaT theta = SolveAngleELRWithState(*pctx, FeetT(kRangeFt), FeetT(0.0),
+                                        kSeed, &elr_state);
     if (theta.IsNaN() && std::abs(kPredictedDelta) > 0.0) {
-      theta = SolveAngleELR(*pctx, FeetT(kRangeFt), FeetT(0.0), kCheapSeed);
+      theta = SolveAngleELRWithState(*pctx, FeetT(kRangeFt), FeetT(0.0),
+                                     kCheapSeed, &elr_state);
     }
     if (theta.IsNaN()) {
       return i;
     }
-    const double kElrElevation = (theta - kZeroAngle).Value();
-    pouts[i].elevation = kElrElevation;
-    continuation.Record(kRangeFt, kElrElevation - kCheapElevation);
+    ApplyElrStateToInverseRow(*pctx, elr_state, theta, kRangeFt, &pouts[i]);
+    continuation.Record(kRangeFt, pouts[i].elevation - kCheapElevation);
   }
   return kCheapSolves;
 }

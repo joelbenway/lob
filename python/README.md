@@ -68,15 +68,15 @@ with (
 
 `Context` provides eight solver methods covering distance units (`_ft` in whole feet, `_yds` in yards), solver direction, and atmospheric lapse modeling:
 
-- **Forward solvers** (`solve_ft`, `solve_yds`): Return a `list[ForwardRow]` with `range_ft`, `range_yds`, `velocity_fps`, `energy_ft_lbs`, `elevation_inch`, `deflection_inch`, and `time_of_flight_sec`.
-- **Inverse solvers** (`solve_inverse_ft`, `solve_inverse_yds`): Return a `list[InverseRow]` with `elevation_moa` and `deflection_moa` sight dial adjustments using a closed-form geometric correction on top of the forward solution.
-- **Extended Long Range (ELR) solvers** (`solve_elr_ft`, `solve_elr_yds`, `solve_inverse_elr_ft`, `solve_inverse_elr_yds`): Continuously recalculate ambient air density, pressure, and speed of sound along the flight path as altitude changes.
+- **Forward solvers** (`solve_ft`, `solve_yds`): Return a `list[ForwardRow]` with `range_ft`, `range_yds`, `velocity_fps`, `energy_ft_lbs`, `elevation_inch`, `deflection_inch`, `time_of_flight_sec`, and `mach`.
+- **Inverse solvers** (`solve_inverse_ft`, `solve_inverse_yds`): Return a `list[InverseRow]` with `elevation_moa` and `deflection_moa` sight dial adjustments (alongside arrival `velocity_fps`, `energy_ft_lbs`, `time_of_flight_sec`, and `mach`) using a closed-form geometric correction on top of the forward solution.
+- **Extended Long Range (ELR) solvers** (`solve_elr_ft`, `solve_elr_yds`, `solve_inverse_elr_ft`, `solve_inverse_elr_yds`): Continuously recalculate ambient air density, pressure, and speed of sound along the flight path as altitude changes; `solve_inverse_elr_*` solves each nonzero range with lapse-scaled atmosphere recalculation for all output fields.
 
 Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without raising an error.
 
 ## Wind Configuration
 
-For uniform wind, specify direction with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire, `0.0` = tailwind, `90.0` = right-to-left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`, `12` = tailwind; `wind_heading(...)` is a deprecated alias for `wind_heading_clock(...)`).
+For uniform wind, specify direction with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire, `0.0` = tailwind, `90.0` = right-to-left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`, `12` = tailwind).
 
 Model multi-point downrange wind with `Builder.wind_profile(...)` using `WindPoint` instances (or mappings with the same keys) and optional power-law boundary layer shear via `Builder.wind_shear_exponent(...)`:
 

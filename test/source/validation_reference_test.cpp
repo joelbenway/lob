@@ -481,8 +481,7 @@ TEST(ReferenceMatrix, FullMatrix) {
           std::fabs(lob::InchToMoa(outs36.at(i).deflection, kRange) -
                     lob::InchToMoa(refs.at(i).deflection, kRange));
       const double kRVel =
-          std::fabs(static_cast<double>(outs36.at(i).velocity) -
-                    static_cast<double>(refs.at(i).velocity));
+          std::fabs(outs36.at(i).velocity - refs.at(i).velocity);
       const double kREnergy =
           std::fabs(static_cast<double>(outs36.at(i).energy) -
                     static_cast<double>(refs.at(i).energy));

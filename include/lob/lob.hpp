@@ -145,7 +145,7 @@ struct Context {
       wind_nodes;              ///< @brief Frame-resolved nodes; [0] is muzzle.
   double wind_shear_exponent;  ///< @brief Hellmann exponent alpha; scaling
                                ///< is always active, 0 disables it exactly.
-  uint16_t velocity;       ///< @brief Initial velocity of projectile in Fps.
+  double velocity;         ///< @brief Initial velocity of projectile in Fps.
   uint16_t minimum_speed;  ///< @brief Minimum speed for solver.
   uint16_t step_size;      ///< @brief Solver step size in inches.
   ErrorT error;            ///< @brief Error status after build.
@@ -576,10 +576,10 @@ class Builder {
 
   /**
    * @brief Sets the initial velocity of the projectile in feet per second.
-   * @param value The initial velocity in fps.
+   * @param value The initial velocity in fps, finite in (0, 65535].
    * @return A reference to the Builder object.
    */
-  Builder& InitialVelocityFps(uint16_t value) {
+  Builder& InitialVelocityFps(double value) {
     ::LobBuilderInitialVelocityFps(&builder_, value);
     return *this;
   }
@@ -1117,13 +1117,12 @@ inline size_t SolveInverse(const Context& ctx, uint32_t range, Output* pout) {
 /**
  * @brief Solves the exterior ballistics problem with lapse-scaled air.
  * Results contain an inverse-solution.
- * @note Starts from the cheap SolveInverse answer, then refines every nonzero
- * reached range with the lapse-scaled angle solver: there is no drop
- * threshold, every nonzero range uses the expensive path. Only elevation is
- * re-solved; velocity, energy, time_of_flight, and deflection retain the
- * values from the initial flat-density SolveInverse pass. Entries with zero
- * range are counted and their adjustments are zeroed; solving stops at the
- * first unreachable or non-converging entry.
+ * @note Starts from the cheap SolveInverse answer as a seed, then solves
+ * every nonzero reached range with the lapse-scaled angle solver (no drop
+ * threshold). Both elevation and the lapse-scaled arrival fields (velocity,
+ * energy, deflection, time_of_flight, mach) reflect the converged ELR shot.
+ * Entries with zero range are counted and their adjustments are zeroed;
+ * solving stops at the first unreachable or non-converging entry.
  * @param ctx Context parameters for the calculation.
  * @param pranges Pointer to an array of ranges (in feet) to solve for.
  * @param pouts Pointer to an array where the output results will be stored.

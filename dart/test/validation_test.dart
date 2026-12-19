@@ -106,7 +106,7 @@ void main() {
   });
 
   group('Builder validation', () {
-    test('all 30 scalar double setters reject NaN and +/-Infinity', () {
+    test('all 31 scalar double setters reject NaN and +/-Infinity', () {
       final builder = Builder();
       try {
         final setters = <String, Builder Function(double)>{
@@ -119,6 +119,7 @@ void main() {
           'tailLengthInch': builder.tailLengthInch,
           'ogiveRtR': builder.ogiveRtR,
           'massGrains': builder.massGrains,
+          'initialVelocityFps': builder.initialVelocityFps,
           'opticHeightInches': builder.opticHeightInches,
           'opticLateralOffsetInches': builder.opticLateralOffsetInches,
           'twistInchesPerTurn': builder.twistInchesPerTurn,
@@ -141,7 +142,7 @@ void main() {
           'rangeAngleDeg': builder.rangeAngleDeg,
           'maximumTime': builder.maximumTime,
         };
-        expect(setters, hasLength(30));
+        expect(setters, hasLength(31));
 
         const nonFinite = [
           double.nan,
@@ -166,7 +167,6 @@ void main() {
       final builder = Builder();
       try {
         final setters = <String, Builder Function(int)>{
-          'initialVelocityFps': builder.initialVelocityFps,
           'minimumSpeed': builder.minimumSpeed,
           'minimumEnergy': builder.minimumEnergy,
           'stepSize': builder.stepSize,

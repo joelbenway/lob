@@ -22,6 +22,13 @@ class ErrorHandlingTest(unittest.TestCase):
                 builder.build()
             self.assertEqual(ctx.exception.code, 14)
 
+            for bad_mv in (-1.0, 65535.1):
+                with self.subTest(bad_mv=bad_mv):
+                    builder.initial_velocity_fps(bad_mv)
+                    with self.assertRaises(LobError) as bad_ctx:
+                        builder.build()
+                    self.assertEqual(bad_ctx.exception.code, 14)
+
     def test_build_raises_lob_error_for_missing_ballistic_coefficient(self) -> None:
         from lob_ballistics import Builder, LobError
 
@@ -77,9 +84,6 @@ class ErrorHandlingTest(unittest.TestCase):
                 builder.wind_heading_clock(13)
             with self.assertRaises(ValueError):
                 builder.wind_heading_clock(0)
-            with self.assertWarns(DeprecationWarning):
-                with self.assertRaises(ValueError):
-                    builder.wind_heading(13)
             with self.assertRaises(ValueError):
                 builder.bc_drag_function("G9")
             with self.assertRaises(ValueError):

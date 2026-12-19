@@ -47,13 +47,15 @@ test("buildRanges rejects an unreasonable sample count", () => {
 });
 
 test("readConfig parses the standard BC path", () => {
-  const config = readConfig(valid);
+  const config = readConfig({ ...valid, velocityFps: "2700.5" });
   assert.equal(config.dragSource, "bc");
   assert.equal(config.bc, 0.243);
   assert.equal(config.dragFunction, "G7");
   assert.equal(config.massGrains, 168);
+  assert.equal(config.velocityFps, 2700.5);
   assert.equal(config.zeroYds, 100);
   assert.equal(config.windClock, 3);
+  assert.equal(readConfig({ ...valid, velocityFps: "0.5" }).velocityFps, 0.5);
 });
 
 test("readConfig reports readable field names and bounds", () => {
@@ -63,7 +65,11 @@ test("readConfig reports readable field names and bounds", () => {
   );
   assert.throws(
     () => readConfig({ ...valid, velocityFps: "70000" }),
-    /Muzzle velocity must be in 1\.\.65535/,
+    /Muzzle velocity must be greater than 0 and at most 65535/,
+  );
+  assert.throws(
+    () => readConfig({ ...valid, velocityFps: "0" }),
+    /Muzzle velocity must be greater than 0 and at most 65535/,
   );
   assert.throws(
     () =>
@@ -334,7 +340,7 @@ test("applyConfig calls only the selected sources", () => {
       "zeroImpactHeightInches",
       "opticHeightInches",
       "windSpeedMph",
-      "windHeading",
+      "windHeadingClock",
     ],
   );
 });
@@ -406,7 +412,7 @@ test("applyConfig selects one zero and one wind source", () => {
   const profileNames = profile.calls.map(([name]) => name);
   assert.ok(profileNames.includes("windProfile"));
   assert.ok(!profileNames.includes("windSpeedMph"));
-  assert.ok(!profileNames.includes("windHeading"));
+  assert.ok(!profileNames.includes("windHeadingClock"));
 });
 
 test("readConfig parses optic lateral offset", () => {

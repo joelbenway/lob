@@ -21,6 +21,7 @@ test("scalar float setters reject wrong primitive types with TypeError", () => {
     "tailLengthInch",
     "ogiveRtR",
     "massGrains",
+    "initialVelocityFps",
     "opticHeightInches",
     "opticLateralOffsetInches",
     "twistInchesPerTurn",
@@ -70,6 +71,7 @@ test("scalar float setters reject non-finite numbers with RangeError", () => {
     "tailLengthInch",
     "ogiveRtR",
     "massGrains",
+    "initialVelocityFps",
     "opticHeightInches",
     "opticLateralOffsetInches",
     "twistInchesPerTurn",
@@ -109,12 +111,7 @@ test("scalar float setters reject non-finite numbers with RangeError", () => {
 });
 
 test("uint16 setters enforce types, finiteness, and integer bounds", () => {
-  const uint16Setters = [
-    "initialVelocityFps",
-    "minimumSpeed",
-    "minimumEnergy",
-    "stepSize",
-  ];
+  const uint16Setters = ["minimumSpeed", "minimumEnergy", "stepSize"];
 
   for (const setter of uint16Setters) {
     const builder = new Builder();
@@ -137,18 +134,18 @@ test("uint16 setters enforce types, finiteness, and integer bounds", () => {
   }
 });
 
-test("windHeading enforces clock angle boundaries", () => {
+test("windHeadingClock enforces clock angle boundaries", () => {
   const builder = new Builder();
-  assert.throws(() => builder.windHeading("3"), TypeError);
-  assert.throws(() => builder.windHeading(null), TypeError);
-  assert.throws(() => builder.windHeading(NaN), RangeError);
-  assert.throws(() => builder.windHeading(3.5), RangeError);
-  assert.throws(() => builder.windHeading(0), RangeError);
-  assert.throws(() => builder.windHeading(13), RangeError);
-  assert.throws(() => builder.windHeading(-1), RangeError);
+  assert.throws(() => builder.windHeadingClock("3"), TypeError);
+  assert.throws(() => builder.windHeadingClock(null), TypeError);
+  assert.throws(() => builder.windHeadingClock(NaN), RangeError);
+  assert.throws(() => builder.windHeadingClock(3.5), RangeError);
+  assert.throws(() => builder.windHeadingClock(0), RangeError);
+  assert.throws(() => builder.windHeadingClock(13), RangeError);
+  assert.throws(() => builder.windHeadingClock(-1), RangeError);
 
-  assert.equal(builder.windHeading(1), builder);
-  assert.equal(builder.windHeading(12), builder);
+  assert.equal(builder.windHeadingClock(1), builder);
+  assert.equal(builder.windHeadingClock(12), builder);
   builder.dispose();
 });
 

@@ -378,7 +378,7 @@ inline double ParetoExtract(const lob::Output& o, int channel) {
     case 2:
       return lob::InchToMoa(o.deflection, kRangeFt);
     case 3:
-      return static_cast<double>(o.velocity);
+      return o.velocity;
     case 4:
       return o.time_of_flight;
     default:

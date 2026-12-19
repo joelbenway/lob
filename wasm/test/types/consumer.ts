@@ -46,7 +46,7 @@ const builder: Builder = new Builder()
   .temperatureDegF(59)
   .altitudeOfThermometerFt(1000)
   .relativeHumidityPercent(50)
-  .windHeading(3)
+  .windHeadingClock(3)
   .windHeadingDeg(90)
   .windSpeedFps(14.67)
   .windSpeedMph(10)
@@ -95,6 +95,7 @@ const eFtLbs: number = fRow.energyFtLbs;
 const elInch: number = fRow.elevationInch;
 const defInch: number = fRow.deflectionInch;
 const tofSec: number = fRow.timeOfFlightSec;
+const fMach: number = fRow.mach;
 
 // 3. Inverse solutions
 const inverseFt: InverseTrajectoryRow[] = context.solveInverseFt([100, 200]);
@@ -109,6 +110,7 @@ const inverseELRYds: InverseTrajectoryRow[] = context.solveInverseELRYds([
 const iRow: InverseTrajectoryRow = inverseYds[0];
 const elMoa: number = iRow.elevationMoa;
 const defMoa: number = iRow.deflectionMoa;
+const iMach: number = iRow.mach;
 
 // 4. Unit conversions and version
 const ver: string = version();

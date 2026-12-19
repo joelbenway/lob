@@ -30,7 +30,9 @@ constexpr double kBinomialZ = 1.96;
 constexpr double kConvergenceRatio = 0.1;
 // Tails beyond P1/P99 are "unresolved at N" unless N reaches this count.
 constexpr std::uint64_t kTailResolveSamples = 100000U;
-constexpr int kArtifactSchema = 1;
+// v2: samples.csv vel_fps columns widened from whole fps (0 = missing) to
+// full-precision doubles (NaN = missing).
+constexpr int kArtifactSchema = 2;
 constexpr std::uint64_t kGzipSuggestSamples = 10000U;
 constexpr const char* kRngName = "mt19937_64";
 // SolveAngleELR library default (source/solve_angle.hpp): the runner never
@@ -596,8 +598,7 @@ inline void WriteSampleRow(std::ostream& out, const TrajectorySample& sample,
         (pos < sample.forward_count) && (pos < sample.forward.size());
     const double kElev = kHit ? sample.forward.at(pos).elevation : kMissing;
     const double kDefl = kHit ? sample.forward.at(pos).deflection : kMissing;
-    const std::uint32_t kVel =
-        kHit ? sample.forward.at(pos).velocity : kMissingInt;
+    const double kVel = kHit ? sample.forward.at(pos).velocity : kMissing;
     const std::uint32_t kEnergy =
         kHit ? sample.forward.at(pos).energy : kMissingInt;
     const double kTof = kHit ? sample.forward.at(pos).time_of_flight : kMissing;
@@ -634,7 +635,8 @@ inline bool WriteSamplesCsv(const std::string& path,
         << kRange << ",energy_ftlbs_" << kRange << ",tof_s_" << kRange;
   }
   // CSV v2: v1 columns renamed (tumble_hit -> miller_unstable, density_path
-  // -> configured_density_path) and stability added; column order otherwise
+  // -> configured_density_path), stability added, and vel_fps widened from
+  // whole fps (0 = missing) to doubles (NaN = missing); column order otherwise
   // fixed, no schema break beyond the rename.
   csv << ",reached,fall_short_index,miller_unstable,stability,angle_cap_hit,"
          "build_failed,configured_density_path\n";

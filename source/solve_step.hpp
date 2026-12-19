@@ -69,6 +69,9 @@ class TrajectoryStepper {
   bool has_wind_{false};
 };
 
+double LocalInvSpeedOfSound(const LobContext& ctx, const TrajectoryStateT& s,
+                            DensityMode mode) noexcept;
+
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,
                spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));
 void SolveStepELR(const LobContext& ctx, TrajectoryStateT* ps,

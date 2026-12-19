@@ -63,11 +63,11 @@ inline double EstimateDragPerDistance(const LobContext& ctx,
 inline RadiansT EstimateAerodynamicSeed(const LobContext& ctx, FeetT range,
                                         FeetT impact_height) noexcept {
   if (!std::isfinite(range.Value()) || range <= FeetT(0.0) ||
-      ctx.velocity == 0) {
+      !std::isfinite(ctx.velocity) || ctx.velocity <= 0.0) {
     return RadiansT(0.0);
   }
   const double kDist = range.Value();
-  const auto kV = static_cast<double>(ctx.velocity);
+  const double kV = ctx.velocity;
   const double kG = kStandardGravityFtPerSecSq;
   const double kKdrag = EstimateDragPerDistance(ctx, kV);
   const double kAnchorY = std::isnan(ctx.optic_height) ? 0.0 : ctx.optic_height;
@@ -514,16 +514,42 @@ inline MoaT SolveAngleAzimuth(
                                        DensityMode::kFixed, remaining_steps);
 }
 
-inline MoaT SolveAngleELR(
-    const LobContext& ctx, FeetT range, FeetT impact_height = FeetT(0.0),
-    RadiansT seed = RadiansT(NaN()),
+inline MoaT SolveAngleELRWithState(
+    const LobContext& ctx, FeetT range, FeetT impact_height, RadiansT seed,
+    TrajectoryStateT* pout_state,
     RadiansT tolerance = constant::kDefaultAngleTolerance) {
   const RadiansT kEffectiveSeed =
       std::isnan(seed.Value())
           ? EstimateAerodynamicSeed(ctx, range, impact_height)
           : seed;
-  return detail::SolveAngleImpl(ctx, range, impact_height, kEffectiveSeed,
-                                tolerance, DensityMode::kLapse, nullptr);
+  const MoaT kAngle = detail::SolveAngleWithFire(
+      range, kEffectiveSeed, tolerance, [&](RadiansT launch_angle) {
+        const TrajectoryStateT kAtTarget = detail::FireStateToTarget(
+            ctx, detail::MakeInitialState(ctx, launch_angle), range,
+            DensityMode::kLapse, nullptr);
+        return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
+      });
+  if (!kAngle.IsNaN() && pout_state != nullptr) {
+    // SolveAngleWithFire may return the last step before firing it, so
+    // evaluate the returned angle rather than a stale shot.
+    const TrajectoryStateT kAtTarget = detail::FireStateToTarget(
+        ctx, detail::MakeInitialState(ctx, RadiansT(kAngle)), range,
+        DensityMode::kLapse, nullptr);
+    *pout_state = kAtTarget;
+    // Unreachable shots report NaN Y; folding it into the angle fails the
+    // solve.
+    const FeetT kMiss = kAtTarget.P().Y() - kAtTarget.P().Y();
+    return MoaT(kAngle.Value() + kMiss.Value());
+  }
+  return kAngle;
+}
+
+inline MoaT SolveAngleELR(
+    const LobContext& ctx, FeetT range, FeetT impact_height = FeetT(0.0),
+    RadiansT seed = RadiansT(NaN()),
+    RadiansT tolerance = constant::kDefaultAngleTolerance) {
+  return SolveAngleELRWithState(ctx, range, impact_height, seed, nullptr,
+                                tolerance);
 }
 
 inline ZeroAngles SolveZeroAngles(

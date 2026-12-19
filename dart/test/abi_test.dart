@@ -108,19 +108,19 @@ void main() {
     test(
       'verifyAbiVersion accepts compatible and throws StateError otherwise',
       () {
-        expect(() => verifyAbiVersion('0.16.0'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.1'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.99'), returnsNormally);
+        expect(() => verifyAbiVersion('0.17.0'), returnsNormally);
+        expect(() => verifyAbiVersion('0.17.1'), returnsNormally);
+        expect(() => verifyAbiVersion('0.17.99'), returnsNormally);
         expect(() => verifyAbiVersion('not-semver'), throwsStateError);
-        expect(() => verifyAbiVersion('0.15.0'), throwsStateError);
-        expect(() => verifyAbiVersion('0.17.0'), throwsStateError);
+        expect(() => verifyAbiVersion('0.16.0'), throwsStateError);
+        expect(() => verifyAbiVersion('0.18.0'), throwsStateError);
         expect(() => verifyAbiVersion('1.0.0'), throwsStateError);
       },
     );
 
-    test('expectedAbi constants match 0.16', () {
+    test('expectedAbi constants match 0.17', () {
       expect(expectedAbiMajor, equals(0));
-      expect(expectedAbiMinor, equals(16));
+      expect(expectedAbiMinor, equals(17));
     });
   });
 
@@ -134,7 +134,7 @@ void main() {
 
     test('FFI struct sizes and opaque buffer sizes match C ABI', () {
       expect(ffiLobWindPointSize, equals(32));
-      expect(ffiLobOutputSize, anyOf(equals(40), equals(36)));
+      expect(ffiLobOutputSize, anyOf(equals(56), equals(48)));
       expect(ffiLobBuilderSize, greaterThanOrEqualTo(320));
       expect(ffiLobContextSize, greaterThan(0));
     });
@@ -454,7 +454,7 @@ void main() {
           ..temperatureDegF(59.0)
           ..altitudeOfThermometerFt(0.0)
           ..relativeHumidityPercent(50.0)
-          ..windHeading(ClockAngle.iii.value)
+          ..windHeadingClock(ClockAngle.iii.value)
           ..windHeadingDeg(90.0)
           ..windSpeedFps(14.67)
           ..windSpeedMph(10.0)
