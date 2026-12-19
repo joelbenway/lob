@@ -536,7 +536,8 @@ inline MoaT SolveAngleELRWithState(
         ctx, detail::MakeInitialState(ctx, RadiansT(kAngle)), range,
         DensityMode::kLapse, nullptr);
     *pout_state = kAtTarget;
-    // Unreachable shots report NaN Y; folding it into the angle fails the solve.
+    // Unreachable shots report NaN Y; folding it into the angle fails the
+    // solve.
     const FeetT kMiss = kAtTarget.P().Y() - kAtTarget.P().Y();
     return MoaT(kAngle.Value() + kMiss.Value());
   }
