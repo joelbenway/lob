@@ -182,8 +182,8 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
 - **Match host C struct ABI for `LobWindPoint` and `LobOutput`.** Use the
   target language's C-layout struct representation (`#[repr(C)]` in Rust,
   `final class ... extends Struct` in Dart `dart:ffi`, `ctypes.Structure` in
-  Python) rather than assuming packed offsets, because `LobOutput` contains
-  natural-alignment padding.
+  Python) even though both structs are packed with zero internal padding in
+  epoch `0.17`, so FFI bindings remain correct across future layout changes.
 - **Pin or vendor for OEM deployments.** OEM integrators linking statically or
   shipping a private shared library get compile-time header verification and
   deterministic upgrades across releases.

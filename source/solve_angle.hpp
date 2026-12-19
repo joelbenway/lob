@@ -529,13 +529,15 @@ inline MoaT SolveAngleELRWithState(
             DensityMode::kLapse, nullptr);
         return kAtTarget.P().Y() - FeetT(ctx.optic_height) - impact_height;
       });
-  if (!kAngle.IsNaN() && pout_state != nullptr) {
+  if (!kAngle.IsNaN()) {
     // SolveAngleWithFire may return the last step before firing it, so
     // evaluate the returned angle rather than a stale shot.
     const TrajectoryStateT kAtTarget = detail::FireStateToTarget(
         ctx, detail::MakeInitialState(ctx, RadiansT(kAngle)), range,
         DensityMode::kLapse, nullptr);
-    *pout_state = kAtTarget;
+    if (pout_state != nullptr) {
+      *pout_state = kAtTarget;
+    }
     // Unreachable shots report NaN Y; folding it into the angle fails the
     // solve.
     const FeetT kMiss = kAtTarget.P().Y() - kAtTarget.P().Y();
