@@ -60,8 +60,9 @@ class OutputNearMatcher
       *listener << "range " << actual.range << " vs " << expected.range;
       return false;
     }
-    if (std::abs(actual.velocity - expected.velocity) >
-        tolerances_.velocity.Value()) {
+    if (!std::isfinite(actual.velocity) ||
+        std::abs(actual.velocity - expected.velocity) >
+            tolerances_.velocity.Value()) {
       *listener << "velocity " << actual.velocity << " vs "
                 << expected.velocity;
       return false;

@@ -61,6 +61,7 @@ if(EMSCRIPTEN)
       "${PROJECT_SOURCE_DIR}/example/loblab/index.html"
       "${PROJECT_SOURCE_DIR}/example/loblab/style.css"
       "${PROJECT_SOURCE_DIR}/example/loblab/app.mjs"
+      "${PROJECT_SOURCE_DIR}/example/loblab/format.mjs"
       "${PROJECT_SOURCE_DIR}/example/loblab/inputs.mjs"
       "${PROJECT_SOURCE_DIR}/example/loblab/plot.mjs"
       "${CMAKE_BINARY_DIR}/index.mjs" "${CMAKE_BINARY_DIR}/lob.mjs"

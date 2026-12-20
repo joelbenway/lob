@@ -8,6 +8,13 @@
     "derived_from": "ValidationConvergenceC1.StepLadderDecreasesWithoutRegression",
     "survey_test": "ValidationFloorSurvey.SurveyCells"
   },
+  "velocity_fps_provenance": {
+    "lob_version": "0.17.0",
+    "git_sha": "8e0be2a",
+    "platform": "x86_64-linux",
+    "created_utc": "2026-12-19",
+    "survey_test": "ValidationFloorSurvey.SurveyCells (C5/C6/C8/C9) + C1-ICAO 18->9 probe"
+  },
   "cells": [
     {
       "cell": "C1-ICAO",
