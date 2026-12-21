@@ -18,6 +18,7 @@
 #include <ostream>
 #include <streambuf>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -676,6 +677,39 @@ class WinHandleStreambuf final : public std::streambuf {
   HANDLE handle_;
   std::vector<char> buf_;
 };
+
+class WinTempFileGuard final {
+ public:
+  WinTempFileGuard(HANDLE handle, std::string tmp_path)
+      : handle_(handle), tmp_path_(std::move(tmp_path)) {}
+  WinTempFileGuard(const WinTempFileGuard&) = delete;
+  WinTempFileGuard& operator=(const WinTempFileGuard&) = delete;
+  WinTempFileGuard(WinTempFileGuard&&) = delete;
+  WinTempFileGuard& operator=(WinTempFileGuard&&) = delete;
+  ~WinTempFileGuard() {
+    if (handle_ != INVALID_HANDLE_VALUE) {
+      CloseHandle(handle_);
+    }
+    if (!committed_) {
+      DeleteFileA(tmp_path_.c_str());
+    }
+  }
+  const std::string& Path() const noexcept { return tmp_path_; }
+  bool Close() {
+    if (handle_ == INVALID_HANDLE_VALUE) {
+      return true;
+    }
+    const bool kOk = CloseHandle(handle_) != 0;
+    handle_ = INVALID_HANDLE_VALUE;
+    return kOk;
+  }
+  void MarkCommitted() noexcept { committed_ = true; }
+
+ private:
+  HANDLE handle_;
+  std::string tmp_path_;
+  bool committed_ = false;
+};
 #else
 class StdioFileStreambuf final : public std::streambuf {
  public:
@@ -700,6 +734,51 @@ class StdioFileStreambuf final : public std::streambuf {
 
  private:
   FILE* file_;
+};
+
+class PosixTempFileGuard final {
+ public:
+  PosixTempFileGuard(int fd, std::string tmp_path)
+      : fd_(fd), tmp_path_(std::move(tmp_path)) {}
+  PosixTempFileGuard(const PosixTempFileGuard&) = delete;
+  PosixTempFileGuard& operator=(const PosixTempFileGuard&) = delete;
+  PosixTempFileGuard(PosixTempFileGuard&&) = delete;
+  PosixTempFileGuard& operator=(PosixTempFileGuard&&) = delete;
+  ~PosixTempFileGuard() {
+    if (file_ != nullptr) {
+      (void)std::fclose(file_);
+    } else if (fd_ >= 0) {
+      (void)close(fd_);
+    }
+    if (!committed_) {
+      (void)std::remove(tmp_path_.c_str());
+    }
+  }
+  const std::string& Path() const noexcept { return tmp_path_; }
+  void AdoptFile(FILE* file) noexcept {
+    file_ = file;
+    fd_ = -1;
+  }
+  bool Close() {
+    if (file_ != nullptr) {
+      FILE* file = file_;
+      file_ = nullptr;
+      return std::fclose(file) == 0;
+    }
+    if (fd_ >= 0) {
+      const int kFd = fd_;
+      fd_ = -1;
+      return close(kFd) == 0;
+    }
+    return true;
+  }
+  void MarkCommitted() noexcept { committed_ = true; }
+
+ private:
+  int fd_;
+  FILE* file_ = nullptr;
+  std::string tmp_path_;
+  bool committed_ = false;
 };
 #endif
 
@@ -727,22 +806,25 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
   if (handle == INVALID_HANDLE_VALUE) {
     return false;
   }
-  WinHandleStreambuf buf(handle);
-  std::ostream out(&buf);
-  const bool kWrote = write_fn(&out) && static_cast<bool>(out);
-  out.flush();
-  const bool kStreamOk = kWrote && static_cast<bool>(out);
+  WinTempFileGuard guard(handle, std::move(tmp_path));
+  bool stream_ok = false;
+  {
+    WinHandleStreambuf buf(handle);
+    std::ostream out(&buf);
+    const bool kWrote = write_fn(&out) && static_cast<bool>(out);
+    out.flush();
+    stream_ok = kWrote && static_cast<bool>(out);
+  }
   const bool kFlushed = FlushFileBuffers(handle) != 0;
-  const bool kClosed = CloseHandle(handle) != 0;
-  if (!kStreamOk || !kFlushed || !kClosed) {
-    DeleteFileA(tmp_path.c_str());
+  const bool kClosed = guard.Close();
+  if (!stream_ok || !kFlushed || !kClosed) {
     return false;
   }
-  if (MoveFileExA(tmp_path.c_str(), path.c_str(),
+  if (MoveFileExA(guard.Path().c_str(), path.c_str(),
                   MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == 0) {
-    DeleteFileA(tmp_path.c_str());
     return false;
   }
+  guard.MarkCommitted();
   return true;
 #else
   std::string tmp_template = kDirPrefix + ".lob_mc.tmp.XXXXXX";
@@ -752,7 +834,7 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
   if (kFd < 0) {
     return false;
   }
-  const std::string kTmpPath(tmp_buf.data());
+  PosixTempFileGuard guard(kFd, std::string(tmp_buf.data()));
   struct stat dst_stat{};
   if (stat(path.c_str(), &dst_stat) == 0) {
     constexpr mode_t kFilePermMask = S_IRWXU | S_IRWXG | S_IRWXO;
@@ -760,10 +842,9 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
   }
   FILE* file = fdopen(kFd, "wb");
   if (file == nullptr) {
-    close(kFd);
-    (void)std::remove(kTmpPath.c_str());
     return false;
   }
+  guard.AdoptFile(file);
   bool stream_ok = false;
   {
     StdioFileStreambuf buf(file);
@@ -773,15 +854,14 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
     stream_ok = kWrote && static_cast<bool>(out);
   }
   const bool kFlushed = std::fflush(file) == 0;
-  const bool kClosed = std::fclose(file) == 0;
+  const bool kClosed = guard.Close();
   if (!stream_ok || !kFlushed || !kClosed) {
-    (void)std::remove(kTmpPath.c_str());
     return false;
   }
-  if (std::rename(kTmpPath.c_str(), path.c_str()) != 0) {
-    (void)std::remove(kTmpPath.c_str());
+  if (std::rename(guard.Path().c_str(), path.c_str()) != 0) {
     return false;
   }
+  guard.MarkCommitted();
   return true;
 #endif
 }
