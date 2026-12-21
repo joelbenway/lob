@@ -182,7 +182,7 @@ class PublicApiTest(unittest.TestCase):
             with builder.build() as context:
                 [row0] = context.solve_yds([0])
                 self.assertEqual(row0.elevation_inch, -1.5)
-                self.assertEqual(row0.deflection_inch, 1.5)
+                self.assertEqual(row0.deflection_inch, -1.5)
 
     def test_fall_short_and_large_range_list(self) -> None:
         with _make_308_builder() as builder:

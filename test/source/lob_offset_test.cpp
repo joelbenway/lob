@@ -146,15 +146,15 @@ TEST(LobOffsetTest, NormativeWorkedExamplePhase1) {
 
   // At 100 yd, deflection ≈ 0
   EXPECT_NEAR(fwd.at(0).deflection, 0.0, kTolTight);
-  // Past zero (600 yd), bullet crosses to shooter's right (-Z in frame ->
-  // negative deflection)
-  EXPECT_LT(fwd.at(1).deflection, 0.0);
+  // Past zero (600 yd), bullet continues to shooter's right (+Z in frame ->
+  // positive deflection)
+  EXPECT_GT(fwd.at(1).deflection, 0.0);
 
   std::array<lob::Output, kCount> inv{};
   lob::SolveInverse(kCtx, kRanges, &inv);
   EXPECT_NEAR(inv.at(0).deflection, 0.0, kTolTight);
-  EXPECT_GT(inv.at(1).deflection,
-            0.0);  // Inverse hold is positive (aim left / dial right)
+  EXPECT_LT(inv.at(1).deflection,
+            0.0);  // Inverse hold is negative (dial left)
 }
 
 TEST(LobOffsetTest, NonFiniteOpticOffsetRejected) {
@@ -202,6 +202,111 @@ TEST(LobOffsetTest, InclinedShotWithOffsetOptic) {
   std::array<lob::Output, kCount> fwd{};
   lob::Solve(kCtx, kRanges, &fwd);
   EXPECT_NEAR(fwd.at(0).deflection, 0.0, kTolTight);
+}
+
+TEST(LobOffsetTest, FrameContractWindAndOpticOffsetSemantics) {
+  // Frame contract: right-handed (+X downrange, +Y up, +Z shooter's right).
+  // Wind heading is the direction air blows toward (not origin).
+  constexpr double kWindSpeedMph = 10.0;
+  constexpr double kWindClock3Deg = 90.0;
+  constexpr double kWindClock9Deg = 270.0;
+  constexpr double kExpectedOffsetFt = kOpticOffsetInches / 12.0;
+  constexpr size_t kWindCount = 2;
+  const std::array<uint32_t, kWindCount> kWindRanges = {0, 1800};
+
+  auto make_base = []() {
+    lob::Builder b;
+    b.DiameterInch(kDiameter)
+        .MassGrains(kMassGrains)
+        .InitialVelocityFps(kMuzzleVelocityFps)
+        .BallisticCoefficientPsi(kBcPsi)
+        .ZeroAngleMOA(0.0);
+    return b;
+  };
+
+  const lob::Context kCtxClock3 = make_base()
+                                      .WindSpeedMph(kWindSpeedMph)
+                                      .WindHeading(lob::ClockAngleT::kIII)
+                                      .Build();
+  const lob::Context kCtxDeg90 = make_base()
+                                     .WindSpeedMph(kWindSpeedMph)
+                                     .WindHeadingDeg(kWindClock3Deg)
+                                     .Build();
+  const lob::Context kCtxClock9 = make_base()
+                                      .WindSpeedMph(kWindSpeedMph)
+                                      .WindHeading(lob::ClockAngleT::kIX)
+                                      .Build();
+  const lob::Context kCtxDeg270 = make_base()
+                                      .WindSpeedMph(kWindSpeedMph)
+                                      .WindHeadingDeg(kWindClock9Deg)
+                                      .Build();
+
+  ASSERT_EQ(kCtxClock3.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kCtxDeg90.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kCtxClock9.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kCtxDeg270.error, lob::ErrorT::kNone);
+
+  // Clock 3 and heading 90 deg match and blow toward +Z (shooter's right).
+  EXPECT_GT(kCtxClock3.wind_nodes[0].z_fps, 0.0);
+  EXPECT_NEAR(kCtxClock3.wind_nodes[0].x_fps, 0.0, kTolVeryTight);
+  EXPECT_NEAR(kCtxClock3.wind_nodes[0].x_fps, kCtxDeg90.wind_nodes[0].x_fps,
+              kTolVeryTight);
+  EXPECT_NEAR(kCtxClock3.wind_nodes[0].z_fps, kCtxDeg90.wind_nodes[0].z_fps,
+              kTolVeryTight);
+
+  // Clock 9 and heading 270 deg match and blow toward -Z (shooter's left).
+  EXPECT_NEAR(kCtxClock9.wind_nodes[0].z_fps, -kCtxClock3.wind_nodes[0].z_fps,
+              kTolVeryTight);
+  EXPECT_NEAR(kCtxClock9.wind_nodes[0].x_fps, 0.0, kTolVeryTight);
+  EXPECT_NEAR(kCtxClock9.wind_nodes[0].x_fps, kCtxDeg270.wind_nodes[0].x_fps,
+              kTolVeryTight);
+  EXPECT_NEAR(kCtxClock9.wind_nodes[0].z_fps, kCtxDeg270.wind_nodes[0].z_fps,
+              kTolVeryTight);
+
+  std::array<lob::Output, kWindCount> out3{};
+  std::array<lob::Output, kWindCount> out90{};
+  std::array<lob::Output, kWindCount> out9{};
+  std::array<lob::Output, kWindCount> out270{};
+  ASSERT_EQ(lob::Solve(kCtxClock3, kWindRanges, &out3), kWindCount);
+  ASSERT_EQ(lob::Solve(kCtxDeg90, kWindRanges, &out90), kWindCount);
+  ASSERT_EQ(lob::Solve(kCtxClock9, kWindRanges, &out9), kWindCount);
+  ASSERT_EQ(lob::Solve(kCtxDeg270, kWindRanges, &out270), kWindCount);
+
+  EXPECT_GT(out3.at(1).deflection, 0.0);
+  EXPECT_NEAR(out3.at(1).deflection, out90.at(1).deflection, kTolVeryTight);
+  EXPECT_NEAR(out9.at(1).deflection, -out3.at(1).deflection, kTolVeryTight);
+  EXPECT_NEAR(out9.at(1).deflection, out270.at(1).deflection, kTolVeryTight);
+
+  // Positive optic offset (+1.5 in right) -> +Z optic_offset, positive
+  // zero_azimuth, negative range-zero deflection, convergence at R0, and
+  // positive deflection past R0.
+  lob::Builder offset_builder;
+  offset_builder.DiameterInch(kDiameter)
+      .MassGrains(kMassGrains)
+      .InitialVelocityFps(kMuzzleVelocityFps)
+      .BallisticCoefficientPsi(kBcPsi)
+      .ZeroDistanceYds(kZeroDistanceYds)
+      .OpticHeightInches(kOpticHeightInches)
+      .OpticLateralOffsetInches(kOpticOffsetInches);
+  const lob::Context kOffsetCtx = offset_builder.Build();
+
+  ASSERT_EQ(kOffsetCtx.error, lob::ErrorT::kNone);
+  EXPECT_NEAR(kOffsetCtx.optic_offset, kExpectedOffsetFt, kTolVeryTight);
+  EXPECT_GT(kOffsetCtx.zero_azimuth, 0.0);
+
+  constexpr size_t kOffsetCount = 3;
+  const std::array<uint32_t, kOffsetCount> kOffsetRanges = {0, 300, 1800};
+  std::array<lob::Output, kOffsetCount> fwd{};
+  ASSERT_EQ(lob::Solve(kOffsetCtx, kOffsetRanges, &fwd), kOffsetCount);
+  EXPECT_NEAR(fwd.at(0).deflection, -kOpticOffsetInches, kTolVeryTight);
+  EXPECT_NEAR(fwd.at(1).deflection, 0.0, kTolTight);
+  EXPECT_GT(fwd.at(2).deflection, 0.0);
+
+  std::array<lob::Output, kOffsetCount> inv{};
+  ASSERT_EQ(lob::SolveInverse(kOffsetCtx, kOffsetRanges, &inv), kOffsetCount);
+  EXPECT_DOUBLE_EQ(inv.at(0).deflection, 0.0);
+  EXPECT_NEAR(inv.at(1).deflection, 0.0, kTolTight);
+  EXPECT_LT(inv.at(2).deflection, 0.0);
 }
 
 }  // namespace

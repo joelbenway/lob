@@ -271,7 +271,7 @@ TEST(ReferenceDecomposition, OpticLateralOffsetJsonRoundTrip) {
   constexpr uint16_t kMuzzleVelocityFps = 2750;
   constexpr double kBcPsi = 0.372;
   constexpr double kZeroDistanceYds = 100.0;
-  constexpr double kExpectedOffsetFt = -0.125;
+  constexpr double kExpectedOffsetFt = 0.125;
   constexpr double kTol = 1e-6;
 
   const nlohmann::json kRoot = {{"optic_lateral_offset_in", kOffsetIn}};

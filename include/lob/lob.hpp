@@ -130,7 +130,7 @@ struct Context {
   double speed_of_sound;  ///< @brief The local speed of sound in Fps.
   double mass;            ///< @brief Mass of the projectile in pounds.
   double optic_height;    ///< @brief Height of the optic above the bore.
-  double optic_offset;    ///< @brief Lateral offset of the optic.
+  double optic_offset;    ///< @brief Lateral offset of the optic in feet (+Z = shooter's right).
   Gravity gravity;        ///< @brief Gravity vector.
   Coriolis coriolis;      ///< @brief Coriolis effect parameters.
   double zero_angle;      ///< @brief Angle between sight and trajectory.
@@ -597,7 +597,7 @@ class Builder {
   /**
    * @brief Sets the lateral offset of the optic from the bore in inches.
    * @note Positive indicates optic to the shooter's right of the bore (mapped
-   * to frame Z as -value / 12 ft in LobContext.optic_offset, where +Z is left).
+   * to frame Z as +value / 12 ft in LobContext.optic_offset, where +Z is right).
    * @param value The lateral offset in inches, finite in [-1e5, 1e5].
    * @return A reference to the Builder object.
    */
@@ -636,8 +636,8 @@ class Builder {
    * @note Useful for calibrated offset optics or when firing conditions differ
    * from zeroing conditions.
    * @param value The zero azimuth angle in MOA, finite in [-2700, 2700]
-   * (+/-45 deg; + = bore aimed left in frame Z, toward shooter-left offset
-   * optic).
+   * (+/-45 deg; + = bore aimed to the right in frame Z, pointing toward a
+   * right-offset optic).
    * @return A reference to the Builder object.
    */
   Builder& ZeroAzimuthMOA(double value) {
@@ -743,8 +743,11 @@ class Builder {
   }
 
   /**
-   * @brief Sets the wind heading using a clock angle.
-   * @note Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind.
+   * @brief Sets the wind heading (direction air blows toward) using a clock
+   * angle.
+   * @note 12 = tailwind (+X), 3 = left-to-right crosswind blowing toward
+   * shooter's right (+Z), 6 = headwind (-X), 9 = right-to-left crosswind
+   * blowing toward shooter's left (-Z).
    * @param value The wind heading as a clock angle in [1, 12].
    * @return A reference to the Builder object.
    */
@@ -754,8 +757,11 @@ class Builder {
   }
 
   /**
-   * @brief Sets the wind heading using a clock angle.
-   * @note Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind.
+   * @brief Sets the wind heading (direction air blows toward) using a clock
+   * angle.
+   * @note 12 = tailwind (+X), 3 = left-to-right crosswind blowing toward
+   * shooter's right (+Z), 6 = headwind (-X), 9 = right-to-left crosswind
+   * blowing toward shooter's left (-Z).
    * @param value The wind heading as a clock angle in [1, 12].
    * @return A reference to the Builder object.
    */
@@ -765,8 +771,10 @@ class Builder {
   }
 
   /**
-   * @brief Sets the wind heading in degrees.
-   * @note 0 is pure tailwind, 180 is pure headwind.
+   * @brief Sets the wind heading (direction air blows toward) in degrees.
+   * @note 0 = tailwind (+X), 90 = left-to-right crosswind blowing toward
+   * shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind
+   * blowing toward shooter's left (-Z).
    * @param value The wind heading in degrees, finite with wrapped heading in
    * [-360, 360] deg (i.e. [-270, 810] deg).
    * @return A reference to the Builder object.

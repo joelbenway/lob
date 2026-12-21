@@ -1579,7 +1579,7 @@ LobBuilder* LobBuilderOpticLateralOffsetInches(LobBuilder* pbuilder,
   }
   auto* pimpl = Pimpl(pbuilder);
   pimpl->optic_offset_ft =
-      std::isnan(value) ? FeetT(NaN()) : FeetT(InchT(-value));
+      std::isnan(value) ? FeetT(NaN()) : FeetT(InchT(value));
   return pbuilder;
 }
 

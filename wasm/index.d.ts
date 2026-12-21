@@ -158,7 +158,7 @@ export class Builder {
   /** Set sight height above bore axis, in inches. */
   opticHeightInches(value: number): this;
 
-  /** Set sight centerline lateral offset from bore, in inches. Positive is right. */
+  /** Set sight centerline lateral offset from bore, in inches. Positive is right (+Z). */
   opticLateralOffsetInches(value: number): this;
 
   /** Set barrel rifling twist rate, in inches per turn. Positive is right-hand. */
@@ -167,7 +167,7 @@ export class Builder {
   /** Set bore sight angle relative to optical axis, in MOA. */
   zeroAngleMoa(value: number): this;
 
-  /** Set bore azimuth angle relative to optical axis, in MOA (+ = aimed left in frame Z, toward shooter-left offset optic). */
+  /** Set bore azimuth angle relative to optical axis, in MOA (+ = aimed right in frame Z, toward a right-offset optic). */
   zeroAzimuthMoa(value: number): this;
   /** Alias for zeroAzimuthMoa. */
   zeroAzimuthMOA(value: number): this;
@@ -196,10 +196,10 @@ export class Builder {
   /** Set ambient relative humidity percentage (0..100). */
   relativeHumidityPercent(value: number): this;
 
-  /** Set wind direction by clock angle (1..12). 12 is tailwind, 3 is right-to-left, 6 is headwind, 9 is left-to-right. */
+  /** Set wind direction (direction air blows toward) by clock angle (1..12). 12 is tailwind, 3 is left-to-right (toward shooter's right), 6 is headwind, 9 is right-to-left (toward shooter's left). */
   windHeading(value: number): this;
 
-  /** Set wind direction, in degrees clockwise from line of fire (0 = tailwind, 90 = right-to-left, 180 = headwind, 270 = left-to-right). */
+  /** Set wind direction (direction air blows toward), in degrees clockwise from line of fire (0 = tailwind, 90 = left-to-right toward shooter's right, 180 = headwind, 270 = right-to-left toward shooter's left). */
   windHeadingDeg(value: number): this;
 
   /** Set wind speed, in feet per second. */

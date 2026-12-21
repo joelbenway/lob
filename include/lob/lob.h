@@ -122,8 +122,10 @@ typedef struct {
 /** @brief Downrange wind profile point (horizontal-plane wind). */
 typedef struct {
   double range_ft;     ///< @brief Downrange position in feet.
-  double heading_deg;  ///< @brief Wind heading in degrees (0 tailwind, 180
-                       ///< headwind); wraps mod 360.
+  double heading_deg;  ///< @brief Direction wind blows toward in degrees (0
+                       ///< tailwind, 90 left-to-right toward shooter's right,
+                       ///< 180 headwind, 270 right-to-left toward shooter's
+                       ///< left); wraps mod 360.
   double speed_mph;    ///< @brief Wind speed in miles per hour (effective
                        ///< height-normalized magnitude <= 1e5 fps).
   double height_ft;    ///< @brief Measurement height above ground in feet
@@ -135,7 +137,7 @@ typedef struct {
   uint32_t range_ft;  ///< @brief Downrange station in whole feet.
   double x_fps;       ///< @brief Wind in fps, frame X (downrange).
   double y_fps;       ///< @brief Wind in fps, frame Y (frame-up).
-  double z_fps;       ///< @brief Wind in fps, lateral.
+  double z_fps;       ///< @brief Wind in fps, lateral (+Z = shooter's right).
 } LobWindNode;
 
 /** @brief Coriolis effect parameters. */
@@ -155,7 +157,7 @@ typedef struct {
   double speed_of_sound;  ///< @brief The local speed of sound in Fps.
   double mass;            ///< @brief Mass of the projectile in pounds.
   double optic_height;    ///< @brief Height of the optic above the bore.
-  double optic_offset;    ///< @brief Lateral offset of the optic.
+  double optic_offset;    ///< @brief Lateral offset of the optic in feet (+Z = shooter's right).
   LobGravity gravity;     ///< @brief Gravity vector.
   LobCoriolis coriolis;   ///< @brief Coriolis effect parameters.
   double zero_angle;      ///< @brief Angle between sight and trajectory.
@@ -185,8 +187,9 @@ typedef struct {
   double elevation;   ///< @brief Elevation change in inches (forward-solution)
                       ///< or MOA adjustment (inverse-solution).
   double
-      deflection;  ///< @brief Windage deflection in inches (forward-solution)
-                   ///< or MOA adjustment (inverse-solution).
+      deflection;  ///< @brief Windage deflection in inches (forward-solution,
+                   ///< + = bullet right of sight line) or MOA adjustment
+                   ///< (inverse-solution, + = dial right).
   double time_of_flight;  ///< @brief Time of flight in seconds.
 } LobOutput;
 
@@ -424,7 +427,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderOpticHeightInches(LobBuilder* pbuilder,
 /**
  * @brief Sets the lateral offset of the optic from the bore in inches.
  * @note Positive indicates optic to the shooter's right of the bore (mapped
- * to frame Z as -value / 12 ft in LobContext.optic_offset, where +Z is left).
+ * to frame Z as +value / 12 ft in LobContext.optic_offset, where +Z is right).
  * @param pbuilder Pointer to the builder.
  * @param value The lateral offset in inches, finite in [-1e5, 1e5].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
@@ -461,8 +464,7 @@ LOB_EXPORT extern LobBuilder* LobBuilderZeroAngleMOA(LobBuilder* pbuilder,
  * from zeroing conditions.
  * @param pbuilder Pointer to the builder.
  * @param value The zero azimuth angle in MOA, finite in [-2700, 2700]
- * (+/-45 deg; + = bore aimed left in frame Z, toward shooter-left offset
- * optic).
+ * (+/-45 deg; + = bore aimed right in frame Z, toward a right-offset optic).
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderZeroAzimuthMOA(LobBuilder* pbuilder,
@@ -558,8 +560,11 @@ LOB_EXPORT extern LobBuilder* LobBuilderRelativeHumidityPercent(
     LobBuilder* pbuilder, double value);
 
 /**
- * @brief Sets the wind heading using a clock angle.
- * @note Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind.
+ * @brief Sets the wind heading (direction air blows toward) using a clock
+ * angle.
+ * @note 12 = tailwind (+X), 3 = left-to-right crosswind blowing toward
+ * shooter's right (+Z), 6 = headwind (-X), 9 = right-to-left crosswind blowing
+ * toward shooter's left (-Z).
  * @param pbuilder Pointer to the builder.
  * @param value The wind heading as a clock angle in [1, 12].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
@@ -568,8 +573,10 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindHeading(LobBuilder* pbuilder,
                                                     LobClockAngleT value);
 
 /**
- * @brief Sets the wind heading in degrees.
- * @note 0 is pure tailwind, 180 is pure headwind.
+ * @brief Sets the wind heading (direction air blows toward) in degrees.
+ * @note 0 = tailwind (+X), 90 = left-to-right crosswind blowing toward
+ * shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind
+ * blowing toward shooter's left (-Z).
  * @param pbuilder Pointer to the builder.
  * @param value The wind heading in degrees, finite with wrapped heading in
  * [-360, 360] deg (i.e. [-270, 810] deg).

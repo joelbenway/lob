@@ -401,7 +401,7 @@ void main() {
       final offsetCtx = offsetBuilder.build();
       final row0 = offsetCtx.solveYds(const [0]).single;
       expect(row0.elevationInch, equals(-1.5));
-      expect(row0.deflectionInch, equals(1.5));
+      expect(row0.deflectionInch, equals(-1.5));
       offsetCtx.dispose();
       offsetBuilder.dispose();
 
