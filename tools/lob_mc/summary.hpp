@@ -15,13 +15,17 @@
 #include <limits>
 #include <map>
 #include <nlohmann/json.hpp>
-#include <sstream>
+#include <ostream>
+#include <streambuf>
 #include <string>
 #include <vector>
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
 #endif
 #include <windows.h>
 #else
@@ -588,21 +592,128 @@ inline nlohmann::json BuildRunJson(
   return doc;
 }
 
+inline std::string TempDirPrefix(const std::string& path) {
+  const std::size_t kSlash = path.find_last_of("/\\");
+  return (kSlash == std::string::npos) ? std::string("./")
+                                       : path.substr(0U, kSlash + 1U);
+}
+
+#ifdef _WIN32
+class WinHandleStreambuf final : public std::streambuf {
+ public:
+  explicit WinHandleStreambuf(HANDLE handle)
+      : handle_(handle), buf_(kBufferSize) {
+    setp(buf_.data(), buf_.data() + buf_.size());
+  }
+
+ protected:
+  int_type overflow(int_type ch) override {
+    if (!FlushBuffer()) {
+      return traits_type::eof();
+    }
+    if (traits_type::eq_int_type(ch, traits_type::eof())) {
+      return traits_type::not_eof(ch);
+    }
+    *pptr() = traits_type::to_char_type(ch);
+    pbump(1);
+    return ch;
+  }
+
+  std::streamsize xsputn(const char* data, std::streamsize count) override {
+    if (count <= 0) {
+      return 0;
+    }
+    const auto kSize = static_cast<std::size_t>(count);
+    const auto kAvail = static_cast<std::size_t>(epptr() - pptr());
+    if (kSize <= kAvail) {
+      std::copy_n(data, kSize, pptr());
+      pbump(static_cast<int>(kSize));
+      return count;
+    }
+    if (!FlushBuffer()) {
+      return 0;
+    }
+    if (kSize >= buf_.size()) {
+      return WriteAll(data, kSize) ? count : 0;
+    }
+    std::copy_n(data, kSize, pptr());
+    pbump(static_cast<int>(kSize));
+    return count;
+  }
+
+  int sync() override { return FlushBuffer() ? 0 : -1; }
+
+ private:
+  static constexpr std::size_t kBufferSize = 8192U;
+
+  bool FlushBuffer() {
+    const auto kPending = static_cast<std::size_t>(pptr() - pbase());
+    if (kPending == 0U) {
+      return true;
+    }
+    if (!WriteAll(pbase(), kPending)) {
+      return false;
+    }
+    setp(buf_.data(), buf_.data() + buf_.size());
+    return true;
+  }
+
+  bool WriteAll(const char* ptr, std::size_t remaining) {
+    while (remaining > 0U) {
+      constexpr std::size_t kMaxChunk = 1U << 20U;
+      const DWORD kChunk = static_cast<DWORD>(std::min(remaining, kMaxChunk));
+      DWORD written = 0U;
+      if (!WriteFile(handle_, ptr, kChunk, &written, nullptr) ||
+          written == 0U) {
+        return false;
+      }
+      ptr += written;
+      remaining -= written;
+    }
+    return true;
+  }
+
+  HANDLE handle_;
+  std::vector<char> buf_;
+};
+#else
+class StdioFileStreambuf final : public std::streambuf {
+ public:
+  explicit StdioFileStreambuf(FILE* file) : file_(file) {}
+
+ protected:
+  int_type overflow(int_type ch) override {
+    if (traits_type::eq_int_type(ch, traits_type::eof())) {
+      return traits_type::not_eof(ch);
+    }
+    const char kByte = traits_type::to_char_type(ch);
+    return (std::fwrite(&kByte, 1U, 1U, file_) == 1U) ? ch : traits_type::eof();
+  }
+
+  std::streamsize xsputn(const char* data, std::streamsize count) override {
+    if (count <= 0) {
+      return 0;
+    }
+    const auto kSize = static_cast<std::size_t>(count);
+    return static_cast<std::streamsize>(std::fwrite(data, 1U, kSize, file_));
+  }
+
+ private:
+  FILE* file_;
+};
+#endif
+
 template <typename WriteFn>
 inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
-  std::ostringstream buffer;
-  if (!write_fn(&buffer)) {
-    return false;
-  }
-  const std::string kData = buffer.str();
-
+  const std::string kDirPrefix = TempDirPrefix(path);
 #ifdef _WIN32
   static std::atomic<std::uint64_t> counter{0U};
   HANDLE handle = INVALID_HANDLE_VALUE;
   std::string tmp_path;
   constexpr int kMaxAttempts = 128;
   for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
-    tmp_path = path + ".tmp." + std::to_string(GetCurrentProcessId()) + "." +
+    tmp_path = kDirPrefix + ".lob_mc.tmp." +
+               std::to_string(GetCurrentProcessId()) + "." +
                std::to_string(counter.fetch_add(1U));
     handle = CreateFileA(tmp_path.c_str(), GENERIC_WRITE, 0, nullptr,
                          CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -616,23 +727,14 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
   if (handle == INVALID_HANDLE_VALUE) {
     return false;
   }
-  const char* ptr = kData.data();
-  std::size_t remaining = kData.size();
-  while (remaining > 0U) {
-    constexpr std::size_t kMaxChunk = 1U << 20U;
-    const DWORD kChunk = static_cast<DWORD>(std::min(remaining, kMaxChunk));
-    DWORD written = 0U;
-    if (!WriteFile(handle, ptr, kChunk, &written, nullptr) || written == 0U) {
-      CloseHandle(handle);
-      DeleteFileA(tmp_path.c_str());
-      return false;
-    }
-    ptr += written;
-    remaining -= written;
-  }
+  WinHandleStreambuf buf(handle);
+  std::ostream out(&buf);
+  const bool kWrote = write_fn(&out) && static_cast<bool>(out);
+  out.flush();
+  const bool kStreamOk = kWrote && static_cast<bool>(out);
   const bool kFlushed = FlushFileBuffers(handle) != 0;
   const bool kClosed = CloseHandle(handle) != 0;
-  if (!kFlushed || !kClosed) {
+  if (!kStreamOk || !kFlushed || !kClosed) {
     DeleteFileA(tmp_path.c_str());
     return false;
   }
@@ -643,7 +745,7 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
   }
   return true;
 #else
-  std::string tmp_template = path + ".tmp.XXXXXX";
+  std::string tmp_template = kDirPrefix + ".lob_mc.tmp.XXXXXX";
   std::vector<char> tmp_buf(tmp_template.begin(), tmp_template.end());
   tmp_buf.push_back('\0');
   const int kFd = mkstemp(tmp_buf.data());
@@ -661,12 +763,17 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
     std::remove(kTmpPath.c_str());
     return false;
   }
-  const bool kWrote =
-      kData.empty() ||
-      std::fwrite(kData.data(), 1U, kData.size(), file) == kData.size();
+  bool stream_ok = false;
+  {
+    StdioFileStreambuf buf(file);
+    std::ostream out(&buf);
+    const bool kWrote = write_fn(&out) && static_cast<bool>(out);
+    out.flush();
+    stream_ok = kWrote && static_cast<bool>(out);
+  }
   const bool kFlushed = std::fflush(file) == 0;
   const bool kClosed = std::fclose(file) == 0;
-  if (!kWrote || !kFlushed || !kClosed) {
+  if (!stream_ok || !kFlushed || !kClosed) {
     std::remove(kTmpPath.c_str());
     return false;
   }
