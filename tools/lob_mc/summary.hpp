@@ -5,6 +5,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -14,8 +15,20 @@
 #include <limits>
 #include <map>
 #include <nlohmann/json.hpp>
+#include <sstream>
 #include <string>
 #include <vector>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
+#include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include "case_adapter.hpp"
 
@@ -577,34 +590,97 @@ inline nlohmann::json BuildRunJson(
 
 template <typename WriteFn>
 inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
-  const std::string kTmpPath = path + ".tmp";
-  {
-    std::ofstream out(kTmpPath);
-    if (!out.is_open()) {
+  std::ostringstream buffer;
+  if (!write_fn(&buffer)) {
+    return false;
+  }
+  const std::string kData = buffer.str();
+
+#ifdef _WIN32
+  static std::atomic<std::uint64_t> counter{0U};
+  HANDLE handle = INVALID_HANDLE_VALUE;
+  std::string tmp_path;
+  constexpr int kMaxAttempts = 128;
+  for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
+    tmp_path = path + ".tmp." + std::to_string(GetCurrentProcessId()) + "." +
+               std::to_string(counter.fetch_add(1U));
+    handle = CreateFileA(tmp_path.c_str(), GENERIC_WRITE, 0, nullptr,
+                         CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (handle != INVALID_HANDLE_VALUE) {
+      break;
+    }
+    if (GetLastError() != ERROR_FILE_EXISTS) {
       return false;
     }
-    if (!write_fn(&out)) {
-      out.close();
-      std::remove(kTmpPath.c_str());
+  }
+  if (handle == INVALID_HANDLE_VALUE) {
+    return false;
+  }
+  const char* ptr = kData.data();
+  std::size_t remaining = kData.size();
+  while (remaining > 0U) {
+    constexpr std::size_t kMaxChunk = 1U << 20U;
+    const DWORD kChunk = static_cast<DWORD>(std::min(remaining, kMaxChunk));
+    DWORD written = 0U;
+    if (!WriteFile(handle, ptr, kChunk, &written, nullptr) || written == 0U) {
+      CloseHandle(handle);
+      DeleteFileA(tmp_path.c_str());
       return false;
     }
-    out.flush();
-    if (!out) {
-      out.close();
-      std::remove(kTmpPath.c_str());
-      return false;
-    }
+    ptr += written;
+    remaining -= written;
+  }
+  const bool kFlushed = FlushFileBuffers(handle) != 0;
+  const bool kClosed = CloseHandle(handle) != 0;
+  if (!kFlushed || !kClosed) {
+    DeleteFileA(tmp_path.c_str());
+    return false;
+  }
+  if (MoveFileExA(tmp_path.c_str(), path.c_str(),
+                  MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == 0) {
+    DeleteFileA(tmp_path.c_str());
+    return false;
+  }
+  return true;
+#else
+  std::string tmp_template = path + ".tmp.XXXXXX";
+  std::vector<char> tmp_buf(tmp_template.begin(), tmp_template.end());
+  tmp_buf.push_back('\0');
+  const int kFd = mkstemp(tmp_buf.data());
+  if (kFd < 0) {
+    return false;
+  }
+  const std::string kTmpPath(tmp_buf.data());
+  struct stat dst_stat{};
+  if (stat(path.c_str(), &dst_stat) == 0) {
+    (void)fchmod(kFd, dst_stat.st_mode & static_cast<mode_t>(0777));
+  }
+  FILE* file = fdopen(kFd, "wb");
+  if (file == nullptr) {
+    close(kFd);
+    std::remove(kTmpPath.c_str());
+    return false;
+  }
+  const bool kWrote =
+      kData.empty() ||
+      std::fwrite(kData.data(), 1U, kData.size(), file) == kData.size();
+  const bool kFlushed = std::fflush(file) == 0;
+  const bool kClosed = std::fclose(file) == 0;
+  if (!kWrote || !kFlushed || !kClosed) {
+    std::remove(kTmpPath.c_str());
+    return false;
   }
   if (std::rename(kTmpPath.c_str(), path.c_str()) != 0) {
     std::remove(kTmpPath.c_str());
     return false;
   }
   return true;
+#endif
 }
 
 inline bool WriteJsonFile(const std::string& path, const nlohmann::json& doc) {
   constexpr int kJsonIndent = 2;
-  return AtomicWriteFile(path, [&doc](std::ofstream* out) {
+  return AtomicWriteFile(path, [&doc](std::ostream* out) {
     *out << doc.dump(kJsonIndent) << '\n';
     return static_cast<bool>(*out);
   });
@@ -648,7 +724,7 @@ inline bool WriteSamplesCsv(const std::string& path,
                             const std::vector<std::uint32_t>& ranges,
                             const std::vector<mc::TrajectorySample>& samples) {
   constexpr int kFullPrecision = 17;
-  return AtomicWriteFile(path, [&](std::ofstream* csv) {
+  return AtomicWriteFile(path, [&](std::ostream* csv) {
     *csv << std::setprecision(kFullPrecision);
     *csv << "index";
     for (const std::string& name : draw_names) {
