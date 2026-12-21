@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <limits>
@@ -30,12 +31,9 @@ constexpr double kBinomialZ = 1.96;
 constexpr double kConvergenceRatio = 0.1;
 // Tails beyond P1/P99 are "unresolved at N" unless N reaches this count.
 constexpr std::uint64_t kTailResolveSamples = 100000U;
-// v2: vel_fps columns widened from whole fps (0 = missing) to full-precision
-// doubles (NaN = missing).
+// v2: samples_{id}_v2.csv vel_fps columns widened from whole fps (0 = missing)
+// to full-precision doubles (NaN = missing).
 constexpr int kArtifactSchema = 2;
-// Versioned by schema so a stale or rolled-back summary never points at a CSV
-// written with a different encoding.
-constexpr const char* kSamplesCsvFilename = "samples_v2.csv";
 constexpr std::uint64_t kGzipSuggestSamples = 10000U;
 constexpr const char* kRngName = "mt19937_64";
 // SolveAngleELR library default (source/solve_angle.hpp): the runner never
@@ -577,15 +575,39 @@ inline nlohmann::json BuildRunJson(
   return doc;
 }
 
-inline bool WriteJsonFile(const std::string& path, const nlohmann::json& doc) {
-  constexpr int kJsonIndent = 2;
-  std::ofstream out(path);
-  if (!out.is_open()) {
+template <typename WriteFn>
+inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
+  const std::string kTmpPath = path + ".tmp";
+  {
+    std::ofstream out(kTmpPath);
+    if (!out.is_open()) {
+      return false;
+    }
+    if (!write_fn(&out)) {
+      out.close();
+      std::remove(kTmpPath.c_str());
+      return false;
+    }
+    out.flush();
+    if (!out) {
+      out.close();
+      std::remove(kTmpPath.c_str());
+      return false;
+    }
+  }
+  if (std::rename(kTmpPath.c_str(), path.c_str()) != 0) {
+    std::remove(kTmpPath.c_str());
     return false;
   }
-  out << doc.dump(kJsonIndent) << '\n';
-  out.flush();
-  return static_cast<bool>(out);
+  return true;
+}
+
+inline bool WriteJsonFile(const std::string& path, const nlohmann::json& doc) {
+  constexpr int kJsonIndent = 2;
+  return AtomicWriteFile(path, [&doc](std::ofstream* out) {
+    *out << doc.dump(kJsonIndent) << '\n';
+    return static_cast<bool>(*out);
+  });
 }
 
 inline void WriteSampleRow(std::ostream& out, const TrajectorySample& sample,
@@ -617,37 +639,36 @@ inline void WriteSampleRow(std::ostream& out, const TrajectorySample& sample,
       << ',' << sample.flags.configured_density_path << '\n';
 }
 
-// The samples CSV is the determinism artifact: fixed header, full-precision
-// doubles, per-sample rows in index order, no timestamps or pooled stats.
+// samples_{id}_v{schema}.csv is the determinism artifact: fixed header,
+// full-precision doubles, per-sample rows in index order, no timestamps or
+// pooled stats. The filename encodes run_id and artifact_schema so concurrent
+// or interrupted runs cannot pair a summary with a mismatched CSV schema.
 inline bool WriteSamplesCsv(const std::string& path,
                             const std::vector<std::string>& draw_names,
                             const std::vector<std::uint32_t>& ranges,
                             const std::vector<mc::TrajectorySample>& samples) {
   constexpr int kFullPrecision = 17;
-  std::ofstream csv(path);
-  if (!csv.is_open()) {
-    return false;
-  }
-  csv << std::setprecision(kFullPrecision);
-  csv << "index";
-  for (const std::string& name : draw_names) {
-    csv << ',' << name;
-  }
-  for (const std::uint32_t kRange : ranges) {
-    csv << ",elev_in_" << kRange << ",defl_in_" << kRange << ",vel_fps_"
-        << kRange << ",energy_ftlbs_" << kRange << ",tof_s_" << kRange;
-  }
-  // CSV v2: v1 columns renamed (tumble_hit -> miller_unstable, density_path
-  // -> configured_density_path), stability added, and vel_fps widened from
-  // whole fps (0 = missing) to doubles (NaN = missing); column order otherwise
-  // fixed, no schema break beyond the rename.
-  csv << ",reached,fall_short_index,miller_unstable,stability,angle_cap_hit,"
-         "build_failed,configured_density_path\n";
-  for (const mc::TrajectorySample& sample : samples) {
-    WriteSampleRow(csv, sample, ranges);
-  }
-  csv.flush();
-  return static_cast<bool>(csv);
+  return AtomicWriteFile(path, [&](std::ofstream* csv) {
+    *csv << std::setprecision(kFullPrecision);
+    *csv << "index";
+    for (const std::string& name : draw_names) {
+      *csv << ',' << name;
+    }
+    for (const std::uint32_t kRange : ranges) {
+      *csv << ",elev_in_" << kRange << ",defl_in_" << kRange << ",vel_fps_"
+           << kRange << ",energy_ftlbs_" << kRange << ",tof_s_" << kRange;
+    }
+    // CSV v2: v1 columns renamed (tumble_hit -> miller_unstable, density_path
+    // -> configured_density_path), stability added, and vel_fps widened from
+    // whole fps (0 = missing) to doubles (NaN = missing); column order
+    // otherwise fixed, no schema break beyond the rename.
+    *csv << ",reached,fall_short_index,miller_unstable,stability,angle_cap_hit,"
+            "build_failed,configured_density_path\n";
+    for (const mc::TrajectorySample& sample : samples) {
+      WriteSampleRow(*csv, sample, ranges);
+    }
+    return static_cast<bool>(*csv);
+  });
 }
 
 }  // namespace mc

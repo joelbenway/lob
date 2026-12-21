@@ -108,12 +108,13 @@ namespace {
 // rounded up to one significant figure, except deflection (worst 0.0 observed
 // 2026-09-27; epsilon guard for cross-platform noise). Source of truth
 // mirrored in test/validation/baselines/floors.json (C1-ICAO cell).
-constexpr double kCeilElevIn18To9 = 9e-05;   // worst 4.15814e-05 @3000ft x~2
-constexpr double kCeilElevMoa18To9 = 8e-06;  // worst 3.97148e-06 @3000ft x~2
+constexpr double kCeilElevIn18To9 = 9e-05;  // worst 9.084232033e-08 @3000ft x~2
+constexpr double kCeilElevMoa18To9 =
+    8e-06;  // worst 8.676444452e-09 @3000ft x~2
 constexpr double kCeilDeflMoa18To9 =
     1e-12;  // worst 0.0 observed 2026-09-27; epsilon guard for cross-platform
             // noise
-constexpr double kCeilTof18To9 = 2e-07;  // worst 6.12488e-08 @3000ft x~2
+constexpr double kCeilTof18To9 = 2e-07;  // worst 3.06566772e-10 @3000ft x~2
 // Print precision for machine-readable SURVEY lines: %.10g semantics.
 constexpr int kSurveyPrecisionDigits = 10;
 }  // namespace

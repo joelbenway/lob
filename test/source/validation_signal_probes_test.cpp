@@ -229,7 +229,7 @@ TEST(SignalProbes, AngleToleranceTightening) {
   EXPECT_LE(std::fabs((kFastTight - kFastDefault).Value()), 0.02);
   // Yardstick cross-link: u_num is floors.json C1-ICAO
   // floors_18_9.elevation_moa; granularity is the 0.01 MOA angle tolerance.
-  constexpr double kUNumMoa = 3.97148e-06;
+  constexpr double kUNumMoa = 8.676444452e-09;
   constexpr double kGranMoa = 0.01;
   const double kSolveR =
       tests::RSig(std::fabs((kSolveTight - kSolveDefault).Value()),
@@ -363,7 +363,7 @@ TEST(SignalProbesOffline, WritesStaticEffects) {
     ASSERT_FALSE(kSolveTight.IsNaN());
     ASSERT_FALSE(kFastDefault.IsNaN());
     ASSERT_FALSE(kFastTight.IsNaN());
-    constexpr double kUNumMoa = 3.97148e-06;
+    constexpr double kUNumMoa = 8.676444452e-09;
     constexpr double kGranMoa = 0.01;
     const double kUTotal = tests::UTotal(kUNumMoa, kGranMoa);
     nlohmann::json doc;
@@ -408,7 +408,7 @@ TEST(SignalProbesOffline, WritesStaticEffects) {
     ASSERT_EQ(kCtx.error, kLobErrorNone);
     const std::array<uint32_t, 3> kRanges = {6000U, 7500U, 9000U};
     constexpr double kSeedMoa = 6.11;
-    constexpr double kUNumMoa = 6.535115801e-06;
+    constexpr double kUNumMoa = 1.046782927e-07;
     constexpr double kGranMoa = 0.01;
     const double kUTotal = tests::UTotal(kUNumMoa, kGranMoa);
     nlohmann::json doc;

@@ -190,8 +190,8 @@ void PrintUsage(std::ostream& out) {
        << "       lob_mc --help\n"
        << "Monte Carlo runner: samples the manifest dimensions through the\n"
        << "unchanged deterministic solver (one Build + Solve + SolveInverseELR\n"
-       << "per sample) and writes " << mc::kSamplesCsvFilename
-       << " with per-sample branch flags\n"
+       << "per sample) and writes samples_{id}_v2.csv with per-sample branch "
+          "flags\n"
        << "plus mc_run_{id}.json with convergence-checked summaries.\n"
        << "--cell selects a dimension set from the manifest (default: the\n"
        << "manifest cell). Results assemble by sample index, so 1-vs-N\n"
@@ -568,7 +568,8 @@ int RunFromManifest(const Config& config) {
   if (!csv_path.empty() && (csv_path.back() != '/')) {
     csv_path += '/';
   }
-  csv_path += mc::kSamplesCsvFilename;
+  csv_path += "samples_" + manifest.run_id + "_v" +
+              std::to_string(mc::kArtifactSchema) + ".csv";
   if (!mc::WriteSamplesCsv(csv_path, kDrawNames, manifest.solver.ranges,
                            run->samples)) {
     std::cerr << "lob_mc: cannot write " << csv_path << '\n';
