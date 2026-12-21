@@ -15,6 +15,13 @@
     "created_utc": "2026-12-19",
     "survey_test": "ValidationFloorSurvey.SurveyCells (C5/C6/C8/C9) + C1-ICAO 18->9 probe"
   },
+  "time_of_flight_s_provenance": {
+    "lob_version": "0.17.0",
+    "git_sha": "c3df9d1",
+    "platform": "x86_64-linux",
+    "created_utc": "2026-12-21",
+    "survey_test": "ValidationFloorSurvey.SurveyCells (C9-dynamic-tail 18->9)"
+  },
   "cells": [
     {
       "cell": "C1-ICAO",
@@ -99,7 +106,7 @@
       "floors_18_9": {
         "elevation_moa": 6.535115801e-06,
         "deflection_moa": 0.0,
-        "time_of_flight_s": 9.837954629e-08,
+        "time_of_flight_s": 1.055692422e-09,
         "velocity_fps": 1.889529813e-07,
         "energy_ft_lbf": "1 LSB (U32 truncation)"
       },
