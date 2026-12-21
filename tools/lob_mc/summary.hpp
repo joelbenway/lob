@@ -30,9 +30,12 @@ constexpr double kBinomialZ = 1.96;
 constexpr double kConvergenceRatio = 0.1;
 // Tails beyond P1/P99 are "unresolved at N" unless N reaches this count.
 constexpr std::uint64_t kTailResolveSamples = 100000U;
-// v2: samples.csv vel_fps columns widened from whole fps (0 = missing) to
-// full-precision doubles (NaN = missing).
+// v2: vel_fps columns widened from whole fps (0 = missing) to full-precision
+// doubles (NaN = missing).
 constexpr int kArtifactSchema = 2;
+// Versioned by schema so a stale or rolled-back summary never points at a CSV
+// written with a different encoding.
+constexpr const char* kSamplesCsvFilename = "samples_v2.csv";
 constexpr std::uint64_t kGzipSuggestSamples = 10000U;
 constexpr const char* kRngName = "mt19937_64";
 // SolveAngleELR library default (source/solve_angle.hpp): the runner never
@@ -614,7 +617,7 @@ inline void WriteSampleRow(std::ostream& out, const TrajectorySample& sample,
       << ',' << sample.flags.configured_density_path << '\n';
 }
 
-// samples.csv is the determinism artifact: fixed header, full-precision
+// The samples CSV is the determinism artifact: fixed header, full-precision
 // doubles, per-sample rows in index order, no timestamps or pooled stats.
 inline bool WriteSamplesCsv(const std::string& path,
                             const std::vector<std::string>& draw_names,
