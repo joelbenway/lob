@@ -130,7 +130,8 @@ struct Context {
   double speed_of_sound;  ///< @brief The local speed of sound in Fps.
   double mass;            ///< @brief Mass of the projectile in pounds.
   double optic_height;    ///< @brief Height of the optic above the bore.
-  double optic_offset;    ///< @brief Lateral offset of the optic in feet (+Z = shooter's right).
+  double optic_offset;    ///< @brief Lateral offset of the optic in feet (+Z =
+                          ///< shooter's right).
   Gravity gravity;        ///< @brief Gravity vector.
   Coriolis coriolis;      ///< @brief Coriolis effect parameters.
   double zero_angle;      ///< @brief Angle between sight and trajectory.
@@ -597,7 +598,8 @@ class Builder {
   /**
    * @brief Sets the lateral offset of the optic from the bore in inches.
    * @note Positive indicates optic to the shooter's right of the bore (mapped
-   * to frame Z as +value / 12 ft in LobContext.optic_offset, where +Z is right).
+   * to frame Z as +value / 12 ft in LobContext.optic_offset, where +Z is
+   * right).
    * @param value The lateral offset in inches, finite in [-1e5, 1e5].
    * @return A reference to the Builder object.
    */

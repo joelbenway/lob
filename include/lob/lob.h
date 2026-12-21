@@ -157,7 +157,8 @@ typedef struct {
   double speed_of_sound;  ///< @brief The local speed of sound in Fps.
   double mass;            ///< @brief Mass of the projectile in pounds.
   double optic_height;    ///< @brief Height of the optic above the bore.
-  double optic_offset;    ///< @brief Lateral offset of the optic in feet (+Z = shooter's right).
+  double optic_offset;    ///< @brief Lateral offset of the optic in feet (+Z =
+                          ///< shooter's right).
   LobGravity gravity;     ///< @brief Gravity vector.
   LobCoriolis coriolis;   ///< @brief Coriolis effect parameters.
   double zero_angle;      ///< @brief Angle between sight and trajectory.
