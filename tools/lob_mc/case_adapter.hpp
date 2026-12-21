@@ -773,11 +773,11 @@ inline bool ParseManifest(const nlohmann::json& root, RunManifest* out,
     *error = "manifest: 'run_id' must be a safe non-empty filename token";
     return false;
   }
-  for (const char ch : out->run_id) {
-    const auto kUch = static_cast<unsigned char>(ch);
+  for (const char kCh : out->run_id) {
+    const auto kUch = static_cast<unsigned char>(kCh);
     const bool kSafe =
         (kUch >= 'a' && kUch <= 'z') || (kUch >= 'A' && kUch <= 'Z') ||
-        (kUch >= '0' && kUch <= '9') || ch == '_' || ch == '-' || ch == '.';
+        (kUch >= '0' && kUch <= '9') || kCh == '_' || kCh == '-' || kCh == '.';
     if (!kSafe) {
       *error = "manifest: 'run_id' contains unsafe filename characters";
       return false;

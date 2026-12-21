@@ -755,12 +755,13 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
   const std::string kTmpPath(tmp_buf.data());
   struct stat dst_stat{};
   if (stat(path.c_str(), &dst_stat) == 0) {
-    (void)fchmod(kFd, dst_stat.st_mode & static_cast<mode_t>(0777));
+    constexpr mode_t kFilePermMask = S_IRWXU | S_IRWXG | S_IRWXO;
+    (void)fchmod(kFd, dst_stat.st_mode & kFilePermMask);
   }
   FILE* file = fdopen(kFd, "wb");
   if (file == nullptr) {
     close(kFd);
-    std::remove(kTmpPath.c_str());
+    (void)std::remove(kTmpPath.c_str());
     return false;
   }
   bool stream_ok = false;
@@ -774,11 +775,11 @@ inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
   const bool kFlushed = std::fflush(file) == 0;
   const bool kClosed = std::fclose(file) == 0;
   if (!stream_ok || !kFlushed || !kClosed) {
-    std::remove(kTmpPath.c_str());
+    (void)std::remove(kTmpPath.c_str());
     return false;
   }
   if (std::rename(kTmpPath.c_str(), path.c_str()) != 0) {
-    std::remove(kTmpPath.c_str());
+    (void)std::remove(kTmpPath.c_str());
     return false;
   }
   return true;
