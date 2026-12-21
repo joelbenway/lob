@@ -176,7 +176,7 @@ inline void RecordLapseVsInverse(const std::array<lob::Output, 3>& fwd,
                                  const std::array<uint32_t, 3>& ranges) {
   // Yardstick cross-link: u_num is floors.json C9-dynamic-tail
   // floors_18_9.elevation_moa; granularity is testing.hpp kMoaFloor.
-  constexpr double kUNumMoa = 6.535115801e-06;
+  constexpr double kUNumMoa = 1.046782927e-07;
   for (size_t i = 0; i < ranges.size(); ++i) {
     ASSERT_TRUE(std::isfinite(fwd.at(i).elevation));
     ASSERT_TRUE(std::isfinite(inv.at(i).elevation));
@@ -194,7 +194,7 @@ inline void RecordCheapVsELR(const std::array<lob::Output, 3>& cheap,
                              const std::array<uint32_t, 3>& ranges) {
   // Yardstick cross-link: u_num is floors.json C9-dynamic-tail
   // floors_18_9.elevation_moa; granularity is testing.hpp kMoaFloor.
-  constexpr double kUNumMoa = 6.535115801e-06;
+  constexpr double kUNumMoa = 1.046782927e-07;
   for (size_t i = 0; i < ranges.size(); ++i) {
     ASSERT_TRUE(std::isfinite(cheap.at(i).elevation));
     ASSERT_TRUE(std::isfinite(elr.at(i).elevation));
@@ -319,7 +319,7 @@ TEST(SignalSmoke, JumpIsLive) {
   constexpr double kWindMph = 10.0;
   // Yardstick cross-link: u_num is floors.json C8-Litz
   // floors_18_9.elevation_in; granularity is testing.hpp kElevFloorIn.
-  constexpr double kUNumIn = 2.799664696e-05;
+  constexpr double kUNumIn = 1.723604726e-07;
   const lob::Context kWindy = BuildLitzContext(kWindMph);
   ASSERT_EQ(kWindy.error, lob::ErrorT::kNone);
   // Tripwire: the Litz jump path must be live — fail loud if it goes quiet.
@@ -372,14 +372,14 @@ namespace {
 // Yardstick u_num values: floors.json floors_18_9, hardcoded with cross-links
 // at each use (Task 1 pattern). C7 has no floors cell — it aliases C1-ICAO
 // (same solver path).
-constexpr double kUNumC1ElevIn = 4.15814e-05;
+constexpr double kUNumC1ElevIn = 9.084232033e-08;
 constexpr double kUNumC1DeflMoa = 0.0;  // 0.0 observed 2026-09-27
-constexpr double kUNumC8ElevIn = 2.799664696e-05;
-constexpr double kUNumC8DeflMoa = 9.767386047e-07;
-constexpr double kUNumC6ElevIn = 5.361285491e-05;
-constexpr double kUNumC6DeflMoa = 1.477174983e-06;
-constexpr double kUNumC5ElevIn = 5.342835971e-05;
-constexpr double kUNumC5DeflMoa = 7.577461467e-07;
+constexpr double kUNumC8ElevIn = 1.723604726e-07;
+constexpr double kUNumC8DeflMoa = 3.111070512e-09;
+constexpr double kUNumC6ElevIn = 1.016636588e-07;
+constexpr double kUNumC6DeflMoa = 8.833348453e-08;
+constexpr double kUNumC5ElevIn = 3.230757102e-07;
+constexpr double kUNumC5DeflMoa = 1.951123707e-09;
 
 // MC sigmas live in an optional flat file the MC stage may drop next to the
 // other validation artifacts: {"elevation_in": s, "deflection_moa": s}.

@@ -244,7 +244,7 @@ TEST(ReferenceDecomposition, C1Icao) {
 
   // Decomposition on elevation: r vs the C1 18->9 floor
   // (test/validation/baselines/floors.json cell C1-ICAO floors_18_9).
-  constexpr double kC1ElevFloorIn = 4.15814e-05;
+  constexpr double kC1ElevFloorIn = 9.084232033e-08;
   EXPECT_TRUE(kGran.at("elevation_moa").is_number());
   const double kMoaGran = kGran.at("elevation_moa").get<double>();
   for (size_t i = 0; i < kRanges.size(); ++i) {
@@ -305,10 +305,10 @@ namespace reference_matrix {
 // conservative: the C1-ICAO floors_18_9 cell in
 // test/validation/baselines/floors.json is the only measured set; per-case
 // floors arrive with envelope expansion (ledger note).
-constexpr double kEpsElevIn = 4.15814e-05;
-constexpr double kEpsElevMoa = 3.97148e-06;
+constexpr double kEpsElevIn = 9.084232033e-08;
+constexpr double kEpsElevMoa = 8.676444452e-09;
 constexpr double kEpsDeflMoa = 0.0;
-constexpr double kEpsTofSec = 6.12488e-08;
+constexpr double kEpsTofSec = 3.06566772e-10;
 constexpr double kEpsVelFps = 3.177206963e-06;  // C1-ICAO 18->9 floor
 constexpr double kEpsEnergyFtLbs = 1.0;         // 1 LSB of U32 truncation
 

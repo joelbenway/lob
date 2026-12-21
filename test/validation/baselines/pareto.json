@@ -2,10 +2,10 @@
   "artifact_schema": 1,
   "_reading_note": "cutoff_90 is share-ranked regardless of genuine status; join with per-driver status before treating a cutoff driver as informative.",
   "provenance": {
-    "lob_version": "0.13.0",
-    "git_sha": "cf0d147",
+    "lob_version": "0.17.0",
+    "git_sha": "33d7fa1",
     "platform": "x86_64-linux",
-    "created_utc": "2026-09-27",
+    "created_utc": "2026-12-20",
     "derived_from": "SensitivityFullPareto driver (LOB_FULL_PARETO=1)",
     "survey_test": "ValidationFloorSurvey.SurveyCells",
     "driver": "ValidationFullPareto"
@@ -23,7 +23,7 @@
       "channels": [
         {
           "output": "elevation_in",
-          "noise_floor": 4.15814e-05,
+          "noise_floor": 9.084232033e-08,
           "ranges": [
             {
               "range_ft": 300,
@@ -82,7 +82,7 @@
                   "raw_deriv": 6.113806229e-06,
                   "canned_response": 3.056903115e-05,
                   "share": 8.931886800138477e-05,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "mass_grains",
@@ -133,28 +133,24 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "humidity_pp",
-                  "floor": 4.15814e-05
-                },
-                {
                   "input": "mass_grains",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "length_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 }
               ]
             },
@@ -268,23 +264,23 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "length_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 }
               ]
             },
@@ -399,23 +395,23 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "length_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 }
               ]
             },
@@ -529,23 +525,23 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "length_in",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 4.15814e-05
+                  "floor": 9.084232033e-08
                 }
               ]
             }
@@ -627,7 +623,7 @@
         },
         {
           "output": "elevation_moa",
-          "noise_floor": 3.97148e-06,
+          "noise_floor": 8.676444452e-09,
           "ranges": [
             {
               "range_ft": 300,
@@ -686,7 +682,7 @@
                   "raw_deriv": 5.839356475e-06,
                   "canned_response": 2.919678237e-05,
                   "share": 8.93188679755267e-05,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "mass_grains",
@@ -737,28 +733,24 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "humidity_pp",
-                  "floor": 3.97148e-06
-                },
-                {
                   "input": "mass_grains",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "length_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 }
               ]
             },
@@ -872,23 +864,23 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "length_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 }
               ]
             },
@@ -1003,23 +995,23 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "length_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 }
               ]
             },
@@ -1133,23 +1125,23 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "length_in",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 3.97148e-06
+                  "floor": 8.676444452e-09
                 }
               ]
             }
@@ -1915,7 +1907,7 @@
         },
         {
           "output": "velocity_fps",
-          "noise_floor": 1.0,
+          "noise_floor": 3.177206963e-06,
           "ranges": [
             {
               "range_ft": 300,
@@ -1934,7 +1926,7 @@
                   "raw_deriv": 862.0689655,
                   "canned_response": 4,
                   "share": 0.16,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "pressure_inhg",
@@ -1942,7 +1934,7 @@
                   "raw_deriv": -5,
                   "canned_response": 1,
                   "share": 0.04,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -1950,7 +1942,7 @@
                   "raw_deriv": 0.25,
                   "canned_response": 1,
                   "share": 0.04,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -2027,48 +2019,36 @@
               ],
               "below_floor": [
                 {
-                  "input": "bc_psi",
-                  "floor": 1.0
-                },
-                {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "humidity_pp",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 }
               ]
             },
@@ -2097,7 +2077,7 @@
                   "raw_deriv": -15,
                   "canned_response": 3,
                   "share": 0.08823529411764706,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -2105,7 +2085,7 @@
                   "raw_deriv": 0.75,
                   "canned_response": 3,
                   "share": 0.08823529411764706,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -2183,44 +2163,36 @@
               ],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "humidity_pp",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 }
               ]
             },
@@ -2249,7 +2221,7 @@
                   "raw_deriv": -30,
                   "canned_response": 6,
                   "share": 0.13043478260869565,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -2257,7 +2229,7 @@
                   "raw_deriv": 1.5,
                   "canned_response": 6,
                   "share": 0.13043478260869565,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -2337,44 +2309,36 @@
               ],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "humidity_pp",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 }
               ]
             },
@@ -2403,7 +2367,7 @@
                   "raw_deriv": -40,
                   "canned_response": 8,
                   "share": 0.1509433962264151,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -2411,7 +2375,7 @@
                   "raw_deriv": 2,
                   "canned_response": 8,
                   "share": 0.1509433962264151,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -2489,44 +2453,36 @@
               ],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "humidity_pp",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 1.0
+                  "floor": 3.177206963e-06
                 }
               ]
             }
@@ -3564,7 +3520,7 @@
       "channels": [
         {
           "output": "elevation_in",
-          "noise_floor": 5.342835971e-05,
+          "noise_floor": 3.230757102e-07,
           "ranges": [
             {
               "range_ft": 900,
@@ -3647,7 +3603,7 @@
                   "raw_deriv": -8.22161068e-06,
                   "canned_response": 1.644322136e-05,
                   "share": 1.4906463352685726e-05,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "mass_grains",
@@ -3675,16 +3631,12 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "wind_speed_mph",
-                  "floor": 5.342835971e-05
-                },
-                {
                   "input": "mass_grains",
-                  "floor": 5.342835971e-05
+                  "floor": 3.230757102e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 5.342835971e-05
+                  "floor": 3.230757102e-07
                 }
               ]
             },
@@ -3769,7 +3721,7 @@
                   "raw_deriv": -9.820083662e-05,
                   "canned_response": 0.0001964016732,
                   "share": 3.7104397682326674e-05,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "mass_grains",
@@ -3798,16 +3750,12 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "wind_speed_mph",
-                  "floor": 5.342835971e-05
-                },
-                {
                   "input": "mass_grains",
-                  "floor": 5.342835971e-05
+                  "floor": 3.230757102e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 5.342835971e-05
+                  "floor": 3.230757102e-07
                 }
               ]
             },
@@ -3921,11 +3869,11 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 5.342835971e-05
+                  "floor": 3.230757102e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 5.342835971e-05
+                  "floor": 3.230757102e-07
                 }
               ]
             }
@@ -3995,7 +3943,7 @@
         },
         {
           "output": "elevation_moa",
-          "noise_floor": 5.669994664e-06,
+          "noise_floor": 3.428586837e-08,
           "ranges": [
             {
               "range_ft": 900,
@@ -4078,7 +4026,7 @@
                   "raw_deriv": -2.617513747e-06,
                   "canned_response": 5.235027494e-06,
                   "share": 1.4906463348688545e-05,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "mass_grains",
@@ -4106,16 +4054,12 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "wind_speed_mph",
-                  "floor": 5.669994664e-06
-                },
-                {
                   "input": "mass_grains",
-                  "floor": 5.669994664e-06
+                  "floor": 3.428586837e-08
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 5.669994664e-06
+                  "floor": 3.428586837e-08
                 }
               ]
             },
@@ -4200,7 +4144,7 @@
                   "raw_deriv": -1.563209752e-05,
                   "canned_response": 3.126419504e-05,
                   "share": 3.710439769127054e-05,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "mass_grains",
@@ -4229,16 +4173,12 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "wind_speed_mph",
-                  "floor": 5.669994664e-06
-                },
-                {
                   "input": "mass_grains",
-                  "floor": 5.669994664e-06
+                  "floor": 3.428586837e-08
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 5.669994664e-06
+                  "floor": 3.428586837e-08
                 }
               ]
             },
@@ -4352,11 +4292,11 @@
               "below_floor": [
                 {
                   "input": "mass_grains",
-                  "floor": 5.669994664e-06
+                  "floor": 3.428586837e-08
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 5.669994664e-06
+                  "floor": 3.428586837e-08
                 }
               ]
             }
@@ -4426,7 +4366,7 @@
         },
         {
           "output": "deflection_moa",
-          "noise_floor": 7.577461467e-07,
+          "noise_floor": 1.951123707e-09,
           "ranges": [
             {
               "range_ft": 900,
@@ -4493,7 +4433,7 @@
                   "raw_deriv": 8.533995666e-07,
                   "canned_response": 8.533995666e-08,
                   "share": 1.2703863371790452e-07,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "length_in",
@@ -4537,24 +4477,20 @@
               ],
               "below_floor": [
                 {
-                  "input": "zero_angle_moa",
-                  "floor": 7.577461467e-07
-                },
-                {
                   "input": "length_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 }
               ]
             },
@@ -4623,7 +4559,7 @@
                   "raw_deriv": -2.938898591e-07,
                   "canned_response": 2.938898591e-08,
                   "share": 1.837303631724658e-08,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "length_in",
@@ -4667,24 +4603,20 @@
               ],
               "below_floor": [
                 {
-                  "input": "zero_angle_moa",
-                  "floor": 7.577461467e-07
-                },
-                {
                   "input": "length_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 }
               ]
             },
@@ -4753,7 +4685,7 @@
                   "raw_deriv": -1.48669654e-05,
                   "canned_response": 1.48669654e-06,
                   "share": 5.3802851342729e-07,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "length_in",
@@ -4761,7 +4693,7 @@
                   "raw_deriv": -9.673459811e-07,
                   "canned_response": 3.869383924e-09,
                   "share": 1.4003119160478935e-09,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "optic_height_in",
@@ -4797,24 +4729,16 @@
               ],
               "below_floor": [
                 {
-                  "input": "zero_angle_moa",
-                  "floor": 7.577461467e-07
-                },
-                {
-                  "input": "length_in",
-                  "floor": 7.577461467e-07
-                },
-                {
                   "input": "optic_height_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 7.577461467e-07
+                  "floor": 1.951123707e-09
                 }
               ]
             }
@@ -4884,7 +4808,7 @@
         },
         {
           "output": "velocity_fps",
-          "noise_floor": 1.0,
+          "noise_floor": 8.51233608e-07,
           "ranges": [
             {
               "range_ft": 900,
@@ -4911,7 +4835,7 @@
                   "raw_deriv": -20,
                   "canned_response": 4,
                   "share": 0.10526315789473684,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -4919,7 +4843,7 @@
                   "raw_deriv": 1,
                   "canned_response": 4,
                   "share": 0.10526315789473684,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -4995,44 +4919,36 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "humidity_pp",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 }
               ]
             },
@@ -5061,7 +4977,7 @@
                   "raw_deriv": -35,
                   "canned_response": 7,
                   "share": 0.14583333333333334,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -5069,7 +4985,7 @@
                   "raw_deriv": 1.75,
                   "canned_response": 7,
                   "share": 0.14583333333333334,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "humidity_pp",
@@ -5077,7 +4993,7 @@
                   "raw_deriv": 0.2,
                   "canned_response": 1,
                   "share": 0.020833333333333332,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "wind_heading_deg",
@@ -5085,7 +5001,7 @@
                   "raw_deriv": -0.25,
                   "canned_response": 1,
                   "share": 0.020833333333333332,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -5148,44 +5064,28 @@
               ],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
-                  "input": "humidity_pp",
-                  "floor": 1.0
-                },
-                {
-                  "input": "wind_heading_deg",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 }
               ]
             },
@@ -5206,7 +5106,7 @@
                   "raw_deriv": 0.3,
                   "canned_response": 6,
                   "share": 0.1935483870967742,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -5214,7 +5114,7 @@
                   "raw_deriv": 1.5,
                   "canned_response": 6,
                   "share": 0.1935483870967742,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "pressure_inhg",
@@ -5222,7 +5122,7 @@
                   "raw_deriv": -25,
                   "canned_response": 5,
                   "share": 0.16129032258064516,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -5302,48 +5202,36 @@
               ],
               "below_floor": [
                 {
-                  "input": "velocity_fps",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "humidity_pp",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 1.0
+                  "floor": 8.51233608e-07
                 }
               ]
             }
@@ -5889,7 +5777,7 @@
       "channels": [
         {
           "output": "elevation_in",
-          "noise_floor": 2.799664696e-05,
+          "noise_floor": 1.723604726e-07,
           "ranges": [
             {
               "range_ft": 900,
@@ -6315,7 +6203,7 @@
         },
         {
           "output": "elevation_moa",
-          "noise_floor": 2.971096993e-06,
+          "noise_floor": 1.829146612e-08,
           "ranges": [
             {
               "range_ft": 900,
@@ -6741,7 +6629,7 @@
         },
         {
           "output": "deflection_moa",
-          "noise_floor": 9.767386047e-07,
+          "noise_floor": 3.111070512e-09,
           "ranges": [
             {
               "range_ft": 900,
@@ -6840,7 +6728,7 @@
                   "raw_deriv": 1.851752707e-06,
                   "canned_response": 1.851752707e-07,
                   "share": 3.3998486294831703e-07,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "optic_height_in",
@@ -6860,12 +6748,8 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "zero_angle_moa",
-                  "floor": 9.767386047e-07
-                },
-                {
                   "input": "optic_height_in",
-                  "floor": 9.767386047e-07
+                  "floor": 3.111070512e-09
                 }
               ]
             },
@@ -6966,7 +6850,7 @@
                   "raw_deriv": 2.869118223e-06,
                   "canned_response": 2.869118223e-07,
                   "share": 2.2668298643752608e-07,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "optic_height_in",
@@ -6986,12 +6870,8 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "zero_angle_moa",
-                  "floor": 9.767386047e-07
-                },
-                {
                   "input": "optic_height_in",
-                  "floor": 9.767386047e-07
+                  "floor": 3.111070512e-09
                 }
               ]
             },
@@ -7092,7 +6972,7 @@
                   "raw_deriv": -1.354980448e-06,
                   "canned_response": 1.354980448e-07,
                   "share": 6.025535329647364e-08,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "optic_height_in",
@@ -7112,12 +6992,8 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "zero_angle_moa",
-                  "floor": 9.767386047e-07
-                },
-                {
                   "input": "optic_height_in",
-                  "floor": 9.767386047e-07
+                  "floor": 3.111070512e-09
                 }
               ]
             }
@@ -7187,7 +7063,7 @@
         },
         {
           "output": "velocity_fps",
-          "noise_floor": 1.0,
+          "noise_floor": 2.808710633e-07,
           "ranges": [
             {
               "range_ft": 900,
@@ -7214,7 +7090,7 @@
                   "raw_deriv": -20,
                   "canned_response": 4,
                   "share": 0.10526315789473684,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -7222,7 +7098,7 @@
                   "raw_deriv": 1,
                   "canned_response": 4,
                   "share": 0.10526315789473684,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -7306,48 +7182,40 @@
               "nonlinear_flags": [],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "humidity_pp",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "twist_in_per_turn",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "wind_heading_deg",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 }
               ]
             },
@@ -7376,7 +7244,7 @@
                   "raw_deriv": -35,
                   "canned_response": 7,
                   "share": 0.13725490196078433,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -7384,7 +7252,7 @@
                   "raw_deriv": 1.5,
                   "canned_response": 6,
                   "share": 0.11764705882352941,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "humidity_pp",
@@ -7392,7 +7260,7 @@
                   "raw_deriv": 0.2,
                   "canned_response": 1,
                   "share": 0.0196078431372549,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "wind_heading_deg",
@@ -7400,7 +7268,7 @@
                   "raw_deriv": -0.25,
                   "canned_response": 1,
                   "share": 0.0196078431372549,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -7471,48 +7339,32 @@
               ],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
-                  "input": "humidity_pp",
-                  "floor": 1.0
-                },
-                {
-                  "input": "wind_heading_deg",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "twist_in_per_turn",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 }
               ]
             },
@@ -7541,7 +7393,7 @@
                   "raw_deriv": -40,
                   "canned_response": 8,
                   "share": 0.1509433962264151,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "temperature_degf",
@@ -7549,7 +7401,7 @@
                   "raw_deriv": 2,
                   "canned_response": 8,
                   "share": 0.1509433962264151,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "humidity_pp",
@@ -7557,7 +7409,7 @@
                   "raw_deriv": 0.2,
                   "canned_response": 1,
                   "share": 0.018867924528301886,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "wind_heading_deg",
@@ -7565,7 +7417,7 @@
                   "raw_deriv": -0.25,
                   "canned_response": 1,
                   "share": 0.018867924528301886,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "zero_angle_moa",
@@ -7636,48 +7488,32 @@
               ],
               "below_floor": [
                 {
-                  "input": "pressure_inhg",
-                  "floor": 1.0
-                },
-                {
-                  "input": "temperature_degf",
-                  "floor": 1.0
-                },
-                {
-                  "input": "humidity_pp",
-                  "floor": 1.0
-                },
-                {
-                  "input": "wind_heading_deg",
-                  "floor": 1.0
-                },
-                {
                   "input": "zero_angle_moa",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "optic_height_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "mass_grains",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "diameter_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "length_in",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "twist_in_per_turn",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 },
                 {
                   "input": "wind_speed_mph",
-                  "floor": 1.0
+                  "floor": 2.808710633e-07
                 }
               ]
             }
@@ -8257,7 +8093,7 @@
       "channels": [
         {
           "output": "elevation_in",
-          "noise_floor": 5.361285491e-05,
+          "noise_floor": 1.016636588e-07,
           "ranges": [
             {
               "range_ft": 900,
@@ -8268,7 +8104,7 @@
                   "raw_deriv": 4.33731179e-07,
                   "canned_response": 8.674623579e-07,
                   "share": 0.7800662368370643,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "shear_exponent",
@@ -8276,7 +8112,7 @@
                   "raw_deriv": 1.222872186e-05,
                   "canned_response": 2.445744371e-07,
                   "share": 0.2199337631629356,
-                  "status": "below_floor"
+                  "status": "genuine"
                 }
               ],
               "cutoff_90": [
@@ -8284,16 +8120,7 @@
                 "shear_exponent"
               ],
               "nonlinear_flags": [],
-              "below_floor": [
-                {
-                  "input": "height_ft",
-                  "floor": 5.361285491e-05
-                },
-                {
-                  "input": "shear_exponent",
-                  "floor": 5.361285491e-05
-                }
-              ]
+              "below_floor": []
             },
             {
               "range_ft": 1800,
@@ -8304,7 +8131,7 @@
                   "raw_deriv": 1.250337915e-05,
                   "canned_response": 2.500675831e-05,
                   "share": 0.7258200234475796,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "shear_exponent",
@@ -8312,7 +8139,7 @@
                   "raw_deriv": 0.0004723176673,
                   "canned_response": 9.446353346e-06,
                   "share": 0.2741799765524204,
-                  "status": "below_floor"
+                  "status": "genuine"
                 }
               ],
               "cutoff_90": [
@@ -8320,16 +8147,7 @@
                 "shear_exponent"
               ],
               "nonlinear_flags": [],
-              "below_floor": [
-                {
-                  "input": "height_ft",
-                  "floor": 5.361285491e-05
-                },
-                {
-                  "input": "shear_exponent",
-                  "floor": 5.361285491e-05
-                }
-              ]
+              "below_floor": []
             },
             {
               "range_ft": 2700,
@@ -8340,7 +8158,7 @@
                   "raw_deriv": 0.0001071828832,
                   "canned_response": 0.0002143657664,
                   "share": 0.7155932079020945,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "shear_exponent",
@@ -8348,7 +8166,7 @@
                   "raw_deriv": 0.004259897892,
                   "canned_response": 8.519795784e-05,
                   "share": 0.2844067920979056,
-                  "status": "below_floor"
+                  "status": "genuine"
                 }
               ],
               "cutoff_90": [
@@ -8356,16 +8174,7 @@
                 "shear_exponent"
               ],
               "nonlinear_flags": [],
-              "below_floor": [
-                {
-                  "input": "height_ft",
-                  "floor": 5.361285491e-05
-                },
-                {
-                  "input": "shear_exponent",
-                  "floor": 5.361285491e-05
-                }
-              ]
+              "below_floor": []
             }
           ],
           "interactions": [
@@ -8393,7 +8202,7 @@
         },
         {
           "output": "elevation_moa",
-          "noise_floor": 5.689573904e-06,
+          "noise_floor": 1.297055618e-08,
           "ranges": [
             {
               "range_ft": 900,
@@ -8404,7 +8213,7 @@
                   "raw_deriv": 1.380869721e-07,
                   "canned_response": 2.761739442e-07,
                   "share": 0.7800662379324548,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "shear_exponent",
@@ -8412,7 +8221,7 @@
                   "raw_deriv": 3.893257494e-06,
                   "canned_response": 7.786514988e-08,
                   "share": 0.21993376206754528,
-                  "status": "below_floor"
+                  "status": "genuine"
                 }
               ],
               "cutoff_90": [
@@ -8420,16 +8229,7 @@
                 "shear_exponent"
               ],
               "nonlinear_flags": [],
-              "below_floor": [
-                {
-                  "input": "height_ft",
-                  "floor": 5.689573904e-06
-                },
-                {
-                  "input": "shear_exponent",
-                  "floor": 5.689573904e-06
-                }
-              ]
+              "below_floor": []
             },
             {
               "range_ft": 1800,
@@ -8440,7 +8240,7 @@
                   "raw_deriv": 1.990350073e-06,
                   "canned_response": 3.980700146e-06,
                   "share": 0.725820023339364,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "shear_exponent",
@@ -8448,7 +8248,7 @@
                   "raw_deriv": 7.518587513e-05,
                   "canned_response": 1.503717503e-06,
                   "share": 0.2741799766606359,
-                  "status": "below_floor"
+                  "status": "genuine"
                 }
               ],
               "cutoff_90": [
@@ -8456,16 +8256,7 @@
                 "shear_exponent"
               ],
               "nonlinear_flags": [],
-              "below_floor": [
-                {
-                  "input": "height_ft",
-                  "floor": 5.689573904e-06
-                },
-                {
-                  "input": "shear_exponent",
-                  "floor": 5.689573904e-06
-                }
-              ]
+              "below_floor": []
             },
             {
               "range_ft": 2700,
@@ -8476,7 +8267,7 @@
                   "raw_deriv": 1.137460291e-05,
                   "canned_response": 2.274920582e-05,
                   "share": 0.715593208147131,
-                  "status": "below_floor"
+                  "status": "genuine"
                 },
                 {
                   "input": "shear_exponent",
@@ -8484,7 +8275,7 @@
                   "raw_deriv": 0.0004520744866,
                   "canned_response": 9.041489733e-06,
                   "share": 0.28440679185286905,
-                  "status": "below_floor"
+                  "status": "genuine"
                 }
               ],
               "cutoff_90": [
@@ -8492,16 +8283,7 @@
                 "shear_exponent"
               ],
               "nonlinear_flags": [],
-              "below_floor": [
-                {
-                  "input": "height_ft",
-                  "floor": 5.689573904e-06
-                },
-                {
-                  "input": "shear_exponent",
-                  "floor": 5.689573904e-06
-                }
-              ]
+              "below_floor": []
             }
           ],
           "interactions": [
@@ -8529,7 +8311,7 @@
         },
         {
           "output": "deflection_moa",
-          "noise_floor": 1.477174983e-06,
+          "noise_floor": 8.833348453e-08,
           "ranges": [
             {
               "range_ft": 900,
@@ -8638,7 +8420,7 @@
         },
         {
           "output": "velocity_fps",
-          "noise_floor": 1.0,
+          "noise_floor": 6.352311175e-07,
           "ranges": [
             {
               "range_ft": 900,
@@ -8665,11 +8447,11 @@
               "below_floor": [
                 {
                   "input": "shear_exponent",
-                  "floor": 1.0
+                  "floor": 6.352311175e-07
                 },
                 {
                   "input": "height_ft",
-                  "floor": 1.0
+                  "floor": 6.352311175e-07
                 }
               ]
             },
@@ -8698,11 +8480,11 @@
               "below_floor": [
                 {
                   "input": "shear_exponent",
-                  "floor": 1.0
+                  "floor": 6.352311175e-07
                 },
                 {
                   "input": "height_ft",
-                  "floor": 1.0
+                  "floor": 6.352311175e-07
                 }
               ]
             },
@@ -8731,11 +8513,11 @@
               "below_floor": [
                 {
                   "input": "shear_exponent",
-                  "floor": 1.0
+                  "floor": 6.352311175e-07
                 },
                 {
                   "input": "height_ft",
-                  "floor": 1.0
+                  "floor": 6.352311175e-07
                 }
               ]
             }
