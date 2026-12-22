@@ -2,7 +2,7 @@
 # Copyright (c) 2026  Joel Benway
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Please see end of file for extended copyright information
-"""Helpers for tag-triggered vcpkg and ConanCenter bump PR workflows."""
+"""Helpers for tag-triggered vcpkg, ConanCenter, and Spack bump PR workflows."""
 
 from __future__ import annotations
 
@@ -26,6 +26,10 @@ CONAN_CONFIG_URL = (
     "https://raw.githubusercontent.com/conan-io/conan-center-index/"
     "master/recipes/lob/config.yml"
 )
+SPACK_PACKAGE_URL = (
+    "https://raw.githubusercontent.com/spack/spack-packages/"
+    "develop/repos/spack_repo/builtin/packages/lob/package.py"
+)
 RELEASE_URL_TEMPLATE = (
     "https://github.com/joelbenway/lob/archive/refs/tags/v{version}.tar.gz"
 )
@@ -35,6 +39,9 @@ CHUNK_SIZE = 65536
 CMAKE_VERSION_RE = re.compile(r"(?m)^\s*VERSION\s+(?P<value>\d+\.\d+\.\d+)\s*$")
 SEMVER_RE = re.compile(r"\d+\.\d+\.\d+")
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+SPACK_VERSION_CALL_RE = re.compile(
+    r'(?m)^(?P<indent>[ \t]*)version\(\s*["\'](?P<ver>[^"\']+)["\']'
+)
 YAML_KEY_RE = re.compile(
     r'^\s*(?:"(?P<dq>[^"]+)"|\'(?P<sq>[^\']+)\'|(?P<uq>[^:\s#]+))\s*:(?:\s.*)?$'
 )
@@ -280,6 +287,66 @@ def update_conan_recipe(
     )
 
 
+def _spack_versions(package_py_text: str) -> set[str]:
+    """Extract version strings declared via version(...) in a Spack package.py."""
+    return {m.group("ver") for m in SPACK_VERSION_CALL_RE.finditer(package_py_text)}
+
+
+def check_spack_status(
+    version: str, package_py_text: str | None
+) -> tuple[bool, str]:
+    """Decide whether to open a Spack bump PR for the given version."""
+    if package_py_text is None:
+        return (
+            False,
+            "Package 'lob' not found in spack/spack-packages (HTTP 404); "
+            "initial manual onboarding PR has not been merged yet. Skipping.",
+        )
+
+    if version in _spack_versions(package_py_text):
+        return (
+            False,
+            f"Version {version} is already present in Spack package.py. Skipping.",
+        )
+    return (
+        True,
+        f"Spack package.py does not contain {version}; proceeding.",
+    )
+
+
+def merge_spack_package(existing_text: str, version: str, sha256: str) -> str:
+    """Insert `version(...)` at the top of the version block in package.py."""
+    if not SEMVER_RE.fullmatch(version):
+        raise ValueError(f"Expected SemVer X.Y.Z version, got: {version!r}")
+    if not SHA256_RE.fullmatch(sha256):
+        raise ValueError("--sha256 must be a 64-character hexadecimal digest")
+    normalized_sha = sha256.lower()
+
+    if version in _spack_versions(existing_text):
+        return existing_text
+
+    match = SPACK_VERSION_CALL_RE.search(existing_text)
+    if match is None:
+        raise ValueError("No existing version(...) call found in Spack package.py")
+
+    indent = match.group("indent")
+    new_line = f'{indent}version("{version}", sha256="{normalized_sha}")\n'
+    pos = match.start()
+    return existing_text[:pos] + new_line + existing_text[pos:]
+
+
+def update_spack_package(
+    *,
+    package_path: pathlib.Path,
+    version: str,
+    sha256: str,
+) -> None:
+    """Update a Spack package.py in place with a new release version and SHA-256."""
+    existing = package_path.read_text(encoding="utf-8")
+    updated = merge_spack_package(existing, version, sha256)
+    package_path.write_text(updated, encoding="utf-8")
+
+
 def compute_hashes(archive_path: pathlib.Path) -> tuple[str, str]:
     """Compute (sha256, sha512) lowercase hex digests for an archive file."""
     sha256 = hashlib.sha256()
@@ -337,6 +404,10 @@ def _cmd_check_upstream(args: argparse.Namespace) -> int:
         should_publish, reason = check_vcpkg_status(
             version, manifest_payload, versions_payload
         )
+    elif args.registry == "spack":
+        payload = fetch_bytes_or_none(SPACK_PACKAGE_URL)
+        text = payload.decode("utf-8") if payload is not None else None
+        should_publish, reason = check_spack_status(version, text)
     else:
         payload = fetch_bytes_or_none(CONAN_CONFIG_URL)
         text = payload.decode("utf-8") if payload is not None else None
@@ -369,10 +440,21 @@ def _cmd_update_conan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_update_spack(args: argparse.Namespace) -> int:
+    update_spack_package(
+        package_path=args.package_py,
+        version=args.version,
+        sha256=args.sha256,
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Create the CLI argument parser."""
     parser = argparse.ArgumentParser(
-        description="Helpers for vcpkg and ConanCenter upstream release bump PRs."
+        description=(
+            "Helpers for vcpkg, ConanCenter, and Spack upstream release bump PRs."
+        )
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -383,7 +465,7 @@ def build_parser() -> argparse.ArgumentParser:
     check_p.add_argument(
         "--registry",
         required=True,
-        choices=["vcpkg", "conan"],
+        choices=["vcpkg", "conan", "spack"],
         help="Target upstream package registry.",
     )
     check_p.add_argument(
@@ -418,6 +500,14 @@ def build_parser() -> argparse.ArgumentParser:
     conan_p.add_argument("--version", required=True)
     conan_p.add_argument("--sha256", required=True)
 
+    spack_p = subparsers.add_parser(
+        "update-spack",
+        help="Insert a new release version into a Spack packages/lob/package.py.",
+    )
+    spack_p.add_argument("--package-py", required=True, type=pathlib.Path)
+    spack_p.add_argument("--version", required=True)
+    spack_p.add_argument("--sha256", required=True)
+
     return parser
 
 
@@ -429,6 +519,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_check_upstream(args)
     if args.command == "hashes":
         return _cmd_hashes(args)
+    if args.command == "update-spack":
+        return _cmd_update_spack(args)
     return _cmd_update_conan(args)
 
 
