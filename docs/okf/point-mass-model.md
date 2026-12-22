@@ -89,16 +89,23 @@ context is built rather than on every step.
 
 ## Frame and signs
 
-`lob` coordinates are left-handed in the firing-site frame:
+`lob` coordinates are right-handed in the firing-site frame:
 - **$+X$**: down-range along the horizontal bore azimuth
 - **$+Y$**: vertical, positive up
-- **$+Z$**: lateral horizontal, **positive to the shooter's left**
+- **$+Z$**: lateral horizontal, **positive to the shooter's right**
 
-This sign convention is pinned to the in-repo C6c mortar crosswind test oracle: a crosswind from the shooter's right (wind heading $90^\circ$) pushes air toward $+Z$ (left), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the left ($+Z$).
+Wind heading is the **direction the wind blows toward** (not meteorological origin):
+- $0^\circ$ / 12 o'clock: tailwind (blowing toward $+X$, downrange)
+- $90^\circ$ / 3 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)
+- $180^\circ$ / 6 o'clock: headwind (blowing toward $-X$, uprange)
+- $270^\circ$ / 9 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)
 
-Conversely, in builder and caller-facing conventions:
-- `OpticLateralOffsetInches`: positive places the optic to the **shooter's right** (corresponding to $-Z$ in the internal solver frame).
-- `deflection`: forward output is measured as bullet position minus line-of-sight plane, so positive deflection means the bullet is to the shooter's left of the reticle.
+A $90^\circ$ / 3 o'clock crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).
+
+Caller-facing conventions share this same frame:
+- `OpticLateralOffsetInches`: positive places the optic to the **shooter's right** (`+Z`, stored as `+value / 12 ft` in `LobContext.optic_offset`).
+- `ZeroAzimuthMOA`: positive aims the bore to the **shooter's right** (toward `+Z`, e.g., toward a right-offset optic).
+- `deflection`: forward output is bullet position minus line-of-sight plane ($Z_{\text{bullet}} - Z_{\text{sight}}$), so positive deflection means the bullet is to the **shooter's right** of the reticle. Inverse output negates the miss, so positive MOA means **dial right**.
 
 Where the ballistic coefficient is folded in depends on how the drag
 curve was supplied. A standard curve carries it, scaled into the curve

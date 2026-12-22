@@ -19,7 +19,7 @@ In exterior ballistics, vertical trajectory drop is reported relative to the sen
 
 - **Elevation** is measured relative to the horizontal line-of-sight plane passing through the optical axis ($\text{elevation} = Y_{\text{bullet}} - Y_{\text{sight}}$).
 - **Deflection** is measured against the vertical line-of-sight plane passing through the optical axis ($\text{deflection} = Z_{\text{bullet}} - Z_{\text{sight}}$).
-- At range zero ($X = 0$), if the sensor is offset $1.5\text{ in}$ to the shooter's right ($Z_{\text{sight}} = -1.5\text{ in}$), the bullet at $Z_{\text{bore}} = 0$ is $+1.5\text{ in}$ to the shooter's left of the sight line.
+- At range zero ($X = 0$), if the sensor is offset $1.5\text{ in}$ to the shooter's right ($Z_{\text{sight}} = +1.5\text{ in}$), the bullet at $Z_{\text{bore}} = 0$ is $-1.5\text{ in}$ (to the shooter's left of the sight line).
 
 ## Convergence vs. Parallel Zero
 

@@ -39,9 +39,13 @@ That correction reads only the lateral component of the wind at the muzzle,
 and deliberately so: the lateral direction is perpendicular to the plane of
 fire, so tilting the shot for an inclined range does not disturb it.
 
-The heading convention is the one shooters already use on a clock face.
-Twelve o'clock is a tailwind, six o'clock a headwind, three o'clock a
-pure crosswind from the right.
+The heading convention specifies the **direction the wind blows toward**
+(not meteorological origin) using a clock face or degrees clockwise from
+the line of fire. Twelve o'clock (0°) is a tailwind (blowing downrange,
+$+X$), three o'clock (90°) is a left-to-right crosswind (blowing toward
+the shooter's right, $+Z$), six o'clock (180°) is a headwind (blowing
+uprange, $-X$), and nine o'clock (270°) is a right-to-left crosswind
+(blowing toward the shooter's left, $-Z$).
 
 ## Wind profiles
 

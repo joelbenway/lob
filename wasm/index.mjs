@@ -709,7 +709,7 @@ export class Builder {
   /**
    * Set sight centerline lateral offset from bore, in inches.
    *
-   * Positive values place the optic to the shooter's right of the bore.
+   * Positive values place the optic to the shooter's right of the bore (+Z).
    * Default is 0.0 (sight in bore vertical plane).
    *
    * @param {number} value Lateral offset in inches (e.g., 1.5).
@@ -761,6 +761,9 @@ export class Builder {
 
   /**
    * Set bore azimuth angle relative to optical axis, in Minutes of Angle (MOA).
+   *
+   * Positive values aim the bore to the shooter's right (+Z), e.g., toward a
+   * right-offset optic.
    *
    * @param {number} value Zero azimuth angle in MOA.
    * @returns {this}
@@ -908,10 +911,12 @@ export class Builder {
   }
 
   /**
-   * Set wind direction using clock angle convention (1..12).
+   * Set wind direction (direction air blows toward) using clock angle convention (1..12).
    *
-   * 12 is a direct tailwind (blowing downrange with the bullet), 3 is a direct
-   * right-to-left crosswind, 6 is a direct headwind, and 9 is a left-to-right crosswind.
+   * 12 is a direct tailwind (blowing downrange with the bullet, +X), 3 is a
+   * direct left-to-right crosswind (blowing toward the shooter's right, +Z),
+   * 6 is a direct headwind (-X), and 9 is a right-to-left crosswind (blowing
+   * toward the shooter's left, -Z).
    *
    * @param {number} value Clock angle integer in 1..12.
    * @returns {this}
@@ -927,10 +932,11 @@ export class Builder {
   }
 
   /**
-   * Set wind direction in degrees clockwise from line of fire (0..360°).
+   * Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°).
    *
-   * 0° is a direct tailwind, 90° is a direct crosswind from the right (right-to-left),
-   * 180° is a headwind, and 270° is a crosswind from the left (left-to-right).
+   * 0° is a direct tailwind (+X), 90° is a direct left-to-right crosswind
+   * (blowing toward the shooter's right, +Z), 180° is a headwind (-X), and
+   * 270° is a right-to-left crosswind (blowing toward the shooter's left, -Z).
    *
    * @param {number} value Direction in degrees (0..360).
    * @returns {this}
@@ -1306,7 +1312,8 @@ export class Context {
   /**
    * Forward trajectory solution taking downrange distances in feet.
    *
-   * Returns vertical drop and horizontal deflection in inches relative to line of sight.
+   * Returns vertical drop and horizontal deflection in inches relative to line of sight
+   * (positive deflection means the bullet is to the shooter's right, +Z).
    * Trajectories that fall short of distant ranges return fewer rows without throwing.
    *
    * @param {NumberSequence} rangesFt Strictly ascending array or numeric TypedArray of ranges in feet.
@@ -1323,7 +1330,8 @@ export class Context {
    * Forward trajectory solution taking downrange distances in yards.
    *
    * Yard values are converted to whole feet via `Math.round(yards * 3)`.
-   * Returns vertical drop and horizontal deflection in inches relative to line of sight.
+   * Returns vertical drop and horizontal deflection in inches relative to line of sight
+   * (positive deflection means the bullet is to the shooter's right, +Z).
    *
    * @param {NumberSequence} rangesYd Strictly ascending array or numeric TypedArray of ranges in yards.
    * @returns {Array<{rangeFt: number, rangeYds: number, velocityFps: number, energyFtLbs: number, elevationInch: number, deflectionInch: number, timeOfFlightSec: number, mach: number}>}
