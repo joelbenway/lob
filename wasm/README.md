@@ -53,7 +53,7 @@ context.dispose();
   - `solveInverse*` uses a closed-form geometric correction on top of the forward solution (no iteration).
 - **Extended Long Range (ELR)**:
   - `solveELRFt`, `solveELRYds`, `solveInverseELRFt`, `solveInverseELRYds` continuously recalculate ambient air density, air pressure, and speed of sound at each integration step as projectile altitude changes.
-- **Coordinate & Wind Signs**: Right-handed frame where `+X` is downrange, `+Y` is up, and `+Z` is to the shooter's right (positive `opticLateralOffsetInches` and positive `deflectionInch`). Wind heading is the direction air blows *toward* (`0°` / `12` = tailwind, `90°` / `3` = left-to-right toward `+Z`, `180°` / `6` = headwind, `270°` / `9` = right-to-left toward `-Z`).
+- **Coordinate & Wind Signs**: Right-handed frame where `+X` is downrange, `+Y` is up, and `+Z` is to the shooter's right (positive `opticLateralOffsetInches` and positive `deflectionInch`). Wind heading is the direction air blows _toward_ (`0°` / `12` = tailwind, `90°` / `3` = left-to-right toward `+Z`, `180°` / `6` = headwind, `270°` / `9` = right-to-left toward `-Z`).
 - **Fall-Short Trajectories**: If a projectile stops on configured time, speed, or steep-trajectory limits before reaching distant ranges, solvers return only reached rows without throwing (without assuming ground impact or terrain).
 - **Resource Management**: Instances manage WASM memory automatically via `FinalizationRegistry`, but explicit `dispose()` is recommended for predictable resource reclamation.
 
