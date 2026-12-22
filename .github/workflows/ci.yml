@@ -12,7 +12,88 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      cpp: ${{ steps.filter.outputs.cpp }}
+      packaging: ${{ steps.filter.outputs.packaging }}
+      python: ${{ steps.filter.outputs.python }}
+      dart: ${{ steps.filter.outputs.dart }}
+      wasm: ${{ steps.filter.outputs.wasm }}
+
+    steps:
+    - uses: actions/checkout@v7
+      if: github.event_name == 'pull_request'
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Classify changed paths
+      id: filter
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        python3 - <<'EOF'
+        import os
+        import subprocess
+
+        def write_all(values):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                for key, val in values.items():
+                    fh.write(f"{key}={str(val).lower()}\n")
+                    print(f"{key}={str(val).lower()}")
+
+        # Always run the full matrix on push to master (release.yml gates on it).
+        if os.environ["EVENT_NAME"] != "pull_request":
+            write_all({
+                "cpp": True,
+                "packaging": True,
+                "python": True,
+                "dart": True,
+                "wasm": True,
+            })
+            raise SystemExit(0)
+
+        base_sha = os.environ["BASE_SHA"]
+        diff = subprocess.check_output(
+            ["git", "diff", "--name-only", f"{base_sha}...HEAD"],
+            text=True,
+        )
+        files = [line.strip() for line in diff.splitlines() if line.strip()]
+        print("Changed files:")
+        for f in files:
+            print(f"  {f}")
+
+        def matches(prefixes, exact=()):
+            for f in files:
+                if f in exact or any(f.startswith(p) for p in prefixes):
+                    return True
+            return False
+
+        cpp = matches(
+            ("cmake/", "include/", "source/", "test/", "example/", "benchmark/", "tools/", "fuzz/", ".github/actions/"),
+            ("CMakeLists.txt", "CMakePresets.json", "flake.nix", "flake.lock", ".github/workflows/ci.yml"),
+        )
+        packaging = cpp or matches(("packaging/",), ("COPYING.md",))
+        python = cpp or matches(("python/",), ("pyproject.toml",))
+        wasm = cpp or matches(("wasm/", "example/loblab/"), ("package.json", "package-lock.json"))
+        dart = cpp or matches(("dart/", "wasm/"), ("package.json", "package-lock.json"))
+
+        write_all({
+            "cpp": cpp,
+            "packaging": packaging,
+            "python": python,
+            "dart": dart,
+            "wasm": wasm,
+        })
+        EOF
+
   lint:
     runs-on: ubuntu-latest
 
@@ -53,9 +134,10 @@ jobs:
         '
 
   coverage:
+    needs: [changes]
     runs-on: ubuntu-latest
 
-    if: github.repository_owner == 'joelbenway'
+    if: github.repository_owner == 'joelbenway' && needs.changes.outputs.cpp == 'true'
 
     steps:
     - uses: actions/checkout@v7
@@ -101,6 +183,8 @@ jobs:
         token: ${{ secrets.CODECOV_TOKEN }}
 
   sanitize:
+    needs: [changes]
+    if: needs.changes.outputs.cpp == 'true'
     runs-on: ubuntu-latest
 
     env: { CXX: clang++-19 }
@@ -124,6 +208,8 @@ jobs:
         '
 
   fuzz-replay:
+    needs: [changes]
+    if: needs.changes.outputs.cpp == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -146,6 +232,8 @@ jobs:
       run: nix develop .#fuzz --command cmake --build build/fuzz --target fuzz-replay
 
   test:
+    needs: [changes]
+    if: needs.changes.outputs.cpp == 'true'
     strategy:
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
@@ -155,6 +243,10 @@ jobs:
         include:
         - { type: shared, shared: YES }
         - { type: static, shared: NO }
+
+        # Run shared and static sequentially in a single macOS runner to halve VM demand.
+        exclude:
+        - { os: macos-latest, type: static }
 
     runs-on: ${{ matrix.os }}
 
@@ -183,28 +275,42 @@ jobs:
           ctest --test-dir build --output-on-failure --no-tests=error -C Release -j 4
         '
 
+    - name: Configure, build, install, and test (macOS shared + static)
+      if: matrix.os == 'macos-latest'
+      run: |
+        set -euo pipefail
+        for shared in YES NO; do
+          echo "::group::macOS BUILD_SHARED_LIBS=${shared}"
+          rm -rf build prefix
+          cmake --preset=ci-macos -D BUILD_SHARED_LIBS="${shared}" -Wno-error=dev -Wno-dev
+          cmake --build build --config Release --parallel
+          cmake --install build --config Release --prefix prefix
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release -j 4
+          echo "::endgroup::"
+        done
+
     - name: Setup MultiToolTask
       if: matrix.os == 'windows-latest'
       run: |
         Add-Content "$env:GITHUB_ENV" 'UseMultiToolTask=true'
         Add-Content "$env:GITHUB_ENV" 'EnforceProcessCountAcrossBuilds=true'
 
-    - name: Configure Windows and Mac
-      if: matrix.os != 'ubuntu-latest'
+    - name: Configure Windows
+      if: matrix.os == 'windows-latest'
       shell: pwsh
-      run: cmake "--preset=ci-$("${{ matrix.os }}".split("-")[0])"
+      run: cmake --preset=ci-windows
         -D BUILD_SHARED_LIBS=${{ matrix.shared }} -Wno-error=dev -Wno-dev
 
     - name: Setup PATH
       if: matrix.os == 'windows-latest' && matrix.type == 'shared'
       run: Add-Content "$env:GITHUB_PATH" "$(Get-Location)\build\Release"
 
-    - name: Build on Windows and Mac
-      if: matrix.os != 'ubuntu-latest'
+    - name: Build on Windows
+      if: matrix.os == 'windows-latest'
       run: cmake --build build --config Release --parallel
 
-    - name: Install on Windows and Mac
-      if: matrix.os != 'ubuntu-latest'
+    - name: Install on Windows
+      if: matrix.os == 'windows-latest'
       run: cmake --install build --config Release --prefix prefix
 
     - name: Move DLL for Windows Shared
@@ -213,16 +319,18 @@ jobs:
       run: Copy-Item -Path "build\Release\lob.dll" 
         -Destination "build\test\Release\lob.dll" -Force
 
-    - name: Test
-      if: matrix.os != 'ubuntu-latest'
+    - name: Test on Windows
+      if: matrix.os == 'windows-latest'
       working-directory: build
       run: ctest --output-on-failure --no-tests=error -C Release -j 4
 
   test-vcpkg:
+    needs: [changes]
+    if: needs.changes.outputs.packaging == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
 
     runs-on: ${{ matrix.os }}
 
@@ -348,10 +456,12 @@ jobs:
         done
 
   test-conan:
+    needs: [changes]
+    if: needs.changes.outputs.packaging == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
 
     runs-on: ${{ matrix.os }}
 
@@ -398,6 +508,8 @@ jobs:
         fi
 
   nix:
+    needs: [changes]
+    if: needs.changes.outputs.cpp == 'true' || needs.changes.outputs.wasm == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -465,6 +577,8 @@ jobs:
         keep_files: true
 
   benchmark:
+    needs: [changes]
+    if: needs.changes.outputs.cpp == 'true'
     runs-on: ubuntu-24.04
 
     steps:
@@ -566,6 +680,8 @@ jobs:
         fail-on-alert: false
 
   python-wheel:
+    needs: [changes]
+    if: needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -594,10 +710,12 @@ jobs:
         python -m unittest discover -s python/test -p "test_*.py" -v
 
   python-cibuildwheel:
+    needs: [changes]
+    if: needs.changes.outputs.python == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","macos-15","windows-latest"]' || '["ubuntu-latest","macos-15-intel","macos-15","windows-latest"]') }}
 
     runs-on: ${{ matrix.os }}
 
@@ -617,7 +735,8 @@ jobs:
         path: wheelhouse/*.whl
 
   python-compat:
-    needs: [python-cibuildwheel]
+    needs: [changes, python-cibuildwheel]
+    if: needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
 
     strategy:
@@ -645,6 +764,8 @@ jobs:
         python -m unittest discover -s python/test -p "test_*.py" -v
 
   dart-native:
+    needs: [changes]
+    if: needs.changes.outputs.dart == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -685,6 +806,8 @@ jobs:
       run: dart test -p vm
 
   dart-web-and-package:
+    needs: [changes]
+    if: needs.changes.outputs.dart == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -752,12 +875,13 @@ jobs:
         include-hidden-files: true
 
   dart-flutter-smoke:
-    needs: [dart-web-and-package]
+    needs: [changes, dart-web-and-package]
+    if: needs.changes.outputs.dart == 'true'
 
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest"]') }}
 
     runs-on: ${{ matrix.os }}
 
