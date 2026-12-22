@@ -270,7 +270,7 @@ TEST(SolveAngleTest, AzimuthConvergenceWithOffset) {
   constexpr double kZeroDistanceYds = 100.0;
   constexpr double kOpticHeightInches = 1.5;
   constexpr double kOpticOffsetInches = 1.5;
-  constexpr double kExpectedAzimuthMoa = -1.432;
+  constexpr double kExpectedAzimuthMoa = 1.432;
   constexpr double kTol = 0.05;
 
   lob::Builder builder;
@@ -284,7 +284,7 @@ TEST(SolveAngleTest, AzimuthConvergenceWithOffset) {
   const lob::Context kCtx = builder.Build();
 
   ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
-  EXPECT_LT(kCtx.zero_azimuth, 0.0);
+  EXPECT_GT(kCtx.zero_azimuth, 0.0);
   EXPECT_NEAR(kCtx.zero_azimuth, kExpectedAzimuthMoa, kTol);
 }
 

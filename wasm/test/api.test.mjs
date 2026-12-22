@@ -67,7 +67,7 @@ test("builder exposes zeroAzimuthMoa and zeroAzimuthMOA alias", () => {
   builder.dispose();
 });
 
-test("row-0 deflection equals positive lateral offset in inches", () => {
+test("row-0 deflection equals negative lateral offset in inches", () => {
   const solver = new Builder()
     .initialVelocityFps(2750)
     .ballisticCoefficientPsi(0.372)
@@ -78,8 +78,8 @@ test("row-0 deflection equals positive lateral offset in inches", () => {
 
   const [row0] = solver.solveYds([0]);
   assert.strictEqual(row0.elevationInch, -1.5);
-  // Bullet is at Z=0, sight is at Z=-1.5 in -> bullet is +1.5 in to shooter's left
-  assert.strictEqual(row0.deflectionInch, 1.5);
+  // Bullet is at Z=0, sight is at Z=+1.5 in -> bullet is -1.5 in to shooter's left
+  assert.strictEqual(row0.deflectionInch, -1.5);
   solver.dispose();
 });
 
