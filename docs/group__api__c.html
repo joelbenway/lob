@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -405,10 +405,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:ga385d006c49a94a4459652d1286f927bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the relative humidity at the firing site in percent.  <br /></td></tr>
 <tr class="separator:ga385d006c49a94a4459652d1286f927bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gae583f71a8ed1cf2165f6f59600acab24" id="r_gae583f71a8ed1cf2165f6f59600acab24"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structLobBuilder.html">LobBuilder</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae583f71a8ed1cf2165f6f59600acab24">LobBuilderWindHeading</a> (<a class="el" href="structLobBuilder.html">LobBuilder</a> *pbuilder, <a class="el" href="#ga3d5c0a84b9145a50f2f34802e4c4dbe3">LobClockAngleT</a> value)</td></tr>
-<tr class="memdesc:gae583f71a8ed1cf2165f6f59600acab24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading using a clock angle.  <br /></td></tr>
+<tr class="memdesc:gae583f71a8ed1cf2165f6f59600acab24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading (direction air blows toward) using a clock angle.  <br /></td></tr>
 <tr class="separator:gae583f71a8ed1cf2165f6f59600acab24"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gad77d16461e65d3cce3e6c4097e6da313" id="r_gad77d16461e65d3cce3e6c4097e6da313"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structLobBuilder.html">LobBuilder</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad77d16461e65d3cce3e6c4097e6da313">LobBuilderWindHeadingDeg</a> (<a class="el" href="structLobBuilder.html">LobBuilder</a> *pbuilder, double value)</td></tr>
-<tr class="memdesc:gad77d16461e65d3cce3e6c4097e6da313"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading in degrees.  <br /></td></tr>
+<tr class="memdesc:gad77d16461e65d3cce3e6c4097e6da313"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading (direction air blows toward) in degrees.  <br /></td></tr>
 <tr class="separator:gad77d16461e65d3cce3e6c4097e6da313"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga19f40b6b2f133567d2f7e113e79d7b2d" id="r_ga19f40b6b2f133567d2f7e113e79d7b2d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structLobBuilder.html">LobBuilder</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga19f40b6b2f133567d2f7e113e79d7b2d">LobBuilderWindSpeedFps</a> (<a class="el" href="structLobBuilder.html">LobBuilder</a> *pbuilder, double value)</td></tr>
 <tr class="memdesc:ga19f40b6b2f133567d2f7e113e79d7b2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind speed in feet per second.  <br /></td></tr>
@@ -1885,7 +1885,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Sets the lateral offset of the optic from the bore in inches. </p>
-<dl class="section note"><dt>Note</dt><dd>Positive indicates optic to the shooter's right of the bore (mapped to frame Z as -value / 12 ft in <a class="el" href="structLobContext.html#a4f839831e6214570001b56bd1f37b40b" title="Lateral offset of the optic.">LobContext.optic_offset</a>, where +Z is left). </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Positive indicates optic to the shooter's right of the bore (mapped to frame Z as +value / 12 ft in <a class="el" href="structLobContext.html#a4f839831e6214570001b56bd1f37b40b" title="Lateral offset of the optic in feet (+Z = shooter&#39;s right).">LobContext.optic_offset</a>, where +Z is right). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
@@ -2310,8 +2310,8 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the wind heading using a clock angle. </p>
-<dl class="section note"><dt>Note</dt><dd>Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind. </dd></dl>
+<p>Sets the wind heading (direction air blows toward) using a clock angle. </p>
+<dl class="section note"><dt>Note</dt><dd>12 = tailwind (+X), 3 = left-to-right crosswind blowing toward shooter's right (+Z), 6 = headwind (-X), 9 = right-to-left crosswind blowing toward shooter's left (-Z). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
@@ -2350,8 +2350,8 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the wind heading in degrees. </p>
-<dl class="section note"><dt>Note</dt><dd>0 is pure tailwind, 180 is pure headwind. </dd></dl>
+<p>Sets the wind heading (direction air blows toward) in degrees. </p>
+<dl class="section note"><dt>Note</dt><dd>0 = tailwind (+X), 90 = left-to-right crosswind blowing toward shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind blowing toward shooter's left (-Z). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
@@ -2598,7 +2598,7 @@ Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pbuilder</td><td>Pointer to the builder. </td></tr>
-    <tr><td class="paramname">value</td><td>The zero azimuth angle in MOA, finite in [-2700, 2700] (+/-45 deg; + = bore aimed left in frame Z, toward shooter-left offset optic). </td></tr>
+    <tr><td class="paramname">value</td><td>The zero azimuth angle in MOA, finite in [-2700, 2700] (+/-45 deg; + = bore aimed right in frame Z, toward a right-offset optic). </td></tr>
   </table>
   </dd>
 </dl>

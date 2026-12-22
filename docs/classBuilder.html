@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -264,10 +264,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a07133a0fa07ed9371f2d5e23564fddcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ambient relative humidity percentage (0..100%).  <br /></td></tr>
 <tr class="separator:a07133a0fa07ed9371f2d5e23564fddcf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a14b797f2828d0d8c5adcb759bd431361" id="r_a14b797f2828d0d8c5adcb759bd431361"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14b797f2828d0d8c5adcb759bd431361">windHeading</a> (value)</td></tr>
-<tr class="memdesc:a14b797f2828d0d8c5adcb759bd431361"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction using clock angle convention (1..12).  <br /></td></tr>
+<tr class="memdesc:a14b797f2828d0d8c5adcb759bd431361"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) using clock angle convention (1..12).  <br /></td></tr>
 <tr class="separator:a14b797f2828d0d8c5adcb759bd431361"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a5e32c85dd9a104f3ba8f41658c11a4" id="r_a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a5e32c85dd9a104f3ba8f41658c11a4">windHeadingDeg</a> (value)</td></tr>
-<tr class="memdesc:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction in degrees clockwise from line of fire (0..360°).  <br /></td></tr>
+<tr class="memdesc:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°).  <br /></td></tr>
 <tr class="separator:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a16b5a5d6e35d5930ac6e4d79bfdba8a2" id="r_a16b5a5d6e35d5930ac6e4d79bfdba8a2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16b5a5d6e35d5930ac6e4d79bfdba8a2">windSpeedFps</a> (value)</td></tr>
 <tr class="memdesc:a16b5a5d6e35d5930ac6e4d79bfdba8a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind velocity, in feet per second.  <br /></td></tr>
@@ -1598,7 +1598,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set sight centerline lateral offset from bore, in inches. </p>
-<p>Positive values place the optic to the shooter's right of the bore. Default is 0.0 (sight in bore vertical plane).</p>
+<p>Positive values place the optic to the shooter's right of the bore (+Z). Default is 0.0 (sight in bore vertical plane).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{number}</td><td>value Lateral offset in inches (e.g., 1.5). </td></tr>
@@ -1965,8 +1965,8 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Set wind direction using clock angle convention (1..12). </p>
-<p>12 is a direct tailwind (blowing downrange with the bullet), 3 is a direct right-to-left crosswind, 6 is a direct headwind, and 9 is a left-to-right crosswind.</p>
+<p>Set wind direction (direction air blows toward) using clock angle convention (1..12). </p>
+<p>12 is a direct tailwind (blowing downrange with the bullet, +X), 3 is a direct left-to-right crosswind (blowing toward the shooter's right, +Z), 6 is a direct headwind (-X), and 9 is a right-to-left crosswind (blowing toward the shooter's left, -Z).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{number}</td><td>value Clock angle integer in 1..12. </td></tr>
@@ -2008,8 +2008,8 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Set wind direction in degrees clockwise from line of fire (0..360°). </p>
-<p>0° is a direct tailwind, 90° is a direct crosswind from the right (right-to-left), 180° is a headwind, and 270° is a crosswind from the left (left-to-right).</p>
+<p>Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°). </p>
+<p>0° is a direct tailwind (+X), 90° is a direct left-to-right crosswind (blowing toward the shooter's right, +Z), 180° is a headwind (-X), and 270° is a right-to-left crosswind (blowing toward the shooter's left, -Z).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{number}</td><td>value Direction in degrees (0..360). </td></tr>
@@ -2294,6 +2294,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set bore azimuth angle relative to optical axis, in Minutes of Angle (MOA). </p>
+<p>Positive values aim the bore to the shooter's right (+Z), e.g., toward a right-offset optic.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{number}</td><td>value Zero azimuth angle in MOA. </td></tr>

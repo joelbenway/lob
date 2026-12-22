@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -210,7 +210,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a156043a62bb69ede6c12a4bedcefb6ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set sight height above bore centerline in inches.  <br /></td></tr>
 <tr class="separator:a156043a62bb69ede6c12a4bedcefb6ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aed481c235d90a02e659af2b2dda03606" id="r_aed481c235d90a02e659af2b2dda03606"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed481c235d90a02e659af2b2dda03606">optic_lateral_offset_inches</a> (self, float value)</td></tr>
-<tr class="memdesc:aed481c235d90a02e659af2b2dda03606"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set sight lateral offset from bore centerline in inches.  <br /></td></tr>
+<tr class="memdesc:aed481c235d90a02e659af2b2dda03606"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set sight lateral offset from bore centerline in inches (+ = right, +Z).  <br /></td></tr>
 <tr class="separator:aed481c235d90a02e659af2b2dda03606"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9f92d447ae629d53dc98afc29a512a02" id="r_a9f92d447ae629d53dc98afc29a512a02"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f92d447ae629d53dc98afc29a512a02">twist_inches_per_turn</a> (self, float value)</td></tr>
 <tr class="memdesc:a9f92d447ae629d53dc98afc29a512a02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set barrel rifling twist rate in inches per turn.  <br /></td></tr>
@@ -246,13 +246,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab5f69b5053aed649ef840fe521f1d181"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ambient relative humidity in percent.  <br /></td></tr>
 <tr class="separator:ab5f69b5053aed649ef840fe521f1d181"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aed1bef80340c4f687f6bdb0f9052dc61" id="r_aed1bef80340c4f687f6bdb0f9052dc61"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed1bef80340c4f687f6bdb0f9052dc61">wind_heading_clock</a> (self, int value)</td></tr>
-<tr class="memdesc:aed1bef80340c4f687f6bdb0f9052dc61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction as a clock angle integer in 1..12.  <br /></td></tr>
+<tr class="memdesc:aed1bef80340c4f687f6bdb0f9052dc61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind heading (direction air blows toward) as clock hour 1..12.  <br /></td></tr>
 <tr class="separator:aed1bef80340c4f687f6bdb0f9052dc61"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa8e015309c93547c8557cffc9ade8e78" id="r_aa8e015309c93547c8557cffc9ade8e78"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8e015309c93547c8557cffc9ade8e78">wind_heading</a> (self, int value)</td></tr>
 <tr class="memdesc:aa8e015309c93547c8557cffc9ade8e78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction as a clock angle integer in 1..12.  <br /></td></tr>
 <tr class="separator:aa8e015309c93547c8557cffc9ade8e78"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2401ca22eaea83253e2b12b671e5d07a" id="r_a2401ca22eaea83253e2b12b671e5d07a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2401ca22eaea83253e2b12b671e5d07a">wind_heading_deg</a> (self, float value)</td></tr>
-<tr class="memdesc:a2401ca22eaea83253e2b12b671e5d07a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction in degrees clockwise from line of fire.  <br /></td></tr>
+<tr class="memdesc:a2401ca22eaea83253e2b12b671e5d07a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind heading (direction air blows toward) clockwise in degrees.  <br /></td></tr>
 <tr class="separator:a2401ca22eaea83253e2b12b671e5d07a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5acf07e993add834bedd0853d2816860" id="r_a5acf07e993add834bedd0853d2816860"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5acf07e993add834bedd0853d2816860">wind_speed_fps</a> (self, float value)</td></tr>
 <tr class="memdesc:a5acf07e993add834bedd0853d2816860"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind speed in feet per second.  <br /></td></tr>
@@ -1014,7 +1014,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Set sight lateral offset from bore centerline in inches. </p>
+<p>Set sight lateral offset from bore centerline in inches (+ = right, +Z). </p>
 
 </div>
 </div>
@@ -1218,7 +1218,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set wind direction as a clock angle integer in 1..12. </p>
-<p>Deprecated: use <code><a class="el" href="#aed1bef80340c4f687f6bdb0f9052dc61" title="Set wind direction as a clock angle integer in 1..12.">wind_heading_clock()</a></code> for clock hours (1..12) or <code><a class="el" href="#a2401ca22eaea83253e2b12b671e5d07a" title="Set wind direction in degrees clockwise from line of fire.">wind_heading_deg()</a></code> for degrees clockwise from line of fire (0..360). </p>
+<p>Deprecated: use <code><a class="el" href="#aed1bef80340c4f687f6bdb0f9052dc61" title="Set wind heading (direction air blows toward) as clock hour 1..12.">wind_heading_clock()</a></code> for clock hours (1..12) or <code><a class="el" href="#a2401ca22eaea83253e2b12b671e5d07a" title="Set wind heading (direction air blows toward) clockwise in degrees.">wind_heading_deg()</a></code> for degrees clockwise from line of fire (0..360). </p>
 
 </div>
 </div>
@@ -1241,8 +1241,8 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Set wind direction as a clock angle integer in 1..12. </p>
-<p>12 is tailwind, 3 is right-to-left, 6 is headwind, and 9 is left-to-right. </p>
+<p>Set wind heading (direction air blows toward) as clock hour 1..12. </p>
+<p>12 is tailwind (+X), 3 is left-to-right (toward shooter's right, +Z), 6 is headwind (-X), and 9 is right-to-left (toward shooter's left, -Z). </p>
 
 </div>
 </div>
@@ -1265,8 +1265,8 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Set wind direction in degrees clockwise from line of fire. </p>
-<p>0 is tailwind, 90 is right-to-left, 180 is headwind, and 270 is left-to-right. </p>
+<p>Set wind heading (direction air blows toward) clockwise in degrees. </p>
+<p>0 is tailwind (+X), 90 is left-to-right (toward shooter's right, +Z), 180 is headwind (-X), and 270 is right-to-left (toward shooter's left, -Z). </p>
 
 </div>
 </div>
@@ -1406,6 +1406,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set bore azimuth angle relative to sight line in MOA. </p>
+<p>Positive aims right (+Z). </p>
 
 </div>
 </div>

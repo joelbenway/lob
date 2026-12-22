@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 06:27:00</td>
+            <td class="headerValue">2026-12-22 06:44:26</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -159,9 +159,9 @@
 <span id="L66"><span class="lineNum">      66</span>                 :              :             : }</span>
 <span id="L67"><span class="lineNum">      67</span>                 :              :             : </span>
 <span id="L68"><span class="lineNum">      68</span>                 :              :             : // Page 167 of Modern Exterior Ballistics - McCoy</span>
-<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">        1727 : inline FpsT CalculateSpeedOfSoundInAir(DegFT temperature) {</span></span>
-<span id="L70"><span class="lineNum">      70</span>                 :              :<span class="tlaGNC">        1727 :   const double kCoeff = 49.0223;</span></span>
-<span id="L71"><span class="lineNum">      71</span>            [<span class="tlaGBC" title="Branch 0 was taken 1727 times"> + </span>]:              :<span class="tlaGNC">        1727 :   return FpsT(kCoeff * std::sqrt(DegRT(temperature).Value()));</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :              :<span class="tlaGNC">        1736 : inline FpsT CalculateSpeedOfSoundInAir(DegFT temperature) {</span></span>
+<span id="L70"><span class="lineNum">      70</span>                 :              :<span class="tlaGNC">        1736 :   const double kCoeff = 49.0223;</span></span>
+<span id="L71"><span class="lineNum">      71</span>            [<span class="tlaGBC" title="Branch 0 was taken 1736 times"> + </span>]:              :<span class="tlaGNC">        1736 :   return FpsT(kCoeff * std::sqrt(DegRT(temperature).Value()));</span></span>
 <span id="L72"><span class="lineNum">      72</span>                 :              :             : }</span>
 <span id="L73"><span class="lineNum">      73</span>                 :              :             : </span>
 <span id="L74"><span class="lineNum">      74</span>                 :              :             : // A Simple Accurate Formula for Calculating Saturation Vapor Pressure of Water</span>
@@ -184,9 +184,9 @@
 <span id="L91"><span class="lineNum">      91</span>                 :              :             : }</span>
 <span id="L92"><span class="lineNum">      92</span>                 :              :             : </span>
 <span id="L93"><span class="lineNum">      93</span>                 :              :             : // Page 167 of Modern Exterior Ballistics - McCoy</span>
-<span id="L94"><span class="lineNum">      94</span>                 :              :<span class="tlaGNC">        1740 : constexpr double CalculateAirDensityRatio(InHgT pressure, DegFT temperature) {</span></span>
-<span id="L95"><span class="lineNum">      95</span>                 :              :<span class="tlaGNC">        1740 :   return pressure.Value() / isa::kSeaLevelPressureInHg *</span></span>
-<span id="L96"><span class="lineNum">      96</span>         [<span class="tlaGBC" title="Branch 0 was taken 1740 times"> + </span><span class="tlaGBC" title="Branch &quot;2&quot; was taken 1740 times"> + </span>]:              :<span class="tlaGNC">        1740 :          (DegRT(DegFT(isa::kSeaLevelDegF)) / DegRT(temperature)).Value();</span></span>
+<span id="L94"><span class="lineNum">      94</span>                 :              :<span class="tlaGNC">        1749 : constexpr double CalculateAirDensityRatio(InHgT pressure, DegFT temperature) {</span></span>
+<span id="L95"><span class="lineNum">      95</span>                 :              :<span class="tlaGNC">        1749 :   return pressure.Value() / isa::kSeaLevelPressureInHg *</span></span>
+<span id="L96"><span class="lineNum">      96</span>         [<span class="tlaGBC" title="Branch 0 was taken 1749 times"> + </span><span class="tlaGBC" title="Branch &quot;2&quot; was taken 1749 times"> + </span>]:              :<span class="tlaGNC">        1749 :          (DegRT(DegFT(isa::kSeaLevelDegF)) / DegRT(temperature)).Value();</span></span>
 <span id="L97"><span class="lineNum">      97</span>                 :              :             : }</span>
 <span id="L98"><span class="lineNum">      98</span>                 :              :             : </span>
 <span id="L99"><span class="lineNum">      99</span>                 :              :             : // Page 167 of Modern Exterior Ballistics - McCoy</span>
@@ -258,8 +258,8 @@
 <span id="L165"><span class="lineNum">     165</span>                 :              :<span class="tlaGNC">          78 :   return SqInT(kDiameter * kDiameter * kPi / 4);</span></span>
 <span id="L166"><span class="lineNum">     166</span>                 :              :             : }</span>
 <span id="L167"><span class="lineNum">     167</span>                 :              :             : </span>
-<span id="L168"><span class="lineNum">     168</span>                 :              :<span class="tlaGNC">        4462 : constexpr FtLbsT CalculateKineticEnergy(FpsT velocity, SlugT mass) {</span></span>
-<span id="L169"><span class="lineNum">     169</span>                 :              :<span class="tlaGNC">        4462 :   return FtLbsT(mass.Value() * velocity.Value() * velocity.Value() / 2);</span></span>
+<span id="L168"><span class="lineNum">     168</span>                 :              :<span class="tlaGNC">        4476 : constexpr FtLbsT CalculateKineticEnergy(FpsT velocity, SlugT mass) {</span></span>
+<span id="L169"><span class="lineNum">     169</span>                 :              :<span class="tlaGNC">        4476 :   return FtLbsT(mass.Value() * velocity.Value() * velocity.Value() / 2);</span></span>
 <span id="L170"><span class="lineNum">     170</span>                 :              :             : }</span>
 <span id="L171"><span class="lineNum">     171</span>                 :              :             : </span>
 <span id="L172"><span class="lineNum">     172</span>                 :              :<span class="tlaGNC">           9 : inline FpsT CalculateVelocityFromKineticEnergy(FtLbsT energy, SlugT mass) {</span></span>

@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -297,13 +297,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af6d9b61a429c8c61e53f62da17d85fe3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the relative humidity at the firing site in percent.  <br /></td></tr>
 <tr class="separator:af6d9b61a429c8c61e53f62da17d85fe3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7ec2f83fdff7019e1650fae564f97f6a" id="r_a7ec2f83fdff7019e1650fae564f97f6a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ec2f83fdff7019e1650fae564f97f6a">WindHeading</a> (<a class="el" href="group__api__cpp.html#ga90ff20cb3e3068b0b2cde9a574176683">ClockAngleT</a> value)</td></tr>
-<tr class="memdesc:a7ec2f83fdff7019e1650fae564f97f6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading using a clock angle.  <br /></td></tr>
+<tr class="memdesc:a7ec2f83fdff7019e1650fae564f97f6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading (direction air blows toward) using a clock angle.  <br /></td></tr>
 <tr class="separator:a7ec2f83fdff7019e1650fae564f97f6a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6ef60f9385284ab39259cd4b86b441a8" id="r_a6ef60f9385284ab39259cd4b86b441a8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ef60f9385284ab39259cd4b86b441a8">WindHeading</a> (<a class="el" href="group__api__c.html#ga3d5c0a84b9145a50f2f34802e4c4dbe3">LobClockAngleT</a> value)</td></tr>
-<tr class="memdesc:a6ef60f9385284ab39259cd4b86b441a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading using a clock angle.  <br /></td></tr>
+<tr class="memdesc:a6ef60f9385284ab39259cd4b86b441a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading (direction air blows toward) using a clock angle.  <br /></td></tr>
 <tr class="separator:a6ef60f9385284ab39259cd4b86b441a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0469385d520cb566993f90f71670ea3b" id="r_a0469385d520cb566993f90f71670ea3b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0469385d520cb566993f90f71670ea3b">WindHeadingDeg</a> (double value)</td></tr>
-<tr class="memdesc:a0469385d520cb566993f90f71670ea3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading in degrees.  <br /></td></tr>
+<tr class="memdesc:a0469385d520cb566993f90f71670ea3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind heading (direction air blows toward) in degrees.  <br /></td></tr>
 <tr class="separator:a0469385d520cb566993f90f71670ea3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae43859a5274611dc13ae73220e309fbe" id="r_ae43859a5274611dc13ae73220e309fbe"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae43859a5274611dc13ae73220e309fbe">WindSpeedFps</a> (double value)</td></tr>
 <tr class="memdesc:ae43859a5274611dc13ae73220e309fbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind speed in feet per second.  <br /></td></tr>
@@ -1734,7 +1734,7 @@ template&lt;size_t N&gt; </div>
 </div><div class="memdoc">
 
 <p>Sets the lateral offset of the optic from the bore in inches. </p>
-<dl class="section note"><dt>Note</dt><dd>Positive indicates optic to the shooter's right of the bore (mapped to frame Z as -value / 12 ft in <a class="el" href="structLobContext.html#a4f839831e6214570001b56bd1f37b40b" title="Lateral offset of the optic.">LobContext.optic_offset</a>, where +Z is left). </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Positive indicates optic to the shooter's right of the bore (mapped to frame Z as +value / 12 ft in <a class="el" href="structLobContext.html#a4f839831e6214570001b56bd1f37b40b" title="Lateral offset of the optic in feet (+Z = shooter&#39;s right).">LobContext.optic_offset</a>, where +Z is right). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">value</td><td>The lateral offset in inches, finite in [-1e5, 1e5]. </td></tr>
@@ -2099,8 +2099,8 @@ template&lt;size_t N&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the wind heading using a clock angle. </p>
-<dl class="section note"><dt>Note</dt><dd>Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind. </dd></dl>
+<p>Sets the wind heading (direction air blows toward) using a clock angle. </p>
+<dl class="section note"><dt>Note</dt><dd>12 = tailwind (+X), 3 = left-to-right crosswind blowing toward shooter's right (+Z), 6 = headwind (-X), 9 = right-to-left crosswind blowing toward shooter's left (-Z). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">value</td><td>The wind heading as a clock angle in [1, 12]. </td></tr>
@@ -2134,8 +2134,8 @@ template&lt;size_t N&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the wind heading using a clock angle. </p>
-<dl class="section note"><dt>Note</dt><dd>Twelve O'Clock is pure tailwind, Six O'Clock is a pure headwind. </dd></dl>
+<p>Sets the wind heading (direction air blows toward) using a clock angle. </p>
+<dl class="section note"><dt>Note</dt><dd>12 = tailwind (+X), 3 = left-to-right crosswind blowing toward shooter's right (+Z), 6 = headwind (-X), 9 = right-to-left crosswind blowing toward shooter's left (-Z). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">value</td><td>The wind heading as a clock angle in [1, 12]. </td></tr>
@@ -2169,8 +2169,8 @@ template&lt;size_t N&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the wind heading in degrees. </p>
-<dl class="section note"><dt>Note</dt><dd>0 is pure tailwind, 180 is pure headwind. </dd></dl>
+<p>Sets the wind heading (direction air blows toward) in degrees. </p>
+<dl class="section note"><dt>Note</dt><dd>0 = tailwind (+X), 90 = left-to-right crosswind blowing toward shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind blowing toward shooter's left (-Z). </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">value</td><td>The wind heading in degrees, finite with wrapped heading in [-360, 360] deg (i.e. [-270, 810] deg). </td></tr>
@@ -2455,7 +2455,7 @@ template&lt;size_t N&gt; </div>
 <dl class="section note"><dt>Note</dt><dd>Useful for calibrated offset optics or when firing conditions differ from zeroing conditions. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The zero azimuth angle in MOA, finite in [-2700, 2700] (+/-45 deg; + = bore aimed left in frame Z, toward shooter-left offset optic). </td></tr>
+    <tr><td class="paramname">value</td><td>The zero azimuth angle in MOA, finite in [-2700, 2700] (+/-45 deg; + = bore aimed to the right in frame Z, pointing toward a right-offset optic). </td></tr>
   </table>
   </dd>
 </dl>

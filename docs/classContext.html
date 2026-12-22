@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -389,7 +389,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Forward trajectory solution taking downrange distances in feet. </p>
-<p>Returns vertical drop and horizontal deflection in inches relative to line of sight. Trajectories that fall short of distant ranges return fewer rows without throwing.</p>
+<p>Returns vertical drop and horizontal deflection in inches relative to line of sight (positive deflection means the bullet is to the shooter's right, +Z). Trajectories that fall short of distant ranges return fewer rows without throwing.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{NumberSequence}</td><td>rangesFt Strictly ascending array or numeric TypedArray of ranges in feet. </td></tr>
@@ -602,7 +602,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Forward trajectory solution taking downrange distances in yards. </p>
-<p>Yard values are converted to whole feet via <code>Math.round(yards * 3)</code>. Returns vertical drop and horizontal deflection in inches relative to line of sight.</p>
+<p>Yard values are converted to whole feet via <code>Math.round(yards * 3)</code>. Returns vertical drop and horizontal deflection in inches relative to line of sight (positive deflection means the bullet is to the shooter's right, +Z).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">{NumberSequence}</td><td>rangesYd Strictly ascending array or numeric TypedArray of ranges in yards. </td></tr>

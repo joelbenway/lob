@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.5</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -182,15 +182,22 @@ The equations</h2>
 </div><!-- fragment --><p>Only the latitude and azimuth of the shot are involved, and the coefficients collapse to three scalars that get computed once when the context is built rather than on every step.</p>
 <h2><a class="anchor" id="autotoc_md101"></a>
 Frame and signs</h2>
-<p><code>lob</code> coordinates are left-handed in the firing-site frame:</p><ul>
+<p><code>lob</code> coordinates are right-handed in the firing-site frame:</p><ul>
 <li><b>$+X$</b>: down-range along the horizontal bore azimuth</li>
 <li><b>$+Y$</b>: vertical, positive up</li>
-<li><b>$+Z$</b>: lateral horizontal, <b>positive to the shooter's left</b></li>
+<li><b>$+Z$</b>: lateral horizontal, <b>positive to the shooter's right</b></li>
 </ul>
-<p>This sign convention is pinned to the in-repo C6c mortar crosswind test oracle: a crosswind from the shooter's right (wind heading $90^\circ$) pushes air toward $+Z$ (left), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the left ($+Z$).</p>
-<p>Conversely, in builder and caller-facing conventions:</p><ul>
-<li><code>OpticLateralOffsetInches</code>: positive places the optic to the <b>shooter's right</b> (corresponding to $-Z$ in the internal solver frame).</li>
-<li><code>deflection</code>: forward output is measured as bullet position minus line-of-sight plane, so positive deflection means the bullet is to the shooter's left of the reticle.</li>
+<p>Wind heading is the <b>direction the wind blows toward</b> (not meteorological origin):</p><ul>
+<li>$0^\circ$ / 12 o'clock: tailwind (blowing toward $+X$, downrange)</li>
+<li>$90^\circ$ / 3 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)</li>
+<li>$180^\circ$ / 6 o'clock: headwind (blowing toward $-X$, uprange)</li>
+<li>$270^\circ$ / 9 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)</li>
+</ul>
+<p>A $90^\circ$ / 3 o'clock crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).</p>
+<p>Caller-facing conventions share this same frame:</p><ul>
+<li><code>OpticLateralOffsetInches</code>: positive places the optic to the <b>shooter's right</b> (<code>+Z</code>, stored as <code>+value / 12 ft</code> in <code><a class="el" href="structLobContext.html#a4f839831e6214570001b56bd1f37b40b" title="Lateral offset of the optic in feet (+Z = shooter&#39;s right).">LobContext.optic_offset</a></code>).</li>
+<li><code>ZeroAzimuthMOA</code>: positive aims the bore to the <b>shooter's right</b> (toward <code>+Z</code>, e.g., toward a right-offset optic).</li>
+<li><code>deflection</code>: forward output is bullet position minus line-of-sight plane ($Z_{\text{bullet}} - Z_{\text{sight}}$), so positive deflection means the bullet is to the <b>shooter's right</b> of the reticle. Inverse output negates the miss, so positive MOA means <b>dial right</b>.</li>
 </ul>
 <p>Where the ballistic coefficient is folded in depends on how the drag curve was supplied. A standard curve carries it, scaled into the curve itself, so the density scaling applied each step stays a pure function of the air. A custom table or a velocity-band curve already embeds it. Either way the per-step scaling only has to answer "how
 thick is the air right here", which keeps the two concerns from competing for the same coefficient.</p>
