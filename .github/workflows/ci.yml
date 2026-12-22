@@ -43,6 +43,7 @@ jobs:
           run_check "OKF unit tests" python3 -m unittest discover -s docs -p "okf_to_doxygen_test.py"
           run_check "Dart Doxygen filter unit tests" python3 -m unittest discover -s docs -p "filter_dart_test.py"
           run_check "CLA check unit tests" python3 -m unittest discover -s .github/scripts -p "cla_check_test.py"
+          run_check "Bump version unit tests" python3 -m unittest discover -s .github/scripts -p "bump_version_test.py"
           run_check "Upstream package bump tests" python3 -m unittest discover -s .github/scripts -p "upstream_package_bump_test.py"
           run_check "vcpkg stage tests" python3 -m unittest discover -s packaging/vcpkg -p "*_test.py"
           run_check "Conan stage tests" python3 -m unittest discover -s packaging/conan -p "*_test.py"
