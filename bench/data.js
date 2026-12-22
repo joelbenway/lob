@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797575289600,
+  "lastUpdate": 1797921966557,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -2655,6 +2655,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/build_zero_search_coupled",
             "value": 68110.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 174031.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_wind_shear",
+            "value": 303271.01,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 187744.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 175049.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 818749.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 5819118.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "47879aedf82d328ed3f2c83837edd275e517d724",
+          "message": "Merge pull request #82 from joelbenway/fix/optic-offset-and-lateral-frame\n\nfix: align optic lateral offset sign and frame docs with +Z = right",
+          "timestamp": "2026-12-22T06:44:26Z",
+          "tree_id": "1d8d9d96b93c9472220e3cdb5c321484a18b96d4",
+          "url": "https://github.com/joelbenway/lob/commit/47879aedf82d328ed3f2c83837edd275e517d724"
+        },
+        "date": 1797921965525,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 687,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1934,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6701.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2986.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31363.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search_coupled",
+            "value": 68109.005,
             "unit": "Ir/op"
           },
           {
