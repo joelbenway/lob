@@ -95,8 +95,14 @@ def update_changelog(
                     next_heading.start() if next_heading is not None else len(text)
                 )
                 section_body = text[match.end():section_end]
-                expected_bullet = f"- {note.strip()}"
-                if expected_bullet not in section_body.splitlines():
+                expected_lines = f"- {note.strip()}".splitlines()
+                section_lines = section_body.splitlines()
+                n = len(expected_lines)
+                found = any(
+                    section_lines[i:i + n] == expected_lines
+                    for i in range(len(section_lines) - n + 1)
+                )
+                if not found:
                     raise ValueError(
                         f"dart/CHANGELOG.md already has top heading {version!r}; "
                         "cannot apply a different --changelog note"

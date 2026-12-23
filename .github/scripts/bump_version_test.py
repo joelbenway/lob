@@ -123,6 +123,19 @@ class BumpVersionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             bv.update_changelog(existing, "0.16.6", note="Different note.")
 
+        multiline_note = "First change.\n  Continued."
+        multiline_doc = bv.update_changelog(
+            "## 0.16.5\n\n- Old.\n", "0.16.6", note=multiline_note
+        )
+        self.assertEqual(
+            bv.update_changelog(multiline_doc, "0.16.6", note=multiline_note),
+            multiline_doc,
+        )
+        with self.assertRaises(ValueError):
+            bv.update_changelog(
+                multiline_doc, "0.16.6", note="First change.\n  Different."
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
