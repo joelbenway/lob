@@ -12,16 +12,18 @@ import re
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
-CMAKE_VERSION_RE = re.compile(r"(?m)^([ \t]*VERSION[ \t]+)(\d+\.\d+\.\d+)([ \t]*)$")
+SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+CMAKE_VERSION_RE = re.compile(
+    r"(?m)^([ \t]*VERSION[ \t]+)([0-9]+\.[0-9]+\.[0-9]+)([ \t]*)$"
+)
 PUBSPEC_VERSION_RE = re.compile(
-    r"(?m)^(version:[ \t]+)(\d+\.\d+\.\d+)([ \t]*(?:#.*)?)$"
+    r"(?m)^(version:[ \t]+)([0-9]+\.[0-9]+\.[0-9]+)([ \t]*(?:#.*)?)$"
 )
 ABI_MAJOR_RE = re.compile(
-    r"(?m)^(const[ \t]+int[ \t]+expectedAbiMajor[ \t]*=[ \t]*)(\d+)([ \t]*;)$"
+    r"(?m)^(const[ \t]+int[ \t]+expectedAbiMajor[ \t]*=[ \t]*)([0-9]+)([ \t]*;)$"
 )
 ABI_MINOR_RE = re.compile(
-    r"(?m)^(const[ \t]+int[ \t]+expectedAbiMinor[ \t]*=[ \t]*)(\d+)([ \t]*;)$"
+    r"(?m)^(const[ \t]+int[ \t]+expectedAbiMinor[ \t]*=[ \t]*)([0-9]+)([ \t]*;)$"
 )
 CHANGELOG_HEADING_RE = re.compile(r"(?m)^##[ \t]+(.+?)[ \t]*$")
 
@@ -37,10 +39,10 @@ def parse_semver(version: str) -> tuple[int, int, int]:
 def _replace_exactly_once(
     pattern: re.Pattern[str], replacement: str, text: str, label: str
 ) -> str:
-    updated, count = pattern.subn(replacement, text, count=1)
-    if count != 1:
-        raise ValueError(f"Expected exactly one {label} match")
-    return updated
+    match_count = len(list(pattern.finditer(text)))
+    if match_count != 1:
+        raise ValueError(f"Expected exactly one {label} match, found {match_count}")
+    return pattern.sub(replacement, text, count=1)
 
 
 def update_cmakelists(text: str, version: str) -> str:
@@ -87,6 +89,18 @@ def update_changelog(
     if match is not None:
         top_heading = match.group(1)
         if re.fullmatch(rf"\[?{re.escape(version)}\]?(?:\s+.*)?", top_heading):
+            if note is not None and note.strip():
+                next_heading = CHANGELOG_HEADING_RE.search(text, match.end())
+                section_end = (
+                    next_heading.start() if next_heading is not None else len(text)
+                )
+                section_body = text[match.end():section_end]
+                expected_bullet = f"- {note.strip()}"
+                if expected_bullet not in section_body.splitlines():
+                    raise ValueError(
+                        f"dart/CHANGELOG.md already has top heading {version!r}; "
+                        "cannot apply a different --changelog note"
+                    )
             return text
 
     bullet = (

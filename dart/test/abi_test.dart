@@ -22,9 +22,8 @@ String _readCmakeVersion() {
     fail('Could not resolve package:lob/src/api.dart');
   }
   final packageRoot = apiUri.resolve('../../');
-  final isStaged = Directory.fromUri(
-    packageRoot.resolve('native/source'),
-  ).existsSync();
+  final isStaged = Directory.fromUri(packageRoot.resolve('native/source'))
+      .existsSync();
   if (isStaged) {
     final pubspecFile = File.fromUri(packageRoot.resolve('pubspec.yaml'));
     if (!pubspecFile.existsSync()) {
@@ -108,19 +107,31 @@ void main() {
     test(
       'verifyAbiVersion accepts compatible and throws StateError otherwise',
       () {
-        expect(() => verifyAbiVersion('0.16.0'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.1'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.99'), returnsNormally);
+        final (major, minor, _) = parseSemVer(_readCmakeVersion());
+        expect(() => verifyAbiVersion('$major.$minor.0'), returnsNormally);
+        expect(() => verifyAbiVersion('$major.$minor.1'), returnsNormally);
+        expect(() => verifyAbiVersion('$major.$minor.99'), returnsNormally);
         expect(() => verifyAbiVersion('not-semver'), throwsStateError);
-        expect(() => verifyAbiVersion('0.15.0'), throwsStateError);
-        expect(() => verifyAbiVersion('0.17.0'), throwsStateError);
-        expect(() => verifyAbiVersion('1.0.0'), throwsStateError);
+        if (minor > 0) {
+          expect(
+            () => verifyAbiVersion('$major.${minor - 1}.0'),
+            throwsStateError,
+          );
+        }
+        if (major == 0) {
+          expect(
+            () => verifyAbiVersion('$major.${minor + 1}.0'),
+            throwsStateError,
+          );
+        }
+        expect(() => verifyAbiVersion('${major + 1}.0.0'), throwsStateError);
       },
     );
 
-    test('expectedAbi constants match 0.16', () {
-      expect(expectedAbiMajor, equals(0));
-      expect(expectedAbiMinor, equals(16));
+    test('expectedAbi constants match CMakeLists.txt major.minor', () {
+      final (major, minor, _) = parseSemVer(_readCmakeVersion());
+      expect(expectedAbiMajor, equals(major));
+      expect(expectedAbiMinor, equals(minor));
     });
   });
 
@@ -234,114 +245,111 @@ void main() {
       },
     );
 
-    test(
-      'retained drag/wind buffers clean up safely on replace, reset, and dispose',
-      () {
-        const machsA = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
-        const dragsA = [0.12, 0.12, 0.38, 0.34, 0.28, 0.23, 0.20];
-        const machsB = [0.0, 0.6, 1.1, 1.6, 2.2, 3.5, 5.0];
-        const dragsB = [0.13, 0.13, 0.39, 0.33, 0.27, 0.22, 0.19];
+    test('retained drag/wind buffers clean up safely on replace, reset, and dispose', () {
+      const machsA = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
+      const dragsA = [0.12, 0.12, 0.38, 0.34, 0.28, 0.23, 0.20];
+      const machsB = [0.0, 0.6, 1.1, 1.6, 2.2, 3.5, 5.0];
+      const dragsB = [0.13, 0.13, 0.39, 0.33, 0.27, 0.22, 0.19];
 
-        final builder = lobBackend.createBuilder();
-        try {
-          builder
-            ..diameterInch(0.308)
-            ..massGrains(175.0)
-            ..initialVelocityFps(2600)
-            ..zeroDistanceYds(100.0);
+      final builder = lobBackend.createBuilder();
+      try {
+        builder
+          ..diameterInch(0.308)
+          ..massGrains(175.0)
+          ..initialVelocityFps(2600)
+          ..zeroDistanceYds(100.0);
 
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isFalse);
-          expect(ffiBuilderHasRetainedWindBuffer(builder), isFalse);
-
-          // Set custom Mach vs Drag table.
-          builder.machVsDragTable(machsA, dragsA);
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
-          final ctxA = builder.build();
-          expect(ctxA.solve(const [300, 900], elr: false), hasLength(2));
-          ctxA.dispose();
-
-          // Invalid replacement (mismatched lengths) throws without clobbering
-          // the previously retained native buffers.
-          expect(
-            () => builder.machVsDragTable(const [0.0, 1.0], const [0.1]),
-            throwsArgumentError,
-          );
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
-          final ctxStillA = builder.build();
-          expect(ctxStillA.solve(const [300], elr: false), hasLength(1));
-          ctxStillA.dispose();
-
-          // Replace Mach vs Drag table with new valid data.
-          builder.machVsDragTable(machsB, dragsB);
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
-          final ctxB = builder.build();
-          expect(ctxB.solve(const [300, 900], elr: false), hasLength(2));
-          ctxB.dispose();
-
-          // Replace drag slot with BC velocity bands.
-          builder
-            ..bcDragFunction(DragFunction.g7.value)
-            ..bcVelocityBands(
-              const [1800.0, 2400.0, 2800.0],
-              const [0.235, 0.243, 0.248],
-            );
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
-          final ctxBands = builder.build();
-          expect(ctxBands.solve(const [300], elr: false), hasLength(1));
-          ctxBands.dispose();
-
-          // Invalid splineCoefficients length leaves previous buffers intact.
-          expect(
-            () => builder.splineCoefficients(const [1.0, 2.0]),
-            throwsArgumentError,
-          );
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
-
-          // Replace drag slot with 60 spline coefficients.
-          builder.splineCoefficients(List<double>.filled(60, 0.0001));
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
-          final ctxSpline = builder.build();
-          expect(ctxSpline.solve(const [300], elr: false), hasLength(1));
-          ctxSpline.dispose();
-
-          // Set and replace wind profile (including null heightFt -> NaN).
-          builder.windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
-            WindPoint(rangeFt: 600, headingDeg: 270, speedMph: 5, heightFt: 10),
-          ]);
-          expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
-          final ctxWind1 = builder.build();
-          expect(ctxWind1.solve(const [300, 900], elr: false), hasLength(2));
-          ctxWind1.dispose();
-
-          builder.windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 45, speedMph: 8, heightFt: 6),
-          ]);
-          expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
-          final ctxWind2 = builder.build();
-          expect(ctxWind2.solve(const [300], elr: false), hasLength(1));
-          ctxWind2.dispose();
-
-          // Reset clears all retained native input buffers cleanly.
-          builder.reset();
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isFalse);
-          expect(ffiBuilderHasRetainedWindBuffer(builder), isFalse);
-
-          // Re-populate and verify dispose cleans up retained buffers cleanly.
-          builder
-            ..machVsDragTable(machsA, dragsA)
-            ..windProfile(const [
-              WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
-            ]);
-          expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
-          expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
-        } finally {
-          builder.dispose();
-        }
         expect(ffiBuilderHasRetainedDragBuffers(builder), isFalse);
         expect(ffiBuilderHasRetainedWindBuffer(builder), isFalse);
-      },
-    );
+
+        // Set custom Mach vs Drag table.
+        builder.machVsDragTable(machsA, dragsA);
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
+        final ctxA = builder.build();
+        expect(ctxA.solve(const [300, 900], elr: false), hasLength(2));
+        ctxA.dispose();
+
+        // Invalid replacement (mismatched lengths) throws without clobbering
+        // the previously retained native buffers.
+        expect(
+          () => builder.machVsDragTable(const [0.0, 1.0], const [0.1]),
+          throwsArgumentError,
+        );
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
+        final ctxStillA = builder.build();
+        expect(ctxStillA.solve(const [300], elr: false), hasLength(1));
+        ctxStillA.dispose();
+
+        // Replace Mach vs Drag table with new valid data.
+        builder.machVsDragTable(machsB, dragsB);
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
+        final ctxB = builder.build();
+        expect(ctxB.solve(const [300, 900], elr: false), hasLength(2));
+        ctxB.dispose();
+
+        // Replace drag slot with BC velocity bands.
+        builder
+          ..bcDragFunction(DragFunction.g7.value)
+          ..bcVelocityBands(
+            const [1800.0, 2400.0, 2800.0],
+            const [0.235, 0.243, 0.248],
+          );
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
+        final ctxBands = builder.build();
+        expect(ctxBands.solve(const [300], elr: false), hasLength(1));
+        ctxBands.dispose();
+
+        // Invalid splineCoefficients length leaves previous buffers intact.
+        expect(
+          () => builder.splineCoefficients(const [1.0, 2.0]),
+          throwsArgumentError,
+        );
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
+
+        // Replace drag slot with 60 spline coefficients.
+        builder.splineCoefficients(List<double>.filled(60, 0.0001));
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
+        final ctxSpline = builder.build();
+        expect(ctxSpline.solve(const [300], elr: false), hasLength(1));
+        ctxSpline.dispose();
+
+        // Set and replace wind profile (including null heightFt -> NaN).
+        builder.windProfile(const [
+          WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+          WindPoint(rangeFt: 600, headingDeg: 270, speedMph: 5, heightFt: 10),
+        ]);
+        expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
+        final ctxWind1 = builder.build();
+        expect(ctxWind1.solve(const [300, 900], elr: false), hasLength(2));
+        ctxWind1.dispose();
+
+        builder.windProfile(const [
+          WindPoint(rangeFt: 0, headingDeg: 45, speedMph: 8, heightFt: 6),
+        ]);
+        expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
+        final ctxWind2 = builder.build();
+        expect(ctxWind2.solve(const [300], elr: false), hasLength(1));
+        ctxWind2.dispose();
+
+        // Reset clears all retained native input buffers cleanly.
+        builder.reset();
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isFalse);
+        expect(ffiBuilderHasRetainedWindBuffer(builder), isFalse);
+
+        // Re-populate and verify dispose cleans up retained buffers cleanly.
+        builder
+          ..machVsDragTable(machsA, dragsA)
+          ..windProfile(const [
+            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+          ]);
+        expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
+        expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
+      } finally {
+        builder.dispose();
+      }
+      expect(ffiBuilderHasRetainedDragBuffers(builder), isFalse);
+      expect(ffiBuilderHasRetainedWindBuffer(builder), isFalse);
+    });
 
     test('LobBuilderCopy copies builder state', () {
       final src = lobBackend.createBuilder();
@@ -496,9 +504,10 @@ void main() {
         final headerSymbols = RegExp(
           r'LOB_EXPORT\s+extern\s+[^;]+?\b(Lob[A-Za-z0-9]+)\s*\(',
         ).allMatches(header).map((m) => m.group(1)!).toSet();
-        final boundSymbols = RegExp(
-          r"symbol:\s*'(Lob[A-Za-z0-9]+)'",
-        ).allMatches(ffiSrc).map((m) => m.group(1)!).toSet();
+        final boundSymbols = RegExp(r"symbol:\s*'(Lob[A-Za-z0-9]+)'")
+            .allMatches(ffiSrc)
+            .map((m) => m.group(1)!)
+            .toSet();
 
         expect(headerSymbols, hasLength(97));
         expect(boundSymbols, equals(headerSymbols));

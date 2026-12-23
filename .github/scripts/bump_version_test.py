@@ -100,17 +100,28 @@ class BumpVersionTest(unittest.TestCase):
             )
 
     def test_invalid_version_rejected(self) -> None:
-        for bad in ("v0.16.7", "0.16", "0.16.7-rc1", "01.2.3"):
+        for bad in ("v0.16.7", "0.16", "0.16.7-rc1", "01.2.3", "0.16.1\u0663"):
             with self.assertRaises(ValueError):
                 bv.parse_semver(bad)
 
-    def test_missing_marker_raises(self) -> None:
+    def test_missing_or_duplicate_marker_raises(self) -> None:
         with self.assertRaises(ValueError):
             bv.update_cmakelists("project(lob LANGUAGES CXX)\n", "0.16.7")
         with self.assertRaises(ValueError):
             bv.update_pubspec("name: lob\n", "0.16.7")
         with self.assertRaises(ValueError):
             bv.update_abi_version("const int other = 1;\n", 0, 17)
+        with self.assertRaises(ValueError):
+            bv.update_pubspec("version: 0.16.6\nversion: 0.16.5\n", "0.16.7")
+
+    def test_same_version_with_different_changelog_note_raises(self) -> None:
+        existing = "## 0.16.6\n\n- Previous release.\n"
+        self.assertEqual(
+            bv.update_changelog(existing, "0.16.6", note="Previous release."),
+            existing,
+        )
+        with self.assertRaises(ValueError):
+            bv.update_changelog(existing, "0.16.6", note="Different note.")
 
 
 if __name__ == "__main__":
