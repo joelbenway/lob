@@ -245,9 +245,9 @@ jobs:
 
         existing_branch="$(git ls-remote --heads "https://github.com/${OWNER}/spack-packages.git" "refs/heads/${branch}")"
         if [ -n "$existing_branch" ]; then
-          echo "Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR; skipping push to preserve existing commits and creating PR."
+          echo "::warning::Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR; preserving existing commits and skipping PR creation because the branch was not validated by this run. Inspect or delete ${OWNER}:${branch} and re-run."
           echo "should_push=false" >> "$GITHUB_OUTPUT"
-          echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
+          echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
           exit 0
         fi
 

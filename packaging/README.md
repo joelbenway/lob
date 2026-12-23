@@ -238,9 +238,10 @@ Because `microsoft/vcpkg` and `conan-io/conan-center-index` require human review
 
 ### Step D: Submit initial PR to `spack/spack-packages`
 
-1. Clone `joelbenway/spack-packages`, sync with `spack/spack-packages` (`develop`), and copy [packaging/spack/packages/lob/package.py](spack/packages/lob/package.py) into `repos/spack_repo/builtin/packages/lob/package.py` (updating the version and SHA-256 if releasing a newer tag):
+1. Return to your `lob` checkout, clone `joelbenway/spack-packages`, sync with `spack/spack-packages` (`develop`), and copy [packaging/spack/packages/lob/package.py](spack/packages/lob/package.py) into `repos/spack_repo/builtin/packages/lob/package.py` (updating the version and SHA-256 if releasing a newer tag):
 
    ```bash
+   cd /path/to/lob
    git clone --filter=blob:none https://github.com/joelbenway/spack-packages.git /tmp/spack-packages-fork
    git -C /tmp/spack-packages-fork remote add upstream https://github.com/spack/spack-packages.git
    git -C /tmp/spack-packages-fork fetch upstream develop
@@ -249,7 +250,15 @@ Because `microsoft/vcpkg` and `conan-io/conan-center-index` require human review
    cp packaging/spack/packages/lob/package.py /tmp/spack-packages-fork/repos/spack_repo/builtin/packages/lob/package.py
    ```
 
-2. Verify with Spack (`spack audit packages lob`, `spack install lob@${VERSION}+shared`, `spack install lob@${VERSION}~shared`, and capture `spack debug report` for the PR).
+2. Point Spack at the copied repository and verify (`spack audit packages lob`, `spack install lob@${VERSION}+shared`, `spack install lob@${VERSION}~shared`, and capture `spack debug report` for the PR):
+
+   ```bash
+   spack repo set --destination /tmp/spack-packages-fork builtin
+   spack audit packages lob
+   spack install --no-cache "lob@${VERSION}+shared"
+   spack install --no-cache "lob@${VERSION}~shared"
+   spack debug report
+   ```
 
 3. Commit with DCO sign-off (`git commit -s`), push, and open a PR against `spack/spack-packages` (`develop`):
 
