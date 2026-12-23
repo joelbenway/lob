@@ -1702,10 +1702,10 @@ TEST_F(BuilderTestFixture, OpticLateralOffsetDefaultAndSetter) {
   const lob::Context kCtxDefault = puut->Build();
   EXPECT_DOUBLE_EQ(kCtxDefault.optic_offset, 0.0);
 
-  // Positive offset: 1.5 inches to shooter's right -> -1.5 / 12 feet in frame Z
+  // Positive offset: 1.5 inches to shooter's right -> +1.5 / 12 feet in frame Z
   constexpr double kOffsetInches = 1.5;
   constexpr double kInchesPerFoot = 12.0;
-  constexpr double kExpectedOffsetFt = -kOffsetInches / kInchesPerFoot;
+  constexpr double kExpectedOffsetFt = kOffsetInches / kInchesPerFoot;
   constexpr double kTol = 1e-9;
   puut->OpticLateralOffsetInches(kOffsetInches);
   const lob::Context kCtxOffset = puut->Build();
@@ -1991,7 +1991,7 @@ TEST(LobBuilderTest,
   constexpr double kZeroDistanceYds = 100.0;
   constexpr double kZeroDistanceFt = kZeroDistanceYds * 3.0;
   constexpr double kOpticLateralOffsetInches = 1.5;
-  constexpr double kOpticLateralOffsetFt = -kOpticLateralOffsetInches / 12.0;
+  constexpr double kOpticLateralOffsetFt = kOpticLateralOffsetInches / 12.0;
   constexpr double kTol = 1e-6;
   const auto kResult = lob::Builder()
                            .InitialVelocityFps(kVelocityFps)
@@ -3284,7 +3284,7 @@ TEST(LobBuilderTest, ZeroAngleAzimuthDistanceAndMaxTimeBounds) {
   constexpr double kNegZeroDistanceYds = -100.0;
   const double kInfinity = std::numeric_limits<double>::infinity();
 
-  // Positive geometric zero azimuth (> +45 deg) via negative lateral offset
+  // Negative geometric zero azimuth (< -45 deg) via negative lateral offset
   EXPECT_EQ(lob::Builder()
                 .BallisticCoefficientPsi(kBc)
                 .InitialVelocityFps(kVelocityFps)

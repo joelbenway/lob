@@ -500,7 +500,7 @@ class Builder:
         )
 
     def optic_lateral_offset_inches(self, value: float) -> Builder:
-        """Set sight lateral offset from bore centerline in inches."""
+        """Set sight lateral offset from bore centerline in inches (+ = right, +Z)."""
         return self._set_float(
             _ffi.lib.LobBuilderOpticLateralOffsetInches,
             value,
@@ -522,7 +522,10 @@ class Builder:
         )
 
     def zero_azimuth_moa(self, value: float) -> Builder:
-        """Set bore azimuth angle relative to sight line in MOA."""
+        """Set bore azimuth angle relative to sight line in MOA.
+
+        Positive aims right (+Z).
+        """
         return self._set_float(
             _ffi.lib.LobBuilderZeroAzimuthMOA, value, "zero_azimuth_moa"
         )
@@ -586,9 +589,10 @@ class Builder:
         )
 
     def wind_heading_clock(self, value: int) -> Builder:
-        """Set wind direction as a clock angle integer in 1..12.
+        """Set wind heading (direction air blows toward) as clock hour 1..12.
 
-        12 is tailwind, 3 is right-to-left, 6 is headwind, and 9 is left-to-right.
+        12 is tailwind (+X), 3 is left-to-right (toward shooter's right, +Z),
+        6 is headwind (-X), and 9 is right-to-left (toward shooter's left, -Z).
         """
         buf = self._require_buf()
         angle = _clock_angle(value, "wind_heading_clock")
@@ -596,9 +600,10 @@ class Builder:
         return self
 
     def wind_heading_deg(self, value: float) -> Builder:
-        """Set wind direction in degrees clockwise from line of fire.
+        """Set wind heading (direction air blows toward) clockwise in degrees.
 
-        0 is tailwind, 90 is right-to-left, 180 is headwind, and 270 is left-to-right.
+        0 is tailwind (+X), 90 is left-to-right (toward shooter's right, +Z),
+        180 is headwind (-X), and 270 is right-to-left (toward shooter's left, -Z).
         """
         return self._set_float(
             _ffi.lib.LobBuilderWindHeadingDeg, value, "wind_heading_deg"

@@ -5,6 +5,10 @@
 - Advance ABI epoch check to `0.17.x`.
 - Rename `Builder.windHeading` to `Builder.windHeadingClock` to align with `windHeadingDeg`.
 
+## 0.16.6
+
+- Fix mirrored `OpticLateralOffsetInches` sign mapping so positive values map to `+Z` (shooter's right) and align frame, wind-heading, and API documentation across C/C++, WASM, Python, and Dart.
+
 ## 0.16.5
 
 - Harden `LobBuilder` domain validation and solver termination guards discovered via libFuzzer fuzzing.
