@@ -248,17 +248,13 @@ jobs:
     if: needs.changes.outputs.cpp == 'true'
     strategy:
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
 
         type: [shared, static]
 
         include:
         - { type: shared, shared: YES }
         - { type: static, shared: NO }
-
-        # Run shared and static sequentially in a single macOS runner to halve VM demand.
-        exclude:
-        - { os: macos-latest, type: static }
 
     runs-on: ${{ matrix.os }}
 
@@ -286,20 +282,6 @@ jobs:
           cmake --install build --config Release --prefix prefix
           ctest --test-dir build --output-on-failure --no-tests=error -C Release -j 4
         '
-
-    - name: Configure, build, install, and test (macOS shared + static)
-      if: matrix.os == 'macos-latest'
-      run: |
-        set -euo pipefail
-        for shared in YES NO; do
-          echo "::group::macOS BUILD_SHARED_LIBS=${shared}"
-          rm -rf build prefix
-          cmake --preset=ci-macos -D BUILD_SHARED_LIBS="${shared}" -Wno-error=dev -Wno-dev
-          cmake --build build --config Release --parallel
-          cmake --install build --config Release --prefix prefix
-          ctest --test-dir build --output-on-failure --no-tests=error -C Release -j 4
-          echo "::endgroup::"
-        done
 
     - name: Setup MultiToolTask
       if: matrix.os == 'windows-latest'
@@ -342,7 +324,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -473,7 +455,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -541,7 +523,7 @@ jobs:
       run: nix build .#${{ matrix.package }}
 
   docs:
-    needs: [lint, coverage, sanitize, test, test-vcpkg, test-conan, nix]
+    needs: [lint, coverage, sanitize, test, test-vcpkg, test-conan, nix, macos]
 
     runs-on: ubuntu-latest
 
@@ -727,7 +709,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","macos-15","windows-latest"]' || '["ubuntu-latest","macos-15-intel","macos-15","windows-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-15-intel","windows-latest"]') }}
 
     runs-on: ${{ matrix.os }}
 
@@ -745,6 +727,15 @@ jobs:
       with:
         name: python-wheel-manylinux
         path: wheelhouse/*.whl
+        if-no-files-found: error
+
+    - name: Upload release wheel artifact
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.os != 'ubuntu-latest'
+      uses: actions/upload-artifact@v7
+      with:
+        name: python-wheels-${{ matrix.os }}
+        path: wheelhouse/*.whl
+        if-no-files-found: error
 
   python-compat:
     needs: [changes, python-cibuildwheel]
@@ -781,7 +772,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -806,10 +797,12 @@ jobs:
       run: dart pub get
 
     - name: Check Dart formatting
+      if: matrix.os == 'ubuntu-latest'
       working-directory: dart
       run: dart format --output=none --set-exit-if-changed .
 
     - name: Analyze Dart code
+      if: matrix.os == 'ubuntu-latest'
       working-directory: dart
       run: dart analyze --fatal-infos
 
@@ -890,12 +883,7 @@ jobs:
     needs: [changes, dart-web-and-package]
     if: needs.changes.outputs.dart == 'true'
 
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest"]') }}
-
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
     - name: Download staged Dart package
@@ -963,12 +951,10 @@ jobs:
         flutter pub get
 
     - name: Build Flutter Web release
-      if: matrix.os == 'ubuntu-latest'
       working-directory: /tmp/lob_smoke
       run: flutter build web --release
 
     - name: Build Flutter Android APK and verify no libc++_shared.so
-      if: matrix.os == 'ubuntu-latest'
       working-directory: /tmp/lob_smoke
       run: |
         set -euo pipefail
@@ -1005,7 +991,215 @@ jobs:
         fi
         echo "Verified $count liblob.so binary(ies) in $apk have no libc++_shared.so NEEDED entry."
 
-    - name: Build Flutter iOS simulator debug
-      if: matrix.os == 'macos-latest'
-      working-directory: /tmp/lob_smoke
-      run: flutter build ios --simulator --debug
+  macos:
+    name: macOS (ARM64)
+    needs: [changes]
+    if: needs.changes.outputs.cpp == 'true' || needs.changes.outputs.python == 'true' || needs.changes.outputs.dart == 'true' || (github.event_name == 'push' && needs.changes.outputs.packaging == 'true')
+    runs-on: macos-15
+
+    steps:
+    - name: Checkout
+      id: checkout
+      uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Build and test Python wheel (ARM64)
+      id: py-wheel
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.python == 'true' }}
+      uses: pypa/cibuildwheel@v4.3.5
+
+    - name: Upload ARM64 macOS wheel artifact
+      if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.py-wheel.outcome == 'success' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: python-wheels-macos-15
+        path: wheelhouse/*.whl
+        if-no-files-found: error
+
+    - name: Setup Python 3.12 for packaging
+      id: setup-python-packaging
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && github.event_name == 'push' && needs.changes.outputs.packaging == 'true' }}
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+
+    - name: Test vcpkg port
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && github.event_name == 'push' && needs.changes.outputs.packaging == 'true' && steps.setup-python-packaging.outcome == 'success' }}
+      shell: bash
+      env:
+        VCPKG_DISABLE_METRICS: "1"
+      run: |
+        set -euo pipefail
+        vcpkg_dir="$RUNNER_TEMP/vcpkg"
+        overlay_dir="$RUNNER_TEMP/vcpkg-overlay"
+        rm -rf "$vcpkg_dir" "$overlay_dir"
+        git clone --depth 1 https://github.com/microsoft/vcpkg.git "$vcpkg_dir"
+        "$vcpkg_dir/bootstrap-vcpkg.sh" -disableMetrics
+
+        python packaging/vcpkg/stage.py --mode local --out-dir "$overlay_dir"
+
+        arch="$(uname -m)"
+        case "$arch" in
+          arm64|aarch64)
+            triplets=("arm64-osx" "arm64-osx-dynamic")
+            ;;
+          x86_64)
+            triplets=("x64-osx" "x64-osx-dynamic")
+            ;;
+          *)
+            echo "Unsupported macOS arch: $arch" >&2
+            exit 1
+            ;;
+        esac
+
+        for triplet in "${triplets[@]}"; do
+          echo "::group::vcpkg test-consumer ($triplet)"
+          build_dir="$RUNNER_TEMP/build-vcpkg-$triplet"
+          installed_dir="$RUNNER_TEMP/vcpkg-installed-$triplet"
+          rm -rf "$build_dir" "$installed_dir"
+
+          cmake_args=(
+            -S packaging/vcpkg/test-consumer
+            -B "$build_dir"
+            "-DCMAKE_TOOLCHAIN_FILE=$vcpkg_dir/scripts/buildsystems/vcpkg.cmake"
+            "-DVCPKG_OVERLAY_PORTS=$overlay_dir"
+            "-DVCPKG_TARGET_TRIPLET=$triplet"
+            "-DVCPKG_INSTALLED_DIR=$installed_dir"
+            "-DCMAKE_BUILD_TYPE=Release"
+          )
+          if [[ "$triplet" == *-dynamic ]]; then
+            cmake_args+=("-DVCPKG_OVERLAY_TRIPLETS=$vcpkg_dir/triplets/community")
+          fi
+
+          cmake "${cmake_args[@]}"
+          cmake --build "$build_dir" --config Release --parallel
+
+          test -f "$installed_dir/$triplet/include/lob/lob.h"
+          test -f "$installed_dir/$triplet/include/lob/lob.hpp"
+          test -f "$installed_dir/$triplet/include/lob/lob_export.hpp"
+          test ! -e "$installed_dir/$triplet/debug/include"
+          if compgen -G "$installed_dir/$triplet/include/lob-*" >/dev/null; then
+            echo "Unexpected versioned include directory under $installed_dir/$triplet/include" >&2
+            exit 1
+          fi
+
+          "$build_dir/lob_consumer_test"
+          echo "::endgroup::"
+        done
+
+    - name: Test Conan 2 package
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && github.event_name == 'push' && needs.changes.outputs.packaging == 'true' && steps.setup-python-packaging.outcome == 'success' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        conan_venv="$RUNNER_TEMP/conan-venv"
+        rm -rf "$conan_venv"
+        python -m venv "$conan_venv"
+        "$conan_venv/bin/python" -m pip install --upgrade pip
+        "$conan_venv/bin/python" -m pip install "conan>=2.0.9"
+        "$conan_venv/bin/conan" profile detect --force
+
+        recipe_dir="$RUNNER_TEMP/conan-recipe"
+        rm -rf "$recipe_dir"
+        "$conan_venv/bin/python" packaging/conan/stage.py --mode local --out-dir "$recipe_dir"
+
+        version="$("$conan_venv/bin/python" -c 'import pathlib, re; print(re.search(r"(?m)^\s*VERSION\s+(\d+\.\d+\.\d+)\s*$", pathlib.Path("CMakeLists.txt").read_text(encoding="utf-8")).group(1))')"
+
+        "$conan_venv/bin/conan" create "$recipe_dir/all" --version="$version" -o "lob/*:shared=False" -s build_type=Release --build=missing
+        "$conan_venv/bin/conan" create "$recipe_dir/all" --version="$version" -o "lob/*:shared=True" -s build_type=Release --build=missing
+
+    - name: Setup Dart (PR)
+      id: setup-dart
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && github.event_name != 'push' && needs.changes.outputs.dart == 'true' }}
+      uses: dart-lang/setup-dart@v1
+      with:
+        sdk: stable
+
+    - name: Setup Flutter (push)
+      id: setup-flutter
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && github.event_name == 'push' && needs.changes.outputs.dart == 'true' }}
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+
+    - name: Run Dart native tests
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.dart == 'true' && ((github.event_name == 'push' && steps.setup-flutter.outcome == 'success') || (github.event_name != 'push' && steps.setup-dart.outcome == 'success')) }}
+      shell: bash
+      working-directory: dart
+      run: |
+        set -euo pipefail
+        dart pub get
+        dart test -p vm
+
+    - name: Build, install, and test C++ (shared + static)
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && needs.changes.outputs.cpp == 'true' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        for shared in YES NO; do
+          echo "::group::macOS BUILD_SHARED_LIBS=${shared}"
+          rm -rf build prefix
+          cmake --preset=ci-macos -D BUILD_SHARED_LIBS="${shared}" -Wno-error=dev -Wno-dev
+          cmake --build build --config Release --parallel
+          cmake --install build --config Release --prefix prefix
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release -j 4
+          echo "::endgroup::"
+        done
+
+    - name: Build Flutter iOS simulator smoke app
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' && github.event_name == 'push' && needs.changes.outputs.dart == 'true' && steps.setup-flutter.outcome == 'success' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        rm -rf /tmp/lob_smoke
+        flutter create --platforms=ios /tmp/lob_smoke
+        python3 - <<'EOF'
+        import json
+        import os
+        import pathlib
+
+        pubspec = pathlib.Path("/tmp/lob_smoke/pubspec.yaml")
+        text = pubspec.read_text(encoding="utf-8")
+        lob_path = os.path.join(os.environ["GITHUB_WORKSPACE"], "dart")
+        target = "  flutter:\n    sdk: flutter\n"
+        if target not in text:
+            raise SystemExit(f"Expected flutter dependency block in {pubspec}")
+        text = text.replace(target, f"{target}  lob:\n    path: {json.dumps(lob_path)}\n", 1)
+        pubspec.write_text(text, encoding="utf-8")
+        EOF
+        cat > /tmp/lob_smoke/lib/main.dart <<'EOF'
+        import 'package:flutter/material.dart';
+        import 'package:lob/lob.dart' as lob;
+
+        Future<void> main() async {
+          WidgetsFlutterBinding.ensureInitialized();
+          await lob.initializeLob();
+
+          final builder = lob.Builder()
+            ..ballisticCoefficientPsi(0.243)
+            ..bcDragFunction(lob.DragFunction.g7)
+            ..diameterInch(0.308)
+            ..massGrains(168)
+            ..initialVelocityFps(2700)
+            ..zeroDistanceYds(100.0);
+          final ctx = builder.build();
+          final rows = ctx.solveYds(const [100]);
+          final summary =
+              'lob ${lob.version()}: ${rows.first.rangeYds.toStringAsFixed(0)} yd '
+              'vel=${rows.first.velocityFps} fps';
+          ctx.dispose();
+          builder.dispose();
+
+          runApp(
+            MaterialApp(
+              home: Scaffold(
+                body: Center(child: Text(summary)),
+              ),
+            ),
+          );
+        }
+        EOF
+        cd /tmp/lob_smoke
+        flutter pub get
+        flutter build ios --simulator --debug
