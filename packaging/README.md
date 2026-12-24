@@ -85,7 +85,7 @@ python3 -m unittest discover -s .github/scripts -p "upstream_package_bump_test.p
 
 ## 2. Prerequisites for Automated Release PRs
 
-Tag pushes matching `vX.Y.Z` trigger [publish-vcpkg.yml](../.github/workflows/publish-vcpkg.yml) and [publish-conan.yml](../.github/workflows/publish-conan.yml) (alongside [publish-pub.yml](../.github/workflows/publish-pub.yml)). Both workflows check upstream via `.github/scripts/upstream_package_bump.py check-upstream`:
+Tag pushes matching `vX.Y.Z` trigger [publish-vcpkg.yml](../.github/workflows/publish-vcpkg.yml), [publish-conan.yml](../.github/workflows/publish-conan.yml), and [publish-spack.yml](../.github/workflows/publish-spack.yml) (alongside [publish-pub.yml](../.github/workflows/publish-pub.yml)). Each workflow checks upstream via `.github/scripts/upstream_package_bump.py check-upstream`:
 
 - If `lob` does not yet exist upstream (HTTP `404`), or if `X.Y.Z` is already present upstream, the workflow skips cleanly with exit status `0`.
 - Both workflows also support `workflow_dispatch` with `dry_run` (default `true`) and optional `tag`.
@@ -96,8 +96,9 @@ To enable automated upstream PR creation on `vX.Y.Z` tags:
 1. **Maintain upstream forks under `joelbenway`:**
    - `joelbenway/vcpkg` (fork of `microsoft/vcpkg`)
    - `joelbenway/conan-center-index` (fork of `conan-io/conan-center-index`)
+   - `joelbenway/spack-packages` (fork of `spack/spack-packages`)
 2. **Repository secret `UPSTREAM_PR_TOKEN`:**
-   - GitHub personal access token with `public_repo` scope able to push branches (`lob-vX.Y.Z`) to `joelbenway/vcpkg` and `joelbenway/conan-center-index` and open PRs against `microsoft/vcpkg` and `conan-io/conan-center-index`.
+   - GitHub personal access token with `public_repo` scope able to push branches (`lob-vX.Y.Z`) to `joelbenway/vcpkg`, `joelbenway/conan-center-index`, and `joelbenway/spack-packages` and open PRs upstream.
 3. **GitHub App release credentials (`RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY`):**
    - Configure repository variable `vars.RELEASE_APP_ID` and repository secret `secrets.RELEASE_APP_PRIVATE_KEY` (already used by [release.yml](../.github/workflows/release.yml) when creating the `vX.Y.Z` tag so tag-triggered workflows such as `publish-pub.yml`, `publish-vcpkg.yml`, and `publish-conan.yml` run automatically—tags created with `GITHUB_TOKEN` do not trigger downstream tag workflows).
 
@@ -233,7 +234,40 @@ Because `microsoft/vcpkg` and `conan-io/conan-center-index` require human review
    git push -u origin "lob-v${VERSION}"
    ```
 
-   Complete the ConanCenter new-recipe PR template and address any CI review feedback (and mirror any accepted template improvements back into `packaging/vcpkg/` or `packaging/conan/`).
+   Complete the ConanCenter new-recipe PR template and address any CI review feedback (and mirror any accepted template improvements back into `packaging/vcpkg/`, `packaging/conan/`, or `packaging/spack/`).
+
+### Step D: Submit initial PR to `spack/spack-packages`
+
+1. Return to your `lob` checkout, clone `joelbenway/spack-packages`, sync with `spack/spack-packages` (`develop`), and copy [packaging/spack/packages/lob/package.py](spack/packages/lob/package.py) into `repos/spack_repo/builtin/packages/lob/package.py` (updating the version and SHA-256 if releasing a newer tag):
+
+   ```bash
+   cd /path/to/lob
+   git clone --filter=blob:none https://github.com/joelbenway/spack-packages.git /tmp/spack-packages-fork
+   git -C /tmp/spack-packages-fork remote add upstream https://github.com/spack/spack-packages.git
+   git -C /tmp/spack-packages-fork fetch upstream develop
+   git -C /tmp/spack-packages-fork checkout -B "lob-v${VERSION}" upstream/develop
+   mkdir -p /tmp/spack-packages-fork/repos/spack_repo/builtin/packages/lob
+   cp packaging/spack/packages/lob/package.py /tmp/spack-packages-fork/repos/spack_repo/builtin/packages/lob/package.py
+   ```
+
+2. Point Spack at the copied repository and verify (`spack audit packages lob`, `spack install lob@${VERSION}+shared`, `spack install lob@${VERSION}~shared`, and capture `spack debug report` for the PR):
+
+   ```bash
+   spack repo set --destination /tmp/spack-packages-fork builtin
+   spack audit packages lob
+   spack install --no-cache "lob@${VERSION}+shared"
+   spack install --no-cache "lob@${VERSION}~shared"
+   spack debug report
+   ```
+
+3. Commit with DCO sign-off (`git commit -s`), push, and open a PR against `spack/spack-packages` (`develop`):
+
+   ```bash
+   cd /tmp/spack-packages-fork
+   git add repos/spack_repo/builtin/packages/lob/package.py
+   git commit -s -m "lob: new package at v${VERSION}"
+   git push -u origin "lob-v${VERSION}"
+   ```
 
 ---
 
