@@ -220,6 +220,13 @@ jobs:
           echo "has_token=true" >> "$GITHUB_OUTPUT"
         fi
 
+    - name: Download validated Spack package artifact
+      if: steps.token-check.outputs.has_token == 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: spack-package-lob-${{ needs.check.outputs.version }}
+        path: ${{ runner.temp }}/spack-validated
+
     - name: Check existing upstream PR and fork branch
       id: guard
       if: steps.token-check.outputs.has_token == 'true'
@@ -245,21 +252,26 @@ jobs:
 
         existing_branch="$(git ls-remote --heads "https://github.com/${OWNER}/spack-packages.git" "refs/heads/${branch}")"
         if [ -n "$existing_branch" ]; then
-          echo "::warning::Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR; preserving existing commits and skipping PR creation because the branch was not validated by this run. Inspect or delete ${OWNER}:${branch} and re-run."
-          echo "should_push=false" >> "$GITHUB_OUTPUT"
-          echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
+          check_dir="$RUNNER_TEMP/spack-existing-check"
+          rm -rf "$check_dir"
+          mkdir -p "$check_dir"
+          git -C "$check_dir" init -q
+          git -C "$check_dir" fetch --depth 1 "https://github.com/${OWNER}/spack-packages.git" "refs/heads/${branch}"
+          if git -C "$check_dir" show FETCH_HEAD:repos/spack_repo/builtin/packages/lob/package.py > "$check_dir/package.py" 2>/dev/null \
+            && cmp -s "$check_dir/package.py" "$RUNNER_TEMP/spack-validated/package.py"; then
+            echo "Branch ${branch} already exists on ${OWNER}/spack-packages with the exact validated package.py; retrying PR creation."
+            echo "should_push=false" >> "$GITHUB_OUTPUT"
+            echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR and does not match the validated package.py; preserving existing commits and skipping PR creation. Inspect or delete ${OWNER}:${branch} and re-run."
+            echo "should_push=false" >> "$GITHUB_OUTPUT"
+            echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
+          fi
           exit 0
         fi
 
         echo "should_push=true" >> "$GITHUB_OUTPUT"
         echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
-
-    - name: Download validated Spack package artifact
-      if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
-      uses: actions/download-artifact@v8
-      with:
-        name: spack-package-lob-${{ needs.check.outputs.version }}
-        path: ${{ runner.temp }}/spack-validated
 
     - name: Push branch to fork
       if: steps.token-check.outputs.has_token == 'true' && steps.guard.outputs.should_push == 'true'
