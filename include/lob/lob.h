@@ -173,7 +173,7 @@ typedef struct {
                                             ///< nodes; [0] is the muzzle.
   double wind_shear_exponent;  ///< @brief Hellmann exponent alpha; scaling
                                ///< is always active, 0 disables it exactly.
-  uint16_t velocity;       ///< @brief Initial velocity of projectile in Fps.
+  double velocity;         ///< @brief Initial velocity of projectile in Fps.
   uint16_t minimum_speed;  ///< @brief Minimum speed for solver.
   uint16_t step_size;      ///< @brief Solver step size in inches.
   LobErrorT error;         ///< @brief Error status after build.
@@ -182,16 +182,17 @@ typedef struct {
 
 /** @brief Structure holding the output results of a ballistic calculation. */
 typedef struct {
-  uint32_t range;     ///< @brief Associated range in feet.
-  uint16_t velocity;  ///< @brief Calculated velocity in feet per second.
-  uint32_t energy;    ///< @brief Calculated energy in foot-pounds.
-  double elevation;   ///< @brief Elevation change in inches (forward-solution)
-                      ///< or MOA adjustment (inverse-solution).
+  uint32_t range;    ///< @brief Associated range in feet.
+  uint32_t energy;   ///< @brief Calculated energy in foot-pounds.
+  double velocity;   ///< @brief Calculated velocity in feet per second.
+  double elevation;  ///< @brief Elevation change in inches (forward-solution)
+                     ///< or MOA adjustment (inverse-solution).
   double
       deflection;  ///< @brief Windage deflection in inches (forward-solution,
                    ///< + = bullet right of sight line) or MOA adjustment
                    ///< (inverse-solution, + = dial right).
   double time_of_flight;  ///< @brief Time of flight in seconds.
+  double mach;  ///< @brief Arrival Mach number (speed / local speed of sound).
 } LobOutput;
 
 /** @brief Opaque builder type for constructing LobContext objects. */
@@ -410,11 +411,11 @@ LOB_EXPORT extern LobBuilder* LobBuilderMassGrains(LobBuilder* pbuilder,
 /**
  * @brief Sets the initial velocity of the projectile in feet per second.
  * @param pbuilder Pointer to the builder.
- * @param value The initial velocity in fps.
+ * @param value The initial velocity in fps, finite in (0, 65535].
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderInitialVelocityFps(LobBuilder* pbuilder,
-                                                           uint16_t value);
+                                                           double value);
 
 /**
  * @brief Sets the height of the optic above the bore in inches.
@@ -771,11 +772,10 @@ LOB_EXPORT extern size_t LobSolveInverse(const LobContext* pctx,
 /**
  * @brief Solves the exterior ballistics problem with lapse-scaled air.
  * Results contain an inverse-solution.
- * @note Starts from the cheap LobSolveInverse answer, then refines every
- * nonzero reached range with the lapse-scaled angle solver: there is no
- * drop threshold, every nonzero range uses the expensive path. Only
- * elevation is re-solved; velocity, energy, time_of_flight, and deflection
- * retain the values from the initial flat-density LobSolveInverse pass.
+ * @note Starts from the cheap LobSolveInverse answer as a seed, then solves
+ * every nonzero reached range with the lapse-scaled angle solver (no drop
+ * threshold). Both elevation and the lapse-scaled arrival fields (velocity,
+ * energy, deflection, time_of_flight, mach) reflect the converged ELR shot.
  * Entries with zero range are counted and their adjustments
  * are zeroed; solving stops at the first unreachable or non-converging entry.
  * @param pctx Pointer to context parameters for the calculation.

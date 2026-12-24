@@ -226,6 +226,7 @@ TrajectoryStepper::TrajectoryStepper(const LobContext& ctx,
 
 bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
                                 double step_ft) noexcept {
+  const TrajectoryStateT kPrev = *ps;
   const TrajectoryStateT k1 = DerivToState(d0);
   const FeetT kStep(step_ft);
   bool stage_stalled = false;
@@ -241,6 +242,10 @@ bool TrajectoryStepper::StepRK4(TrajectoryStateT* ps, const detail::Deriv6& d0,
   };
   *ps = RungeKuttaStepFromK1(FeetT(0), *ps, k1, kStep, eval);
   if (stage_stalled || !(ps->V().X() > FpsT(0))) {
+    if (!std::isfinite(ps->P().X().Value() + ps->P().Y().Value() +
+                       ps->P().Z().Value() + ps->TOF().Value())) {
+      *ps = kPrev;
+    }
     ps->V(FpsT(0));
     return false;
   }
@@ -383,6 +388,16 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
                      d1.dvz, kH00, kH10, kH01, kH11),
        MonotoneHermiteTof(s_prev.TOF().Value(), d0.dtof, s_curr.TOF().Value(),
                           d1.dtof, kSpan, kH00, kH10, kH01, kH11)});
+}
+
+double LocalInvSpeedOfSound(const LobContext& ctx, const TrajectoryStateT& s,
+                            DensityMode mode) noexcept {
+  assert(ctx.speed_of_sound > 0.0);
+  const double kInvSos = 1.0 / ctx.speed_of_sound;
+  if (mode == DensityMode::kLapse) {
+    return GetScaledInvSpeedOfSound(kInvSos, GetDimensionlessAltitude(ctx, s));
+  }
+  return kInvSos;
 }
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,

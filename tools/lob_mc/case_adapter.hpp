@@ -979,7 +979,7 @@ inline bool SelectCell(const RunManifest& manifest, const std::string& cell,
   return true;
 }
 
-// Fixed draw-column order for samples.csv: scenario index first, then one
+// Fixed draw-column order for the samples CSV: scenario index first, then one
 // column per scalar draw, two per wind_pair (speed, heading), and per-station
 // speed/heading/height triples for profiles. Heights always reserve columns;
 // at alpha 0 the baseline value is recorded (never drawn).

@@ -16,7 +16,7 @@ import 'wasm_bytes.dart';
 const int _windPointDoubleCount = 4;
 const int _windPointByteSize =
     _windPointDoubleCount * Float64List.bytesPerElement;
-const int _outputDoubleCount = 6;
+const int _outputDoubleCount = 7;
 
 // ---- Strict dart:js_interop WebAssembly declarations ----
 
@@ -163,7 +163,7 @@ extension type _WasmExports._(JSObject _) implements JSObject {
   external int lobBuilderMassGrains(int pbuilder, double value);
 
   @JS('LobBuilderInitialVelocityFps')
-  external int lobBuilderInitialVelocityFps(int pbuilder, int value);
+  external int lobBuilderInitialVelocityFps(int pbuilder, double value);
 
   @JS('LobBuilderOpticHeightInches')
   external int lobBuilderOpticHeightInches(int pbuilder, double value);
@@ -1061,7 +1061,7 @@ final class _WebBuilderHandle implements BuilderHandle {
   }
 
   @override
-  void initialVelocityFps(int value) {
+  void initialVelocityFps(double value) {
     _ensureNotDisposed();
     _exports.lobBuilderInitialVelocityFps(_state.builderPtr, value);
   }
@@ -1145,7 +1145,7 @@ final class _WebBuilderHandle implements BuilderHandle {
   }
 
   @override
-  void windHeading(int value) {
+  void windHeadingClock(int value) {
     _ensureNotDisposed();
     _exports.lobBuilderWindHeading(_state.builderPtr, value);
   }
@@ -1341,11 +1341,12 @@ final class _WebContextHandle implements ContextHandle {
     T Function(
       int rangeFt,
       double rangeYds,
-      int velocityFps,
+      double velocityFps,
       int energyFtLbs,
       double elevation,
       double deflection,
       double timeOfFlightSec,
+      double mach,
     )
     rowBuilder,
   ) {
@@ -1383,11 +1384,12 @@ final class _WebContextHandle implements ContextHandle {
       return List<T>.generate(solved, (i) {
         final base = i * _outputDoubleCount;
         final rangeFt = flat[base].toInt();
-        final velocityFps = flat[base + 1].toInt();
+        final velocityFps = flat[base + 1];
         final energyFtLbs = flat[base + 2].toInt();
         final elevation = flat[base + 3];
         final deflection = flat[base + 4];
         final timeOfFlightSec = flat[base + 5];
+        final mach = flat[base + 6];
         final rangeYds = _exports.lobFtToYd(rangeFt.toDouble());
         return rowBuilder(
           rangeFt,
@@ -1397,6 +1399,7 @@ final class _WebContextHandle implements ContextHandle {
           elevation,
           deflection,
           timeOfFlightSec,
+          mach,
         );
       }, growable: false);
     } finally {
@@ -1427,6 +1430,7 @@ final class _WebContextHandle implements ContextHandle {
           elevation,
           deflection,
           timeOfFlightSec,
+          mach,
         ) => ForwardRow(
           rangeFt: rangeFt,
           rangeYds: rangeYds,
@@ -1435,6 +1439,7 @@ final class _WebContextHandle implements ContextHandle {
           elevationInch: elevation,
           deflectionInch: deflection,
           timeOfFlightSec: timeOfFlightSec,
+          mach: mach,
         ),
       );
 
@@ -1453,6 +1458,7 @@ final class _WebContextHandle implements ContextHandle {
           elevation,
           deflection,
           timeOfFlightSec,
+          mach,
         ) => InverseRow(
           rangeFt: rangeFt,
           rangeYds: rangeYds,
@@ -1461,6 +1467,7 @@ final class _WebContextHandle implements ContextHandle {
           elevationMoa: elevation,
           deflectionMoa: deflection,
           timeOfFlightSec: timeOfFlightSec,
+          mach: mach,
         ),
       );
 

@@ -194,8 +194,8 @@ abstract interface class BuilderHandle {
   /// Sets the projectile mass in grains.
   void massGrains(double value);
 
-  /// Sets the initial muzzle velocity in feet per second (`uint16_t`).
-  void initialVelocityFps(int value);
+  /// Sets the initial muzzle velocity in feet per second, finite in `(0, 65535]`.
+  void initialVelocityFps(double value);
 
   /// Sets the optic height above bore in inches.
   void opticHeightInches(double value);
@@ -237,7 +237,7 @@ abstract interface class BuilderHandle {
   void relativeHumidityPercent(double value);
 
   /// Sets the wind heading via a clock angle code (`1..12`).
-  void windHeading(int value);
+  void windHeadingClock(int value);
 
   /// Sets the wind heading in degrees.
   void windHeadingDeg(double value);

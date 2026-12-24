@@ -42,7 +42,7 @@ test("builder setters are chainable", () => {
   assert.equal(builder.bcAtmosphere(Atmosphere.ICAO), builder);
   assert.equal(builder.initialVelocityFps(2700), builder);
   assert.equal(builder.zeroDistanceYds(100), builder);
-  assert.equal(builder.windHeading(3), builder);
+  assert.equal(builder.windHeadingClock(3), builder);
   assert.equal(builder.minimumSpeed(1000), builder);
   assert.equal(builder.maximumTime(2), builder);
   const context = builder.build();
@@ -98,6 +98,8 @@ test("solveYds returns forward solutions with rows in range order", () => {
     assert.ok(Number.isFinite(row.elevationInch));
     assert.ok(Number.isFinite(row.deflectionInch));
     assert.ok(Number.isFinite(row.timeOfFlightSec));
+    assert.ok(Number.isFinite(row.mach));
+    assert.ok(row.mach > 0);
     assert.equal("elevationMoa" in row, false);
   }
   for (let i = 1; i < rows.length; i++) {
@@ -126,9 +128,33 @@ test("inverse solutions return MOA adjustments", () => {
   for (const row of rows) {
     assert.ok(Number.isFinite(row.elevationMoa));
     assert.ok(Number.isFinite(row.deflectionMoa));
+    assert.ok(Number.isFinite(row.mach));
+    assert.ok(row.mach > 0);
     assert.equal("elevationInch" in row, false);
   }
   context.dispose();
+});
+
+test("fractional initialVelocityFps and arrival mach work across solvers", () => {
+  const buildAndSolve = (mv) => {
+    const context = makeBuilder().initialVelocityFps(mv).build();
+    try {
+      return {
+        fwd: context.solveYds([0, 500]),
+        inv: context.solveInverseYds([0, 500]),
+      };
+    } finally {
+      context.dispose();
+    }
+  };
+  const a = buildAndSolve(2700.0);
+  const b = buildAndSolve(2700.5);
+  assert.equal(b.fwd[0].velocityFps, 2700.5);
+  assert.ok(b.fwd[1].velocityFps > a.fwd[1].velocityFps);
+  assert.ok(b.fwd[1].elevationInch > a.fwd[1].elevationInch);
+  assert.ok(b.fwd[1].mach > a.fwd[1].mach);
+  assert.ok(Math.abs(b.inv[1].velocityFps - b.fwd[1].velocityFps) < 1e-12);
+  assert.ok(Math.abs(b.inv[1].mach - b.fwd[1].mach) < 1e-12);
 });
 
 test("cheap inverse counts zero ranges", () => {

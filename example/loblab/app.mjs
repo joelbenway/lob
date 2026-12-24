@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import { formatNumber as format, formatVelocity } from "./format.mjs";
 import { applyConfig, buildRanges, readConfig } from "./inputs.mjs";
 import { trajectoryChart } from "./plot.mjs";
 
@@ -92,10 +93,6 @@ function syncVisibility() {
   }
 }
 
-function format(number, digits) {
-  return Number.isFinite(number) ? number.toFixed(digits) : "—";
-}
-
 function makeCell(text, options = {}) {
   const cell = document.createElement("td");
   if (options.energy) {
@@ -114,7 +111,7 @@ function renderRows(rows, config, inverse) {
     const tr = document.createElement("tr");
     tr.append(
       makeCell(format(row.rangeYds, 0)),
-      makeCell(format(row.velocityFps, 0)),
+      makeCell(formatVelocity(row.velocityFps)),
       makeCell(format(row.energyFtLbs, 0), { energy: true }),
       makeCell(inverse ? "—" : format(row.elevationInch, 1), {
         col: "elevIn",

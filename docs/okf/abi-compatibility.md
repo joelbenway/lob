@@ -44,13 +44,15 @@ characteristics:
 2. **Tier 2 — By-Value Data Structs (Fixed Layout).**
    - `LobWindPoint`: four contiguous IEEE-754 `double` fields (`range_ft`,
      `heading_deg`, `speed_mph`, `height_ft`), no internal padding.
-   - `LobOutput`: `uint32_t range`, `uint16_t velocity`, `uint32_t energy`,
-     `double elevation`, `double deflection`, `double time_of_flight`, using
-     standard C natural alignment. On platforms with 8-byte `double` alignment
-     (x86-64, ARM64, Windows x86/x64, WebAssembly), there are 2 bytes of
-     padding after `velocity` and 4 bytes of padding after `energy` (40 bytes
-     total); on 4-byte `double` ABIs (such as 32-bit x86 System V Linux),
-     `elevation` starts at offset 12 (36 bytes total).
+   - `LobOutput` (epoch `0.17`): `uint32_t range`, `uint32_t energy`,
+     `double velocity`, `double elevation`, `double deflection`,
+     `double time_of_flight`, `double mach`. Packing the two `uint32_t` fields
+     ahead of the five `double` fields gives **zero internal padding** and an
+     identical **48-byte** layout on both 4-byte and 8-byte `double` alignment
+     ABIs (`range@0`, `energy@4`, `velocity@8`, `elevation@16`, `deflection@24`,
+     `time_of_flight@32`, `mach@40`). (In epoch `0.16`, `velocity` was
+     `uint16_t` and `mach` was absent: 40 bytes on 8-byte `double` alignment,
+     36 bytes on 4-byte `double` alignment.)
    - Both structs are standard-layout and trivially copyable, enforced by
      compile-time `static_assert` checks in the library build. Any change to
      field order, field types, or alignment is a breaking ABI change.
@@ -180,8 +182,8 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
 - **Match host C struct ABI for `LobWindPoint` and `LobOutput`.** Use the
   target language's C-layout struct representation (`#[repr(C)]` in Rust,
   `final class ... extends Struct` in Dart `dart:ffi`, `ctypes.Structure` in
-  Python) rather than assuming packed offsets, because `LobOutput` contains
-  natural-alignment padding.
+  Python) even though both structs are packed with zero internal padding in
+  epoch `0.17`, so FFI bindings remain correct across future layout changes.
 - **Pin or vendor for OEM deployments.** OEM integrators linking statically or
   shipping a private shared library get compile-time header verification and
   deterministic upgrades across releases.

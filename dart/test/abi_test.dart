@@ -134,6 +134,10 @@ void main() {
       expect(expectedAbiMajor, equals(major));
       expect(expectedAbiMinor, equals(minor));
     });
+
+    test('LobOutput FFI struct is packed to 48 bytes', () {
+      expect(lobOutputStructSizeForTest, equals(48));
+    });
   });
 
   group('Native FFI backend ABI and lifetime', () {
@@ -146,7 +150,7 @@ void main() {
 
     test('FFI struct sizes and opaque buffer sizes match C ABI', () {
       expect(ffiLobWindPointSize, equals(32));
-      expect(ffiLobOutputSize, anyOf(equals(40), equals(36)));
+      expect(ffiLobOutputSize, anyOf(equals(56), equals(48)));
       expect(ffiLobBuilderSize, greaterThanOrEqualTo(320));
       expect(ffiLobContextSize, greaterThan(0));
     });
@@ -466,7 +470,7 @@ void main() {
           ..temperatureDegF(59.0)
           ..altitudeOfThermometerFt(0.0)
           ..relativeHumidityPercent(50.0)
-          ..windHeading(ClockAngle.iii.value)
+          ..windHeadingClock(ClockAngle.iii.value)
           ..windHeadingDeg(90.0)
           ..windSpeedFps(14.67)
           ..windSpeedMph(10.0)

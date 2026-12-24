@@ -32,11 +32,11 @@ final class _LobOutput extends Struct {
   @Uint32()
   external int range;
 
-  @Uint16()
-  external int velocity;
-
   @Uint32()
   external int energy;
+
+  @Double()
+  external double velocity;
 
   @Double()
   external double elevation;
@@ -46,7 +46,13 @@ final class _LobOutput extends Struct {
 
   @Double()
   external double timeOfFlight;
+
+  @Double()
+  external double mach;
 }
+
+/// Exposed for ABI layout testing without adding a `meta` dependency.
+int get lobOutputStructSizeForTest => sizeOf<_LobOutput>();
 
 // ---- Native C ABI declarations (all 97 LOB_EXPORT symbols in lob.h) ----
 
@@ -189,12 +195,12 @@ external Pointer<Uint8> _lobBuilderMassGrains(
   double value,
 );
 
-@Native<Pointer<Uint8> Function(Pointer<Uint8>, Uint16)>(
+@Native<Pointer<Uint8> Function(Pointer<Uint8>, Double)>(
   symbol: 'LobBuilderInitialVelocityFps',
 )
 external Pointer<Uint8> _lobBuilderInitialVelocityFps(
   Pointer<Uint8> pbuilder,
-  int value,
+  double value,
 );
 
 @Native<Pointer<Uint8> Function(Pointer<Uint8>, Double)>(
@@ -1114,7 +1120,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
   }
 
   @override
-  void initialVelocityFps(int value) {
+  void initialVelocityFps(double value) {
     _ensureNotDisposed();
     _lobBuilderInitialVelocityFps(_state.builderPtr!, value);
   }
@@ -1198,7 +1204,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
   }
 
   @override
-  void windHeading(int value) {
+  void windHeadingClock(int value) {
     _ensureNotDisposed();
     _lobBuilderWindHeading(_state.builderPtr!, value);
   }
@@ -1400,6 +1406,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
           elevationInch: out.elevation,
           deflectionInch: out.deflection,
           timeOfFlightSec: out.timeOfFlight,
+          mach: out.mach,
         );
       }, growable: false);
     } finally {
@@ -1437,6 +1444,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
           elevationMoa: out.elevation,
           deflectionMoa: out.deflection,
           timeOfFlightSec: out.timeOfFlight,
+          mach: out.mach,
         );
       }, growable: false);
     } finally {

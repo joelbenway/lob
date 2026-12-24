@@ -429,11 +429,11 @@ double JsonDoubleAny(const nlohmann::json& j, const char* primary,
 }
 
 void ApplyProjectile(lob::Builder* builder, const nlohmann::json& j) {
-  uint16_t mv = JsonToU16(j, "InitialVelocityFps");
-  if (mv == 0) {
-    mv = JsonToU16(j, "velocityFps");
+  double mv = JsonToDouble(j, "InitialVelocityFps");
+  if (!(mv > 0.0)) {
+    mv = JsonToDouble(j, "velocityFps");
   }
-  if (mv > 0) {
+  if (std::isfinite(mv) && mv > 0.0) {
     builder->InitialVelocityFps(mv);
   }
 
@@ -649,6 +649,23 @@ void ApplyControls(lob::Builder* builder, const nlohmann::json& j) {
   }
 }
 
+std::string FormatVelocity(double value) {
+  if (!std::isfinite(value)) {
+    return "-";
+  }
+  if (!(std::abs(value) > 0.0)) {
+    return "0";
+  }
+  std::ostringstream oss;
+  if (std::abs(value) < 1.0) {
+    constexpr int kSubOnePrecision = 3;
+    oss << std::setprecision(kSubOnePrecision) << value;
+  } else {
+    oss << std::fixed << std::setprecision(1) << value;
+  }
+  return oss.str();
+}
+
 void PrintInverseRow(const lob::Output& out, AngularUnit unit, int width) {
   const double kElevMoa = ZeroFlush(out.elevation);
   const double kElevMil = ZeroFlush(lob::MoaToMil(kElevMoa));
@@ -661,8 +678,8 @@ void PrintInverseRow(const lob::Output& out, AngularUnit unit, int width) {
 
   std::cout << std::left << std::setw(width)
             << (out.range / static_cast<uint32_t>(kYardsToFeet))
-            << std::setw(width) << out.velocity << std::setw(width)
-            << out.energy << std::setw(width) << std::fixed
+            << std::setw(width) << FormatVelocity(out.velocity)
+            << std::setw(width) << out.energy << std::setw(width) << std::fixed
             << std::setprecision(2)
             << (unit == AngularUnit::kMil ? kElevMil : kElevMoa)
             << std::setw(width)
@@ -685,8 +702,8 @@ void PrintForwardRow(const lob::Output& out, int width) {
 
   std::cout << std::left << std::setw(width)
             << (out.range / static_cast<uint32_t>(kYardsToFeet))
-            << std::setw(width) << out.velocity << std::setw(width)
-            << out.energy << std::setw(width) << std::fixed
+            << std::setw(width) << FormatVelocity(out.velocity)
+            << std::setw(width) << out.energy << std::setw(width) << std::fixed
             << std::setprecision(2) << kElevInch << std::setw(width) << kElevMoa
             << std::setw(width) << kElevMil << std::setw(width) << kWindInch
             << std::setw(width) << kWindMoa << std::setw(width) << kWindMil
@@ -721,12 +738,19 @@ nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode) {
   }
 
   return {
-      {"range", out.range},           {"velocity", out.velocity},
-      {"energy", out.energy},         {"elevation", out.elevation},
-      {"deflection", out.deflection}, {"time_of_flight", out.time_of_flight},
-      {"elevation_moa", elev_moa},    {"elevation_mil", elev_mil},
-      {"elevation_inch", elev_inch},  {"deflection_moa", wind_moa},
-      {"deflection_mil", wind_mil},   {"deflection_inch", wind_inch},
+      {"range", out.range},
+      {"velocity", out.velocity},
+      {"mach", out.mach},
+      {"energy", out.energy},
+      {"elevation", out.elevation},
+      {"deflection", out.deflection},
+      {"time_of_flight", out.time_of_flight},
+      {"elevation_moa", elev_moa},
+      {"elevation_mil", elev_mil},
+      {"elevation_inch", elev_inch},
+      {"deflection_moa", wind_moa},
+      {"deflection_mil", wind_mil},
+      {"deflection_inch", wind_inch},
   };
 }
 
