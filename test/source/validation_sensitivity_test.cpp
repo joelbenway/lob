@@ -142,12 +142,12 @@ TEST(SensitivityPlumbing, WindApplierBuildsCleanContexts) {
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 TEST(SensitivitySmoke, C1VelocityWindPareto) {
   // Noise floors mirror test/validation/baselines/floors.json cell "C1-ICAO"
-  // floors_18_9 (elevation_in 4.15814e-05, elevation_moa 3.97148e-06,
-  // time_of_flight_s 6.12488e-08). Deflection floor is exactly 0.0 — the
+  // floors_18_9 (elevation_in 9.084232033e-08, elevation_moa 8.676444452e-09,
+  // time_of_flight_s 3.06566772e-10). Deflection floor is exactly 0.0 — the
   // 1e-12 entry is ceilings_18_9, a CI guard, not the noise model; with floor
   // 0.0 any nonzero response is genuine per spec section 9.4, so sign
   // agreement + finiteness carry the signal.
-  constexpr double kNoiseElevIn = 4.15814e-05;
+  constexpr double kNoiseElevIn = 9.084232033e-08;
   constexpr double kNoiseDeflMoa = 0.0;
   const std::array<uint32_t, 4> kRanges = {300U, 900U, 1800U, 3000U};
   constexpr size_t kIdx1800 = 2;
@@ -850,8 +850,9 @@ TEST(SensitivityFullPareto, C1) {
   // floors_18_9. Deflection floor is exactly 0.0 (the 1e-12 entry is the
   // ceilings guard, not the noise model). inverse_moa reuses the
   // elevation_moa floor: no inverse-channel floor cell exists for C1.
-  const ParetoFloors kFloors = {4.15814e-05,     3.97148e-06, 0.0,
-                                3.177206963e-06, 6.12488e-08, 3.97148e-06};
+  const ParetoFloors kFloors = {
+      9.084232033e-08, 8.676444452e-09, 0.0,
+      3.177206963e-06, 3.06566772e-10,  8.676444452e-09};
   const std::vector<uint32_t> kRanges = {300U, 900U, 1800U, 3000U};
   const std::vector<uint32_t> kInvRanges = {900U, 1800U};
   // length_in borrows the C8 1.215 baseline: C1 sets no length (NaN) and no
@@ -885,9 +886,9 @@ TEST(SensitivityFullPareto, C1) {
 
 TEST(SensitivityFullPareto, C5) {
   // Floors mirror floors.json cell "C5-uniform" floors_18_9.
-  const ParetoFloors kFloors = {5.342835971e-05, 5.669994664e-06,
-                                7.577461467e-07, 8.51233608e-07,
-                                8.11391121e-08,  0.0};
+  const ParetoFloors kFloors = {3.230757102e-07, 3.428586837e-08,
+                                1.951123707e-09, 8.51233608e-07,
+                                1.392834736e-10, 0.0};
   const std::vector<uint32_t> kRanges = {900U, 1800U, 2700U};
   constexpr double kSurveyWindMph = 5.0;
   lob::Builder base = ParetoWindBaseBuilder();
@@ -918,9 +919,9 @@ TEST(SensitivityFullPareto, C5) {
 
 TEST(SensitivityFullPareto, C8) {
   // Floors mirror floors.json cell "C8-Litz" floors_18_9.
-  const ParetoFloors kFloors = {2.799664696e-05, 2.971096993e-06,
-                                9.767386047e-07, 2.808710633e-07,
-                                4.926922315e-08, 0.0};
+  const ParetoFloors kFloors = {1.723604726e-07, 1.829146612e-08,
+                                3.111070512e-09, 2.808710633e-07,
+                                1.391737836e-10, 0.0};
   const std::vector<uint32_t> kRanges = {900U, 1800U, 2700U};
   const std::vector<ParetoInput> kInputs = {
       {"velocity_fps", kParetoVelocity, 3100.0, 10.0, 1.0, false},
@@ -953,9 +954,9 @@ TEST(SensitivityFullPareto, C6Shear) {
   // two-point 90-degree profile + shear 0.25). Heights pruned everywhere
   // else per the section 9.1 inert-at-alpha-0 rule; only station-2 height
   // is perturbed here. Floors mirror floors.json cell "C6-scaled".
-  const ParetoFloors kFloors = {5.361285491e-05, 5.689573904e-06,
-                                1.477174983e-06, 6.352311175e-07,
-                                8.137269125e-08, 0.0};
+  const ParetoFloors kFloors = {1.016636588e-07, 1.297055618e-08,
+                                8.833348453e-08, 6.352311175e-07,
+                                4.321838443e-10, 0.0};
   const std::vector<uint32_t> kRanges = {900U, 1800U, 2700U};
   const std::array<lob::WindPoint, 2> kTwoPoint = {{
       {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},

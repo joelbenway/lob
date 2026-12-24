@@ -769,6 +769,20 @@ inline bool ParseManifest(const nlohmann::json& root, RunManifest* out,
     return false;
   }
   out->run_id = root.at("run_id").get<std::string>();
+  if (out->run_id.empty() || out->run_id == "." || out->run_id == "..") {
+    *error = "manifest: 'run_id' must be a safe non-empty filename token";
+    return false;
+  }
+  for (const char kCh : out->run_id) {
+    const auto kUch = static_cast<unsigned char>(kCh);
+    const bool kSafe =
+        (kUch >= 'a' && kUch <= 'z') || (kUch >= 'A' && kUch <= 'Z') ||
+        (kUch >= '0' && kUch <= '9') || kCh == '_' || kCh == '-' || kCh == '.';
+    if (!kSafe) {
+      *error = "manifest: 'run_id' contains unsafe filename characters";
+      return false;
+    }
+  }
   out->cell = root.at("cell").get<std::string>();
   for (const char* key : {"seed", "samples", "workers"}) {
     if (!root.contains(key) || !root.at(key).is_number_unsigned()) {
@@ -1018,11 +1032,12 @@ inline void PadDraws(TrajectorySample* sample, std::size_t width) {
 }
 
 // Branch counters from one built context: forward reach, analytic
-// miller_unstable (Sg < 1, not solver-reported), and the SolveAngleELR-NaN angle
-// cap, which surfaces publicly as an inverse prefix-short (SolveInverseELR
-// stops at the first uncapped range, so inverse < forward is the cap branch).
-// The inverse branch uses the ELR path so the cap semantics match the old
-// iterative SolveInverse rather than the cheap geometric correction.
+// miller_unstable (Sg < 1, not solver-reported), and the SolveAngleELR-NaN
+// angle cap, which surfaces publicly as an inverse prefix-short
+// (SolveInverseELR stops at the first uncapped range, so inverse < forward is
+// the cap branch). The inverse branch uses the ELR path so the cap semantics
+// match the old iterative SolveInverse rather than the cheap geometric
+// correction.
 inline void SolveBranches(const lob::Context& ctx,
                           const std::vector<std::uint32_t>& ranges,
                           TrajectorySample* sample) {
