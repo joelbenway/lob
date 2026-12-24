@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798084142038,
+  "lastUpdate": 1798094729846,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -2877,6 +2877,90 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/joelbenway/lob/commit/6d544a0b5c3c038ab65324b8bbca03054859c2ee"
         },
         "date": 1798084141088,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 687,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1934,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6701.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2986.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31363.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search_coupled",
+            "value": 68109.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 174031.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_wind_shear",
+            "value": 303271.01,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 187744.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 175049.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 818749.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 5819118.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "78393d9854d4361bfb1b4c25f45e640483a99b43",
+          "message": "Merge pull request #83 from joelbenway/feat/spack\n\nbuild: add Spack package template and bump PR workflow",
+          "timestamp": "2026-12-24T06:43:50Z",
+          "tree_id": "c9fa955bf89bf41d5218b93b54163ea11c42498f",
+          "url": "https://github.com/joelbenway/lob/commit/78393d9854d4361bfb1b4c25f45e640483a99b43"
+        },
+        "date": 1798094729155,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
