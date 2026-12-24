@@ -282,9 +282,10 @@ jobs:
             echo "should_push=false" >> "$GITHUB_OUTPUT"
             echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR and does not match a single validated package.py commit on ${UPSTREAM_SHA}; preserving existing commits and skipping PR creation. Inspect or delete ${OWNER}:${branch} and re-run."
+            echo "::error::Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR and does not match a single validated package.py commit on ${UPSTREAM_SHA}; preserving existing commits and aborting PR creation. Inspect or delete ${OWNER}:${branch} and re-run."
             echo "should_push=false" >> "$GITHUB_OUTPUT"
             echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
+            exit 1
           fi
           exit 0
         fi
