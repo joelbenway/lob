@@ -256,6 +256,7 @@ jobs:
       env:
         OWNER: ${{ github.repository_owner }}
         VERSION: ${{ needs.check.outputs.version }}
+        UPSTREAM_SHA: ${{ needs.validate.outputs.upstream_sha }}
       run: |
         set -euo pipefail
         branch="lob-v${VERSION}"
@@ -265,14 +266,23 @@ jobs:
           rm -rf "$check_dir"
           mkdir -p "$check_dir"
           git -C "$check_dir" init -q
-          git -C "$check_dir" fetch --depth 1 "https://github.com/${OWNER}/spack-packages.git" "refs/heads/${branch}"
-          if git -C "$check_dir" show FETCH_HEAD:repos/spack_repo/builtin/packages/lob/package.py > "$check_dir/package.py" 2>/dev/null \
+          git -C "$check_dir" fetch --depth 2 "https://github.com/${OWNER}/spack-packages.git" "refs/heads/${branch}"
+          parent_sha="$(git -C "$check_dir" rev-parse --verify -q FETCH_HEAD^1 || true)"
+          has_second_parent=false
+          if git -C "$check_dir" rev-parse --verify -q FETCH_HEAD^2 >/dev/null; then
+            has_second_parent=true
+          fi
+          changed_files="$(git -C "$check_dir" diff-tree --no-commit-id --name-only -r FETCH_HEAD 2>/dev/null || true)"
+          if [ "$parent_sha" = "$UPSTREAM_SHA" ] \
+            && [ "$has_second_parent" = "false" ] \
+            && [ "$changed_files" = "repos/spack_repo/builtin/packages/lob/package.py" ] \
+            && git -C "$check_dir" show FETCH_HEAD:repos/spack_repo/builtin/packages/lob/package.py > "$check_dir/package.py" 2>/dev/null \
             && cmp -s "$check_dir/package.py" "$RUNNER_TEMP/spack-validated/package.py"; then
-            echo "Branch ${branch} already exists on ${OWNER}/spack-packages with the exact validated package.py; retrying PR creation."
+            echo "Branch ${branch} already exists on ${OWNER}/spack-packages with the exact validated single-commit package.py change; retrying PR creation."
             echo "should_push=false" >> "$GITHUB_OUTPUT"
             echo "should_create_pr=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR and does not match the validated package.py; preserving existing commits and skipping PR creation. Inspect or delete ${OWNER}:${branch} and re-run."
+            echo "::warning::Branch ${branch} already exists on ${OWNER}/spack-packages without an open PR and does not match a single validated package.py commit on ${UPSTREAM_SHA}; preserving existing commits and skipping PR creation. Inspect or delete ${OWNER}:${branch} and re-run."
             echo "should_push=false" >> "$GITHUB_OUTPUT"
             echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
           fi
