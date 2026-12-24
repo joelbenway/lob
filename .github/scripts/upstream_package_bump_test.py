@@ -315,6 +315,89 @@ class UpstreamPackageBumpTest(unittest.TestCase):
                 (target / "all" / "test_package" / "test_package.cpp").exists()
             )
 
+    def test_spack_status_skips_when_not_onboarded_or_already_published(self) -> None:
+        should, _ = bump.check_spack_status("0.16.6", None)
+        self.assertFalse(should)
+        sample = (
+            "class Lob(CMakePackage):\n"
+            f'    version("0.16.6", sha256="{"a" * 64}")\n'
+        )
+        should, _ = bump.check_spack_status("0.16.6", sample)
+        self.assertFalse(should)
+        should, _ = bump.check_spack_status("0.16.7", sample)
+        self.assertTrue(should)
+        single_quoted = f"    version('0.16.6', sha256='{'a' * 64}')\n"
+        should, _ = bump.check_spack_status("0.16.6", single_quoted)
+        self.assertFalse(should)
+
+    def test_merge_and_update_spack_package(self) -> None:
+        existing = (
+            "class Lob(CMakePackage):\n"
+            f'    version("0.16.6", sha256="{"a" * 64}")\n'
+        )
+        new_sha = "b" * 64
+        merged = bump.merge_spack_package(existing, "0.16.7", new_sha)
+        self.assertIn(f'    version("0.16.7", sha256="{new_sha}")\n', merged)
+        self.assertIn(f'    version("0.16.6", sha256="{"a" * 64}")\n', merged)
+        self.assertLess(merged.index("0.16.7"), merged.index("0.16.6"))
+        self.assertEqual(bump.merge_spack_package(merged, "0.16.7", new_sha), merged)
+
+        with self.assertRaises(ValueError):
+            bump.merge_spack_package(existing, "v0.16.7", new_sha)
+        with self.assertRaises(ValueError):
+            bump.merge_spack_package(existing, "0.16.7", "bad-sha")
+        with self.assertRaises(ValueError):
+            bump.merge_spack_package("class Lob:\n    pass\n", "0.16.7", new_sha)
+
+        with tempfile.TemporaryDirectory() as td:
+            pkg_path = pathlib.Path(td) / "package.py"
+            pkg_path.write_text(existing, encoding="utf-8")
+            bump.main(
+                [
+                    "update-spack",
+                    "--package-py",
+                    str(pkg_path),
+                    "--version",
+                    "0.16.7",
+                    "--sha256",
+                    new_sha.upper(),
+                ]
+            )
+            updated = pkg_path.read_text(encoding="utf-8")
+            self.assertIn(f'    version("0.16.7", sha256="{new_sha}")\n', updated)
+
+    def test_cli_check_upstream_spack(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            td_path = pathlib.Path(td)
+            cmake_path = td_path / "CMakeLists.txt"
+            cmake_path.write_text(
+                "project(\n  lob\n  VERSION 0.16.7\n  LANGUAGES CXX)\n",
+                encoding="utf-8",
+            )
+            gh_output = td_path / "github_output.txt"
+            older_py = f'    version("0.16.6", sha256="{"a" * 64}")\n'.encode("utf-8")
+            with (
+                mock.patch.object(bump, "fetch_bytes_or_none", return_value=older_py)
+                as fetch_mock,
+                mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(gh_output)}),
+            ):
+                rc = bump.main(
+                    [
+                        "check-upstream",
+                        "--registry",
+                        "spack",
+                        "--tag",
+                        "v0.16.7",
+                        "--cmakelists",
+                        str(cmake_path),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            fetch_mock.assert_called_once_with(bump.SPACK_PACKAGE_URL)
+            out_text = gh_output.read_text(encoding="utf-8")
+            self.assertIn("should_publish=true\n", out_text)
+            self.assertIn("version=0.16.7\n", out_text)
+
 
 if __name__ == "__main__":
     unittest.main()
