@@ -53,7 +53,8 @@ context.dispose();
   - `solveInverse*` uses a closed-form geometric correction on top of the forward solution (no iteration).
 - **Extended Long Range (ELR)**:
   - `solveELRFt`, `solveELRYds`, `solveInverseELRFt`, `solveInverseELRYds` continuously recalculate ambient air density, air pressure, and speed of sound at each integration step as projectile altitude changes.
-- **Fall-Short Trajectories**: If a projectile impacts ground or drops below configured thresholds, solvers return only reached rows without throwing.
+- **Coordinate & Wind Signs**: Right-handed frame where `+X` is downrange, `+Y` is up, and `+Z` is to the shooter's right (positive `opticLateralOffsetInches` and positive `deflectionInch`). Wind heading is the direction air blows _toward_ (`0°` / `12` = tailwind, `90°` / `3` = left-to-right toward `+Z`, `180°` / `6` = headwind, `270°` / `9` = right-to-left toward `-Z`).
+- **Fall-Short Trajectories**: If a projectile stops on configured time, speed, or steep-trajectory limits before reaching distant ranges, solvers return only reached rows without throwing (without assuming ground impact or terrain).
 - **Resource Management**: Instances manage WASM memory automatically via `FinalizationRegistry`, but explicit `dispose()` is recommended for predictable resource reclamation.
 
 ## Browser Usage
@@ -103,4 +104,7 @@ Full class, method, and OKF conceptual documentation is available in the project
 
 ## License
 
-GPL-3.0-or-later. See `COPYING.md`.
+`@joelbenway/lob` is offered under a dual-licensing model:
+
+- **Open Source:** Licensed under the GNU General Public License v3 or later ([`COPYING.md`](https://github.com/joelbenway/lob/blob/master/COPYING.md)).
+- **Commercial License:** Available from **4th Box LLC** for proprietary products or closed-source integrations—visit [joel.benway.me](https://joel.benway.me) for details.

@@ -108,19 +108,31 @@ void main() {
     test(
       'verifyAbiVersion accepts compatible and throws StateError otherwise',
       () {
-        expect(() => verifyAbiVersion('0.16.0'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.1'), returnsNormally);
-        expect(() => verifyAbiVersion('0.16.99'), returnsNormally);
+        final (major, minor, _) = parseSemVer(_readCmakeVersion());
+        expect(() => verifyAbiVersion('$major.$minor.0'), returnsNormally);
+        expect(() => verifyAbiVersion('$major.$minor.1'), returnsNormally);
+        expect(() => verifyAbiVersion('$major.$minor.99'), returnsNormally);
         expect(() => verifyAbiVersion('not-semver'), throwsStateError);
-        expect(() => verifyAbiVersion('0.15.0'), throwsStateError);
-        expect(() => verifyAbiVersion('0.17.0'), throwsStateError);
-        expect(() => verifyAbiVersion('1.0.0'), throwsStateError);
+        if (minor > 0) {
+          expect(
+            () => verifyAbiVersion('$major.${minor - 1}.0'),
+            throwsStateError,
+          );
+        }
+        if (major == 0) {
+          expect(
+            () => verifyAbiVersion('$major.${minor + 1}.0'),
+            throwsStateError,
+          );
+        }
+        expect(() => verifyAbiVersion('${major + 1}.0.0'), throwsStateError);
       },
     );
 
-    test('expectedAbi constants match 0.16', () {
-      expect(expectedAbiMajor, equals(0));
-      expect(expectedAbiMinor, equals(16));
+    test('expectedAbi constants match CMakeLists.txt major.minor', () {
+      final (major, minor, _) = parseSemVer(_readCmakeVersion());
+      expect(expectedAbiMajor, equals(major));
+      expect(expectedAbiMinor, equals(minor));
     });
   });
 
