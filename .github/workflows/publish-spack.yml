@@ -220,15 +220,8 @@ jobs:
           echo "has_token=true" >> "$GITHUB_OUTPUT"
         fi
 
-    - name: Download validated Spack package artifact
-      if: steps.token-check.outputs.has_token == 'true'
-      uses: actions/download-artifact@v8
-      with:
-        name: spack-package-lob-${{ needs.check.outputs.version }}
-        path: ${{ runner.temp }}/spack-validated
-
-    - name: Check existing upstream PR and fork branch
-      id: guard
+    - name: Check existing open upstream PR
+      id: pr-check
       if: steps.token-check.outputs.has_token == 'true'
       env:
         OWNER: ${{ github.repository_owner }}
@@ -245,11 +238,27 @@ jobs:
           --jq "[.[] | select(.headRepositoryOwner.login == \"${OWNER}\")][0].number // empty")"
         if [ -n "$existing_pr" ]; then
           echo "Open PR #${existing_pr} already exists for ${OWNER}:${branch}; leaving existing PR branch untouched."
-          echo "should_push=false" >> "$GITHUB_OUTPUT"
-          echo "should_create_pr=false" >> "$GITHUB_OUTPUT"
-          exit 0
+          echo "has_open_pr=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "has_open_pr=false" >> "$GITHUB_OUTPUT"
         fi
 
+    - name: Download validated Spack package artifact
+      if: steps.token-check.outputs.has_token == 'true' && steps.pr-check.outputs.has_open_pr != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: spack-package-lob-${{ needs.check.outputs.version }}
+        path: ${{ runner.temp }}/spack-validated
+
+    - name: Check existing fork branch
+      id: guard
+      if: steps.token-check.outputs.has_token == 'true' && steps.pr-check.outputs.has_open_pr != 'true'
+      env:
+        OWNER: ${{ github.repository_owner }}
+        VERSION: ${{ needs.check.outputs.version }}
+      run: |
+        set -euo pipefail
+        branch="lob-v${VERSION}"
         existing_branch="$(git ls-remote --heads "https://github.com/${OWNER}/spack-packages.git" "refs/heads/${branch}")"
         if [ -n "$existing_branch" ]; then
           check_dir="$RUNNER_TEMP/spack-existing-check"
