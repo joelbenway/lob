@@ -995,7 +995,7 @@ jobs:
     name: macOS (ARM64)
     needs: [changes]
     if: needs.changes.outputs.cpp == 'true' || needs.changes.outputs.python == 'true' || needs.changes.outputs.dart == 'true' || (github.event_name == 'push' && needs.changes.outputs.packaging == 'true')
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
     - name: Checkout
@@ -1013,7 +1013,7 @@ jobs:
       if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.py-wheel.outcome == 'success' }}
       uses: actions/upload-artifact@v7
       with:
-        name: python-wheels-macos-15
+        name: python-wheels-macos-arm64
         path: wheelhouse/*.whl
         if-no-files-found: error
 
