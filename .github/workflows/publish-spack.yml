@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-publish-spack-check-ubuntu-2604' || 'ubuntu-latest' }}
     outputs:
       should_publish: ${{ steps.upstream.outputs.should_publish }}
       version: ${{ steps.upstream.outputs.version }}
@@ -112,7 +112,7 @@ jobs:
   validate:
     needs: check
     if: needs.check.outputs.should_publish == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-publish-spack-validate-ubuntu-2604' || 'ubuntu-latest' }}
     outputs:
       eligible: ${{ steps.merge-and-validate.outputs.eligible }}
       upstream_sha: ${{ steps.merge-and-validate.outputs.upstream_sha }}
@@ -204,7 +204,7 @@ jobs:
       needs.check.outputs.should_publish == 'true' &&
       needs.validate.outputs.eligible == 'true' &&
       (github.event_name != 'workflow_dispatch' || inputs.dry_run != true)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-publish-spack-pr-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - name: Check publishing token availability
