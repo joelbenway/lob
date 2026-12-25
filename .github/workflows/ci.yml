@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-changes-ubuntu-2604' || 'ubuntu-latest' }}
     outputs:
       cpp: ${{ steps.filter.outputs.cpp }}
       packaging: ${{ steps.filter.outputs.packaging }}
@@ -106,7 +106,7 @@ jobs:
         EOF
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-lint-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@v7
@@ -147,7 +147,7 @@ jobs:
 
   coverage:
     needs: [changes]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-coverage-ubuntu-2604' || 'ubuntu-latest' }}
 
     if: github.repository_owner == 'joelbenway' && needs.changes.outputs.cpp == 'true'
 
@@ -197,7 +197,7 @@ jobs:
   sanitize:
     needs: [changes]
     if: needs.changes.outputs.cpp == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-sanitize-ubuntu-2604' || 'ubuntu-latest' }}
 
     env: { CXX: clang++-19 }
 
@@ -222,7 +222,7 @@ jobs:
   fuzz-replay:
     needs: [changes]
     if: needs.changes.outputs.cpp == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-fuzz-replay-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@v7
@@ -527,7 +527,7 @@ jobs:
       matrix:
         package: [default, lob-wasm, lobber]
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-nix-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@v7
@@ -543,7 +543,7 @@ jobs:
   docs:
     needs: [lint, coverage, sanitize, test, test-vcpkg, test-conan, nix]
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-docs-ubuntu-2604' || 'ubuntu-latest' }}
 
     if: github.repository_owner == 'joelbenway'
       && github.ref == 'refs/heads/master'
@@ -591,7 +591,7 @@ jobs:
   benchmark:
     needs: [changes]
     if: needs.changes.outputs.cpp == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-benchmark' || 'ubuntu-24.04' }}
 
     steps:
     - name: Checkout head
@@ -664,7 +664,7 @@ jobs:
   track:
     needs: [benchmark]
     if: github.event_name == 'push' && github.repository_owner == 'joelbenway'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-track' || 'ubuntu-24.04' }}
     permissions:
       contents: write
     steps:
@@ -694,7 +694,7 @@ jobs:
   python-wheel:
     needs: [changes]
     if: needs.changes.outputs.python == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-python-wheel-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@v7
@@ -749,7 +749,7 @@ jobs:
   python-compat:
     needs: [changes, python-cibuildwheel]
     if: needs.changes.outputs.python == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-python-compat-ubuntu-2604' || 'ubuntu-latest' }}
 
     strategy:
       fail-fast: false
@@ -820,7 +820,7 @@ jobs:
   dart-web-and-package:
     needs: [changes]
     if: needs.changes.outputs.dart == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-dart-web-and-package-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@v7
@@ -905,6 +905,7 @@ jobs:
         path: build/dart
 
     - name: Setup Flutter
+      id: flutter
       uses: subosito/flutter-action@v2
       with:
         channel: stable
@@ -967,6 +968,18 @@ jobs:
       working-directory: /tmp/lob_smoke
       run: flutter build web --release
 
+    - name: Restore Gradle cache
+      id: gradle-cache
+      if: matrix.os == 'ubuntu-latest'
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+          /usr/local/lib/android/sdk/ndk
+        key: gradle-${{ runner.os }}-flutter-${{ steps.flutter.outputs.VERSION }}
+        restore-keys: gradle-${{ runner.os }}-flutter-
+
     - name: Build Flutter Android APK and verify no libc++_shared.so
       if: matrix.os == 'ubuntu-latest'
       working-directory: /tmp/lob_smoke
@@ -1009,3 +1022,13 @@ jobs:
       if: matrix.os == 'macos-latest'
       working-directory: /tmp/lob_smoke
       run: flutter build ios --simulator --debug
+
+    - name: Save Gradle cache
+      if: matrix.os == 'ubuntu-latest' && github.ref == 'refs/heads/master' && steps.gradle-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+          /usr/local/lib/android/sdk/ndk
+        key: gradle-${{ runner.os }}-flutter-${{ steps.flutter.outputs.VERSION }}
