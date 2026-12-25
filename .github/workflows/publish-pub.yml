@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   publish-pub:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-publish-pub-ubuntu-2604' || 'ubuntu-latest' }}
     environment: pub
     permissions:
       contents: read
