@@ -175,12 +175,12 @@ jobs:
   build-python-wheels:
     needs: [check-version]
     if: >-
-      needs.check-version.outputs.publish_pypi == 'true' ||
+      github.event_name == 'workflow_dispatch' &&
       needs.check-version.outputs.testpypi == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]
+        os: [ubuntu-latest, macos-15-intel, macos-latest, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -199,22 +199,76 @@ jobs:
         path: wheelhouse/*.whl
 
   publish-pypi:
-    needs: [check-version, build-python-sdist, build-python-wheels]
+    needs: [check-version, build-python-sdist]
     if: >-
       github.event_name == 'workflow_run' &&
       needs.check-version.outputs.publish_pypi == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      actions: read
       id-token: write
 
     steps:
-    - name: Download distribution artifacts
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: python-sdist
+        path: dist
+
+    - name: Download verified Python wheel artifacts from CI
       uses: actions/download-artifact@v8
       with:
         pattern: python-*
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ github.token }}
         merge-multiple: true
         path: dist
+
+    - name: Verify downloaded distribution artifacts
+      env:
+        EXPECTED_VERSION: ${{ needs.check-version.outputs.version }}
+      run: |
+        python3 - <<'EOF'
+        import os
+        import pathlib
+        import re
+
+        version = os.environ["EXPECTED_VERSION"]
+        ver_re = re.escape(version)
+        dist = pathlib.Path("dist")
+        files = sorted(p.name for p in dist.iterdir() if p.is_file())
+        print("Downloaded dist artifacts:")
+        for name in files:
+            print(f"  {name}")
+
+        sdists = [
+            name for name in files
+            if re.fullmatch(rf"lob[_-]ballistics-{ver_re}\.tar\.gz", name)
+        ]
+        wheels = [name for name in files if name.endswith(".whl")]
+
+        expected_platforms = {
+            "manylinux": rf"^lob_ballistics-{ver_re}-[^-]+-[^-]+-manylinux.*_x86_64\.whl$",
+            "macosx_arm64": rf"^lob_ballistics-{ver_re}-[^-]+-[^-]+-macosx_\d+_\d+_arm64\.whl$",
+            "macosx_x86_64": rf"^lob_ballistics-{ver_re}-[^-]+-[^-]+-macosx_\d+_\d+_x86_64\.whl$",
+            "win_amd64": rf"^lob_ballistics-{ver_re}-[^-]+-[^-]+-win_amd64\.whl$",
+        }
+
+        errors = []
+        if len(sdists) != 1:
+            errors.append(f"Expected 1 sdist for {version}, found {len(sdists)}: {sdists}")
+        if len(wheels) != len(expected_platforms):
+            errors.append(f"Expected {len(expected_platforms)} wheels for {version}, found {len(wheels)}: {wheels}")
+        for label, pat in expected_platforms.items():
+            matches = [w for w in wheels if re.fullmatch(pat, w)]
+            if len(matches) != 1:
+                errors.append(f"Expected 1 {label} wheel matching {pat}, found {matches}")
+
+        if errors:
+            raise SystemExit("Artifact verification failed:\n" + "\n".join(f"  - {e}" for e in errors))
+        print(f"Verified 1 sdist and 4 platform wheels for lob-ballistics {version}.")
+        EOF
 
     - name: Publish to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
