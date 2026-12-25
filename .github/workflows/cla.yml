@@ -23,7 +23,7 @@ jobs:
        github.event.comment.user.login != 'github-actions[bot]' &&
        (contains(github.event.comment.body, 'recheck') ||
         contains(github.event.comment.body, 'I have read the CLA Document and I hereby sign the CLA')))
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-cla-assistant-ubuntu-2604' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
