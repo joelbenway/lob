@@ -24,7 +24,7 @@ jobs:
        github.event.workflow_run.head_branch == 'master' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.conclusion == 'success')
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-check-version-ubuntu-2604' || 'ubuntu-latest' }}
     outputs:
       sha: ${{ steps.check.outputs.sha }}
       version: ${{ steps.check.outputs.version }}
@@ -150,7 +150,7 @@ jobs:
     if: >-
       needs.check-version.outputs.publish_pypi == 'true' ||
       needs.check-version.outputs.testpypi == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-build-python-sdist-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@v7
@@ -203,7 +203,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_run' &&
       needs.check-version.outputs.publish_pypi == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-publish-pypi-ubuntu-2604' || 'ubuntu-latest' }}
     environment: pypi
     permissions:
       id-token: write
@@ -226,7 +226,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       needs.check-version.outputs.testpypi == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-publish-testpypi-ubuntu-2604' || 'ubuntu-latest' }}
     environment: testpypi
     permissions:
       id-token: write
@@ -250,7 +250,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_run' &&
       needs.check-version.outputs.publish_npm == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-publish-npm-ubuntu-2604' || 'ubuntu-latest' }}
     environment: npm
     permissions:
       contents: read
@@ -281,6 +281,7 @@ jobs:
 
     - uses: actions/setup-node@v7
       with:
+        registry-url: https://registry.npmjs.org
         node-version: "22"
 
     - name: Upgrade npm for Trusted Publishing
@@ -288,7 +289,10 @@ jobs:
 
     - name: Publish to npm
       working-directory: dist-npm
-      run: npm publish --provenance --access public
+      run: npm publish --access public
+      env:
+        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        NPM_CONFIG_PROVENANCE: "false"
 
   github-release:
     needs: [check-version, publish-pypi, publish-npm]
@@ -299,7 +303,7 @@ jobs:
       needs.check-version.outputs.create_release == 'true' &&
       (needs.check-version.outputs.publish_pypi != 'true' || needs.publish-pypi.result == 'success') &&
       (needs.check-version.outputs.publish_npm != 'true' || needs.publish-npm.result == 'success')
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-github-release-ubuntu-2604' || 'ubuntu-latest' }}
     permissions:
       contents: write
 
