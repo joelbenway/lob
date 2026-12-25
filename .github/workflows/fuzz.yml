@@ -26,7 +26,7 @@ jobs:
           - target: builder_tables
             cmake_target: builder-tables
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'groundbox' && 'groundbox-auto-fuzz-ubuntu-2604' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@v7
