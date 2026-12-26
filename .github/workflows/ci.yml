@@ -995,7 +995,7 @@ jobs:
     name: macOS (ARM64)
     needs: [changes]
     if: needs.changes.outputs.cpp == 'true' || needs.changes.outputs.python == 'true' || needs.changes.outputs.dart == 'true' || (github.event_name == 'push' && needs.changes.outputs.packaging == 'true')
-    runs-on: macos-latest
+    runs-on: ${{ (vars.CI_RUNNER == 'groundbox' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && 'groundbox-macos-6vcpu' || 'macos-latest' }}
 
     steps:
     - name: Checkout
