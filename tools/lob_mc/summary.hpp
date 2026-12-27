@@ -5,16 +5,35 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <limits>
 #include <map>
 #include <nlohmann/json.hpp>
+#include <ostream>
+#include <streambuf>
 #include <string>
+#include <utility>
 #include <vector>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include "case_adapter.hpp"
 
@@ -30,12 +49,9 @@ constexpr double kBinomialZ = 1.96;
 constexpr double kConvergenceRatio = 0.1;
 // Tails beyond P1/P99 are "unresolved at N" unless N reaches this count.
 constexpr std::uint64_t kTailResolveSamples = 100000U;
-// v2: vel_fps columns widened from whole fps (0 = missing) to full-precision
-// doubles (NaN = missing).
+// v2: samples_{id}_v2.csv vel_fps columns widened from whole fps (0 = missing)
+// to full-precision doubles (NaN = missing).
 constexpr int kArtifactSchema = 2;
-// Versioned by schema so a stale or rolled-back summary never points at a CSV
-// written with a different encoding.
-constexpr const char* kSamplesCsvFilename = "samples_v2.csv";
 constexpr std::uint64_t kGzipSuggestSamples = 10000U;
 constexpr const char* kRngName = "mt19937_64";
 // SolveAngleELR library default (source/solve_angle.hpp): the runner never
@@ -577,15 +593,285 @@ inline nlohmann::json BuildRunJson(
   return doc;
 }
 
-inline bool WriteJsonFile(const std::string& path, const nlohmann::json& doc) {
-  constexpr int kJsonIndent = 2;
-  std::ofstream out(path);
-  if (!out.is_open()) {
+inline std::string TempDirPrefix(const std::string& path) {
+  const std::size_t kSlash = path.find_last_of("/\\");
+  return (kSlash == std::string::npos) ? std::string("./")
+                                       : path.substr(0U, kSlash + 1U);
+}
+
+#ifdef _WIN32
+class WinHandleStreambuf final : public std::streambuf {
+ public:
+  explicit WinHandleStreambuf(HANDLE handle)
+      : handle_(handle), buf_(kBufferSize) {
+    setp(buf_.data(), buf_.data() + buf_.size());
+  }
+
+ protected:
+  int_type overflow(int_type ch) override {
+    if (!FlushBuffer()) {
+      return traits_type::eof();
+    }
+    if (traits_type::eq_int_type(ch, traits_type::eof())) {
+      return traits_type::not_eof(ch);
+    }
+    *pptr() = traits_type::to_char_type(ch);
+    pbump(1);
+    return ch;
+  }
+
+  std::streamsize xsputn(const char* data, std::streamsize count) override {
+    if (count <= 0) {
+      return 0;
+    }
+    const auto kSize = static_cast<std::size_t>(count);
+    const auto kAvail = static_cast<std::size_t>(epptr() - pptr());
+    if (kSize <= kAvail) {
+      std::copy_n(data, kSize, pptr());
+      pbump(static_cast<int>(kSize));
+      return count;
+    }
+    if (!FlushBuffer()) {
+      return 0;
+    }
+    if (kSize >= buf_.size()) {
+      return WriteAll(data, kSize) ? count : 0;
+    }
+    std::copy_n(data, kSize, pptr());
+    pbump(static_cast<int>(kSize));
+    return count;
+  }
+
+  int sync() override { return FlushBuffer() ? 0 : -1; }
+
+ private:
+  static constexpr std::size_t kBufferSize = 8192U;
+
+  bool FlushBuffer() {
+    const auto kPending = static_cast<std::size_t>(pptr() - pbase());
+    if (kPending == 0U) {
+      return true;
+    }
+    if (!WriteAll(pbase(), kPending)) {
+      return false;
+    }
+    setp(buf_.data(), buf_.data() + buf_.size());
+    return true;
+  }
+
+  bool WriteAll(const char* ptr, std::size_t remaining) {
+    while (remaining > 0U) {
+      constexpr std::size_t kMaxChunk = 1U << 20U;
+      const DWORD kChunk = static_cast<DWORD>(std::min(remaining, kMaxChunk));
+      DWORD written = 0U;
+      if (!WriteFile(handle_, ptr, kChunk, &written, nullptr) ||
+          written == 0U) {
+        return false;
+      }
+      ptr += written;
+      remaining -= written;
+    }
+    return true;
+  }
+
+  HANDLE handle_;
+  std::vector<char> buf_;
+};
+
+class WinTempFileGuard final {
+ public:
+  WinTempFileGuard(HANDLE handle, std::string tmp_path)
+      : handle_(handle), tmp_path_(std::move(tmp_path)) {}
+  WinTempFileGuard(const WinTempFileGuard&) = delete;
+  WinTempFileGuard& operator=(const WinTempFileGuard&) = delete;
+  WinTempFileGuard(WinTempFileGuard&&) = delete;
+  WinTempFileGuard& operator=(WinTempFileGuard&&) = delete;
+  ~WinTempFileGuard() {
+    if (handle_ != INVALID_HANDLE_VALUE) {
+      CloseHandle(handle_);
+    }
+    if (!committed_) {
+      DeleteFileA(tmp_path_.c_str());
+    }
+  }
+  const std::string& Path() const noexcept { return tmp_path_; }
+  bool Close() {
+    if (handle_ == INVALID_HANDLE_VALUE) {
+      return true;
+    }
+    const bool kOk = CloseHandle(handle_) != 0;
+    handle_ = INVALID_HANDLE_VALUE;
+    return kOk;
+  }
+  void MarkCommitted() noexcept { committed_ = true; }
+
+ private:
+  HANDLE handle_;
+  std::string tmp_path_;
+  bool committed_ = false;
+};
+#else
+class StdioFileStreambuf final : public std::streambuf {
+ public:
+  explicit StdioFileStreambuf(FILE* file) : file_(file) {}
+
+ protected:
+  int_type overflow(int_type ch) override {
+    if (traits_type::eq_int_type(ch, traits_type::eof())) {
+      return traits_type::not_eof(ch);
+    }
+    const char kByte = traits_type::to_char_type(ch);
+    return (std::fwrite(&kByte, 1U, 1U, file_) == 1U) ? ch : traits_type::eof();
+  }
+
+  std::streamsize xsputn(const char* data, std::streamsize count) override {
+    if (count <= 0) {
+      return 0;
+    }
+    const auto kSize = static_cast<std::size_t>(count);
+    return static_cast<std::streamsize>(std::fwrite(data, 1U, kSize, file_));
+  }
+
+ private:
+  FILE* file_;
+};
+
+class PosixTempFileGuard final {
+ public:
+  PosixTempFileGuard(int fd, std::string tmp_path)
+      : fd_(fd), tmp_path_(std::move(tmp_path)) {}
+  PosixTempFileGuard(const PosixTempFileGuard&) = delete;
+  PosixTempFileGuard& operator=(const PosixTempFileGuard&) = delete;
+  PosixTempFileGuard(PosixTempFileGuard&&) = delete;
+  PosixTempFileGuard& operator=(PosixTempFileGuard&&) = delete;
+  ~PosixTempFileGuard() {
+    if (file_ != nullptr) {
+      (void)std::fclose(file_);
+    } else if (fd_ >= 0) {
+      (void)close(fd_);
+    }
+    if (!committed_) {
+      (void)std::remove(tmp_path_.c_str());
+    }
+  }
+  const std::string& Path() const noexcept { return tmp_path_; }
+  void AdoptFile(FILE* file) noexcept {
+    file_ = file;
+    fd_ = -1;
+  }
+  bool Close() {
+    if (file_ != nullptr) {
+      FILE* file = file_;
+      file_ = nullptr;
+      return std::fclose(file) == 0;
+    }
+    if (fd_ >= 0) {
+      const int kFd = fd_;
+      fd_ = -1;
+      return close(kFd) == 0;
+    }
+    return true;
+  }
+  void MarkCommitted() noexcept { committed_ = true; }
+
+ private:
+  int fd_;
+  FILE* file_ = nullptr;
+  std::string tmp_path_;
+  bool committed_ = false;
+};
+#endif
+
+template <typename WriteFn>
+inline bool AtomicWriteFile(const std::string& path, WriteFn write_fn) {
+  const std::string kDirPrefix = TempDirPrefix(path);
+#ifdef _WIN32
+  static std::atomic<std::uint64_t> counter{0U};
+  HANDLE handle = INVALID_HANDLE_VALUE;
+  std::string tmp_path;
+  constexpr int kMaxAttempts = 128;
+  for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
+    tmp_path = kDirPrefix + ".lob_mc.tmp." +
+               std::to_string(GetCurrentProcessId()) + "." +
+               std::to_string(counter.fetch_add(1U));
+    handle = CreateFileA(tmp_path.c_str(), GENERIC_WRITE, 0, nullptr,
+                         CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (handle != INVALID_HANDLE_VALUE) {
+      break;
+    }
+    if (GetLastError() != ERROR_FILE_EXISTS) {
+      return false;
+    }
+  }
+  if (handle == INVALID_HANDLE_VALUE) {
     return false;
   }
-  out << doc.dump(kJsonIndent) << '\n';
-  out.flush();
-  return static_cast<bool>(out);
+  WinTempFileGuard guard(handle, std::move(tmp_path));
+  bool stream_ok = false;
+  {
+    WinHandleStreambuf buf(handle);
+    std::ostream out(&buf);
+    const bool kWrote = write_fn(&out) && static_cast<bool>(out);
+    out.flush();
+    stream_ok = kWrote && static_cast<bool>(out);
+  }
+  const bool kFlushed = FlushFileBuffers(handle) != 0;
+  const bool kClosed = guard.Close();
+  if (!stream_ok || !kFlushed || !kClosed) {
+    return false;
+  }
+  if (MoveFileExA(guard.Path().c_str(), path.c_str(),
+                  MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == 0) {
+    return false;
+  }
+  guard.MarkCommitted();
+  return true;
+#else
+  std::string tmp_template = kDirPrefix + ".lob_mc.tmp.XXXXXX";
+  std::vector<char> tmp_buf(tmp_template.begin(), tmp_template.end());
+  tmp_buf.push_back('\0');
+  const int kFd = mkstemp(tmp_buf.data());
+  if (kFd < 0) {
+    return false;
+  }
+  PosixTempFileGuard guard(kFd, std::string(tmp_buf.data()));
+  struct stat dst_stat{};
+  if (stat(path.c_str(), &dst_stat) == 0) {
+    constexpr mode_t kFilePermMask = S_IRWXU | S_IRWXG | S_IRWXO;
+    (void)fchmod(kFd, dst_stat.st_mode & kFilePermMask);
+  }
+  FILE* file = fdopen(kFd, "wb");
+  if (file == nullptr) {
+    return false;
+  }
+  guard.AdoptFile(file);
+  bool stream_ok = false;
+  {
+    StdioFileStreambuf buf(file);
+    std::ostream out(&buf);
+    const bool kWrote = write_fn(&out) && static_cast<bool>(out);
+    out.flush();
+    stream_ok = kWrote && static_cast<bool>(out);
+  }
+  const bool kFlushed = std::fflush(file) == 0;
+  const bool kClosed = guard.Close();
+  if (!stream_ok || !kFlushed || !kClosed) {
+    return false;
+  }
+  if (std::rename(guard.Path().c_str(), path.c_str()) != 0) {
+    return false;
+  }
+  guard.MarkCommitted();
+  return true;
+#endif
+}
+
+inline bool WriteJsonFile(const std::string& path, const nlohmann::json& doc) {
+  constexpr int kJsonIndent = 2;
+  return AtomicWriteFile(path, [&doc](std::ostream* out) {
+    *out << doc.dump(kJsonIndent) << '\n';
+    return static_cast<bool>(*out);
+  });
 }
 
 inline void WriteSampleRow(std::ostream& out, const TrajectorySample& sample,
@@ -617,37 +903,36 @@ inline void WriteSampleRow(std::ostream& out, const TrajectorySample& sample,
       << ',' << sample.flags.configured_density_path << '\n';
 }
 
-// The samples CSV is the determinism artifact: fixed header, full-precision
-// doubles, per-sample rows in index order, no timestamps or pooled stats.
+// samples_{id}_v{schema}.csv is the determinism artifact: fixed header,
+// full-precision doubles, per-sample rows in index order, no timestamps or
+// pooled stats. The filename encodes run_id and artifact_schema so concurrent
+// or interrupted runs cannot pair a summary with a mismatched CSV schema.
 inline bool WriteSamplesCsv(const std::string& path,
                             const std::vector<std::string>& draw_names,
                             const std::vector<std::uint32_t>& ranges,
                             const std::vector<mc::TrajectorySample>& samples) {
   constexpr int kFullPrecision = 17;
-  std::ofstream csv(path);
-  if (!csv.is_open()) {
-    return false;
-  }
-  csv << std::setprecision(kFullPrecision);
-  csv << "index";
-  for (const std::string& name : draw_names) {
-    csv << ',' << name;
-  }
-  for (const std::uint32_t kRange : ranges) {
-    csv << ",elev_in_" << kRange << ",defl_in_" << kRange << ",vel_fps_"
-        << kRange << ",energy_ftlbs_" << kRange << ",tof_s_" << kRange;
-  }
-  // CSV v2: v1 columns renamed (tumble_hit -> miller_unstable, density_path
-  // -> configured_density_path), stability added, and vel_fps widened from
-  // whole fps (0 = missing) to doubles (NaN = missing); column order otherwise
-  // fixed, no schema break beyond the rename.
-  csv << ",reached,fall_short_index,miller_unstable,stability,angle_cap_hit,"
-         "build_failed,configured_density_path\n";
-  for (const mc::TrajectorySample& sample : samples) {
-    WriteSampleRow(csv, sample, ranges);
-  }
-  csv.flush();
-  return static_cast<bool>(csv);
+  return AtomicWriteFile(path, [&](std::ostream* csv) {
+    *csv << std::setprecision(kFullPrecision);
+    *csv << "index";
+    for (const std::string& name : draw_names) {
+      *csv << ',' << name;
+    }
+    for (const std::uint32_t kRange : ranges) {
+      *csv << ",elev_in_" << kRange << ",defl_in_" << kRange << ",vel_fps_"
+           << kRange << ",energy_ftlbs_" << kRange << ",tof_s_" << kRange;
+    }
+    // CSV v2: v1 columns renamed (tumble_hit -> miller_unstable, density_path
+    // -> configured_density_path), stability added, and vel_fps widened from
+    // whole fps (0 = missing) to doubles (NaN = missing); column order
+    // otherwise fixed, no schema break beyond the rename.
+    *csv << ",reached,fall_short_index,miller_unstable,stability,angle_cap_hit,"
+            "build_failed,configured_density_path\n";
+    for (const mc::TrajectorySample& sample : samples) {
+      WriteSampleRow(*csv, sample, ranges);
+    }
+    return static_cast<bool>(*csv);
+  });
 }
 
 }  // namespace mc
