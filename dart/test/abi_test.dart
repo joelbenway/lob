@@ -150,7 +150,7 @@ void main() {
 
     test('FFI struct sizes and opaque buffer sizes match C ABI', () {
       expect(ffiLobWindPointSize, equals(32));
-      expect(ffiLobOutputSize, anyOf(equals(56), equals(48)));
+      expect(ffiLobOutputSize, equals(48));
       expect(ffiLobBuilderSize, greaterThanOrEqualTo(320));
       expect(ffiLobContextSize, greaterThan(0));
     });
