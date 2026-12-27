@@ -38,8 +38,8 @@ class TrajectoryStepper {
   void Step(TrajectoryStateT* ps) noexcept;
 
   TrajectoryStateT InterpolateAt(const TrajectoryStateT& s_prev,
-                                 const TrajectoryStateT& s_curr,
-                                 FeetT target_x) noexcept;
+                                 const TrajectoryStateT& s_curr, FeetT target_x,
+                                 bool snap_endpoints = true) noexcept;
 
   bool StepToTarget(TrajectoryStateT* ps, FeetT target_x) noexcept;
 

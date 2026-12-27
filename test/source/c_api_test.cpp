@@ -666,6 +666,38 @@ TEST(LobCAPITest, SubnormalVelocityDoesNotEmitNanOrInfAtNonzeroRange) {
   EXPECT_TRUE(std::isfinite(outs[1].mach));
 }
 
+TEST(LobCAPITest, TinyVelocityCrossingDoesNotExceedMaximumTime) {
+  constexpr double kTinyVelocity = 1e-10;
+  constexpr double kMaxTimeSec = 1.0;
+  constexpr double kBc = 0.5;
+  constexpr double kDiameterIn = 0.308;
+  constexpr double kMassGrains = 168.0;
+  constexpr std::array<uint32_t, 2> kRanges = {0U, 100U};
+
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
+  LobBuilderBCDragFunction(&builder, kLobDragFunctionG1);
+  LobBuilderDiameterInch(&builder, kDiameterIn);
+  LobBuilderMassGrains(&builder, kMassGrains);
+  LobBuilderZeroAngleMOA(&builder, 0.0);
+  LobBuilderInitialVelocityFps(&builder, kTinyVelocity);
+  LobBuilderMinimumSpeed(&builder, 0U);
+  LobBuilderMaximumTime(&builder, kMaxTimeSec);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  LobBuilderDestroy(&builder);
+  ASSERT_EQ(ctx.error, kLobErrorNone);
+
+  std::array<LobOutput, 2> outs{};
+  ASSERT_EQ(LobSolve(&ctx, kRanges.data(), outs.data(), kRanges.size()), 2U);
+  EXPECT_DOUBLE_EQ(outs[0].time_of_flight, 0.0);
+  EXPECT_TRUE(std::isfinite(outs[1].time_of_flight));
+  EXPECT_LE(outs[1].time_of_flight, kMaxTimeSec);
+  EXPECT_TRUE(std::isfinite(outs[1].velocity));
+  EXPECT_TRUE(std::isfinite(outs[1].elevation));
+}
+
 }  // namespace tests
 
 // This file is part of lob.

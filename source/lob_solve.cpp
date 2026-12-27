@@ -157,21 +157,22 @@ TrajectoryStateT BisectDenseCrossing(TrajectoryStepper* pstepper,
                                      const TrajectoryStateT& s_prev,
                                      const TrajectoryStateT& s_now, double lo_x,
                                      double hi_x, Pred past_threshold) {
-  constexpr size_t kBisectionIterations = 32U;
+  constexpr size_t kBisectionIterations = 64U;
   constexpr double kHalf = 0.5;
   double lo = lo_x;
   double hi = hi_x;
   for (size_t i = 0U; i < kBisectionIterations; ++i) {
     const double kMid = lo + ((hi - lo) * kHalf);
-    const TrajectoryStateT kState =
-        pstepper->InterpolateAt(s_prev, s_now, FeetT(kMid));
+    const TrajectoryStateT kState = pstepper->InterpolateAt(
+        s_prev, s_now, FeetT(kMid), /*snap_endpoints=*/false);
     if (past_threshold(kState)) {
       hi = kMid;
     } else {
       lo = kMid;
     }
   }
-  return pstepper->InterpolateAt(s_prev, s_now, FeetT(hi));
+  return pstepper->InterpolateAt(s_prev, s_now, FeetT(hi),
+                                 /*snap_endpoints=*/false);
 }
 
 LobOutput BuildTerminalOutput(
