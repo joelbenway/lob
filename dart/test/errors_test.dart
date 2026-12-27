@@ -53,20 +53,22 @@ void main() {
       const f1 = ForwardRow(
         rangeFt: 300,
         rangeYds: 100.0,
-        velocityFps: 2500,
+        velocityFps: 2500.5,
         energyFtLbs: 1942,
         elevationInch: -1.5,
         deflectionInch: 0.75,
         timeOfFlightSec: 0.115,
+        mach: 2.24,
       );
       const f2 = ForwardRow(
         rangeFt: 300,
         rangeYds: 100.0,
-        velocityFps: 2500,
+        velocityFps: 2500.5,
         energyFtLbs: 1942,
         elevationInch: -1.5,
         deflectionInch: 0.75,
         timeOfFlightSec: 0.115,
+        mach: 2.24,
       );
       expect(f1, equals(f2));
       expect(f1.hashCode, equals(f2.hashCode));
@@ -75,20 +77,22 @@ void main() {
       const i1 = InverseRow(
         rangeFt: 1500,
         rangeYds: 500.0,
-        velocityFps: 1900,
+        velocityFps: 1900.25,
         energyFtLbs: 1120,
         elevationMoa: 10.25,
         deflectionMoa: 2.5,
         timeOfFlightSec: 0.68,
+        mach: 1.70,
       );
       const i2 = InverseRow(
         rangeFt: 1500,
         rangeYds: 500.0,
-        velocityFps: 1900,
+        velocityFps: 1900.25,
         energyFtLbs: 1120,
         elevationMoa: 10.25,
         deflectionMoa: 2.5,
         timeOfFlightSec: 0.68,
+        mach: 1.70,
       );
       expect(i1, equals(i2));
       expect(i1.hashCode, equals(i2.hashCode));

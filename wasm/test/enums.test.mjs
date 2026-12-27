@@ -58,14 +58,14 @@ test("every lob.h error code has a name and message", () => {
   }
 });
 
-test("windHeading accepts every lob.h clock angle", () => {
+test("windHeadingClock accepts every lob.h clock angle", () => {
   const clock = enumEntries("LobClockAngleT", "kLobClockAngle");
   const builder = new Builder();
   try {
     for (const [name, value] of clock) {
-      assert.equal(builder.windHeading(value), builder, name);
+      assert.equal(builder.windHeadingClock(value), builder, name);
     }
-    assert.throws(() => builder.windHeading(0), RangeError);
+    assert.throws(() => builder.windHeadingClock(0), RangeError);
   } finally {
     builder.dispose();
   }

@@ -60,9 +60,9 @@ class OutputNearMatcher
       *listener << "range " << actual.range << " vs " << expected.range;
       return false;
     }
-    if (std::abs(static_cast<double>(actual.velocity) -
-                 static_cast<double>(expected.velocity)) >
-        tolerances_.velocity.Value()) {
+    if (!std::isfinite(actual.velocity) ||
+        std::abs(actual.velocity - expected.velocity) >
+            tolerances_.velocity.Value()) {
       *listener << "velocity " << actual.velocity << " vs "
                 << expected.velocity;
       return false;
@@ -200,9 +200,9 @@ size_t SolveN(const lob::Context& ctx, const std::array<uint32_t, N>& ranges,
 }
 
 // ---- Validation convergence math (Phase 1) ----
-constexpr double kElevFloorIn = 0.01;      // spec §8.2 floor_y
-constexpr double kMoaFloor = 0.01;         // angle-tolerance granularity
-constexpr double kVelFloorFps = 1.0;       // 1 LSB of U16 truncation
+constexpr double kElevFloorIn = 0.01;  // spec §8.2 floor_y
+constexpr double kMoaFloor = 0.01;     // angle-tolerance granularity
+constexpr double kVelFloorFps = 1e-6;  // double channel, C1 18->9 floor order
 constexpr double kEnergyFloorFtLbs = 1.0;  // 1 LSB of U32 truncation
 constexpr double kTofFloorSec = 1e-9;      // double channel, epsilon only
 
@@ -221,8 +221,7 @@ inline double DeflMoaDiff(const lob::Output& a, const lob::Output& b) {
 }
 
 inline double VelDiff(const lob::Output& a, const lob::Output& b) {
-  return std::fabs(static_cast<double>(a.velocity) -
-                   static_cast<double>(b.velocity));
+  return std::fabs(a.velocity - b.velocity);
 }
 
 inline double EnergyDiff(const lob::Output& a, const lob::Output& b) {
@@ -334,8 +333,7 @@ inline void AccumulateWorst(const lob::Output& solved, const lob::Output& ref,
                                      lob::InchToMoa(ref.elevation, kRange));
   const double kRDeflMoa = std::fabs(lob::InchToMoa(solved.deflection, kRange) -
                                      lob::InchToMoa(ref.deflection, kRange));
-  const double kRVel = std::fabs(static_cast<double>(solved.velocity) -
-                                 static_cast<double>(ref.velocity));
+  const double kRVel = std::fabs(solved.velocity - ref.velocity);
   const double kREnergy = std::fabs(static_cast<double>(solved.energy) -
                                     static_cast<double>(ref.energy));
   const double kRTof = std::fabs(solved.time_of_flight - ref.time_of_flight);

@@ -185,8 +185,7 @@ void RunBuild(std::uint64_t reps) {
   double acc = 0.0;
   for (std::uint64_t i = 0; i < reps; ++i) {
     const lob::Context kCtx = Fn();
-    acc +=
-        kCtx.zero_angle + kCtx.drag_coeff + static_cast<double>(kCtx.velocity);
+    acc += kCtx.zero_angle + kCtx.drag_coeff + kCtx.velocity;
   }
   static volatile double sink = 0.0;
   (void)(sink = acc);

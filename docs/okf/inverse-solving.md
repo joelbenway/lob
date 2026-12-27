@@ -47,15 +47,15 @@ actually reached the range you are asking about, because a shot that
 fell short has no residual to correct.
 
 **The ELR inverse** (`SolveInverseELR`) does the expensive thing. It
-starts from the cheap answer, then iterates every nonzero range with
-the lapse-scaled angle solver — recomputing air density and the speed
-of sound along each candidate trajectory — until it converges. This is
-the authoritative answer, and the one to use for anything published,
-compared against, or fired past a mile. One qualification: the
-iteration re-solves elevation only. Windage stays the geometric
-hold-off from the cheap answer; there is no iterative wind solver, so
-an ELR table's deflection column is the cheap deflection, not a
-lapse-refined one.
+starts from the cheap answer as a seed, then iterates every nonzero range
+with the lapse-scaled angle solver — recomputing air density and the
+speed of sound along each candidate trajectory — until it converges, and
+updates `elevation`, `velocity`, `energy`, `deflection`,
+`time_of_flight`, and `mach` from that converged ELR shot. This is the
+authoritative answer, and the one to use for anything published, compared
+against, or fired past a mile. Note that there is still no separate
+iterative wind-angle solver: `deflection` is the ELR lateral drift at the
+solved launch elevation converted into an angular hold-off.
 
 The same split applies to the forward question: `Solve` integrates
 with firing-site air throughout, while `SolveELR` recomputes the air

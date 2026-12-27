@@ -309,8 +309,8 @@ constexpr double kEpsElevIn = 4.15814e-05;
 constexpr double kEpsElevMoa = 3.97148e-06;
 constexpr double kEpsDeflMoa = 0.0;
 constexpr double kEpsTofSec = 6.12488e-08;
-constexpr double kEpsVelFps = 1.0;       // 1 LSB of U16 truncation
-constexpr double kEpsEnergyFtLbs = 1.0;  // 1 LSB of U32 truncation
+constexpr double kEpsVelFps = 3.177206963e-06;  // C1-ICAO 18->9 floor
+constexpr double kEpsEnergyFtLbs = 1.0;         // 1 LSB of U32 truncation
 
 inline double ReqDouble(const nlohmann::json& obj, const char* key) {
   const nlohmann::json& val = obj.at(key);
@@ -481,8 +481,7 @@ TEST(ReferenceMatrix, FullMatrix) {
           std::fabs(lob::InchToMoa(outs36.at(i).deflection, kRange) -
                     lob::InchToMoa(refs.at(i).deflection, kRange));
       const double kRVel =
-          std::fabs(static_cast<double>(outs36.at(i).velocity) -
-                    static_cast<double>(refs.at(i).velocity));
+          std::fabs(outs36.at(i).velocity - refs.at(i).velocity);
       const double kREnergy =
           std::fabs(static_cast<double>(outs36.at(i).energy) -
                     static_cast<double>(refs.at(i).energy));

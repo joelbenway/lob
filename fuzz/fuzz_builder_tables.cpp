@@ -192,7 +192,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
 
   LobBuilder builder;
   LobBuilderInit(&builder);
-  LobBuilderInitialVelocityFps(&builder, 2700U);
+  LobBuilderInitialVelocityFps(&builder, 2700.0);
   LobBuilderZeroDistanceYds(&builder, 100.0);
   LobBuilderBallisticCoefficientPsi(&builder, 0.425);
   LobBuilderDiameterInch(&builder, 0.308);
@@ -259,7 +259,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
       std::abort();
     }
     LobBuilderBallisticCoefficientPsi(&builder, 0.5);
-    LobBuilderInitialVelocityFps(&builder, 2700U);
+    LobBuilderInitialVelocityFps(&builder, 2700.0);
     LobBuilderZeroDistanceYds(&builder, 100.0);
     LobContext reset_ctx{};
     LobBuilderBuild(&builder, &reset_ctx);

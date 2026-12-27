@@ -12,7 +12,7 @@ import re
 import sys
 from typing import Any
 
-EXPECTED_ABI_VERSION: tuple[int, int] = (0, 16)
+EXPECTED_ABI_VERSION: tuple[int, int] = (0, 17)
 _SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$", re.ASCII)
 
 
@@ -32,11 +32,12 @@ class LobOutputStruct(ctypes.Structure):
 
     _fields_ = [
         ("range", ctypes.c_uint32),
-        ("velocity", ctypes.c_uint16),
         ("energy", ctypes.c_uint32),
+        ("velocity", ctypes.c_double),
         ("elevation", ctypes.c_double),
         ("deflection", ctypes.c_double),
         ("time_of_flight", ctypes.c_double),
+        ("mach", ctypes.c_double),
     ]
 
 
@@ -164,7 +165,6 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         )
 
     for name in (
-        "LobBuilderInitialVelocityFps",
         "LobBuilderMinimumSpeed",
         "LobBuilderMinimumEnergy",
         "LobBuilderStepSize",
@@ -207,6 +207,7 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         "LobBuilderTailLengthInch",
         "LobBuilderOgiveRtR",
         "LobBuilderMassGrains",
+        "LobBuilderInitialVelocityFps",
         "LobBuilderOpticHeightInches",
         "LobBuilderOpticLateralOffsetInches",
         "LobBuilderTwistInchesPerTurn",

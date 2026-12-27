@@ -124,7 +124,7 @@ test("lob_standalone.wasm builds and solves without JS glue", async () => {
   const ctx = e.malloc(e.LobContextSize());
   const rangesPtr = e.malloc(2 * 4);
   const outsPtr = e.malloc(2 * e.LobWasmOutputSize());
-  const doublesPtr = e.malloc(2 * 6 * 8);
+  const doublesPtr = e.malloc(2 * 7 * 8);
 
   assert.ok(builder && ctx && rangesPtr && outsPtr && doublesPtr);
 
@@ -134,7 +134,7 @@ test("lob_standalone.wasm builds and solves without JS glue", async () => {
     e.LobBuilderBCDragFunction(builder, 7);
     e.LobBuilderDiameterInch(builder, 0.308);
     e.LobBuilderMassGrains(builder, 168);
-    e.LobBuilderInitialVelocityFps(builder, 2700);
+    e.LobBuilderInitialVelocityFps(builder, 2700.5);
     e.LobBuilderZeroDistanceYds(builder, 100);
     e.LobBuilderBuild(builder, ctx);
 
@@ -145,10 +145,13 @@ test("lob_standalone.wasm builds and solves without JS glue", async () => {
     assert.equal(solved, 2);
 
     e.LobWasmOutputsToDoubles(outsPtr, solved, doublesPtr);
-    const out = new Float64Array(e.memory.buffer, doublesPtr, 12);
+    const out = new Float64Array(e.memory.buffer, doublesPtr, 14);
     assert.equal(out[0], 0);
-    assert.equal(out[6], 300);
-    assert.ok(out[7] > 2000 && out[7] < 2700);
+    assert.equal(out[1], 2700.5);
+    assert.ok(out[6] > 2);
+    assert.equal(out[7], 300);
+    assert.ok(out[8] > 2000 && out[8] < 2700.5);
+    assert.ok(out[13] > 0 && out[13] < out[6]);
   } finally {
     e.LobBuilderDestroy(builder);
     e.free(doublesPtr);

@@ -33,8 +33,8 @@ The following can be accounted for in lob's solutions:
    * Optical centerline vertical height (`OpticHeightInches`)
    * Lateral optic offset (`OpticLateralOffsetInches`, positive = right of bore) with 3D sight-line convergence at zero range
  * **Dual Solver Architecture**
-   * **Forward solutions**: Computes trajectory drop, windage deflection, velocity, and time of flight (Mach number is calculated internally but not included in returned trajectory results)
-   * **Inverse solutions**: Computes precise optic dial elevation and windage adjustments (in MOA) to hit a target at range; `SolveInverse` uses a closed-form geometric correction without iterative overhead, while `SolveInverseELR` uses iterative angle refinement for nonzero reached ranges
+   * **Forward solutions**: Computes trajectory drop, windage deflection, velocity, energy, time of flight, and arrival Mach number
+   * **Inverse solutions**: Computes precise optic dial elevation and windage adjustments (in MOA) alongside velocity, energy, time of flight, and arrival Mach number; `SolveInverse` uses a closed-form geometric correction without iterative overhead, while `SolveInverseELR` solves each nonzero reached range with lapse-scaled atmosphere recalculation
    * **ELR Solvers**: Continuously updates local atmospheric lapse rates along the flight path (`SolveELR`, `SolveInverseELR`)
    * **Graceful fall-short handling**: Accurately reports trajectory rows until requested target bounds are reached or the solver stops on time, speed, or steep-trajectory limits without assuming ground impact or terrain
 

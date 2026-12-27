@@ -38,8 +38,8 @@ class TrajectoryStepper {
   void Step(TrajectoryStateT* ps) noexcept;
 
   TrajectoryStateT InterpolateAt(const TrajectoryStateT& s_prev,
-                                 const TrajectoryStateT& s_curr,
-                                 FeetT target_x) noexcept;
+                                 const TrajectoryStateT& s_curr, FeetT target_x,
+                                 bool snap_endpoints = true) noexcept;
 
   bool StepToTarget(TrajectoryStateT* ps, FeetT target_x) noexcept;
 
@@ -68,6 +68,9 @@ class TrajectoryStepper {
   bool has_cached_end_{false};
   bool has_wind_{false};
 };
+
+double LocalInvSpeedOfSound(const LobContext& ctx, const TrajectoryStateT& s,
+                            DensityMode mode) noexcept;
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,
                spline::CurveView* pcurve, FeetT target_x = FeetT(NaN()));

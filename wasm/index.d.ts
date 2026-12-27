@@ -23,6 +23,8 @@ export interface ForwardTrajectoryRow {
   readonly deflectionInch: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
+  /** Arrival Mach number (speed divided by local speed of sound). */
+  readonly mach: number;
 }
 
 /**
@@ -44,6 +46,8 @@ export interface InverseTrajectoryRow {
   readonly deflectionMoa: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
+  /** Arrival Mach number (speed divided by local speed of sound). */
+  readonly mach: number;
 }
 
 /**
@@ -152,7 +156,7 @@ export class Builder {
   /** Set projectile mass, in grains. */
   massGrains(value: number): this;
 
-  /** Set projectile muzzle velocity, in feet per second (0..65535). */
+  /** Set projectile muzzle velocity, in feet per second, finite in (0, 65535]. */
   initialVelocityFps(value: number): this;
 
   /** Set sight height above bore axis, in inches. */
@@ -197,7 +201,7 @@ export class Builder {
   relativeHumidityPercent(value: number): this;
 
   /** Set wind direction (direction air blows toward) by clock angle (1..12). 12 is tailwind, 3 is left-to-right (toward shooter's right), 6 is headwind, 9 is right-to-left (toward shooter's left). */
-  windHeading(value: number): this;
+  windHeadingClock(value: number): this;
 
   /** Set wind direction (direction air blows toward), in degrees clockwise from line of fire (0 = tailwind, 90 = left-to-right toward shooter's right, 180 = headwind, 270 = right-to-left toward shooter's left). */
   windHeadingDeg(value: number): this;
