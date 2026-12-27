@@ -555,19 +555,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": -1.044732151e-05
+                  "residue": -1.044761376e-05
                 },
                 {
                   "range_ft": 900,
-                  "residue": -0.0003508774216
+                  "residue": -0.0003508794689
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.004113222632
+                  "residue": -0.004113276814
                 },
                 {
                   "range_ft": 3000,
-                  "residue": -0.03696127236
+                  "residue": -0.03696155243
                 }
               ]
             },
@@ -579,19 +579,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": 3.529925454e-06
+                  "residue": 3.528581287e-06
                 },
                 {
                   "range_ft": 900,
-                  "residue": 0.0001187088413
+                  "residue": 0.0001186912629
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0.00139669717
+                  "residue": 0.001396548822
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 0.01261252578
+                  "residue": 0.01261190156
                 }
               ]
             },
@@ -603,19 +603,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": -3.47934438e-06
+                  "residue": -3.479373364e-06
                 },
                 {
                   "range_ft": 900,
-                  "residue": -0.0001153722461
+                  "residue": -0.0001153818641
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.001307650074
+                  "residue": -0.001307777386
                 },
                 {
                   "range_ft": 3000,
-                  "residue": -0.01109630743
+                  "residue": -0.01109714368
                 }
               ]
             }
@@ -1155,19 +1155,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": -9.978339548e-06
+                  "residue": -9.97861868e-06
                 },
                 {
                   "range_ft": 900,
-                  "residue": -0.0001117088257
+                  "residue": -0.0001117094775
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.0006547632334
+                  "residue": -0.0006547718583
                 },
                 {
                   "range_ft": 3000,
-                  "residue": -0.003530207485
+                  "residue": -0.003530234234
                 }
               ]
             },
@@ -1179,19 +1179,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": 3.371466527e-06
+                  "residue": 3.370182701e-06
                 },
                 {
                   "range_ft": 900,
-                  "residue": 3.779332739e-05
+                  "residue": 3.778773095e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0.0002223332012
+                  "residue": 0.0002223095864
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 0.001204634745
+                  "residue": 0.001204575125
                 }
               ]
             },
@@ -1203,19 +1203,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": -3.323156045e-06
+                  "residue": -3.323183729e-06
                 },
                 {
                   "range_ft": 900,
-                  "residue": -3.673105575e-05
+                  "residue": -3.673411784e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.0002081582416
+                  "residue": -0.0002081785078
                 },
                 {
                   "range_ft": 3000,
-                  "residue": -0.001059819239
+                  "residue": -0.00105989911
                 }
               ]
             }
@@ -1839,19 +1839,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": -0.06540788793
+                  "residue": -0.06540764236
                 },
                 {
                   "range_ft": 900,
-                  "residue": -0.2118193774
+                  "residue": -0.2118190939
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.4796090536
+                  "residue": -0.4796087029
                 },
                 {
                   "range_ft": 3000,
-                  "residue": -0.9770350719
+                  "residue": -0.9770345457
                 }
               ]
             },
@@ -1863,19 +1863,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": -8.672060708e-10
+                  "residue": 0
                 },
                 {
                   "range_ft": 900,
-                  "residue": -1.924481241e-09
+                  "residue": 0
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 1.495868984e-10
+                  "residue": 0
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 2.077594008e-08
+                  "residue": 0
                 }
               ]
             },
@@ -2452,19 +2452,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": 0
+                  "residue": 0.00379691151
                 },
                 {
                   "range_ft": 900,
-                  "residue": 1
+                  "residue": 0.01241069209
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0
+                  "residue": 0.01821344039
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 1
+                  "residue": 0.08948656373
                 }
               ]
             },
@@ -2476,19 +2476,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": 0
+                  "residue": -0.005474045684
                 },
                 {
                   "range_ft": 900,
-                  "residue": 1
+                  "residue": -0.01403303964
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0
+                  "residue": -0.01929378986
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 0
+                  "residue": -0.001163751125
                 }
               ]
             },
@@ -2500,19 +2500,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": 0
+                  "residue": 0.006212818531
                 },
                 {
                   "range_ft": 900,
-                  "residue": 0
+                  "residue": 0.01527852519
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0
+                  "residue": 0.02384960506
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 0
+                  "residue": -0.02913860423
                 }
               ]
             }
@@ -3064,19 +3064,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": 2.23053234e-07
+                  "residue": 2.230730214e-07
                 },
                 {
                   "range_ft": 900,
-                  "residue": 2.38416211e-06
+                  "residue": 2.384204923e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 1.367989611e-05
+                  "residue": 1.36802724e-05
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 6.378524439e-05
+                  "residue": 6.378557617e-05
                 }
               ]
             },
@@ -3088,19 +3088,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": -1.485487223e-07
+                  "residue": -1.485083956e-07
                 },
                 {
                   "range_ft": 900,
-                  "residue": -1.781659685e-06
+                  "residue": -1.781515364e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -1.14574762e-05
+                  "residue": -1.145694058e-05
                 },
                 {
                   "range_ft": 3000,
-                  "residue": -6.301082533e-05
+                  "residue": -6.300891677e-05
                 }
               ]
             },
@@ -3112,19 +3112,19 @@
               "residues": [
                 {
                   "range_ft": 300,
-                  "residue": 1.298483441e-07
+                  "residue": 1.29871746e-07
                 },
                 {
                   "range_ft": 900,
-                  "residue": 1.590683512e-06
+                  "residue": 1.590746646e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 9.99496604e-06
+                  "residue": 9.995326292e-06
                 },
                 {
                   "range_ft": 3000,
-                  "residue": 5.572750822e-05
+                  "residue": 5.57285394e-05
                 }
               ]
             }
@@ -3405,11 +3405,11 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0.0001116869994
+                  "residue": 0.0001116869435
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0.0006547549526
+                  "residue": 0.0006546034105
                 }
               ]
             },
@@ -3421,11 +3421,11 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -7.283063042e-14
+                  "residue": -1.885325673e-09
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -8.490985692e-13
+                  "residue": -1.955697826e-09
                 }
               ]
             },
@@ -3437,11 +3437,11 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -3.778655176e-05
+                  "residue": -3.778010733e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.0002223379167
+                  "residue": -0.0002222523232
                 }
               ]
             }
@@ -3839,15 +3839,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.0005347348589
+                  "residue": -0.0005347161022
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.006604498347
+                  "residue": -0.006604393886
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.02439250655
+                  "residue": -0.02439253071
                 }
               ]
             },
@@ -3859,15 +3859,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0.0002620754048
+                  "residue": 0.0002621153946
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0.004207390086
+                  "residue": 0.004207675036
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0.02065466822
+                  "residue": 0.02065545106
                 }
               ]
             },
@@ -3879,15 +3879,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.000235140809
+                  "residue": -0.000235102687
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.003962864639
+                  "residue": -0.003962549999
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.0237682085
+                  "residue": -0.02376743007
                 }
               ]
             }
@@ -4274,15 +4274,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.0001702435081
+                  "residue": -0.0001702375365
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.001051336891
+                  "residue": -0.001051320262
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.002588613663
+                  "residue": -0.002588616227
                 }
               ]
             },
@@ -4294,15 +4294,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 8.343693245e-05
+                  "residue": 8.344966399e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0.0006697532771
+                  "residue": 0.0006697986367
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0.002191941868
+                  "residue": 0.002192024945
                 }
               ]
             },
@@ -4314,15 +4314,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -7.486176664e-05
+                  "residue": -7.484962974e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.0006308285003
+                  "residue": -0.0006307784144
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.002522361084
+                  "residue": -0.002522278475
                 }
               ]
             }
@@ -4716,15 +4716,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.003410133769
+                  "residue": -0.003410130544
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.009188760194
+                  "residue": -0.009188762442
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.01594894622
+                  "residue": -0.01594895746
                 }
               ]
             },
@@ -4736,15 +4736,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.001042577959
+                  "residue": -0.001042581905
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.002881629933
+                  "residue": -0.002881650097
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.005615552504
+                  "residue": -0.005615576338
                 }
               ]
             },
@@ -4756,15 +4756,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.001631097216
+                  "residue": -0.001631104062
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.003888930365
+                  "residue": -0.003888949765
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.005549106155
+                  "residue": -0.005549140775
                 }
               ]
             }
@@ -5162,15 +5162,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 1
+                  "residue": 0.01575071227
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0
+                  "residue": 0.05113139271
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 1
+                  "residue": 0.09030835786
                 }
               ]
             },
@@ -5182,15 +5182,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0
+                  "residue": -0.01590379413
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -1
+                  "residue": -0.01566501415
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 1
+                  "residue": 0.0176263913
                 }
               ]
             },
@@ -5202,15 +5202,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0
+                  "residue": 0.01727185582
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0
+                  "residue": 0.006310315303
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0
+                  "residue": -0.04393810713
                 }
               ]
             }
@@ -5607,15 +5607,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 3.48910638e-06
+                  "residue": 3.488926306e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 1.684415238e-05
+                  "residue": 1.68439574e-05
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 7.506337266e-06
+                  "residue": 7.50731739e-06
                 }
               ]
             },
@@ -5627,15 +5627,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 2.384714911e-06
+                  "residue": 2.384370765e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 1.680402732e-05
+                  "residue": 1.680277888e-05
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 4.363517452e-05
+                  "residue": 4.363470318e-05
                 }
               ]
             },
@@ -5647,15 +5647,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -2.654332944e-06
+                  "residue": -2.654724235e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -1.683645302e-05
+                  "residue": -1.683752246e-05
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -2.681486687e-05
+                  "residue": -2.681564577e-05
                 }
               ]
             }
@@ -6044,15 +6044,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.0002575209698
+                  "residue": -0.0002575157741
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.003099432375
+                  "residue": -0.00309949833
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.01534072823
+                  "residue": -0.01534110135
                 }
               ]
             },
@@ -6064,15 +6064,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 9.007083301e-05
+                  "residue": 9.00702476e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0.001057801084
+                  "residue": 0.001057693592
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0.005219946951
+                  "residue": 0.005219487376
                 }
               ]
             },
@@ -6084,15 +6084,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -6.867060712e-05
+                  "residue": -6.865401266e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.0008383753284
+                  "residue": -0.0008383335795
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.004565653683
+                  "residue": -0.004565609053
                 }
               ]
             }
@@ -6470,15 +6470,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -8.198693723e-05
+                  "residue": -8.198528307e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.0004933830587
+                  "residue": -0.0004933935578
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.001628008939
+                  "residue": -0.001628048535
                 }
               ]
             },
@@ -6490,15 +6490,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 2.867584623e-05
+                  "residue": 2.867565985e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0.0001683860369
+                  "residue": 0.0001683689258
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0.0005539580761
+                  "residue": 0.0005539093044
                 }
               ]
             },
@@ -6510,15 +6510,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -2.186265747e-05
+                  "residue": -2.185737429e-05
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.000133456754
+                  "residue": -0.0001334501082
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.0004845223053
+                  "residue": -0.000484517569
                 }
               ]
             }
@@ -6904,15 +6904,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.002280606215
+                  "residue": -0.002280596953
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.005865821997
+                  "residue": -0.005865794514
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.01134524364
+                  "residue": -0.01134519644
                 }
               ]
             },
@@ -6924,15 +6924,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -9.338108065e-10
+                  "residue": -2.904251506e-09
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -3.520287795e-08
+                  "residue": -2.659847365e-08
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -1.401103802e-07
+                  "residue": -1.317112179e-07
                 }
               ]
             },
@@ -6944,15 +6944,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.0009139422459
+                  "residue": -0.0009139305011
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.002230566616
+                  "residue": -0.002230529109
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.00393504793
+                  "residue": -0.00393498762
                 }
               ]
             }
@@ -7338,15 +7338,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0
+                  "residue": 0.01192857587
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -1
+                  "residue": 0.02636069256
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0
+                  "residue": 0.06325301533
                 }
               ]
             },
@@ -7358,15 +7358,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0
+                  "residue": -0.01549128286
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0
+                  "residue": -0.02140079772
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0
+                  "residue": -0.00936099049
                 }
               ]
             },
@@ -7378,15 +7378,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0
+                  "residue": 0.01737664294
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -1
+                  "residue": 0.02218905227
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0
+                  "residue": -0.005059777008
                 }
               ]
             }
@@ -7799,15 +7799,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 1.929833209e-06
+                  "residue": 1.929879825e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 1.087945857e-05
+                  "residue": 1.087992536e-05
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 2.800540018e-05
+                  "residue": 2.80068227e-05
                 }
               ]
             },
@@ -7819,15 +7819,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -1.679744505e-06
+                  "residue": -1.679752716e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -1.069837779e-05
+                  "residue": -1.069785397e-05
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -3.415410472e-05
+                  "residue": -3.415265865e-05
                 }
               ]
             },
@@ -7839,15 +7839,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 1.555220334e-06
+                  "residue": 1.55514197e-06
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 9.783133236e-06
+                  "residue": 9.783001294e-06
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 3.414186155e-05
+                  "residue": 3.414160342e-05
                 }
               ]
             }
@@ -7968,15 +7968,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 1.166488772e-08
+                  "residue": 1.060856825e-08
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 1.756445442e-07
+                  "residue": 3.162094231e-08
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 6.851245189e-07
+                  "residue": -1.408129151e-07
                 }
               ]
             }
@@ -8082,15 +8082,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 3.713750196e-09
+                  "residue": 3.377448543e-09
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 2.795997034e-08
+                  "residue": 5.033580663e-09
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 7.270769231e-08
+                  "residue": -1.494353086e-08
                 }
               ]
             }
@@ -8191,15 +8191,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -0.0006698402767
+                  "residue": -0.0006698398676
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -0.003194088877
+                  "residue": -0.003194071409
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -0.007640924984
+                  "residue": -0.007640890135
                 }
               ]
             }
@@ -8307,15 +8307,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": 0
+                  "residue": -3.501727406e-07
                 },
                 {
                   "range_ft": 1800,
-                  "residue": 0
+                  "residue": -5.020618573e-06
                 },
                 {
                   "range_ft": 2700,
-                  "residue": 0
+                  "residue": -8.256672572e-06
                 }
               ]
             }
@@ -8421,15 +8421,15 @@
               "residues": [
                 {
                   "range_ft": 900,
-                  "residue": -1.375574654e-10
+                  "residue": -1.029022423e-10
                 },
                 {
                   "range_ft": 1800,
-                  "residue": -8.056910694e-10
+                  "residue": -1.657418647e-11
                 },
                 {
                   "range_ft": 2700,
-                  "residue": -1.761566004e-09
+                  "residue": 6.176097411e-10
                 }
               ]
             }
