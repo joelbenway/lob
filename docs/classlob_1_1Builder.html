@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -254,9 +254,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a28054c75083a0a94571c712fd1974cba" id="r_a28054c75083a0a94571c712fd1974cba"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a28054c75083a0a94571c712fd1974cba">MassGrains</a> (double value)</td></tr>
 <tr class="memdesc:a28054c75083a0a94571c712fd1974cba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the projectile mass in grains.  <br /></td></tr>
 <tr class="separator:a28054c75083a0a94571c712fd1974cba"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4e47b37db5f4f4444d144fe0e8c9d630" id="r_a4e47b37db5f4f4444d144fe0e8c9d630"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e47b37db5f4f4444d144fe0e8c9d630">InitialVelocityFps</a> (uint16_t value)</td></tr>
-<tr class="memdesc:a4e47b37db5f4f4444d144fe0e8c9d630"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the initial velocity of the projectile in feet per second.  <br /></td></tr>
-<tr class="separator:a4e47b37db5f4f4444d144fe0e8c9d630"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a91ea9027daa48a78b7d00c22d904642e" id="r_a91ea9027daa48a78b7d00c22d904642e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91ea9027daa48a78b7d00c22d904642e">InitialVelocityFps</a> (double value)</td></tr>
+<tr class="memdesc:a91ea9027daa48a78b7d00c22d904642e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the initial velocity of the projectile in feet per second.  <br /></td></tr>
+<tr class="separator:a91ea9027daa48a78b7d00c22d904642e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a88e732a7ac663e2a7c39c332fd5cc489" id="r_a88e732a7ac663e2a7c39c332fd5cc489"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e732a7ac663e2a7c39c332fd5cc489">OpticHeightInches</a> (double value)</td></tr>
 <tr class="memdesc:a88e732a7ac663e2a7c39c332fd5cc489"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the height of the optic above the bore in inches.  <br /></td></tr>
 <tr class="separator:a88e732a7ac663e2a7c39c332fd5cc489"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1092,8 +1092,8 @@ template&lt;size_t N&gt; </div>
 
 </div>
 </div>
-<a id="a4e47b37db5f4f4444d144fe0e8c9d630" name="a4e47b37db5f4f4444d144fe0e8c9d630"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4e47b37db5f4f4444d144fe0e8c9d630">&#9670;&#160;</a></span>InitialVelocityFps()</h2>
+<a id="a91ea9027daa48a78b7d00c22d904642e" name="a91ea9027daa48a78b7d00c22d904642e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91ea9027daa48a78b7d00c22d904642e">&#9670;&#160;</a></span>InitialVelocityFps()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1104,7 +1104,7 @@ template&lt;size_t N&gt; </div>
         <tr>
           <td class="memname"><a class="el" href="classlob_1_1Builder.html">Builder</a> &amp; lob::Builder::InitialVelocityFps </td>
           <td>(</td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1118,7 +1118,7 @@ template&lt;size_t N&gt; </div>
 <p>Sets the initial velocity of the projectile in feet per second. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">value</td><td>The initial velocity in fps. </td></tr>
+    <tr><td class="paramname">value</td><td>The initial velocity in fps, finite in (0, 65535]. </td></tr>
   </table>
   </dd>
 </dl>

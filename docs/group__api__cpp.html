@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -2719,7 +2719,7 @@ template&lt;size_t N&gt; </div>
 </div><div class="memdoc">
 
 <p>Solves the exterior ballistics problem with lapse-scaled air. </p>
-<p>Results contain an inverse-solution. </p><dl class="section note"><dt>Note</dt><dd>Starts from the cheap SolveInverse answer, then refines every nonzero reached range with the lapse-scaled angle solver: there is no drop threshold, every nonzero range uses the expensive path. Only elevation is re-solved; velocity, energy, time_of_flight, and deflection retain the values from the initial flat-density SolveInverse pass. Entries with zero range are counted and their adjustments are zeroed; solving stops at the first unreachable or non-converging entry. </dd></dl>
+<p>Results contain an inverse-solution. </p><dl class="section note"><dt>Note</dt><dd>Starts from the cheap SolveInverse answer as a seed, then solves every nonzero reached range with the lapse-scaled angle solver (no drop threshold). Both elevation and the lapse-scaled arrival fields (velocity, energy, deflection, time_of_flight, mach) reflect the converged ELR shot. Entries with zero range are counted and their adjustments are zeroed; solving stops at the first unreachable or non-converging entry. </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctx</td><td><a class="el" href="structlob_1_1Context.html" title="Structure of parameters consumed by the solver.">Context</a> parameters for the calculation. </td></tr>

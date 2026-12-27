@@ -24,7 +24,7 @@ var searchData=
   ['lobbuilderdestroy_21',['LobBuilderDestroy',['../group__api__c.html#gaf746bca5e1fabca86fe11a8fda92d2dd',1,'lob.h']]],
   ['lobbuilderdiameterinch_22',['LobBuilderDiameterInch',['../group__api__c.html#ga3fe0194a9f0a0dd6069370dd410b802f',1,'lob.h']]],
   ['lobbuilderinit_23',['LobBuilderInit',['../group__api__c.html#ga05e4f0a81fb98d056680a8f53fd8ad4b',1,'lob.h']]],
-  ['lobbuilderinitialvelocityfps_24',['LobBuilderInitialVelocityFps',['../group__api__c.html#gad45351e05bcafe4c99694dc31d5cf986',1,'lob.h']]],
+  ['lobbuilderinitialvelocityfps_24',['LobBuilderInitialVelocityFps',['../group__api__c.html#gab3c9059871600ccff3d6c229fff01430',1,'lob.h']]],
   ['lobbuilderlatitudedeg_25',['LobBuilderLatitudeDeg',['../group__api__c.html#ga6a1d54e5fa541e323573c117f607dc27',1,'lob.h']]],
   ['lobbuilderlengthinch_26',['LobBuilderLengthInch',['../group__api__c.html#ga4954967043ac7ccf9481c53b7d54234e',1,'lob.h']]],
   ['lobbuildermassgrains_27',['LobBuilderMassGrains',['../group__api__c.html#gada3f0b73e825de57bc629fd931f1632c',1,'lob.h']]],

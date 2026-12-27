@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -263,9 +263,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a07133a0fa07ed9371f2d5e23564fddcf" id="r_a07133a0fa07ed9371f2d5e23564fddcf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07133a0fa07ed9371f2d5e23564fddcf">relativeHumidityPercent</a> (value)</td></tr>
 <tr class="memdesc:a07133a0fa07ed9371f2d5e23564fddcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set ambient relative humidity percentage (0..100%).  <br /></td></tr>
 <tr class="separator:a07133a0fa07ed9371f2d5e23564fddcf"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a14b797f2828d0d8c5adcb759bd431361" id="r_a14b797f2828d0d8c5adcb759bd431361"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14b797f2828d0d8c5adcb759bd431361">windHeading</a> (value)</td></tr>
-<tr class="memdesc:a14b797f2828d0d8c5adcb759bd431361"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) using clock angle convention (1..12).  <br /></td></tr>
-<tr class="separator:a14b797f2828d0d8c5adcb759bd431361"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a13582f0e97afe85eec7fc2868f1c6e1a" id="r_a13582f0e97afe85eec7fc2868f1c6e1a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13582f0e97afe85eec7fc2868f1c6e1a">windHeadingClock</a> (value)</td></tr>
+<tr class="memdesc:a13582f0e97afe85eec7fc2868f1c6e1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) using clock angle convention (1..12).  <br /></td></tr>
+<tr class="separator:a13582f0e97afe85eec7fc2868f1c6e1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a5e32c85dd9a104f3ba8f41658c11a4" id="r_a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a5e32c85dd9a104f3ba8f41658c11a4">windHeadingDeg</a> (value)</td></tr>
 <tr class="memdesc:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°).  <br /></td></tr>
 <tr class="separator:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1097,7 +1097,7 @@ Public Attributes</h2></td></tr>
 <p>Set projectile muzzle velocity, in feet per second. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">{number}</td><td>value Muzzle velocity in fps. Must be an integer in 0..65535. </td></tr>
+    <tr><td class="paramname">{number}</td><td>value Muzzle velocity in fps. Must be finite in (0, 65535]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1105,7 +1105,7 @@ Public Attributes</h2></td></tr>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">{TypeError}</td><td>If <code>value</code> is not a number. </td></tr>
-    <tr><td class="paramname">{RangeError}</td><td>If <code>value</code> is not an integer in 0..65535. </td></tr>
+    <tr><td class="paramname">{RangeError}</td><td>If <code>value</code> is non-finite. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1942,8 +1942,8 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a14b797f2828d0d8c5adcb759bd431361" name="a14b797f2828d0d8c5adcb759bd431361"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a14b797f2828d0d8c5adcb759bd431361">&#9670;&#160;</a></span>windHeading()</h2>
+<a id="a13582f0e97afe85eec7fc2868f1c6e1a" name="a13582f0e97afe85eec7fc2868f1c6e1a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13582f0e97afe85eec7fc2868f1c6e1a">&#9670;&#160;</a></span>windHeadingClock()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1952,7 +1952,7 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">Builder::windHeading </td>
+          <td class="memname">Builder::windHeadingClock </td>
           <td>(</td>
           <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
           <td></td>

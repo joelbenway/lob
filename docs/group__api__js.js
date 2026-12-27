@@ -45,7 +45,7 @@ var group__api__js =
       [ "tailLengthInch", "classBuilder.html#acd53c2e9a8374837173d133cd4e104ff", null ],
       [ "temperatureDegF", "classBuilder.html#ae4036a11bbe29d326c3dfd8a11a130a8", null ],
       [ "twistInchesPerTurn", "classBuilder.html#ae092e0986070f3f1fc742fc5d11432be", null ],
-      [ "windHeading", "classBuilder.html#a14b797f2828d0d8c5adcb759bd431361", null ],
+      [ "windHeadingClock", "classBuilder.html#a13582f0e97afe85eec7fc2868f1c6e1a", null ],
       [ "windHeadingDeg", "classBuilder.html#a2a5e32c85dd9a104f3ba8f41658c11a4", null ],
       [ "windProfile", "classBuilder.html#a0aec238940cf09e57ff16d7e0087c697", null ],
       [ "windShearExponent", "classBuilder.html#ab2273948b3c15c5d2681337e2d2888fe", null ],

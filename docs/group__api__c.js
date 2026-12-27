@@ -38,7 +38,7 @@ var group__api__c =
       [ "spindrift_factor", "structLobContext.html#ad2aa539f05b9bd9216938cc703786f87", null ],
       [ "stability_factor", "structLobContext.html#a786a416a2818a403112312d7b5ee6c51", null ],
       [ "step_size", "structLobContext.html#af3a8e6503d080877dcc8ed20fcaa1c45", null ],
-      [ "velocity", "structLobContext.html#ace6de55e31e93338ed1b8fb266b2ccc4", null ],
+      [ "velocity", "structLobContext.html#a94072b0e5c849bd3a553377ac94949d0", null ],
       [ "wind_count", "structLobContext.html#a5bc4ffb762fe33addaf672956cf9f271", null ],
       [ "wind_nodes", "structLobContext.html#a46bd3ecacba7eaa7486dc4ac022907e8", null ],
       [ "wind_shear_exponent", "structLobContext.html#a2c8f11953d413dd8167075dff1fa161b", null ],
@@ -49,9 +49,10 @@ var group__api__c =
       [ "deflection", "structLobOutput.html#af583f649044dea69e29dbbb636aefb1c", null ],
       [ "elevation", "structLobOutput.html#ac49d83044b00d501c95e8ef9dbc6a019", null ],
       [ "energy", "structLobOutput.html#a78535bb7f5ecbdd4855244a6f17ebaea", null ],
+      [ "mach", "structLobOutput.html#a23fe69dc73eb66e3862628c214d1a494", null ],
       [ "range", "structLobOutput.html#a91903279584126678be5acbe99ce023c", null ],
       [ "time_of_flight", "structLobOutput.html#ab1db52e747d8bbbad00f0b51dd83a77b", null ],
-      [ "velocity", "structLobOutput.html#a8bed5657011bbc72a516a65b2ef1f528", null ]
+      [ "velocity", "structLobOutput.html#a6b6a21ee9be4aec2c1c56035a47ebcab", null ]
     ] ],
     [ "LobBuilder", "structLobBuilder.html", [
       [ "align_double", "structLobBuilder.html#ad8248a38975d977b8cc2c187cf040d01", null ],
@@ -141,7 +142,7 @@ var group__api__c =
     [ "LobBuilderDestroy", "group__api__c.html#gaf746bca5e1fabca86fe11a8fda92d2dd", null ],
     [ "LobBuilderDiameterInch", "group__api__c.html#ga3fe0194a9f0a0dd6069370dd410b802f", null ],
     [ "LobBuilderInit", "group__api__c.html#ga05e4f0a81fb98d056680a8f53fd8ad4b", null ],
-    [ "LobBuilderInitialVelocityFps", "group__api__c.html#gad45351e05bcafe4c99694dc31d5cf986", null ],
+    [ "LobBuilderInitialVelocityFps", "group__api__c.html#gab3c9059871600ccff3d6c229fff01430", null ],
     [ "LobBuilderLatitudeDeg", "group__api__c.html#ga6a1d54e5fa541e323573c117f607dc27", null ],
     [ "LobBuilderLengthInch", "group__api__c.html#ga4954967043ac7ccf9481c53b7d54234e", null ],
     [ "LobBuilderMassGrains", "group__api__c.html#gada3f0b73e825de57bc629fd931f1632c", null ],

@@ -22,7 +22,7 @@ var lob_8h =
     [ "LobBuilderDestroy", "group__api__c.html#gaf746bca5e1fabca86fe11a8fda92d2dd", null ],
     [ "LobBuilderDiameterInch", "group__api__c.html#ga3fe0194a9f0a0dd6069370dd410b802f", null ],
     [ "LobBuilderInit", "group__api__c.html#ga05e4f0a81fb98d056680a8f53fd8ad4b", null ],
-    [ "LobBuilderInitialVelocityFps", "group__api__c.html#gad45351e05bcafe4c99694dc31d5cf986", null ],
+    [ "LobBuilderInitialVelocityFps", "group__api__c.html#gab3c9059871600ccff3d6c229fff01430", null ],
     [ "LobBuilderLatitudeDeg", "group__api__c.html#ga6a1d54e5fa541e323573c117f607dc27", null ],
     [ "LobBuilderLengthInch", "group__api__c.html#ga4954967043ac7ccf9481c53b7d54234e", null ],
     [ "LobBuilderMassGrains", "group__api__c.html#gada3f0b73e825de57bc629fd931f1632c", null ],

@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.16.6</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -159,13 +159,13 @@ The shape of every call</h2>
 <div class="line"> </div>
 <div class="line"><span class="keyword">const</span> <a class="code hl_struct" href="structlob_1_1Context.html">lob::Context</a> kContext = <a class="code hl_class" href="classlob_1_1Builder.html">lob::Builder</a>()</div>
 <div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a5b38687d35683ec09b2208465e55fd5a">BallisticCoefficientPsi</a>(0.425)</div>
-<div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a4e47b37db5f4f4444d144fe0e8c9d630">InitialVelocityFps</a>(2700)</div>
+<div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a91ea9027daa48a78b7d00c22d904642e">InitialVelocityFps</a>(2700)</div>
 <div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a987f8630ca3411d3c4b3b5a20b7a31a8">ZeroDistanceYds</a>(100.0)</div>
 <div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a026a493100562d3f29a29daf1c1e78f9">Build</a>();</div>
 <div class="ttc" id="aclasslob_1_1Builder_html"><div class="ttname"><a href="classlob_1_1Builder.html">lob::Builder</a></div><div class="ttdoc">Builder class for constructing Context objects with a friendly interface.</div><div class="ttdef"><b>Definition</b> lob.hpp:244</div></div>
 <div class="ttc" id="aclasslob_1_1Builder_html_a026a493100562d3f29a29daf1c1e78f9"><div class="ttname"><a href="classlob_1_1Builder.html#a026a493100562d3f29a29daf1c1e78f9">lob::Builder::Build</a></div><div class="ttdeci">Context Build()</div><div class="ttdoc">Builds the Context object with the configured parameters.</div><div class="ttdef"><b>Definition</b> lob.hpp:962</div></div>
-<div class="ttc" id="aclasslob_1_1Builder_html_a4e47b37db5f4f4444d144fe0e8c9d630"><div class="ttname"><a href="classlob_1_1Builder.html#a4e47b37db5f4f4444d144fe0e8c9d630">lob::Builder::InitialVelocityFps</a></div><div class="ttdeci">Builder &amp; InitialVelocityFps(uint16_t value)</div><div class="ttdoc">Sets the initial velocity of the projectile in feet per second.</div><div class="ttdef"><b>Definition</b> lob.hpp:583</div></div>
 <div class="ttc" id="aclasslob_1_1Builder_html_a5b38687d35683ec09b2208465e55fd5a"><div class="ttname"><a href="classlob_1_1Builder.html#a5b38687d35683ec09b2208465e55fd5a">lob::Builder::BallisticCoefficientPsi</a></div><div class="ttdeci">Builder &amp; BallisticCoefficientPsi(double value)</div><div class="ttdoc">Sets the ballistic coefficient (Psi).</div><div class="ttdef"><b>Definition</b> lob.hpp:283</div></div>
+<div class="ttc" id="aclasslob_1_1Builder_html_a91ea9027daa48a78b7d00c22d904642e"><div class="ttname"><a href="classlob_1_1Builder.html#a91ea9027daa48a78b7d00c22d904642e">lob::Builder::InitialVelocityFps</a></div><div class="ttdeci">Builder &amp; InitialVelocityFps(double value)</div><div class="ttdoc">Sets the initial velocity of the projectile in feet per second.</div><div class="ttdef"><b>Definition</b> lob.hpp:583</div></div>
 <div class="ttc" id="aclasslob_1_1Builder_html_a987f8630ca3411d3c4b3b5a20b7a31a8"><div class="ttname"><a href="classlob_1_1Builder.html#a987f8630ca3411d3c4b3b5a20b7a31a8">lob::Builder::ZeroDistanceYds</a></div><div class="ttdeci">Builder &amp; ZeroDistanceYds(double value)</div><div class="ttdoc">Sets the zero distance in yards.</div><div class="ttdef"><b>Definition</b> lob.hpp:656</div></div>
 <div class="ttc" id="alob_8hpp_html"><div class="ttname"><a href="lob_8hpp.html">lob.hpp</a></div></div>
 <div class="ttc" id="astructlob_1_1Context_html"><div class="ttname"><a href="structlob_1_1Context.html">lob::Context</a></div><div class="ttdoc">Structure of parameters consumed by the solver.</div><div class="ttdef"><b>Definition</b> lob.hpp:128</div></div>
@@ -181,7 +181,7 @@ Your first forward solve</h2>
 <div class="line"> </div>
 <div class="line"><span class="keyword">const</span> <a class="code hl_struct" href="structlob_1_1Context.html">lob::Context</a> kContext = <a class="code hl_class" href="classlob_1_1Builder.html">lob::Builder</a>()</div>
 <div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a5b38687d35683ec09b2208465e55fd5a">BallisticCoefficientPsi</a>(0.425)</div>
-<div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a4e47b37db5f4f4444d144fe0e8c9d630">InitialVelocityFps</a>(2700)</div>
+<div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a91ea9027daa48a78b7d00c22d904642e">InitialVelocityFps</a>(2700)</div>
 <div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a987f8630ca3411d3c4b3b5a20b7a31a8">ZeroDistanceYds</a>(100.0)</div>
 <div class="line">                                  .<a class="code hl_function" href="classlob_1_1Builder.html#a026a493100562d3f29a29daf1c1e78f9">Build</a>();</div>
 <div class="line"> </div>
