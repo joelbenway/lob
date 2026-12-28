@@ -234,9 +234,11 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
       altitude_of_firing_site < FeetT(0)) {
     temperature_at_firing_site = CalculateTemperatureAtAltitude(
         altitude_of_firing_site, DegFT(isa::kSeaLevelDegF));
-    pressure_at_firing_site = BarometricFormula(
-        altitude_of_firing_site, InHgT(isa::kSeaLevelPressureInHg),
-        DegFT(isa::kSeaLevelDegF));
+    if (std::isnan(pimpl->air_pressure_in_hg)) {
+      pressure_at_firing_site = BarometricFormula(
+          altitude_of_firing_site, InHgT(isa::kSeaLevelPressureInHg),
+          DegFT(isa::kSeaLevelDegF));
+    }
   }
 
   if (!std::isnan(pimpl->temperature_deg_f)) {
