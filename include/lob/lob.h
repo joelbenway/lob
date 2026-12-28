@@ -734,7 +734,8 @@ LOB_EXPORT extern double LobContextSpeedOfSoundFps(const LobContext* pctx);
 LOB_EXPORT extern double LobContextAirDensityLbsPerCuFt(const LobContext* pctx);
 
 /**
- * @brief Returns firing-site gravity magnitude in ft/s^2 stored in a LobContext.
+ * @brief Returns firing-site gravity magnitude in ft/s^2 stored in a
+ * LobContext.
  * @param pctx Pointer to the LobContext to inspect.
  * @return Gravity magnitude in ft/s^2, or NaN if pctx is null or failed to
  * build.

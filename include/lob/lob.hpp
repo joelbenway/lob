@@ -1002,19 +1002,22 @@ inline double ContextAirDensityLbsPerCuFt(const Context& ctx) noexcept {
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
-/** @brief Returns firing-site gravity magnitude in ft/s^2, or NaN if invalid. */
+/** @brief Returns firing-site gravity magnitude in ft/s^2, or NaN if invalid.
+ */
 inline double ContextGravityFpsSq(const Context& ctx) noexcept {
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextGravityFpsSq(reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
-/** @brief Returns computed bore elevation zero angle in MOA, or NaN if invalid. */
+/** @brief Returns computed bore elevation zero angle in MOA, or NaN if invalid.
+ */
 inline double ContextZeroAngleMoa(const Context& ctx) noexcept {
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextZeroAngleMoa(reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
-/** @brief Returns computed bore azimuth zero angle in MOA, or NaN if invalid. */
+/** @brief Returns computed bore azimuth zero angle in MOA, or NaN if invalid.
+ */
 inline double ContextZeroAzimuthMoa(const Context& ctx) noexcept {
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextZeroAzimuthMoa(
@@ -1028,7 +1031,8 @@ inline double ContextStabilityFactor(const Context& ctx) noexcept {
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
-/** @brief Returns Litz aerodynamic jump in MOA (0.0 if unset), or NaN if invalid. */
+/** @brief Returns Litz aerodynamic jump in MOA (0.0 if unset), or NaN if
+ * invalid. */
 inline double ContextAerodynamicJumpMoa(const Context& ctx) noexcept {
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextAerodynamicJumpMoa(

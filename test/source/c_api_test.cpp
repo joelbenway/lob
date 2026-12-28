@@ -754,8 +754,7 @@ TEST(CApiTest, ContextAccessorsReturnExactValuesAndRejectShortBuffer) {
   EXPECT_NE(LobContextSpeedOfSoundFps(&ctx), 1116.45);
   const double kDensity = LobContextAirDensityLbsPerCuFt(&ctx);
   EXPECT_GT(kDensity, 0.0);
-  constexpr double kDragScale =
-      3.14159265358979323846 / (144.0 * 8.0);
+  constexpr double kDragScale = 3.14159265358979323846 / (144.0 * 8.0);
   EXPECT_NEAR(kDensity, ctx.drag_coeff / kDragScale, 1e-12);
   EXPECT_DOUBLE_EQ(LobContextGravityFpsSq(&ctx),
                    std::hypot(ctx.gravity.x, ctx.gravity.y));
@@ -767,8 +766,8 @@ TEST(CApiTest, ContextAccessorsReturnExactValuesAndRejectShortBuffer) {
   std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
   coefs.fill(-7.0F);
   EXPECT_EQ(LobContextSplineCoefficients(&ctx, nullptr, coefs.size()), 0U);
-  EXPECT_EQ(
-      LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size() - 1U), 0U);
+  EXPECT_EQ(LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size() - 1U),
+            0U);
   EXPECT_FLOAT_EQ(coefs[0], -7.0F);
   EXPECT_EQ(LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size()),
             coefs.size());
