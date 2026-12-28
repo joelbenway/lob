@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798351757107,
+  "lastUpdate": 1798471829577,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -3213,6 +3213,90 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/joelbenway/lob/commit/a765077837dca526eec6f7e75fed9a1ad12b9f50"
         },
         "date": 1798351756146,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 655,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 1900,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6669.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 2954.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 31347.012,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search_coupled",
+            "value": 68113.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 174180.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_wind_shear",
+            "value": 303418.01,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 187965.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 175198.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 1469155.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 10970456.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cbe59f15150897a0eb1714b39d74115f183f686c",
+          "message": "Merge pull request #89 from joelbenway/docs/okf-accuracy-audit\n\ndocs(okf): audit and update technical reference for accuracy",
+          "timestamp": "2026-12-28T09:29:09-06:00",
+          "tree_id": "3ddce789a8ebaea135235adecc1ee3b60437b11f",
+          "url": "https://github.com/joelbenway/lob/commit/cbe59f15150897a0eb1714b39d74115f183f686c"
+        },
+        "date": 1798471828437,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
