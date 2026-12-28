@@ -453,6 +453,36 @@ test("Context exposes derived accessors and owned splineCoefficients round-trip"
   plain.dispose();
 });
 
+test("windOriginClock, windOriginDeg, and windProfileOrigin match opposite heading", () => {
+  const c1 = makeBuilder().windOriginClock(12).windSpeedMph(10).build();
+  const c2 = makeBuilder().windHeadingClock(6).windSpeedMph(10).build();
+  assert.deepEqual(c1.solveYds([300]), c2.solveYds([300]));
+  c1.dispose();
+  c2.dispose();
+
+  const d1 = makeBuilder().windOriginDeg(90).windSpeedMph(10).build();
+  const d2 = makeBuilder().windHeadingDeg(270).windSpeedMph(10).build();
+  assert.deepEqual(d1.solveYds([300]), d2.solveYds([300]));
+  d1.dispose();
+  d2.dispose();
+
+  const p1 = makeBuilder()
+    .windProfileOrigin([
+      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 5 },
+      { rangeFt: 900, headingDeg: 0, speedMph: 12 },
+    ])
+    .build();
+  const p2 = makeBuilder()
+    .windProfile([
+      { rangeFt: 0, headingDeg: 270, speedMph: 10, heightFt: 5 },
+      { rangeFt: 900, headingDeg: 180, speedMph: 12 },
+    ])
+    .build();
+  assert.deepEqual(p1.solveYds([300, 600]), p2.solveYds([300, 600]));
+  p1.dispose();
+  p2.dispose();
+});
+
 // This file is part of lob.
 //
 // lob is free software: you can redistribute it and/or modify it under the
