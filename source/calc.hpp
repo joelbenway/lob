@@ -195,6 +195,36 @@ inline double CalculatePowerLawWindFactor(FeetT height, FeetT reference_height,
   return std::pow(height.Value() / reference_height.Value(), alpha);
 }
 
+// https://en.wikipedia.org/wiki/Theoretical_gravity
+inline FpsSqT CalculateNormalGravityWgs84(RadiansT latitude) {
+  const double kSinLat = std::sin(latitude.Value());
+  const double kSin2 = kSinLat * kSinLat;
+  const double kGravityMps2 =
+      gravity::kWgs84EquatorialMps2 *
+      (1.0 + (gravity::kWgs84FormulaK * kSin2)) /
+      std::sqrt(1.0 - (gravity::kWgs84EccentricitySq * kSin2));
+  return FpsSqT(kGravityMps2 / gravity::kFeetToMeters);
+}
+
+// https://en.wikipedia.org/wiki/Theoretical_gravity
+inline FpsSqT CalculateGravityAtAltitudeCassinis(FeetT altitude,
+                                                 FpsSqT sea_level_gravity,
+                                                 RadiansT latitude) {
+  if (!(altitude > FeetT(0) || altitude < FeetT(0))) {
+    return sea_level_gravity;
+  }
+  const double kSinLat = std::sin(latitude.Value());
+  const double kSin2 = kSinLat * kSinLat;
+  const double kHeightM = MeterT(altitude).Value();
+  const double kSeaLevelMps2 =
+      sea_level_gravity.Value() * gravity::kFeetToMeters;
+  const double kGravityMps2 =
+      kSeaLevelMps2 -
+      ((gravity::kCassinisA1 - (gravity::kCassinisA2 * kSin2)) * kHeightM) +
+      (gravity::kCassinisB * kHeightM * kHeightM);
+  return FpsSqT(kGravityMps2 / gravity::kFeetToMeters);
+}
+
 template <typename T>
 constexpr T Lerp(const T& a, const T& b, double t) {
   return a + ((b - a) * t);

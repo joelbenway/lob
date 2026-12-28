@@ -34,6 +34,22 @@ constexpr double kArmySeaLevelAirDensityLbsPerCuFt = 0.0751265;
 constexpr double kArmyToIcaoBcConversionFactor =
     kArmySeaLevelAirDensityLbsPerCuFt / isa::kSeaLevelAirDensityLbsPerCuFt;
 constexpr double kAngularVelocityOfEarthRadPerSec = 7.292115E-5;
+
+namespace gravity {
+constexpr double kFeetToMeters = 0.3048;
+constexpr double kStandardGravityMps2 =
+    kStandardGravityFtPerSecSq * kFeetToMeters;
+// WGS 84 Somigliana normal gravity constants
+constexpr double kWgs84EquatorialMps2 = 9.7803253359;
+constexpr double kWgs84FormulaK = 0.00193185265241;
+constexpr double kWgs84EccentricitySq = 0.00669437999014;
+// Cassinis height dependence coefficients (m, s)
+constexpr double kCassinisA1 = 3.0877e-6;
+constexpr double kCassinisA2 = 0.0044e-6;
+constexpr double kCassinisB = 7.2e-13;
+// Defensive floor preventing sign inversion on pathological/fuzz states
+constexpr double kMinGravityScale = 0.5;
+}  // namespace gravity
 }  // namespace lob
 
 // This file is part of lob.

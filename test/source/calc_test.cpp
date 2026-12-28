@@ -406,6 +406,51 @@ TEST(CalcTests, CalculatePowerLawWindFactor) {
       0.0);
 }
 
+TEST(CalcTest, NormalGravityWgs84) {
+  constexpr double kFtToM = 0.3048;
+  constexpr double kRelTol = 1e-9;
+  const double kEq = CalculateNormalGravityWgs84(lob::DegreesT(0.0)).Value();
+  const double k45 = CalculateNormalGravityWgs84(lob::DegreesT(45.0)).Value();
+  const double kN90 = CalculateNormalGravityWgs84(lob::DegreesT(90.0)).Value();
+  const double kS90 = CalculateNormalGravityWgs84(lob::DegreesT(-90.0)).Value();
+
+  EXPECT_NEAR(kEq, 9.7803253359 / kFtToM, (9.7803253359 / kFtToM) * kRelTol);
+  EXPECT_NEAR(k45, 9.806197769373233 / kFtToM,
+              (9.806197769373233 / kFtToM) * kRelTol);
+  EXPECT_NEAR(kN90, 9.832184937859008 / kFtToM,
+              (9.832184937859008 / kFtToM) * kRelTol);
+  EXPECT_DOUBLE_EQ(kN90, kS90);
+}
+
+TEST(CalcTest, GravityAtAltitudeCassinis) {
+  constexpr double kFtToM = 0.3048;
+  constexpr double kRelTol = 1e-9;
+  const lob::RadiansT kLat = lob::DegreesT(45.0);
+  const lob::FpsSqT kG0 = CalculateNormalGravityWgs84(kLat);
+
+  EXPECT_DOUBLE_EQ(
+      CalculateGravityAtAltitudeCassinis(lob::FeetT(0.0), kG0, kLat).Value(),
+      kG0.Value());
+
+  const double kSin2 = std::sin(kLat.Value()) * std::sin(kLat.Value());
+  const double kG0Mps2 = kG0.Value() * kFtToM;
+  for (const double kAltFt : {5000.0, 10000.0, -1000.0}) {
+    const double kHM = kAltFt * kFtToM;
+    const double kExpectedMps2 = kG0Mps2 -
+                                 ((3.0877e-6 - (0.0044e-6 * kSin2)) * kHM) +
+                                 (7.2e-13 * kHM * kHM);
+    const double kExpected = kExpectedMps2 / kFtToM;
+    EXPECT_NEAR(
+        CalculateGravityAtAltitudeCassinis(lob::FeetT(kAltFt), kG0, kLat)
+            .Value(),
+        kExpected, kExpected * kRelTol);
+  }
+  EXPECT_GT(CalculateGravityAtAltitudeCassinis(lob::FeetT(-1000.0), kG0, kLat),
+            kG0);
+  EXPECT_LT(CalculateGravityAtAltitudeCassinis(lob::FeetT(5000.0), kG0, kLat),
+            kG0);
+}
+
 }  // namespace tests
 
 // This file is part of lob.
