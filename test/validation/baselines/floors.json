@@ -58,11 +58,11 @@
         2700
       ],
       "floors_18_9": {
-        "elevation_in": 3.230757102e-07,
-        "elevation_moa": 3.428586837e-08,
-        "deflection_moa": 1.951123707e-09,
-        "time_of_flight_s": 1.392834736e-10,
-        "velocity_fps": 8.51233608e-07,
+        "elevation_in": 5.901327427e-08,
+        "elevation_moa": 9.705728665e-09,
+        "deflection_moa": 4.232338924e-09,
+        "time_of_flight_s": 4.531934827e-10,
+        "velocity_fps": 8.926267583e-07,
         "energy_ft_lbf": "1 LSB (U32 truncation)"
       },
       "ceilings_18_9": {
@@ -90,11 +90,11 @@
         2700
       ],
       "floors_18_9": {
-        "elevation_in": 1.016636588e-07,
-        "elevation_moa": 1.297055618e-08,
-        "deflection_moa": 8.833348453e-08,
-        "time_of_flight_s": 4.321838443e-10,
-        "velocity_fps": 6.352311175e-07,
+        "elevation_in": 1.115889603e-07,
+        "elevation_moa": 1.776328773e-08,
+        "deflection_moa": 8.877691737e-08,
+        "time_of_flight_s": 4.522657804e-10,
+        "velocity_fps": 5.708259323e-07,
         "energy_ft_lbf": "1 LSB (U32 truncation)"
       },
       "ceilings_18_9": {
@@ -121,11 +121,11 @@
         2700
       ],
       "floors_18_9": {
-        "elevation_in": 1.723604726e-07,
-        "elevation_moa": 1.829146612e-08,
-        "deflection_moa": 3.111070512e-09,
-        "time_of_flight_s": 1.391737836e-10,
-        "velocity_fps": 2.808710633e-07,
+        "elevation_in": 7.686713843e-08,
+        "elevation_moa": 8.157392983e-09,
+        "deflection_moa": 2.959474443e-09,
+        "time_of_flight_s": 1.492828083e-10,
+        "velocity_fps": 5.123802111e-07,
         "energy_ft_lbf": "1 LSB (U32 truncation)"
       },
       "ceilings_18_9": {

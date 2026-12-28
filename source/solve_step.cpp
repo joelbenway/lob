@@ -78,19 +78,15 @@ inline detail::Deriv6 DsDxCore6(const LobContext& ctx,
     return {};
   }
   const double kDtDx = 1.0 / kVx.Value();
-  const FpsT kGroundSpeed = s.V().Magnitude();
-  const MachT kMach(kGroundSpeed.Value() * inv_speed_of_sound);
+  const CartesianT<FpsT> kAirVel =
+      has_wind ? (s.V() - pwind->Sample(s)) : s.V();
+  const FpsT kAirSpeed = kAirVel.Magnitude();
+  const MachT kMach(kAirSpeed.Value() * inv_speed_of_sound);
   const double kCd = GetCd(pcurve, kMach, drag_coeff);
-  CartesianT<FpsT> dv_dt;
-  if (has_wind) {
-    const CartesianT<FpsT> kAirVel = s.V() - pwind->Sample(s);
-    dv_dt = GetDvDt(ctx, s, kAirVel, kAirVel.Magnitude(), kCd);
-  } else {
-    dv_dt = GetDvDt(ctx, s, s.V(), kGroundSpeed, kCd);
-  }
+  const CartesianT<FpsT> kDvDt = GetDvDt(ctx, s, kAirVel, kAirSpeed, kCd);
   return {s.V().Y().Value() * kDtDx, s.V().Z().Value() * kDtDx,
-          dv_dt.X().Value() * kDtDx, dv_dt.Y().Value() * kDtDx,
-          dv_dt.Z().Value() * kDtDx, kDtDx};
+          kDvDt.X().Value() * kDtDx, kDvDt.Y().Value() * kDtDx,
+          kDvDt.Z().Value() * kDtDx, kDtDx};
 }
 
 inline detail::Deriv6 DsDx6(const LobContext& ctx, const TrajectoryStateT& s,

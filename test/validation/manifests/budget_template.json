@@ -111,11 +111,6 @@
       ],
       "excluded_with_floor": [
         {
-          "input": "mass_grains",
-          "floor": 9.084232033e-08,
-          "reason": "below_floor in pareto.json C1-ICAO elevation_in@1800"
-        },
-        {
           "input": "diameter_in",
           "floor": 9.084232033e-08,
           "reason": "below_floor in pareto.json C1-ICAO elevation_in@1800"
@@ -126,12 +121,17 @@
           "reason": "below_floor in pareto.json C1-ICAO elevation_in@1800"
         },
         {
-          "input": "wind_speed_mph",
+          "input": "mass_grains",
           "floor": 9.084232033e-08,
           "reason": "below_floor in pareto.json C1-ICAO elevation_in@1800"
         },
         {
           "input": "wind_heading_deg",
+          "floor": 9.084232033e-08,
+          "reason": "below_floor in pareto.json C1-ICAO elevation_in@1800"
+        },
+        {
+          "input": "wind_speed_mph",
           "floor": 9.084232033e-08,
           "reason": "below_floor in pareto.json C1-ICAO elevation_in@1800"
         }
@@ -156,7 +156,7 @@
           "input": "wind_speed_mph",
           "cell": "C1-ICAO",
           "channel": "deflection_moa",
-          "sensitivity_c": 0.4969333055,
+          "sensitivity_c": 0.4969332681,
           "sensitivity_source": "pareto.json C1-ICAO deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -168,17 +168,27 @@
       ],
       "excluded_with_floor": [
         {
-          "input": "velocity_fps",
-          "floor": 0.0,
-          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
-        },
-        {
           "input": "bc_psi",
           "floor": 0.0,
           "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
         },
         {
-          "input": "zero_angle_moa",
+          "input": "diameter_in",
+          "floor": 0.0,
+          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
+        },
+        {
+          "input": "humidity_pp",
+          "floor": 0.0,
+          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
+        },
+        {
+          "input": "length_in",
+          "floor": 0.0,
+          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
+        },
+        {
+          "input": "mass_grains",
           "floor": 0.0,
           "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
         },
@@ -198,27 +208,17 @@
           "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
         },
         {
-          "input": "humidity_pp",
-          "floor": 0.0,
-          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
-        },
-        {
-          "input": "mass_grains",
-          "floor": 0.0,
-          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
-        },
-        {
-          "input": "diameter_in",
-          "floor": 0.0,
-          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
-        },
-        {
-          "input": "length_in",
+          "input": "velocity_fps",
           "floor": 0.0,
           "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
         },
         {
           "input": "wind_heading_deg",
+          "floor": 0.0,
+          "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
+        },
+        {
+          "input": "zero_angle_moa",
           "floor": 0.0,
           "reason": "below_floor in pareto.json C1-ICAO deflection_moa@1800"
         }
@@ -320,16 +320,6 @@
       ],
       "excluded_with_floor": [
         {
-          "input": "optic_height_in",
-          "floor": 3.06566772e-10,
-          "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
-        },
-        {
-          "input": "mass_grains",
-          "floor": 3.06566772e-10,
-          "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
-        },
-        {
           "input": "diameter_in",
           "floor": 3.06566772e-10,
           "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
@@ -340,12 +330,22 @@
           "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
         },
         {
-          "input": "wind_speed_mph",
+          "input": "mass_grains",
+          "floor": 3.06566772e-10,
+          "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
+        },
+        {
+          "input": "optic_height_in",
           "floor": 3.06566772e-10,
           "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
         },
         {
           "input": "wind_heading_deg",
+          "floor": 3.06566772e-10,
+          "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
+        },
+        {
+          "input": "wind_speed_mph",
           "floor": 3.06566772e-10,
           "reason": "below_floor in pareto.json C1-ICAO tof_s@1800"
         }
@@ -370,7 +370,7 @@
           "input": "velocity_fps",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": 0.1071634536,
+          "sensitivity_c": 0.107163281,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -383,7 +383,7 @@
           "input": "bc_psi",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": 185.60654,
+          "sensitivity_c": 185.60615,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -396,7 +396,7 @@
           "input": "zero_angle_moa",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": 6.283099113,
+          "sensitivity_c": 6.283100609,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -409,7 +409,7 @@
           "input": "pressure_inhg",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": -2.307232375,
+          "sensitivity_c": -2.307227827,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -422,7 +422,7 @@
           "input": "temperature_degf",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": 0.1058983835,
+          "sensitivity_c": 0.1058982207,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -448,7 +448,7 @@
           "input": "wind_heading_deg",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": -0.008873354574,
+          "sensitivity_c": -0.007306736622,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -461,7 +461,7 @@
           "input": "humidity_pp",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": 0.003727799814,
+          "sensitivity_c": 0.003727854582,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -474,7 +474,7 @@
           "input": "wind_speed_mph",
           "cell": "C5-uniform",
           "channel": "elevation_in",
-          "sensitivity_c": -9.8297774e-05,
+          "sensitivity_c": -5.940349735e-05,
           "sensitivity_source": "pareto.json C5-uniform elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -486,24 +486,24 @@
       ],
       "excluded_with_floor": [
         {
+          "input": "diameter_in",
+          "floor": 5.901327427e-08,
+          "reason": "below_floor in pareto.json C5-uniform elevation_in@1800"
+        },
+        {
           "input": "length_in",
-          "floor": 3.230757102e-07,
+          "floor": 5.901327427e-08,
           "reason": "below_floor in pareto.json C5-uniform elevation_in@1800"
         },
         {
           "input": "mass_grains",
-          "floor": 3.230757102e-07,
-          "reason": "below_floor in pareto.json C5-uniform elevation_in@1800"
-        },
-        {
-          "input": "diameter_in",
-          "floor": 3.230757102e-07,
+          "floor": 5.901327427e-08,
           "reason": "below_floor in pareto.json C5-uniform elevation_in@1800"
         }
       ],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 3.230757102e-07,
+        "value": 5.901327427e-08,
         "source": "floors.json C5-uniform floors_18_9 elevation_in"
       },
       "delta_ref": {
@@ -521,7 +521,7 @@
           "input": "wind_speed_mph",
           "cell": "C5-uniform",
           "channel": "deflection_moa",
-          "sensitivity_c": 0.7023073131,
+          "sensitivity_c": 0.7023036162,
           "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -534,7 +534,7 @@
           "input": "bc_psi",
           "cell": "C5-uniform",
           "channel": "deflection_moa",
-          "sensitivity_c": -12.50888141,
+          "sensitivity_c": -12.50886536,
           "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -547,7 +547,7 @@
           "input": "velocity_fps",
           "cell": "C5-uniform",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.001952206906,
+          "sensitivity_c": -0.00195220005,
           "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -560,7 +560,7 @@
           "input": "pressure_inhg",
           "cell": "C5-uniform",
           "channel": "deflection_moa",
-          "sensitivity_c": 0.1555019259,
+          "sensitivity_c": 0.1555017417,
           "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -573,20 +573,7 @@
           "input": "temperature_degf",
           "cell": "C5-uniform",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.00723685564,
-          "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
-          "u": "TBD \u2014 human input required",
-          "u_provenance": "TBD \u2014 human input required",
-          "distribution": "normal",
-          "correlation": "assumed-independent \u2014 see risk",
-          "contribution": null,
-          "status": "incomplete-missing-u"
-        },
-        {
-          "input": "wind_heading_deg",
-          "cell": "C5-uniform",
-          "channel": "deflection_moa",
-          "sensitivity_c": 0.0003821509598,
+          "sensitivity_c": -0.007236845804,
           "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -599,7 +586,7 @@
           "input": "humidity_pp",
           "cell": "C5-uniform",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.0002536883872,
+          "sensitivity_c": -0.0002536910404,
           "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -609,10 +596,10 @@
           "status": "incomplete-missing-u"
         },
         {
-          "input": "zero_angle_moa",
+          "input": "wind_heading_deg",
           "cell": "C5-uniform",
           "channel": "deflection_moa",
-          "sensitivity_c": -2.070572425e-07,
+          "sensitivity_c": 0.0002796000486,
           "sensitivity_source": "pareto.json C5-uniform deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -624,34 +611,34 @@
       ],
       "excluded_with_floor": [
         {
-          "input": "length_in",
-          "floor": 1.951123707e-09,
-          "reason": "below_floor in pareto.json C5-uniform deflection_moa@1800"
-        },
-        {
-          "input": "optic_height_in",
-          "floor": 1.951123707e-09,
-          "reason": "below_floor in pareto.json C5-uniform deflection_moa@1800"
-        },
-        {
-          "input": "mass_grains",
-          "floor": 1.951123707e-09,
+          "input": "zero_angle_moa",
+          "floor": 4.232338924e-09,
           "reason": "below_floor in pareto.json C5-uniform deflection_moa@1800"
         },
         {
           "input": "diameter_in",
-          "floor": 1.951123707e-09,
+          "floor": 4.232338924e-09,
+          "reason": "below_floor in pareto.json C5-uniform deflection_moa@1800"
+        },
+        {
+          "input": "length_in",
+          "floor": 4.232338924e-09,
+          "reason": "below_floor in pareto.json C5-uniform deflection_moa@1800"
+        },
+        {
+          "input": "mass_grains",
+          "floor": 4.232338924e-09,
+          "reason": "below_floor in pareto.json C5-uniform deflection_moa@1800"
+        },
+        {
+          "input": "optic_height_in",
+          "floor": 4.232338924e-09,
           "reason": "below_floor in pareto.json C5-uniform deflection_moa@1800"
         }
       ],
-      "nonlinear_route_to_mc": [
-        {
-          "input": "zero_angle_moa",
-          "reason": "nonlinear flag in pareto.json C5-uniform deflection_moa@1800 \u2014 route to MC"
-        }
-      ],
+      "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 1.951123707e-09,
+        "value": 4.232338924e-09,
         "source": "floors.json C5-uniform floors_18_9 deflection_moa"
       },
       "delta_ref": {
@@ -669,7 +656,7 @@
           "input": "velocity_fps",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": -0.0003826603233,
+          "sensitivity_c": -0.0003826598338,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -682,7 +669,7 @@
           "input": "bc_psi",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": -0.8929635547,
+          "sensitivity_c": -0.8929624094,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -695,7 +682,7 @@
           "input": "pressure_inhg",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": 0.011100717,
+          "sensitivity_c": 0.01110070386,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -708,7 +695,7 @@
           "input": "temperature_degf",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": -0.0005166128071,
+          "sensitivity_c": -0.000516612105,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -721,7 +708,7 @@
           "input": "wind_heading_deg",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": 3.909016225e-05,
+          "sensitivity_c": 3.176494277e-05,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -734,7 +721,7 @@
           "input": "humidity_pp",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": -1.810989142e-05,
+          "sensitivity_c": -1.811008082e-05,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -747,7 +734,7 @@
           "input": "wind_speed_mph",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": 4.70098597e-07,
+          "sensitivity_c": 2.965511548e-07,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -760,7 +747,7 @@
           "input": "zero_angle_moa",
           "cell": "C5-uniform",
           "channel": "tof_s",
-          "sensitivity_c": 2.528795262e-07,
+          "sensitivity_c": 2.460026616e-07,
           "sensitivity_source": "pareto.json C5-uniform tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -772,29 +759,29 @@
       ],
       "excluded_with_floor": [
         {
-          "input": "length_in",
-          "floor": 1.392834736e-10,
+          "input": "diameter_in",
+          "floor": 4.531934827e-10,
           "reason": "below_floor in pareto.json C5-uniform tof_s@1800"
         },
         {
-          "input": "optic_height_in",
-          "floor": 1.392834736e-10,
+          "input": "length_in",
+          "floor": 4.531934827e-10,
           "reason": "below_floor in pareto.json C5-uniform tof_s@1800"
         },
         {
           "input": "mass_grains",
-          "floor": 1.392834736e-10,
+          "floor": 4.531934827e-10,
           "reason": "below_floor in pareto.json C5-uniform tof_s@1800"
         },
         {
-          "input": "diameter_in",
-          "floor": 1.392834736e-10,
+          "input": "optic_height_in",
+          "floor": 4.531934827e-10,
           "reason": "below_floor in pareto.json C5-uniform tof_s@1800"
         }
       ],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 1.392834736e-10,
+        "value": 4.531934827e-10,
         "source": "floors.json C5-uniform floors_18_9 time_of_flight_s"
       },
       "delta_ref": {
@@ -812,7 +799,7 @@
           "input": "velocity_fps",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": 0.06350400436,
+          "sensitivity_c": 0.06350369476,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -825,7 +812,7 @@
           "input": "bc_psi",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": 83.75866353,
+          "sensitivity_c": 83.75807865,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -838,7 +825,7 @@
           "input": "zero_angle_moa",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": 6.283109346,
+          "sensitivity_c": 6.283110158,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -851,7 +838,7 @@
           "input": "wind_speed_mph",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": -0.3044581087,
+          "sensitivity_c": -0.3044293677,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -864,7 +851,7 @@
           "input": "twist_in_per_turn",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": 0.3272413922,
+          "sensitivity_c": 0.3272414698,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -877,7 +864,7 @@
           "input": "pressure_inhg",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": -1.165914877,
+          "sensitivity_c": -1.165906366,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -890,7 +877,7 @@
           "input": "temperature_degf",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": 0.05435073268,
+          "sensitivity_c": 0.05435066025,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -916,7 +903,7 @@
           "input": "diameter_in",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": -11.86472647,
+          "sensitivity_c": -11.86472269,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -929,7 +916,7 @@
           "input": "wind_heading_deg",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": -0.007600398265,
+          "sensitivity_c": -0.006312594411,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -942,7 +929,7 @@
           "input": "mass_grains",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": -0.0096906932,
+          "sensitivity_c": -0.009690690127,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -955,7 +942,7 @@
           "input": "length_in",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": 4.347652177,
+          "sensitivity_c": 4.34765303,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -968,7 +955,7 @@
           "input": "humidity_pp",
           "cell": "C8-Litz",
           "channel": "elevation_in",
-          "sensitivity_c": 0.001904223815,
+          "sensitivity_c": 0.001904238218,
           "sensitivity_source": "pareto.json C8-Litz elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -981,7 +968,7 @@
       "excluded_with_floor": [],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 1.723604726e-07,
+        "value": 7.686713843e-08,
         "source": "floors.json C8-Litz floors_18_9 elevation_in"
       },
       "delta_ref": {
@@ -999,7 +986,7 @@
           "input": "wind_speed_mph",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": 0.4686140094,
+          "sensitivity_c": 0.4686067,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1012,7 +999,7 @@
           "input": "bc_psi",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": -14.15313185,
+          "sensitivity_c": -14.15304759,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1025,7 +1012,7 @@
           "input": "twist_in_per_turn",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.06090360886,
+          "sensitivity_c": -0.06090349074,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1038,7 +1025,7 @@
           "input": "velocity_fps",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.002498524837,
+          "sensitivity_c": -0.002498483412,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1051,7 +1038,7 @@
           "input": "pressure_inhg",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": 0.1960826081,
+          "sensitivity_c": 0.1960814037,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1064,7 +1051,7 @@
           "input": "temperature_degf",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.009047140485,
+          "sensitivity_c": -0.009047129167,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1077,7 +1064,7 @@
           "input": "diameter_in",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": 1.848706538,
+          "sensitivity_c": 1.848702111,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1090,20 +1077,7 @@
           "input": "mass_grains",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": 0.001803555992,
-          "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
-          "u": "TBD \u2014 human input required",
-          "u_provenance": "TBD \u2014 human input required",
-          "distribution": "normal",
-          "correlation": "assumed-independent \u2014 see risk",
-          "contribution": null,
-          "status": "incomplete-missing-u"
-        },
-        {
-          "input": "wind_heading_deg",
-          "cell": "C8-Litz",
-          "channel": "deflection_moa",
-          "sensitivity_c": 0.0008270997401,
+          "sensitivity_c": 0.001803552045,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1116,7 +1090,20 @@
           "input": "length_in",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.7180316152,
+          "sensitivity_c": -0.7180302376,
+          "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
+          "u": "TBD \u2014 human input required",
+          "u_provenance": "TBD \u2014 human input required",
+          "distribution": "normal",
+          "correlation": "assumed-independent \u2014 see risk",
+          "contribution": null,
+          "status": "incomplete-missing-u"
+        },
+        {
+          "input": "wind_heading_deg",
+          "cell": "C8-Litz",
+          "channel": "deflection_moa",
+          "sensitivity_c": 0.0005925648018,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1129,7 +1116,7 @@
           "input": "humidity_pp",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.0003179773702,
+          "sensitivity_c": -0.0003179786755,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1142,7 +1129,7 @@
           "input": "zero_angle_moa",
           "cell": "C8-Litz",
           "channel": "deflection_moa",
-          "sensitivity_c": 2.814582514e-06,
+          "sensitivity_c": 2.649526678e-06,
           "sensitivity_source": "pareto.json C8-Litz deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1155,13 +1142,13 @@
       "excluded_with_floor": [
         {
           "input": "optic_height_in",
-          "floor": 3.111070512e-09,
+          "floor": 2.959474443e-09,
           "reason": "below_floor in pareto.json C8-Litz deflection_moa@1800"
         }
       ],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 3.111070512e-09,
+        "value": 2.959474443e-09,
         "source": "floors.json C8-Litz floors_18_9 deflection_moa"
       },
       "delta_ref": {
@@ -1179,7 +1166,7 @@
           "input": "velocity_fps",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": -0.0002673009602,
+          "sensitivity_c": -0.0002672995437,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1192,7 +1179,7 @@
           "input": "bc_psi",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": -0.4863397927,
+          "sensitivity_c": -0.4863369143,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1205,7 +1192,7 @@
           "input": "pressure_inhg",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": 0.007085929009,
+          "sensitivity_c": 0.007085887152,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1218,7 +1205,7 @@
           "input": "temperature_degf",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": -0.0003309588677,
+          "sensitivity_c": -0.0003309584488,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1231,7 +1218,7 @@
           "input": "wind_heading_deg",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": 4.173161456e-05,
+          "sensitivity_c": 3.366755691e-05,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1244,7 +1231,7 @@
           "input": "humidity_pp",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": -1.158929713e-05,
+          "sensitivity_c": -1.158934101e-05,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1257,7 +1244,7 @@
           "input": "wind_speed_mph",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": 4.455418407e-07,
+          "sensitivity_c": 2.764588168e-07,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1270,7 +1257,7 @@
           "input": "zero_angle_moa",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": 3.628091017e-07,
+          "sensitivity_c": 3.571373708e-07,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1283,7 +1270,7 @@
           "input": "twist_in_per_turn",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": 1.887674206e-08,
+          "sensitivity_c": 1.861405763e-08,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1296,7 +1283,7 @@
           "input": "diameter_in",
           "cell": "C8-Litz",
           "channel": "tof_s",
-          "sensitivity_c": -6.50245191e-07,
+          "sensitivity_c": -6.711706468e-07,
           "sensitivity_source": "pareto.json C8-Litz tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1309,23 +1296,23 @@
       "excluded_with_floor": [
         {
           "input": "mass_grains",
-          "floor": 1.391737836e-10,
+          "floor": 1.492828083e-10,
           "reason": "below_floor in pareto.json C8-Litz tof_s@1800"
         },
         {
           "input": "length_in",
-          "floor": 1.391737836e-10,
+          "floor": 1.492828083e-10,
           "reason": "below_floor in pareto.json C8-Litz tof_s@1800"
         },
         {
           "input": "optic_height_in",
-          "floor": 1.391737836e-10,
+          "floor": 1.492828083e-10,
           "reason": "below_floor in pareto.json C8-Litz tof_s@1800"
         }
       ],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 1.391737836e-10,
+        "value": 1.492828083e-10,
         "source": "floors.json C8-Litz floors_18_9 time_of_flight_s"
       },
       "delta_ref": {
@@ -1343,7 +1330,7 @@
           "input": "height_ft",
           "cell": "C6-shear",
           "channel": "elevation_in",
-          "sensitivity_c": 1.254930422e-05,
+          "sensitivity_c": 7.886041566e-06,
           "sensitivity_source": "pareto.json C6-shear elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1356,7 +1343,7 @@
           "input": "shear_exponent",
           "cell": "C6-shear",
           "channel": "elevation_in",
-          "sensitivity_c": 0.0004778220905,
+          "sensitivity_c": 0.0003089795868,
           "sensitivity_source": "pareto.json C6-shear elevation_in@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1369,7 +1356,7 @@
       "excluded_with_floor": [],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 1.016636588e-07,
+        "value": 1.115889603e-07,
         "source": "floors.json C6-scaled floors_18_9 elevation_in"
       },
       "delta_ref": {
@@ -1387,7 +1374,7 @@
           "input": "height_ft",
           "cell": "C6-shear",
           "channel": "deflection_moa",
-          "sensitivity_c": -0.08723069551,
+          "sensitivity_c": -0.08723008449,
           "sensitivity_source": "pareto.json C6-shear deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1400,7 +1387,7 @@
           "input": "shear_exponent",
           "cell": "C6-shear",
           "channel": "deflection_moa",
-          "sensitivity_c": -3.419037661,
+          "sensitivity_c": -3.419014672,
           "sensitivity_source": "pareto.json C6-shear deflection_moa@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1413,7 +1400,7 @@
       "excluded_with_floor": [],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 8.833348453e-08,
+        "value": 8.877691737e-08,
         "source": "floors.json C6-scaled floors_18_9 deflection_moa"
       },
       "delta_ref": {
@@ -1431,7 +1418,7 @@
           "input": "height_ft",
           "cell": "C6-shear",
           "channel": "tof_s",
-          "sensitivity_c": -7.789369016e-08,
+          "sensitivity_c": -5.301467898e-08,
           "sensitivity_source": "pareto.json C6-shear tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1444,7 +1431,7 @@
           "input": "shear_exponent",
           "cell": "C6-shear",
           "channel": "tof_s",
-          "sensitivity_c": -3.061989928e-06,
+          "sensitivity_c": -2.127538773e-06,
           "sensitivity_source": "pareto.json C6-shear tof_s@1800 raw_deriv",
           "u": "TBD \u2014 human input required",
           "u_provenance": "TBD \u2014 human input required",
@@ -1457,7 +1444,7 @@
       "excluded_with_floor": [],
       "nonlinear_route_to_mc": [],
       "epsilon_num": {
-        "value": 4.321838443e-10,
+        "value": 4.522657804e-10,
         "source": "floors.json C6-scaled floors_18_9 time_of_flight_s"
       },
       "delta_ref": {

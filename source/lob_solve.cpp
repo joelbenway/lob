@@ -40,6 +40,8 @@ LobOutput OutputAtState(const TrajectoryStateT& s, const LobContext& ctx,
   out.elevation = InchT(s.P().Y() - anchor.y).Value();
   out.deflection = InchT(s.P().Z() - anchor.z).Value();
   out.time_of_flight = s.TOF().Value();
+  // Ground-frame arrival Mach (matches out.velocity); drag lookup in DsDxCore6
+  // uses air-relative speed |v - w|.
   out.mach = kVelocity.Value() * kLocalInvSos;
   return out;
 }

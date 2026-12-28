@@ -415,7 +415,7 @@ TEST(TrajectoryStepperTests, MonotoneTimeOfFlightGuardsHandleEdgeCases) {
 
 TEST(TrajectoryStepperTests, RK4CombinedUpdateStallClampsWithoutStageStall) {
   constexpr double kLowBC = 0.05;
-  constexpr double kBoundaryVxFps = 12.0;
+  constexpr double kBoundaryVxFps = 11.5;
   constexpr double kFullStepFt = 3.0;
   const LobContext kCtx = BuildHeadwindContext(kLowBC);
 
