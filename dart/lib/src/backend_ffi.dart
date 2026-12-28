@@ -324,6 +324,22 @@ external Pointer<Uint8> _lobBuilderWindHeadingDeg(
   double value,
 );
 
+@Native<Pointer<Uint8> Function(Pointer<Uint8>, Uint8)>(
+  symbol: 'LobBuilderWindOrigin',
+)
+external Pointer<Uint8> _lobBuilderWindOrigin(
+  Pointer<Uint8> pbuilder,
+  int value,
+);
+
+@Native<Pointer<Uint8> Function(Pointer<Uint8>, Double)>(
+  symbol: 'LobBuilderWindOriginDeg',
+)
+external Pointer<Uint8> _lobBuilderWindOriginDeg(
+  Pointer<Uint8> pbuilder,
+  double value,
+);
+
 @Native<Pointer<Uint8> Function(Pointer<Uint8>, Double)>(
   symbol: 'LobBuilderWindSpeedFps',
 )
@@ -344,6 +360,15 @@ external Pointer<Uint8> _lobBuilderWindSpeedMph(
   symbol: 'LobBuilderWindProfile',
 )
 external Pointer<Uint8> _lobBuilderWindProfile(
+  Pointer<Uint8> pbuilder,
+  Pointer<_LobWindPoint> ppoints,
+  int count,
+);
+
+@Native<Pointer<Uint8> Function(Pointer<Uint8>, Pointer<_LobWindPoint>, Size)>(
+  symbol: 'LobBuilderWindProfileOrigin',
+)
+external Pointer<Uint8> _lobBuilderWindProfileOrigin(
   Pointer<Uint8> pbuilder,
   Pointer<_LobWindPoint> ppoints,
   int count,
@@ -1249,6 +1274,18 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
   }
 
   @override
+  void windOriginClock(int value) {
+    _ensureNotDisposed();
+    _lobBuilderWindOrigin(_state.builderPtr!, value);
+  }
+
+  @override
+  void windOriginDeg(double value) {
+    _ensureNotDisposed();
+    _lobBuilderWindOriginDeg(_state.builderPtr!, value);
+  }
+
+  @override
   void windSpeedFps(double value) {
     _ensureNotDisposed();
     _lobBuilderWindSpeedFps(_state.builderPtr!, value);
@@ -1260,11 +1297,18 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
     _lobBuilderWindSpeedMph(_state.builderPtr!, value);
   }
 
-  @override
-  void windProfile(List<WindPoint> points) {
+  void _windProfileImpl(List<WindPoint> points, {required bool origin}) {
     _ensureNotDisposed();
+    void install(Pointer<_LobWindPoint> ptr, int count) {
+      if (origin) {
+        _lobBuilderWindProfileOrigin(_state.builderPtr!, ptr, count);
+      } else {
+        _lobBuilderWindProfile(_state.builderPtr!, ptr, count);
+      }
+    }
+
     if (points.isEmpty) {
-      _lobBuilderWindProfile(_state.builderPtr!, nullptr, 0);
+      install(nullptr, 0);
       final old = _state.windBuf;
       _state.windBuf = null;
       if (old != null) {
@@ -1284,7 +1328,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
         slot.speedMph = point.speedMph;
         slot.heightFt = point.heightFt ?? double.nan;
       }
-      _lobBuilderWindProfile(_state.builderPtr!, newBuf, count);
+      install(newBuf, count);
       final old = _state.windBuf;
       _state.windBuf = newBuf;
       committed = true;
@@ -1297,6 +1341,14 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
       }
     }
   }
+
+  @override
+  void windProfile(List<WindPoint> points) =>
+      _windProfileImpl(points, origin: false);
+
+  @override
+  void windProfileOrigin(List<WindPoint> points) =>
+      _windProfileImpl(points, origin: true);
 
   @override
   void windShearExponent(double value) {

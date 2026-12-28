@@ -244,6 +244,12 @@ abstract interface class BuilderHandle {
   /// Sets the wind heading in degrees.
   void windHeadingDeg(double value);
 
+  /// Sets the wind origin (direction air blows from) via a clock angle code.
+  void windOriginClock(int value);
+
+  /// Sets the wind origin (direction air blows from) in degrees.
+  void windOriginDeg(double value);
+
   /// Sets the uniform wind speed in feet per second.
   void windSpeedFps(double value);
 
@@ -252,6 +258,9 @@ abstract interface class BuilderHandle {
 
   /// Sets a downrange wind profile.
   void windProfile(List<WindPoint> points);
+
+  /// Sets a downrange wind profile interpreting headingDeg as wind origin.
+  void windProfileOrigin(List<WindPoint> points);
 
   /// Sets the Hellmann wind shear exponent.
   void windShearExponent(double value);

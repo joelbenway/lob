@@ -649,6 +649,66 @@ void main() {
       ctxPlain.dispose();
     });
   });
+
+  group('Wind origin API', () {
+    test('clock, degree, and profile origin match opposite heading', () {
+      final b1 = _make308Builder()
+        ..windOriginClock(ClockAngle.xii)
+        ..windSpeedMph(10.0);
+      final b2 = _make308Builder()
+        ..windHeadingClock(ClockAngle.vi)
+        ..windSpeedMph(10.0);
+      final c1 = b1.build();
+      final c2 = b2.build();
+      b1.dispose();
+      b2.dispose();
+      expect(c1.solveYds([300]), equals(c2.solveYds([300])));
+      c1.dispose();
+      c2.dispose();
+
+      final d1 = _make308Builder()
+        ..windOriginDeg(90.0)
+        ..windSpeedMph(10.0);
+      final d2 = _make308Builder()
+        ..windHeadingDeg(270.0)
+        ..windSpeedMph(10.0);
+      final cd1 = d1.build();
+      final cd2 = d2.build();
+      d1.dispose();
+      d2.dispose();
+      expect(cd1.solveYds([300]), equals(cd2.solveYds([300])));
+      cd1.dispose();
+      cd2.dispose();
+
+      final p1 = _make308Builder()
+        ..windProfileOrigin([
+          const WindPoint(
+            rangeFt: 0.0,
+            headingDeg: 90.0,
+            speedMph: 10.0,
+            heightFt: 5.0,
+          ),
+          const WindPoint(rangeFt: 900.0, headingDeg: 0.0, speedMph: 12.0),
+        ]);
+      final p2 = _make308Builder()
+        ..windProfile([
+          const WindPoint(
+            rangeFt: 0.0,
+            headingDeg: 270.0,
+            speedMph: 10.0,
+            heightFt: 5.0,
+          ),
+          const WindPoint(rangeFt: 900.0, headingDeg: 180.0, speedMph: 12.0),
+        ]);
+      final cp1 = p1.build();
+      final cp2 = p2.build();
+      p1.dispose();
+      p2.dispose();
+      expect(cp1.solveYds([300, 600]), equals(cp2.solveYds([300, 600])));
+      cp1.dispose();
+      cp2.dispose();
+    });
+  });
 }
 
 // This file is part of lob.
