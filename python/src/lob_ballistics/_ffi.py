@@ -37,7 +37,6 @@ class LobOutputStruct(ctypes.Structure):
         ("elevation", ctypes.c_double),
         ("deflection", ctypes.c_double),
         ("time_of_flight", ctypes.c_double),
-        ("mach", ctypes.c_double),
     ]
 
 

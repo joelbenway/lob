@@ -809,19 +809,21 @@ class Context:
         c_outs = (_ffi.LobOutputStruct * count)()
         solved = int(solver_fn(buf, c_ranges, c_outs, count))
         ft_to_yd = _ffi.lib.LobFtToYd
+        sos_fps = float(_ffi.lib.LobContextSpeedOfSoundFps(buf))
         rows: list[_RowT] = []
         for idx in range(solved):
             out = c_outs[idx]
+            velocity_fps = float(out.velocity)
             rows.append(
                 row_factory(
                     int(out.range),
                     float(ft_to_yd(float(out.range))),
-                    float(out.velocity),
+                    velocity_fps,
                     int(out.energy),
                     float(out.elevation),
                     float(out.deflection),
                     float(out.time_of_flight),
-                    float(out.mach),
+                    velocity_fps / sos_fps,
                 )
             )
         return rows
