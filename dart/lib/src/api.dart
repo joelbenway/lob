@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import 'dart:typed_data';
+
 import 'backend.dart';
 import 'validation.dart';
 
@@ -844,6 +846,56 @@ final class Context {
   /// Solves ELR inverse sight-adjustment rows at [rangesYds] yards.
   List<InverseRow> solveInverseElrYds(Iterable<num> rangesYds) =>
       _solveInverse(rangesYds, yards: true, elr: true);
+
+  /// Firing-site speed of sound in fps stored in this context.
+  double get speedOfSoundFps {
+    _ensureNotDisposed();
+    return _handle.speedOfSoundFps;
+  }
+
+  /// Firing-site air density in lb/ft^3 derived from this context.
+  double get airDensityLbsPerCuFt {
+    _ensureNotDisposed();
+    return _handle.airDensityLbsPerCuFt;
+  }
+
+  /// Firing-site gravity magnitude in ft/s^2 stored in this context.
+  double get gravityFpsSq {
+    _ensureNotDisposed();
+    return _handle.gravityFpsSq;
+  }
+
+  /// Computed bore elevation zero angle in MOA.
+  double get zeroAngleMoa {
+    _ensureNotDisposed();
+    return _handle.zeroAngleMoa;
+  }
+
+  /// Computed bore azimuth zero angle in MOA.
+  double get zeroAzimuthMoa {
+    _ensureNotDisposed();
+    return _handle.zeroAzimuthMoa;
+  }
+
+  /// Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if
+  /// unset.
+  double get stabilityFactor {
+    _ensureNotDisposed();
+    return _handle.stabilityFactor;
+  }
+
+  /// Computed Litz aerodynamic jump in MOA (0.0 if no crosswind/spin).
+  double get aerodynamicJumpMoa {
+    _ensureNotDisposed();
+    return _handle.aerodynamicJumpMoa;
+  }
+
+  /// Returns an owned copy of the 60 pre-scaled lob-native drag spline
+  /// coefficients (BC and atmosphere reference are baked in).
+  Float32List splineCoefficients() {
+    _ensureNotDisposed();
+    return _handle.splineCoefficients();
+  }
 
   /// Releases the underlying solver context memory.
   ///

@@ -250,6 +250,30 @@ extension type _WasmExports._(JSObject _) implements JSObject {
   @JS('LobContextError')
   external int lobContextError(int pctx);
 
+  @JS('LobContextSpeedOfSoundFps')
+  external double lobContextSpeedOfSoundFps(int pctx);
+
+  @JS('LobContextAirDensityLbsPerCuFt')
+  external double lobContextAirDensityLbsPerCuFt(int pctx);
+
+  @JS('LobContextGravityFpsSq')
+  external double lobContextGravityFpsSq(int pctx);
+
+  @JS('LobContextZeroAngleMoa')
+  external double lobContextZeroAngleMoa(int pctx);
+
+  @JS('LobContextZeroAzimuthMoa')
+  external double lobContextZeroAzimuthMoa(int pctx);
+
+  @JS('LobContextStabilityFactor')
+  external double lobContextStabilityFactor(int pctx);
+
+  @JS('LobContextAerodynamicJumpMoa')
+  external double lobContextAerodynamicJumpMoa(int pctx);
+
+  @JS('LobContextSplineCoefficients')
+  external int lobContextSplineCoefficients(int pctx, int pcoefs, int count);
+
   @JS('LobSolve')
   external int lobSolve(int pctx, int pranges, int pouts, int size);
 
@@ -1504,6 +1528,67 @@ final class _WebContextHandle implements ContextHandle {
           mach: mach,
         ),
       );
+
+  @override
+  double get speedOfSoundFps {
+    _ensureNotDisposed();
+    return _exports.lobContextSpeedOfSoundFps(_state.ctxPtr);
+  }
+
+  @override
+  double get airDensityLbsPerCuFt {
+    _ensureNotDisposed();
+    return _exports.lobContextAirDensityLbsPerCuFt(_state.ctxPtr);
+  }
+
+  @override
+  double get gravityFpsSq {
+    _ensureNotDisposed();
+    return _exports.lobContextGravityFpsSq(_state.ctxPtr);
+  }
+
+  @override
+  double get zeroAngleMoa {
+    _ensureNotDisposed();
+    return _exports.lobContextZeroAngleMoa(_state.ctxPtr);
+  }
+
+  @override
+  double get zeroAzimuthMoa {
+    _ensureNotDisposed();
+    return _exports.lobContextZeroAzimuthMoa(_state.ctxPtr);
+  }
+
+  @override
+  double get stabilityFactor {
+    _ensureNotDisposed();
+    return _exports.lobContextStabilityFactor(_state.ctxPtr);
+  }
+
+  @override
+  double get aerodynamicJumpMoa {
+    _ensureNotDisposed();
+    return _exports.lobContextAerodynamicJumpMoa(_state.ctxPtr);
+  }
+
+  @override
+  Float32List splineCoefficients() {
+    _ensureNotDisposed();
+    final ptr = _backend._malloc(splineCoefCount * Float32List.bytesPerElement);
+    try {
+      final copied = _exports.lobContextSplineCoefficients(
+        _state.ctxPtr,
+        ptr,
+        splineCoefCount,
+      );
+      if (copied != splineCoefCount) {
+        throw StateError('Failed to read spline coefficients from context');
+      }
+      return Float32List.fromList(_backend._float32View(ptr, splineCoefCount));
+    } finally {
+      _exports.free(ptr);
+    }
+  }
 
   @override
   void dispose() {
