@@ -47,6 +47,17 @@ the shooter's right, $+Z$), six o'clock (180°) is a headwind (blowing
 uprange, $-X$), and nine o'clock (270°) is a right-to-left crosswind
 (blowing toward the shooter's left, $-Z$).
 
+If you prefer the meteorological/shooting **origin** convention (the
+direction air blows *from*), use `WindOrigin`, `WindOriginDeg`, or
+`WindProfileOrigin` (`LobBuilderWindOrigin`, `LobBuilderWindOriginDeg`,
+`LobBuilderWindProfileOrigin`). Twelve o'clock (`0°`) origin is a
+headwind ($-X$), three o'clock (`90°`) is right-to-left ($-Z$), six
+o'clock (`180°`) is a tailwind ($+X$), and nine o'clock (`270°`) is
+left-to-right ($+Z$). Origin setters convert internally to heading
+(adding `180°`) with last-setter-wins semantics against `WindHeading*`
+and `WindProfile`. Both `WindHeadingDeg` and `WindOriginDeg` accept
+finite angles in `[-360, 360]°`.
+
 ## Wind profiles
 
 A single wind vector is the common case and is the default, but wind

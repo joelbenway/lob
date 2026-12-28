@@ -78,7 +78,7 @@ Requested ranges must be non-negative and strictly ascending. If a projectile fa
 
 ## Wind Configuration
 
-For uniform wind, specify direction (the direction air blows *toward*) with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire: `0.0` = tailwind / `+X`, `90.0` = left-to-right / `+Z` shooter's right, `180.0` = headwind / `-X`, `270.0` = right-to-left / `-Z` shooter's left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`: `12` = tailwind, `3` = left-to-right). Positive `deflection_inch` and positive `optic_lateral_offset_inches` both correspond to `+Z` (the shooter's right).
+For uniform wind, specify direction (the direction air blows *toward*) with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire: `0.0` = tailwind / `+X`, `90.0` = left-to-right / `+Z` shooter's right, `180.0` = headwind / `-X`, `270.0` = right-to-left / `-Z` shooter's left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`: `12` = tailwind, `3` = left-to-right). For the direction air blows *from* (meteorological origin), use `Builder.wind_origin_deg(...)`, `Builder.wind_origin_clock(...)`, or `Builder.wind_profile_origin(...)` (`0.0` / `12` = headwind / `-X`, `90.0` / `3` = right-to-left / `-Z`, last setter wins; finite degrees in `[-360, 360]`). Positive `deflection_inch` and positive `optic_lateral_offset_inches` both correspond to `+Z` (the shooter's right).
 
 Model multi-point downrange wind with `Builder.wind_profile(...)` using `WindPoint` instances (or mappings with the same keys) and optional power-law boundary layer shear via `Builder.wind_shear_exponent(...)`:
 
