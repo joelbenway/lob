@@ -1901,6 +1901,73 @@ LobErrorT LobContextError(const LobContext* pctx) {
   return pctx->error;
 }
 
+namespace {
+bool IsValidContext(const LobContext* pctx) noexcept {
+  return pctx != nullptr && pctx->error == kLobErrorNone;
+}
+}  // namespace
+
+double LobContextSpeedOfSoundFps(const LobContext* pctx) {
+  if (!IsValidContext(pctx)) {
+    return NaN();
+  }
+  return pctx->speed_of_sound;
+}
+
+double LobContextAirDensityLbsPerCuFt(const LobContext* pctx) {
+  if (!IsValidContext(pctx)) {
+    return NaN();
+  }
+  constexpr double kDragScale =
+      CalculateCdCoefficient(LbsPerCuFtT(1), PmsiT(1));
+  return pctx->drag_coeff / kDragScale;
+}
+
+double LobContextGravityFpsSq(const LobContext* pctx) {
+  if (!IsValidContext(pctx)) {
+    return NaN();
+  }
+  return std::hypot(pctx->gravity.x, pctx->gravity.y);
+}
+
+double LobContextZeroAngleMoa(const LobContext* pctx) {
+  if (!IsValidContext(pctx)) {
+    return NaN();
+  }
+  return pctx->zero_angle;
+}
+
+double LobContextZeroAzimuthMoa(const LobContext* pctx) {
+  if (!IsValidContext(pctx)) {
+    return NaN();
+  }
+  return pctx->zero_azimuth;
+}
+
+double LobContextStabilityFactor(const LobContext* pctx) {
+  if (!IsValidContext(pctx)) {
+    return NaN();
+  }
+  return pctx->stability_factor;
+}
+
+double LobContextAerodynamicJumpMoa(const LobContext* pctx) {
+  if (!IsValidContext(pctx)) {
+    return NaN();
+  }
+  return pctx->aerodynamic_jump;
+}
+
+size_t LobContextSplineCoefficients(const LobContext* pctx, float* pcoefs,
+                                    size_t count) {
+  if (!IsValidContext(pctx) || pcoefs == nullptr ||
+      count < spline::kCoefsSize) {
+    return 0U;
+  }
+  std::memcpy(pcoefs, &pctx->drags[0], spline::kCoefsSize * sizeof(float));
+  return spline::kCoefsSize;
+}
+
 }  // extern "C"
 
 // This file is part of lob.

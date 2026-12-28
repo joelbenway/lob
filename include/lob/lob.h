@@ -720,6 +720,76 @@ LOB_EXPORT extern void LobBuilderBuild(LobBuilder* pbuilder,
 LOB_EXPORT extern LobErrorT LobContextError(const LobContext* pctx);
 
 /**
+ * @brief Returns firing-site speed of sound in fps stored in a LobContext.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Speed of sound in fps, or NaN if pctx is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextSpeedOfSoundFps(const LobContext* pctx);
+
+/**
+ * @brief Returns firing-site air density in lb/ft^3 derived from the context.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Air density in lb/ft^3, or NaN if pctx is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextAirDensityLbsPerCuFt(const LobContext* pctx);
+
+/**
+ * @brief Returns firing-site gravity magnitude in ft/s^2 stored in a LobContext.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Gravity magnitude in ft/s^2, or NaN if pctx is null or failed to
+ * build.
+ */
+LOB_EXPORT extern double LobContextGravityFpsSq(const LobContext* pctx);
+
+/**
+ * @brief Returns computed bore elevation zero angle in MOA.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Zero elevation angle in MOA, or NaN if pctx is null or failed to
+ * build.
+ */
+LOB_EXPORT extern double LobContextZeroAngleMoa(const LobContext* pctx);
+
+/**
+ * @brief Returns computed bore azimuth zero angle in MOA.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Zero azimuth angle in MOA, or NaN if pctx is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextZeroAzimuthMoa(const LobContext* pctx);
+
+/**
+ * @brief Returns computed Miller/Boatright gyroscopic stability factor (Sg).
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Stability factor, or NaN if pctx is null, failed to build, or unset.
+ */
+LOB_EXPORT extern double LobContextStabilityFactor(const LobContext* pctx);
+
+/**
+ * @brief Returns computed Litz aerodynamic jump in MOA.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Aerodynamic jump in MOA (0.0 when no crosswind/spin), or NaN if pctx
+ * is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextAerodynamicJumpMoa(const LobContext* pctx);
+
+/**
+ * @brief Copies the lob-native pre-scaled drag spline coefficients into pcoefs.
+ * @details Copies LOB_SPLINE_SEGMENTS * 4 (60) floats representing the exact
+ * spline stored in pctx->drags with BC and atmosphere reference already baked
+ * in. Pairs 1-to-1 with LobBuilderSplineCoefficients for caching fitted curves
+ * (e.g., custom tables or BC velocity bands) across environment/range rebuilds.
+ * Because BC and atmosphere reference are baked in, exported coefficients are
+ * not interchangeable across different BCs without refitting.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @param pcoefs Destination buffer for at least count floats.
+ * @param count Capacity of pcoefs in floats.
+ * @return LOB_SPLINE_SEGMENTS * 4 on success, or 0 if pctx or pcoefs is null,
+ * count < LOB_SPLINE_SEGMENTS * 4, or the context failed to build.
+ */
+LOB_EXPORT extern size_t LobContextSplineCoefficients(const LobContext* pctx,
+                                                      float* pcoefs,
+                                                      size_t count);
+
+/**
  * @brief Solves the exterior ballistics problem for a given set of ranges.
  * Results contain a forward-solution.
  * @note A forward-solution solves for the expected change in elevation and
