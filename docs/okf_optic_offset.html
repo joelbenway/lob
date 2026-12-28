@@ -171,7 +171,7 @@ Convergence vs. Parallel Zero</h2>
 </ul>
 <h2><a class="anchor" id="autotoc_md95"></a>
 Direct / Portable Azimuth Zero</h2>
-<p>When using portable zero angles or calibrated turret offsets from external fire-control computers, <code>ZeroAzimuthMOA</code> directly sets $\phi_0$ in MOA, bypassing numerical zero search. If <code>zero_angle_moa</code> is set without zero distance and without <code>zero_azimuth_moa</code>, <code>zero_azimuth</code> defaults to $0.0$.</p>
+<p>When using portable zero angles or calibrated turret offsets from external fire-control computers, <code>ZeroAzimuthMOA</code> directly sets $\phi_0$ in MOA, bypassing numerical zero search. If <code>zero_angle_moa</code> is set with a positive <code>zero_distance</code> (and without <code>zero_azimuth_moa</code>), <code>BuildZeroAzimuth</code> computes the closed-form geometric azimuth $\phi_0 = \arctan(\text{offset} / R_0)$ without air integration. If <code>zero_angle_moa</code> is set without a positive zero distance (unset, zero, or negative) and without <code>zero_azimuth_moa</code>, <code>zero_azimuth</code> defaults to $0.0$.</p>
 <h2><a class="anchor" id="autotoc_md96"></a>
 Scope and Limitations</h2>
 <ul>

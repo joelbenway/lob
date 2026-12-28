@@ -161,9 +161,9 @@ Spin Drift and Aerodynamic Jump</h1>
 <p>A gyroscopically stabilized bullet flying through a crosswind does not go where it is pointed. The crosswind pushes on the spinning body, the aerodynamic forces at the nose couple with the spin, and the projectile leans. Leaning is invisible to a point-mass model, which has no orientation to lean. So lob models it as two corrections applied around the point-mass trajectory: spin drift, which pushes the impact sideways, and aerodynamic jump, which tilts it up or down at the muzzle.</p>
 <h2><a class="anchor" id="autotoc_md129"></a>
 The two effects</h2>
-<p><b>Spin drift</b> is the lateral one. A spinning projectile precesses rather than simply pointing where it was aimed, and the yaw of repose that results launches it to one side. The effect grows with how hard the shot is elevated and how fast the bullet is spinning, because both increase the precession. Drift is therefore mostly a long-range and elevated-shot phenomenon: it is small enough to ignore up close and grows to matter exactly where precision shots are contested.</p>
-<p><b>Aerodynamic jump</b> is the vertical one, and it happens before the bullet has flown anywhere. Crosswind on a spinning body pitches it at the muzzle, which tilts the entire trajectory. The shooter has to hold off by that angle or hit high or low. Jump is instantaneous from the shooter's point of view: it is a muzzle event, not something that accumulates along the flight.</p>
-<p>Both effects share a direction of consequence. Crosswind drives both, stability and spin rate drive both, and both grow more significant as the shot gets longer. That is why they live together in one model rather than being scattered across the solver.</p>
+<p><b>Spin drift</b> is the lateral one. A spinning projectile precesses rather than simply pointing where it was aimed, and the yaw of repose that results drifts it to one side even in calm air. The effect grows with stability and flight duration (or trajectory drop below the bore line, depending on the model). Drift is therefore mostly a long-range phenomenon: it is small enough to ignore up close and grows to matter exactly where precision shots are contested.</p>
+<p><b>Aerodynamic jump</b> is the vertical one, and it happens before the bullet has flown anywhere. Crosswind on a spinning body pitches it at the muzzle, which tilts the entire trajectory by a fixed angle. The shooter has to hold off by that angle or hit high or low. Jump is instantaneous from the shooter's point of view: it is a muzzle event, not something that accumulates along the flight (though its linear offset in inches scales with range).</p>
+<p>Stability and spin rate affect both corrections, and both matter most on long-range shots. Crosswind drives aerodynamic jump, while spin drift occurs independently of crosswind. They live together in one model because both are gyroscopic effects that rely on the projectile's stability and spin characteristics rather than being scattered across the solver.</p>
 <h2><a class="anchor" id="autotoc_md130"></a>
 Two fidelity levels</h2>
 <p>Each effect is available at two levels of fidelity, and the choice between them is made automatically from what the caller supplied.</p>
@@ -176,7 +176,7 @@ Selection is automatic</h2>
 <p>This is deliberate, and it is the same design philosophy the <a class="el" href="okf_atmospheric_model.html">Atmospheric Model</a> follows with weather data. A caller who describes their bullet fully gets the geometric answer. A caller who knows only caliber and twist rate still gets an estimate. A caller who knows almost nothing gets a trajectory with no spin correction, rather than an error demanding a full projectile description. The cost of a partial answer is never pushed back onto the caller.</p>
 <h2><a class="anchor" id="autotoc_md132"></a>
 Where each one applies</h2>
-<p><b>Drift is a post-solve correction.</b> It adjusts the lateral deflection that the trajectory produced, in proportion to the shot's drop below the bore line, which is how the published model specifies the effect.</p>
+<p><b>Drift is a post-solve correction.</b> It adjusts the lateral deflection that the trajectory produced. In the geometric (Boatright) model, drift is proportional to the shot's drop below the bore line; in the empirical (Litz) model, it scales with stability factor and time of flight (<code>time_of_flight^1.83</code>). When full geometry is supplied and passes the geometric and stability checks with a muzzle velocity at or below Mach 1.2, the geometric model sets the spin drift factor to <code>0.0</code> rather than falling back to the empirical model. (If those checks fail, the factor remains <code>NaN</code> and the empirical model is used when a usable stability factor is available.)</p>
 <p><b>Jump enters the launch angle.</b> It is added to the angle before the initial velocity is built, which means the trajectory that gets flown is the trajectory that accounts for it. The important consequence is for the <a class="el" href="okf_angle_solver.html">angle solver</a>: zero-finding and inverse solving search over the mechanical launch angle and add jump themselves, so the zero a rifle is zeroed with and the adjustments computed against that zero both carry the same jump. If jump were applied by each caller instead, the two paths could disagree by exactly the amount jump contributes.</p>
 <h2><a class="anchor" id="autotoc_md133"></a>
 Limitations</h2>
@@ -190,7 +190,7 @@ Limitations</h2>
 Related</h2>
 <ul>
 <li><a class="el" href="okf_point_mass_model.html">Point-Mass Model</a>: the trajectory these corrections are applied to, and why they cannot be part of it.</li>
-<li><a class="el" href="okf_angle_solver.html">Angle Solver, in Depth</a>: where the jump is added, and why it has to be there. </li>
+<li><a class="el" href="okf_angle_solver.html">Angle Solver Mechanics</a>: where the jump is added, and why it has to be there. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

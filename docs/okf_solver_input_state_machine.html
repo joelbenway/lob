@@ -240,7 +240,7 @@ Zero-state rules</h3>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">explicit <code>zero_azimuth_moa</code> (any other zero fields)   </td><td class="markdownTableBodyNone">per vertical rules below   </td><td class="markdownTableBodyNone">use given azimuth angle directly    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">nothing (no zero)   </td><td class="markdownTableBodyNone">N/A — required error <code>kZeroDistanceOOR</code>   </td><td class="markdownTableBodyNone">—    </td></tr>
+<td class="markdownTableBodyNone">nothing (no zero)   </td><td class="markdownTableBodyNone">N/A — required error <code>kLaunchAngleRequired</code>   </td><td class="markdownTableBodyNone">—    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">zero distance (± impact height)   </td><td class="markdownTableBodyNone">solved via <code>BuildZeroAngle</code>, absorbing elevation air   </td><td class="markdownTableBodyNone">solved via <code>BuildZeroAzimuth</code>, absorbing lateral air / offset    </td></tr>
 <tr class="markdownTableRowEven">
@@ -280,7 +280,7 @@ Wind gate</h2>
 <td class="markdownTableBodyNone">Profile   </td><td class="markdownTableBodyNone">Range, heading, speed, and optional height for each point; shear exponent   </td><td class="markdownTableBodyNone">First range must be 0; ranges strictly increasing; at most eight points   </td></tr>
 </table>
 <p>Uniform wind heading is a clock angle by convention in lobber, but the builder also accepts degrees. Pick one presentation and do not mix them.</p>
-<p>The shear exponent is only visible for a profile that supplies heights. Zero disables height scaling exactly, which is the builder default. A muzzle crosswind is what enables aerodynamic jump; a pure headwind or tailwind does not.</p>
+<p>The shear exponent defaults to zero (disabling height scaling exactly). In the UI, it is typically shown alongside a wind profile that supplies heights, though inside the solver a nonzero exponent also scales wind with projectile height above the shot plane even when profile heights are omitted (1-ft reference) or for uniform wind. A muzzle crosswind is what enables aerodynamic jump; a pure headwind or tailwind does not.</p>
 <h2><a class="anchor" id="autotoc_md122"></a>
 Shot geometry and Earth gate</h2>
 <p>These are independent questions.</p>
@@ -365,7 +365,7 @@ Defaults and omissions</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Maximum time   </td><td class="markdownTableBodyNone">No limit    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">Minimum speed   </td><td class="markdownTableBodyNone">0 (no limit)    </td></tr>
+<td class="markdownTableBodyNone">Minimum speed   </td><td class="markdownTableBodyNone">0 (stops only if speed drops to 0)    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Minimum energy   </td><td class="markdownTableBodyNone">No limit    </td></tr>
 <tr class="markdownTableRowOdd">

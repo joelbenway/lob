@@ -182,7 +182,7 @@ Truncation, not fabrication</h2>
 <h2><a class="anchor" id="autotoc_md85"></a>
 Edges the API handles for you</h2>
 <p>A range of zero is not an error. It is the shooter's own position. Both <code>LobSolveInverse</code> and <code>LobSolveInverseELR</code> count zero-range entries and report them as zero adjustment. Results that came back short of the requested range stop both operations at the first such entry, because there is nothing to refine. Iterative solving returns early when the angle is NaN.</p>
-<p>Ordering matters for the table. Both inverse operations validate increasing range order (via the forward pass) and reject tables that are not in increasing order rather than silently reordering them. Sorting a caller's data would hide a mistake instead of surfacing it, which is the same reasoning as not reordering velocity bands.</p>
+<p>Ordering matters for the table. Both inverse operations validate strictly increasing range order (no duplicates, via the forward pass) and reject tables that are not in strictly increasing order rather than silently reordering them. Sorting a caller's data would hide a mistake instead of surfacing it, which is the same reasoning as not reordering velocity bands.</p>
 <h2><a class="anchor" id="autotoc_md86"></a>
 Which to call</h2>
 <p>Use the ELR operations for published tables, for anything compared against another solution, for extreme range, and anywhere correctness matters more than time.</p>
