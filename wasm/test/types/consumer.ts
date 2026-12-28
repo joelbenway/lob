@@ -112,6 +112,16 @@ const elMoa: number = iRow.elevationMoa;
 const defMoa: number = iRow.deflectionMoa;
 const iMach: number = iRow.mach;
 
+// 3b. Context derived accessors
+const sosFps: number = context.speedOfSoundFps;
+const density: number = context.airDensityLbsPerCuFt;
+const grav: number = context.gravityFpsSq;
+const zAngle: number = context.zeroAngleMoa;
+const zAz: number = context.zeroAzimuthMoa;
+const sg: number = context.stabilityFactor;
+const aeroJump: number = context.aerodynamicJumpMoa;
+const splineCoefs: Float32Array = context.splineCoefficients();
+
 // 4. Unit conversions and version
 const ver: string = version();
 const inVal: number = moaToInch(1.0, 300);

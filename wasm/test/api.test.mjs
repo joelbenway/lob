@@ -383,6 +383,76 @@ test("Builder and Context support Symbol.dispose when available", (t) => {
   assert.throws(() => builder.build(), /disposed/);
 });
 
+test("Context exposes derived accessors and owned splineCoefficients round-trip", () => {
+  const ctx = makeBuilder()
+    .lengthInch(1.38)
+    .twistInchesPerTurn(8)
+    .windHeadingClock(3)
+    .windSpeedMph(10)
+    .altitudeOfFiringSiteFt(5000)
+    .temperatureDegF(20)
+    .relativeHumidityPercent(80)
+    .build();
+
+  assert.ok(Number.isFinite(ctx.speedOfSoundFps));
+  assert.notEqual(ctx.speedOfSoundFps, 1116.45);
+  assert.ok(ctx.airDensityLbsPerCuFt > 0);
+  assert.ok(Number.isFinite(ctx.gravityFpsSq));
+  assert.ok(Number.isFinite(ctx.zeroAngleMoa));
+  assert.ok(Number.isFinite(ctx.zeroAzimuthMoa));
+  assert.ok(Number.isFinite(ctx.stabilityFactor));
+  assert.ok(Number.isFinite(ctx.aerodynamicJumpMoa));
+
+  const coefs = ctx.splineCoefficients();
+  assert.ok(coefs instanceof Float32Array);
+  assert.equal(coefs.length, 60);
+  const expectedRows = ctx.solveYds([0, 300, 600]);
+  const zeroAngle = ctx.zeroAngleMoa;
+  const zeroAz = ctx.zeroAzimuthMoa;
+  const saved = Float32Array.from(coefs);
+  ctx.dispose();
+
+  // Retained copy stays valid after dispose, and disposed accessors throw.
+  assert.deepEqual(coefs, saved);
+  assert.throws(() => ctx.speedOfSoundFps, /disposed/);
+  assert.throws(() => ctx.airDensityLbsPerCuFt, /disposed/);
+  assert.throws(() => ctx.gravityFpsSq, /disposed/);
+  assert.throws(() => ctx.zeroAngleMoa, /disposed/);
+  assert.throws(() => ctx.zeroAzimuthMoa, /disposed/);
+  assert.throws(() => ctx.stabilityFactor, /disposed/);
+  assert.throws(() => ctx.aerodynamicJumpMoa, /disposed/);
+  assert.throws(() => ctx.splineCoefficients(), /disposed/);
+
+  const rebuilt = new Builder()
+    .splineCoefficients(Array.from(coefs))
+    .diameterInch(0.308)
+    .massGrains(168)
+    .lengthInch(1.38)
+    .twistInchesPerTurn(8)
+    .initialVelocityFps(2700)
+    .zeroAngleMoa(zeroAngle)
+    .zeroAzimuthMoa(zeroAz)
+    .windHeadingClock(3)
+    .windSpeedMph(10)
+    .altitudeOfFiringSiteFt(5000)
+    .temperatureDegF(20)
+    .relativeHumidityPercent(80)
+    .build();
+  const rebuiltRows = rebuilt.solveYds([0, 300, 600]);
+  rebuilt.dispose();
+  assert.equal(rebuiltRows[2].velocityFps, expectedRows[2].velocityFps);
+  assert.equal(rebuiltRows[2].timeOfFlightSec, expectedRows[2].timeOfFlightSec);
+
+  const plain = new Builder()
+    .ballisticCoefficientPsi(0.243)
+    .initialVelocityFps(2700)
+    .zeroAngleMoa(5)
+    .build();
+  assert.ok(Number.isNaN(plain.stabilityFactor));
+  assert.equal(plain.aerodynamicJumpMoa, 0);
+  plain.dispose();
+});
+
 // This file is part of lob.
 //
 // lob is free software: you can redistribute it and/or modify it under the

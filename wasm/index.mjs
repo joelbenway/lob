@@ -1450,6 +1450,96 @@ export class Context {
   }
 
   /**
+   * Firing-site speed of sound in fps stored in this context.
+   * @returns {number}
+   */
+  get speedOfSoundFps() {
+    this.#assert();
+    return wasm._LobContextSpeedOfSoundFps(this.#ptr);
+  }
+
+  /**
+   * Firing-site air density in lb/ft^3 derived from this context.
+   * @returns {number}
+   */
+  get airDensityLbsPerCuFt() {
+    this.#assert();
+    return wasm._LobContextAirDensityLbsPerCuFt(this.#ptr);
+  }
+
+  /**
+   * Firing-site gravity magnitude in ft/s^2 stored in this context.
+   * @returns {number}
+   */
+  get gravityFpsSq() {
+    this.#assert();
+    return wasm._LobContextGravityFpsSq(this.#ptr);
+  }
+
+  /**
+   * Computed bore elevation zero angle in MOA.
+   * @returns {number}
+   */
+  get zeroAngleMoa() {
+    this.#assert();
+    return wasm._LobContextZeroAngleMoa(this.#ptr);
+  }
+
+  /**
+   * Computed bore azimuth zero angle in MOA.
+   * @returns {number}
+   */
+  get zeroAzimuthMoa() {
+    this.#assert();
+    return wasm._LobContextZeroAzimuthMoa(this.#ptr);
+  }
+
+  /**
+   * Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if unset.
+   * @returns {number}
+   */
+  get stabilityFactor() {
+    this.#assert();
+    return wasm._LobContextStabilityFactor(this.#ptr);
+  }
+
+  /**
+   * Computed Litz aerodynamic jump in MOA (0 if no crosswind/spin).
+   * @returns {number}
+   */
+  get aerodynamicJumpMoa() {
+    this.#assert();
+    return wasm._LobContextAerodynamicJumpMoa(this.#ptr);
+  }
+
+  /**
+   * Returns an owned copy of the 60 pre-scaled lob-native drag spline coefficients.
+   * BC and atmosphere reference are already baked in.
+   * @returns {Float32Array}
+   */
+  splineCoefficients() {
+    this.#assert();
+    const count = 60;
+    const pointer = wasm._malloc(count * Float32Array.BYTES_PER_ELEMENT);
+    if (pointer === 0) {
+      throw new Error("lob: out of wasm memory");
+    }
+    try {
+      const copied = wasm._LobContextSplineCoefficients(
+        this.#ptr,
+        pointer,
+        count,
+      );
+      if (copied !== count) {
+        throw new Error("lob: failed to read spline coefficients");
+      }
+      return new Float32Array(wasm.HEAPF32.buffer, pointer, count).slice();
+    } finally {
+      wasm._free(pointer);
+    }
+  }
+
+  /**
    * Releases allocated WebAssembly context memory.
    *
    * Idempotent; subsequent calls have no effect. Calling solver methods
