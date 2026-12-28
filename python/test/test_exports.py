@@ -63,9 +63,12 @@ _EXPECTED_EXPORTS = (
     "LobBuilderRelativeHumidityPercent",
     "LobBuilderWindHeading",
     "LobBuilderWindHeadingDeg",
+    "LobBuilderWindOrigin",
+    "LobBuilderWindOriginDeg",
     "LobBuilderWindSpeedFps",
     "LobBuilderWindSpeedMph",
     "LobBuilderWindProfile",
+    "LobBuilderWindProfileOrigin",
     "LobBuilderWindShearExponent",
     "LobBuilderAzimuthDeg",
     "LobBuilderLatitudeDeg",
@@ -143,7 +146,7 @@ class FfiExportsTest(unittest.TestCase):
     def test_all_exports_bound_with_signatures(self) -> None:
         from lob_ballistics import _ffi
 
-        self.assertEqual(len(_EXPECTED_EXPORTS), 105)
+        self.assertEqual(len(_EXPECTED_EXPORTS), 108)
 
         header = Path(__file__).resolve().parents[2] / "include" / "lob" / "lob.h"
         if header.is_file():

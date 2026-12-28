@@ -175,6 +175,7 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         "LobBuilderBCAtmosphere",
         "LobBuilderBCDragFunction",
         "LobBuilderWindHeading",
+        "LobBuilderWindOrigin",
     ):
         _bind(
             library, name, [ctypes.c_void_p, ctypes.c_uint8], ctypes.c_void_p
@@ -206,12 +207,16 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         [ctypes.c_void_p, c_float_p],
         ctypes.c_void_p,
     )
-    _bind(
-        library,
+    for name in (
         "LobBuilderWindProfile",
-        [ctypes.c_void_p, wind_point_p, ctypes.c_size_t],
-        ctypes.c_void_p,
-    )
+        "LobBuilderWindProfileOrigin",
+    ):
+        _bind(
+            library,
+            name,
+            [ctypes.c_void_p, wind_point_p, ctypes.c_size_t],
+            ctypes.c_void_p,
+        )
 
     for name in (
         "LobBuilderBallisticCoefficientPsi",
@@ -238,6 +243,7 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         "LobBuilderAltitudeOfThermometerFt",
         "LobBuilderRelativeHumidityPercent",
         "LobBuilderWindHeadingDeg",
+        "LobBuilderWindOriginDeg",
         "LobBuilderWindSpeedFps",
         "LobBuilderWindSpeedMph",
         "LobBuilderWindShearExponent",

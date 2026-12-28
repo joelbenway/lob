@@ -609,6 +609,27 @@ class Builder:
             _ffi.lib.LobBuilderWindHeadingDeg, value, "wind_heading_deg"
         )
 
+    def wind_origin_clock(self, value: int) -> Builder:
+        """Set wind origin (direction air blows from) as clock hour 1..12.
+
+        12 is headwind (-X), 3 is right-to-left (-Z), 6 is tailwind (+X), and
+        9 is left-to-right (+Z). Last setter wins against wind_heading_*.
+        """
+        buf = self._require_buf()
+        angle = _clock_angle(value, "wind_origin_clock")
+        _ffi.lib.LobBuilderWindOrigin(buf, angle)
+        return self
+
+    def wind_origin_deg(self, value: float) -> Builder:
+        """Set wind origin (direction air blows from) clockwise in degrees.
+
+        0 is headwind (-X), 90 is right-to-left (-Z), 180 is tailwind (+X), and
+        270 is left-to-right (+Z). Last setter wins against wind_heading_*.
+        """
+        return self._set_float(
+            _ffi.lib.LobBuilderWindOriginDeg, value, "wind_origin_deg"
+        )
+
     def wind_speed_fps(self, value: float) -> Builder:
         """Set wind speed in feet per second."""
         return self._set_float(
@@ -633,6 +654,20 @@ class Builder:
         )
         self._wind_buffer = c_points
         _ffi.lib.LobBuilderWindProfile(buf, c_points, count)
+        return self
+
+    def wind_profile_origin(
+        self, points: Iterable[WindPoint | Mapping[str, float | None]]
+    ) -> Builder:
+        """Configure a downrange wind profile with heading_deg as wind origin."""
+        buf = self._require_buf()
+        rows = _wind_points(points)
+        count = len(rows)
+        c_points = (_ffi.LobWindPointStruct * max(1, count))(
+            *(_ffi.LobWindPointStruct(*row) for row in rows)
+        )
+        self._wind_buffer = c_points
+        _ffi.lib.LobBuilderWindProfileOrigin(buf, c_points, count)
         return self
 
     def wind_shear_exponent(self, value: float) -> Builder:
