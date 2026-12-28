@@ -605,6 +605,7 @@ void main() {
       expect(coefs.length, equals(60));
       final saved = Float32List.fromList(coefs);
       final expected = ctx.solveYds([0, 300, 600]);
+      expect(expected[2].mach, equals(expected[2].velocityFps / sos));
       ctx.dispose();
 
       expect(coefs, equals(saved));

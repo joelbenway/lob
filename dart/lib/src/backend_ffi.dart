@@ -47,9 +47,6 @@ final class _LobOutput extends Struct {
 
   @Double()
   external double timeOfFlight;
-
-  @Double()
-  external double mach;
 }
 
 /// Exposed for ABI layout testing without adding a `meta` dependency.
@@ -1481,6 +1478,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
       final solved = elr
           ? _lobSolveElr(_ptr, rangesPtr, outsPtr, count)
           : _lobSolve(_ptr, rangesPtr, outsPtr, count);
+      final sosFps = _lobContextSpeedOfSoundFps(_ptr);
       return List<ForwardRow>.generate(solved, (i) {
         final out = outsPtr![i];
         return ForwardRow(
@@ -1491,7 +1489,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
           elevationInch: out.elevation,
           deflectionInch: out.deflection,
           timeOfFlightSec: out.timeOfFlight,
-          mach: out.mach,
+          mach: out.velocity / sosFps,
         );
       }, growable: false);
     } finally {
@@ -1519,6 +1517,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
       final solved = elr
           ? _lobSolveInverseElr(_ptr, rangesPtr, outsPtr, count)
           : _lobSolveInverse(_ptr, rangesPtr, outsPtr, count);
+      final sosFps = _lobContextSpeedOfSoundFps(_ptr);
       return List<InverseRow>.generate(solved, (i) {
         final out = outsPtr![i];
         return InverseRow(
@@ -1529,7 +1528,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
           elevationMoa: out.elevation,
           deflectionMoa: out.deflection,
           timeOfFlightSec: out.timeOfFlight,
-          mach: out.mach,
+          mach: out.velocity / sosFps,
         );
       }, growable: false);
     } finally {
