@@ -21,7 +21,8 @@ The straightforward way to use several coefficients is to pick the one
 whose measured speed is nearest, and switch as the bullet accelerates.
 Do not do that. A coefficient that jumps produces a drag curve with a
 step in it, and a step in the drag curve creates a discontinuity in
-acceleration (a kink in velocity and a jump in trajectory curvature).
+acceleration and a kink in velocity (and trajectory curvature can jump
+whenever the acceleration change has a component normal to velocity).
 The integrator would have to cope with a discontinuous right-hand side,
 and the solver's smoothness assumptions would no longer hold exactly
 where the bullet is moving fastest.
@@ -39,12 +40,13 @@ temperatures. Each coefficient is normalized to the same atmosphere
 convention the library uses internally, so the numbers mean what they
 mean everywhere else in lob.
 
-The measurements must be well-formed: between 2 and 16 bands, positive
-and strictly increasing velocities (in Mach) with the highest strictly
-below Mach 5, and finite coefficients in `[1e-4, 1e5]` psi. Violations
-are rejected at build time rather than producing a curve nobody intended.
-Tables are not sorted for you, because silently reordering a caller's
-data hides a mistake rather than fixing it.
+The measurements must be well-formed: between 2 and 16 bands, velocities
+supplied in feet per second (converted to Mach via the local speed of
+sound) that are positive, strictly increasing in Mach, and with the
+highest strictly below Mach 5, plus finite coefficients in `[1e-4, 1e5]`
+psi. Violations are rejected at build time rather than producing a curve
+nobody intended. Tables are not sorted for you, because silently
+reordering a caller's data hides a mistake rather than fixing it.
 
 ## Building the curve
 

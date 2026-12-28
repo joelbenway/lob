@@ -185,7 +185,7 @@ Stated plainly, because they bound what the solutions mean:
 - **Flat Earth** over the horizon a trajectory actually covers.
   Altitude-dependent air density comes from the lapse variant, not
   from a curved gravity field.
-- **Stationary, horizontally planar wind field.** Wind can vary piecewise linearly along down-range stations (`WindProfile`) and scale vertically with height via a Hellmann power-law exponent (`WindShearExponent`, height above the shot plane clamped to `[1, 300]` ft), or be supplied as a uniform vector, rather than modeling unsteady turbulence.
+- **Stationary, horizontally planar wind field.** Wind can vary piecewise linearly along down-range stations (`WindProfile`) and scale vertically with height via a Hellmann power-law exponent (`WindShearExponent`, with `height above shot plane + 1 ft` reference offset clamped to `[1, 300]` ft — so e.g. 1 ft above the shot plane uses a 2-ft shear height), or be supplied as a uniform vector, rather than modeling unsteady turbulence.
 
 ## Related
 

@@ -117,10 +117,12 @@ geometric step.
 
 **Settle or give up.** Repeat until the angle stops moving by more than
 the tolerance, then return. If a secant trial hits a terminal/non-finite
-residual, the solver disables secant and retries that iteration with the
-closed-form geometric step. The search is bounded to a physically
-sensible range of launch angles (`±45°`), and the iteration count is
-capped (`10` for 1D, `12` for 2D), so the routine always terminates.
+residual, the solver disables secant and retries with the closed-form
+geometric step on the next iteration if one remains (if the failed
+secant trial used the last permitted iteration, it returns `NaN` without
+retrying). The search is bounded to a physically sensible range of
+launch angles (`±45°`), and the iteration count is capped (`10` for 1D,
+`12` for 2D), so the routine always terminates.
 
 **Honest failure.** A shot that cannot reach the requested range at
 all (it stalls out, or runs past its time or speed limits) has no

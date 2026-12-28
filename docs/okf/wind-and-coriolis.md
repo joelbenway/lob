@@ -66,11 +66,13 @@ per-step query stays a simple interpolation rather than a `pow` call.
 At solve time the profile does two things. It interpolates between the
 points by down-range position, so a wind that changes along the shot
 changes where the bullet is. And, when a nonzero shear exponent is set,
-it scales with height above the shot plane (clamped to `[1, 300]` ft)
-using octave-reduced cubic Hermite interpolation, modeling wind
-increasing with height. The exponent defaults to no shear, so a caller
-who supplies a profile and nothing else gets a wind that varies by range
-only; shear is something you opt into.
+it scales with height above the shot plane plus the 1-ft reference
+offset (clamped to `[1, 300]` ft, so e.g. 1 ft above the shot plane
+uses a 2-ft shear height) using octave-reduced cubic Hermite
+interpolation, modeling wind increasing with height. The exponent
+defaults to no shear, so a caller who supplies a profile and nothing
+else gets a wind that varies by range only; shear is something you opt
+into.
 
 Inclined fire has one subtlety. Height is measured against the plane
 containing the trajectory, not against flat ground, so a downhill shot

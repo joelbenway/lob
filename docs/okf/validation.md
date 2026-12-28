@@ -57,11 +57,13 @@ not converge, so refinement is tested as a property rather than assumed.
 
 The core test checks that successive step-size differences (halving
 from 36 in to 18 in, then 18 in to 9 in) decrease monotonically or sit
-at the numerical floor on the same trajectory, with the finest delta
-bounded by curated per-cell ceilings. That is a real claim about the
-code and it is enforced in continuous integration. What it does not give
-you is an absolute accuracy against a reference truth, which is why the
-ceilings beside it are curated per case rather than derived.
+at the numerical floor on the same trajectory. In the C1 convergence
+check, elevation, MOA elevation, deflection, and time of flight are also
+bounded by curated per-cell ceilings, while velocity and energy are
+checked only for decrease-or-floor behavior. That is a real claim about
+the code and it is enforced in continuous integration. What it does not
+give you is an absolute accuracy against a reference truth, which is why
+the ceilings beside it are curated per case rather than derived.
 
 Those per-case values are called error floors, and treating them per
 envelope cell rather than as one library-wide number is the important

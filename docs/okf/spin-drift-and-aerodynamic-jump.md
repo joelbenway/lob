@@ -94,9 +94,12 @@ of a partial answer is never pushed back onto the caller.
 that the trajectory produced. In the geometric (Boatright) model, drift
 is proportional to the shot's drop below the bore line; in the empirical
 (Litz) model, it scales with stability factor and time of flight
-(`time_of_flight^1.83`). When full geometry is supplied with a muzzle
-velocity at or below Mach 1.2, the geometric model sets the spin drift
-factor to `0.0` rather than falling back to the empirical model.
+(`time_of_flight^1.83`). When full geometry is supplied and passes the
+geometric and stability checks with a muzzle velocity at or below Mach
+1.2, the geometric model sets the spin drift factor to `0.0` rather than
+falling back to the empirical model. (If those checks fail, the factor
+remains `NaN` and the empirical model is used when a usable stability
+factor is available.)
 
 **Jump enters the launch angle.** It is added to the angle before the
 initial velocity is built, which means the trajectory that gets flown

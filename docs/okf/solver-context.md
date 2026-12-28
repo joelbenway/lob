@@ -110,10 +110,11 @@ for spin drift and aerodynamic jump.
 Two fields behave differently from the rest in ways that show up in
 results. The zero angle is a number found once, and everything downstream
 is measured against it. The spin drift factor is absent (`NaN`) when the inputs were too thin to
-compute it, which is how the solver knows to fall back to the
-lower-fidelity empirical model rather than report a zero. (If full
-geometry is supplied with a muzzle velocity at or below Mach 1.2, the
-factor is explicitly set to `0.0` instead, disabling drift.)
+compute it (or failed the geometric or stability checks), which is how
+the solver knows to fall back to the lower-fidelity empirical model
+rather than report a zero. (When full geometry passes those checks and
+muzzle velocity is at or below Mach 1.2, the factor is explicitly set to
+`0.0` instead, disabling drift.)
 
 ## Related
 
