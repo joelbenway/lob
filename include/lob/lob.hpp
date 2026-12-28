@@ -777,12 +777,39 @@ class Builder {
    * @note 0 = tailwind (+X), 90 = left-to-right crosswind blowing toward
    * shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind
    * blowing toward shooter's left (-Z).
-   * @param value The wind heading in degrees, finite with wrapped heading in
-   * [-360, 360] deg (i.e. [-270, 810] deg).
+   * @param value The wind heading in degrees, finite in [-360, 360] deg.
    * @return A reference to the Builder object.
    */
   Builder& WindHeadingDeg(double value) {
     ::LobBuilderWindHeadingDeg(&builder_, value);
+    return *this;
+  }
+
+  /**
+   * @brief Sets the wind origin (direction air blows from) using a clock angle.
+   * @note 12 = headwind (-X), 3 = right-to-left (-Z), 6 = tailwind (+X),
+   * 9 = left-to-right (+Z). Last setter wins against WindHeading*.
+   */
+  Builder& WindOrigin(ClockAngleT value) {
+    ::LobBuilderWindOrigin(&builder_, static_cast<::LobClockAngleT>(value));
+    return *this;
+  }
+
+  /**
+   * @brief Sets the wind origin (direction air blows from) using a clock angle.
+   */
+  Builder& WindOrigin(LobClockAngleT value) {
+    ::LobBuilderWindOrigin(&builder_, value);
+    return *this;
+  }
+
+  /**
+   * @brief Sets the wind origin (direction air blows from) in degrees.
+   * @note 0 = headwind (-X), 90 = right-to-left (-Z), 180 = tailwind (+X),
+   * 270 = left-to-right (+Z). Finite in [-360, 360] deg.
+   */
+  Builder& WindOriginDeg(double value) {
+    ::LobBuilderWindOriginDeg(&builder_, value);
     return *this;
   }
 
@@ -854,6 +881,26 @@ class Builder {
   }
   template <size_t N>
   Builder& WindProfile(const std::array<LobWindPoint, N>&& points) = delete;
+
+  /**
+   * @brief Loads a downrange wind profile interpreting heading_deg as origin
+   * (direction air blows from). Keeps LobWindPoint unchanged.
+   */
+  Builder& WindProfileOrigin(const LobWindPoint* ppoints, size_t count) {
+    ::LobBuilderWindProfileOrigin(&builder_, ppoints, count);
+    return *this;
+  }
+
+  /** @brief Loads a downrange wind profile interpreting heading_deg as origin.
+   */
+  template <size_t N>
+  Builder& WindProfileOrigin(const std::array<LobWindPoint, N>& points) {
+    ::LobBuilderWindProfileOrigin(&builder_, points.data(), points.size());
+    return *this;
+  }
+  template <size_t N>
+  Builder& WindProfileOrigin(const std::array<LobWindPoint, N>&& points) =
+      delete;
 
   /**
    * @brief Sets the Hellmann shear exponent for wind profile height scaling.

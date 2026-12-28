@@ -3173,9 +3173,9 @@ TEST(LobBuilderTest, UniformWindHeadingBoundsAndNaNDefault) {
   constexpr uint16_t kVelocityFps = 2800U;
   constexpr double kZeroAngleMoa = 5.0;
   constexpr double kWindSpeedMph = 10.0;
-  constexpr double kMaxValidNegHeadingDeg = -270.0;
-  constexpr double kJustPastPosLimitDeg = -271.0;
-  constexpr double kLargeNegHeadingDeg = -360.0;
+  constexpr double kMaxValidNegHeadingDeg = -360.0;
+  constexpr double kJustPastPosLimitDeg = -361.0;
+  constexpr double kLargeNegHeadingDeg = -720.0;
   constexpr double kLargePosHeadingDeg = 1080.0;
   constexpr double kTol = 1e-12;
   const double kInfinity = std::numeric_limits<double>::infinity();

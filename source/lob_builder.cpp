@@ -128,6 +128,7 @@ class Impl {
   LobDragFunctionT drag_function{kLobDragFunctionG1};
   DragTableMode drag_table_mode{DragTableMode::kStandard};
   WindTableMode wind_table_mode{WindTableMode::kUniform};
+  bool wind_profile_uses_origin{false};
 };
 
 namespace {
@@ -332,17 +333,38 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
 }
 
 RadiansT HeadingDegToRad(double value) {
-  const DegreesT kFullTurn(kDegreesPerTurn);
-  const DegreesT kQuarterTurn(kFullTurn / 4);
-  DegreesT angle(value);
-
-  angle = angle * -1 + kQuarterTurn;
-
-  if (angle < DegreesT(0)) {
+  if (!std::isfinite(value)) {
+    return RadiansT(value);
+  }
+  const double kFullTurn = static_cast<double>(kDegreesPerTurn);
+  const double kQuarterTurn = kFullTurn / 4.0;
+  double angle = std::fmod(-value + kQuarterTurn, kFullTurn);
+  if (angle < 0.0) {
     angle += kFullTurn;
   }
+  return RadiansT(DegreesT(angle));
+}
 
-  return RadiansT(angle);
+RadiansT ValidatedHeadingDegToRad(double value) {
+  if (std::isnan(value)) {
+    return RadiansT(value);
+  }
+  if (!std::isfinite(value) ||
+      std::fabs(value) > static_cast<double>(kDegreesPerTurn)) {
+    return RadiansT(std::numeric_limits<double>::infinity());
+  }
+  return HeadingDegToRad(value);
+}
+
+RadiansT ValidatedOriginDegToRad(double value) {
+  if (std::isnan(value)) {
+    return RadiansT(value);
+  }
+  if (!std::isfinite(value) ||
+      std::fabs(value) > static_cast<double>(kDegreesPerTurn)) {
+    return RadiansT(std::numeric_limits<double>::infinity());
+  }
+  return HeadingDegToRad(value + (static_cast<double>(kDegreesPerTurn) / 2.0));
 }
 
 LobErrorT ValidateWindProfile(Impl* pimpl) {
@@ -669,7 +691,11 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     double hx = 0.0;
     double hz = 0.0;
     if (std::fabs(kSpeedFps) > 0.0) {
-      const double kHeadingRad = HeadingDegToRad(point.heading_deg).Value();
+      const double kPointDeg =
+          point.heading_deg + (pimpl->wind_profile_uses_origin
+                                   ? static_cast<double>(kDegreesPerTurn) / 2.0
+                                   : 0.0);
+      const double kHeadingRad = HeadingDegToRad(kPointDeg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;
     }
@@ -1718,7 +1744,33 @@ LobBuilder* LobBuilderWindHeadingDeg(LobBuilder* pbuilder, double value) {
     return nullptr;
   }
   auto* pimpl = Pimpl(pbuilder);
-  pimpl->wind_heading_rad = HeadingDegToRad(value);
+  pimpl->wind_heading_rad = ValidatedHeadingDegToRad(value);
+  pimpl->wind_table_mode = WindTableMode::kUniform;
+  return pbuilder;
+}
+
+LobBuilder* LobBuilderWindOrigin(LobBuilder* pbuilder, LobClockAngleT value) {
+  if (pbuilder == nullptr) {
+    return nullptr;
+  }
+  const auto kClock = static_cast<uint8_t>(value);
+  if (kClock < kLobClockAngleI || kClock > kLobClockAngleXII) {
+    auto* pimpl = Pimpl(pbuilder);
+    pimpl->wind_heading_rad = RadiansT(std::numeric_limits<double>::infinity());
+    pimpl->wind_table_mode = WindTableMode::kUniform;
+    return pbuilder;
+  }
+  const auto kRotated =
+      static_cast<LobClockAngleT>(((kClock - 1U + 6U) % 12U) + 1U);
+  return LobBuilderWindHeading(pbuilder, kRotated);
+}
+
+LobBuilder* LobBuilderWindOriginDeg(LobBuilder* pbuilder, double value) {
+  if (pbuilder == nullptr) {
+    return nullptr;
+  }
+  auto* pimpl = Pimpl(pbuilder);
+  pimpl->wind_heading_rad = ValidatedOriginDegToRad(value);
   pimpl->wind_table_mode = WindTableMode::kUniform;
   return pbuilder;
 }
@@ -1752,6 +1804,21 @@ LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
   pimpl->wind_profile_points = ppoints;
   pimpl->wind_profile_count = count;
   pimpl->wind_table_mode = WindTableMode::kProfile;
+  pimpl->wind_profile_uses_origin = false;
+  return pbuilder;
+}
+
+LobBuilder* LobBuilderWindProfileOrigin(LobBuilder* pbuilder,
+                                        const LobWindPoint* ppoints,
+                                        size_t count) {
+  if (pbuilder == nullptr) {
+    return nullptr;
+  }
+  auto* pimpl = Pimpl(pbuilder);
+  pimpl->wind_profile_points = ppoints;
+  pimpl->wind_profile_count = count;
+  pimpl->wind_table_mode = WindTableMode::kProfile;
+  pimpl->wind_profile_uses_origin = true;
   return pbuilder;
 }
 

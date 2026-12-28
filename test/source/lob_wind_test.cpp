@@ -647,6 +647,147 @@ TEST_F(LobWindTestFixture, SolveWithAngleWindNegativeAngle) {
                    kTimeOfFlightError});
 }
 
+TEST(LobWindTest, WindOriginMatchesOppositeHeadingAcrossClockAndDegrees) {
+  constexpr double kTol = 1e-12;
+  auto build_uniform = [](auto configure) {
+    lob::Builder b;
+    b.BallisticCoefficientPsi(0.5)
+        .InitialVelocityFps(2800.0)
+        .ZeroAngleMOA(5.0)
+        .WindSpeedMph(10.0);
+    configure(b);
+    return b.Build();
+  };
+
+  for (uint8_t c = kLobClockAngleI; c <= kLobClockAngleXII; ++c) {
+    const auto kClock = static_cast<lob::ClockAngleT>(c);
+    const auto kOpposite =
+        static_cast<lob::ClockAngleT>(((c - 1U + 6U) % 12U) + 1U);
+    const lob::Context kOrigin =
+        build_uniform([&](lob::Builder& b) { b.WindOrigin(kClock); });
+    const lob::Context kHeading =
+        build_uniform([&](lob::Builder& b) { b.WindHeading(kOpposite); });
+    ASSERT_EQ(kOrigin.error, lob::ErrorT::kNone);
+    ASSERT_EQ(kHeading.error, lob::ErrorT::kNone);
+    EXPECT_NEAR(kOrigin.wind_nodes[0].x_fps, kHeading.wind_nodes[0].x_fps,
+                kTol);
+    EXPECT_NEAR(kOrigin.wind_nodes[0].z_fps, kHeading.wind_nodes[0].z_fps,
+                kTol);
+  }
+
+  for (const double kDeg :
+       {0.0, 45.0, 90.0, 180.0, 270.0, 360.0, -90.0, -180.0, -360.0}) {
+    const lob::Context kOrigin =
+        build_uniform([&](lob::Builder& b) { b.WindOriginDeg(kDeg); });
+    const double kWrappedHeading = std::fmod(kDeg + 180.0, 360.0);
+    const lob::Context kHeading = build_uniform(
+        [&](lob::Builder& b) { b.WindHeadingDeg(kWrappedHeading); });
+    ASSERT_EQ(kOrigin.error, lob::ErrorT::kNone) << "deg=" << kDeg;
+    ASSERT_EQ(kHeading.error, lob::ErrorT::kNone) << "deg=" << kDeg;
+    EXPECT_NEAR(kOrigin.wind_nodes[0].x_fps, kHeading.wind_nodes[0].x_fps,
+                kTol);
+    EXPECT_NEAR(kOrigin.wind_nodes[0].z_fps, kHeading.wind_nodes[0].z_fps,
+                kTol);
+  }
+
+  // Last-setter-wins between Origin and Heading.
+  const lob::Context kHeadingWins = build_uniform([](lob::Builder& b) {
+    b.WindOrigin(lob::ClockAngleT::kXII).WindHeading(lob::ClockAngleT::kXII);
+  });
+  EXPECT_GT(kHeadingWins.wind_nodes[0].x_fps, 0.0);
+
+  const lob::Context kOriginWins = build_uniform([](lob::Builder& b) {
+    b.WindHeading(lob::ClockAngleT::kXII).WindOrigin(lob::ClockAngleT::kXII);
+  });
+  EXPECT_LT(kOriginWins.wind_nodes[0].x_fps, 0.0);
+
+  // Null builder returns nullptr; invalid clock and out-of-range degrees error.
+  EXPECT_EQ(LobBuilderWindOrigin(nullptr, kLobClockAngleXII), nullptr);
+  EXPECT_EQ(LobBuilderWindOriginDeg(nullptr, 0.0), nullptr);
+  EXPECT_EQ(LobBuilderWindProfileOrigin(nullptr, nullptr, 0U), nullptr);
+  EXPECT_EQ(build_uniform([](lob::Builder& b) {
+              b.WindOrigin(static_cast<LobClockAngleT>(0U));
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(build_uniform([](lob::Builder& b) {
+              b.WindOrigin(static_cast<LobClockAngleT>(13U));
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(
+      build_uniform([](lob::Builder& b) { b.WindOriginDeg(361.0); }).error,
+      lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(
+      build_uniform([](lob::Builder& b) { b.WindOriginDeg(-361.0); }).error,
+      lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(build_uniform([](lob::Builder& b) {
+              b.WindOriginDeg(std::numeric_limits<double>::infinity());
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
+
+  // NaN origin defaults to tailwind 0 deg (matching WindHeadingDeg(NaN)).
+  const lob::Context kNanOrigin = build_uniform([](lob::Builder& b) {
+    b.WindOriginDeg(std::numeric_limits<double>::quiet_NaN());
+  });
+  ASSERT_EQ(kNanOrigin.error, lob::ErrorT::kNone);
+  EXPECT_GT(kNanOrigin.wind_nodes[0].x_fps, 0.0);
+}
+
+TEST(LobWindTest, WindProfileOriginAndResetSemantics) {
+  constexpr double kTol = 1e-12;
+  const std::array<LobWindPoint, 2> kOriginPts = {
+      LobWindPoint{0.0, 90.0, 10.0, 5.0},
+      LobWindPoint{1500.0, 0.0, 12.0, 5.0},
+  };
+  const std::array<LobWindPoint, 2> kHeadingPts = {
+      LobWindPoint{0.0, 270.0, 10.0, 5.0},
+      LobWindPoint{1500.0, 180.0, 12.0, 5.0},
+  };
+
+  lob::Builder b_origin;
+  const lob::Context kOrigin = b_origin.BallisticCoefficientPsi(0.5)
+                                   .InitialVelocityFps(2800.0)
+                                   .ZeroAngleMOA(5.0)
+                                   .RangeAngleDeg(15.0)
+                                   .WindShearExponent(0.15)
+                                   .WindProfileOrigin(kOriginPts)
+                                   .Build();
+  lob::Builder b_heading;
+  const lob::Context kHeading = b_heading.BallisticCoefficientPsi(0.5)
+                                    .InitialVelocityFps(2800.0)
+                                    .ZeroAngleMOA(5.0)
+                                    .RangeAngleDeg(15.0)
+                                    .WindShearExponent(0.15)
+                                    .WindProfile(kHeadingPts)
+                                    .Build();
+  ASSERT_EQ(kOrigin.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kHeading.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kOrigin.wind_count, 2U);
+  for (size_t i = 0; i < 2U; ++i) {
+    EXPECT_NEAR(kOrigin.wind_nodes[i].x_fps, kHeading.wind_nodes[i].x_fps,
+                kTol);
+    EXPECT_NEAR(kOrigin.wind_nodes[i].y_fps, kHeading.wind_nodes[i].y_fps,
+                kTol);
+    EXPECT_NEAR(kOrigin.wind_nodes[i].z_fps, kHeading.wind_nodes[i].z_fps,
+                kTol);
+  }
+
+  // Last-setter-wins: Profile overrides ProfileOrigin; Origin switches uniform.
+  b_origin.WindProfile(kOriginPts);
+  const lob::Context kAfterProfile = b_origin.Build();
+  ASSERT_EQ(kAfterProfile.error, lob::ErrorT::kNone);
+  EXPECT_GT(kAfterProfile.wind_nodes[0].z_fps, 0.0);
+
+  // Reset clears wind_profile_uses_origin.
+  b_origin.WindProfileOrigin(kOriginPts).Reset();
+  const lob::Context kAfterReset = b_origin.BallisticCoefficientPsi(0.5)
+                                       .InitialVelocityFps(2800.0)
+                                       .ZeroAngleMOA(5.0)
+                                       .WindProfile(kOriginPts)
+                                       .Build();
+  ASSERT_EQ(kAfterReset.error, lob::ErrorT::kNone);
+  EXPECT_GT(kAfterReset.wind_nodes[0].z_fps, 0.0);
+}
+
 }  // namespace tests
 
 // This file is part of lob.
