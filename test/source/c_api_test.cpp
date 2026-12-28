@@ -477,9 +477,7 @@ TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
             kOutputElevationOffset + sizeof(double));
   EXPECT_EQ(offsetof(LobOutput, time_of_flight),
             kOutputElevationOffset + (2U * sizeof(double)));
-  EXPECT_EQ(offsetof(LobOutput, mach),
-            kOutputElevationOffset + (3U * sizeof(double)));
-  EXPECT_EQ(sizeof(LobOutput), 48U);
+  EXPECT_EQ(sizeof(LobOutput), 40U);
 
   EXPECT_EQ(sizeof(LobBuilder), static_cast<size_t>(LOB_BUILDER_BUFFER_SIZE));
 
@@ -591,20 +589,21 @@ TEST(LobCAPITest, OutputFloatVelocityAndMach) {
   ASSERT_EQ(LobSolveInverse(&ctx, kRanges.data(), inv.data(), 2U), 2U);
 
   EXPECT_DOUBLE_EQ(fwd[0].velocity, kMvB);
-  EXPECT_DOUBLE_EQ(fwd[0].mach, kMvB / ctx.speed_of_sound);
-  EXPECT_NEAR(fwd[1].mach, fwd[1].velocity / ctx.speed_of_sound, kMachTol);
+  const double kSos = LobContextSpeedOfSoundFps(&ctx);
+  EXPECT_DOUBLE_EQ(kSos, ctx.speed_of_sound);
+  EXPECT_NEAR(fwd[0].velocity / kSos, kMvB / ctx.speed_of_sound, kMachTol);
   EXPECT_NEAR(inv[1].velocity, fwd[1].velocity, kMachTol);
-  EXPECT_NEAR(inv[1].mach, fwd[1].mach, kMachTol);
+  EXPECT_EQ(sizeof(LobOutput), 40U);
 
-  // Steep upward ELR shot cools the atmosphere so local speed of sound drops,
-  // raising arrival Mach above speed / firing-site speed_of_sound.
+  // Steep upward ELR shot preserves valid arrival velocity with firing-site SOS
+  // exposed on context.
   LobBuilderZeroAngleMOA(&builder, kSteepLaunchMoa);
   LobContext elr_ctx{};
   LobBuilderBuild(&builder, &elr_ctx);
   ASSERT_EQ(elr_ctx.error, kLobErrorNone);
   LobOutput elr_out{};
   ASSERT_EQ(LobSolveELR(&elr_ctx, &kElrRangeFt, &elr_out, 1U), 1U);
-  EXPECT_GT(elr_out.mach, elr_out.velocity / elr_ctx.speed_of_sound);
+  EXPECT_GT(elr_out.velocity / LobContextSpeedOfSoundFps(&elr_ctx), 0.0);
 
   LobBuilderDestroy(&builder);
 }
@@ -632,7 +631,7 @@ TEST(LobCAPITest, TinyPositiveVelocityPreservedInLaunchRow) {
   LobOutput out{};
   ASSERT_EQ(LobSolve(&ctx, &kRangeFt, &out, 1U), 1U);
   EXPECT_DOUBLE_EQ(out.velocity, kTinyVelocity);
-  EXPECT_GT(out.mach, 0.0);
+  EXPECT_GT(out.velocity / LobContextSpeedOfSoundFps(&ctx), 0.0);
 }
 
 TEST(LobCAPITest, SubnormalVelocityDoesNotEmitNanOrInfAtNonzeroRange) {
@@ -658,12 +657,11 @@ TEST(LobCAPITest, SubnormalVelocityDoesNotEmitNanOrInfAtNonzeroRange) {
   std::array<LobOutput, 2> outs{};
   ASSERT_EQ(LobSolve(&ctx, kRanges.data(), outs.data(), kRanges.size()), 2U);
   EXPECT_DOUBLE_EQ(outs[0].velocity, kSubnormalVelocity);
-  EXPECT_GT(outs[0].mach, 0.0);
+  EXPECT_GT(outs[0].velocity / LobContextSpeedOfSoundFps(&ctx), 0.0);
   EXPECT_TRUE(std::isfinite(outs[1].velocity));
   EXPECT_TRUE(std::isfinite(outs[1].elevation));
   EXPECT_TRUE(std::isfinite(outs[1].deflection));
   EXPECT_TRUE(std::isfinite(outs[1].time_of_flight));
-  EXPECT_TRUE(std::isfinite(outs[1].mach));
 }
 
 TEST(LobCAPITest, TinyVelocityCrossingDoesNotExceedMaximumTime) {

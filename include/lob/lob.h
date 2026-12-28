@@ -192,7 +192,6 @@ typedef struct {
                    ///< + = bullet right of sight line) or MOA adjustment
                    ///< (inverse-solution, + = dial right).
   double time_of_flight;  ///< @brief Time of flight in seconds.
-  double mach;  ///< @brief Arrival Mach number (speed / local speed of sound).
 } LobOutput;
 
 /** @brief Opaque builder type for constructing LobContext objects. */
@@ -882,7 +881,7 @@ LOB_EXPORT extern size_t LobSolveInverse(const LobContext* pctx,
  * @note Starts from the cheap LobSolveInverse answer as a seed, then solves
  * every nonzero reached range with the lapse-scaled angle solver (no drop
  * threshold). Both elevation and the lapse-scaled arrival fields (velocity,
- * energy, deflection, time_of_flight, mach) reflect the converged ELR shot.
+ * energy, deflection, time_of_flight) reflect the converged ELR shot.
  * Entries with zero range are counted and their adjustments
  * are zeroed; solving stops at the first unreachable or non-converging entry.
  * @param pctx Pointer to context parameters for the calculation.

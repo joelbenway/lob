@@ -1251,7 +1251,7 @@ inline size_t SolveInverse(const Context& ctx, uint32_t range, Output* pout) {
  * @note Starts from the cheap SolveInverse answer as a seed, then solves
  * every nonzero reached range with the lapse-scaled angle solver (no drop
  * threshold). Both elevation and the lapse-scaled arrival fields (velocity,
- * energy, deflection, time_of_flight, mach) reflect the converged ELR shot.
+ * energy, deflection, time_of_flight) reflect the converged ELR shot.
  * Entries with zero range are counted and their adjustments are zeroed;
  * solving stops at the first unreachable or non-converging entry.
  * @param ctx Context parameters for the calculation.
