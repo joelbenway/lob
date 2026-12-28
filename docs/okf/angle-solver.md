@@ -116,9 +116,11 @@ outside the launch-angle bounds, the update falls back to the closed-form
 geometric step.
 
 **Settle or give up.** Repeat until the angle stops moving by more than
-the tolerance, then return. The search is bounded to a physically
-sensible range of launch angles, and the iteration count is capped, so
-the routine always terminates.
+the tolerance, then return. If a secant trial hits a terminal/non-finite
+residual, the solver disables secant and retries that iteration with the
+closed-form geometric step. The search is bounded to a physically
+sensible range of launch angles (`±45°`), and the iteration count is
+capped (`10` for 1D, `12` for 2D), so the routine always terminates.
 
 **Honest failure.** A shot that cannot reach the requested range at
 all (it stalls out, or runs past its time or speed limits) has no
@@ -142,12 +144,12 @@ search, including the shared tolerance and bounds, is identical.
 Iteration needs a first guess, and each call site knows something
 better than "zero" about where the answer lies.
 
-- **Zero seeds from the vacuum parabola.** With no drag at all, the
-  small-angle approximation for a level launch is `0.5 * g * R / v²`
-  (the exact low-angle form is `½ asin(gR/v²)`). That approximation is
-  the closed-form answer to the simplest possible version of the problem,
-  so it is a principled place to start. It is clamped to the search bounds
-  before use.
+- **Zero seeds from an aerodynamic drop estimate.** Rather than starting
+  at zero or pure vacuum parabola, the seed adds the sight climb angle
+  `atan((optic_height + impact_height) / R)`, a first-order drag-adjusted
+  drop estimate `(0.5 * g * R / v²) * (1 + (2/3) * k_drag * R)`, and
+  subtracts `aerodynamic_jump`. It is clamped to the search bounds
+  (`±45°`) before use.
 - **Inverse seeds from the forward solve and continuation.** A forward solve
   already reports how far the shot lands off at that range. Applying the same
   one geometric step to the zero angle with that error corrects the zero into a
@@ -186,9 +188,11 @@ policy, and jump handling. Split the routine and each of those becomes a
 place the two can disagree.
 
 **Maintenance.** A fix to convergence behavior, a change to the bounds,
-a new failure mode: it applies to both features at once, and one guard
-inside the shared routine is a smaller and safer diff than the same
-guard repeated at every call site.
+or a new guard inside the shared step/bound helpers applies consistently
+across zero-finding and inverse solving (1D `SolveAngleWithFire` and 2D
+`SolveZeroAnglesWithFire` are sibling loops sharing the same tolerance,
+bounds, `ComputeSecantOrGeometricStep`, `FastInverseAngle`, and
+per-trajectory step cap).
 
 ## What backs it up
 

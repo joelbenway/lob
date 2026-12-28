@@ -109,7 +109,7 @@ Zeros are recorded in the system frame. Both build solves (`BuildZeroAngle` and 
 | caller set | vertical angle | lateral angle |
 |---|---|---|
 | explicit `zero_azimuth_moa` (any other zero fields) | per vertical rules below | use given azimuth angle directly |
-| nothing (no zero) | N/A — required error `kZeroDistanceOOR` | — |
+| nothing (no zero) | N/A — required error `kLaunchAngleRequired` | — |
 | zero distance (± impact height) | solved via `BuildZeroAngle`, absorbing elevation air | solved via `BuildZeroAzimuth`, absorbing lateral air / offset |
 | `zero_angle_moa` alone (portable zero) | use given angle | 0 — offset treated as pure plane shift; documented limitation |
 | `zero_angle_moa` + zero distance | use given angle, ignore distance | geometric lateral solve without air: $\phi = \operatorname{atan}(\text{anchor}_z / R_0)$ |
@@ -148,10 +148,12 @@ uniform fields after a profile or the uniform mode wins.
 Uniform wind heading is a clock angle by convention in lobber, but the
 builder also accepts degrees. Pick one presentation and do not mix them.
 
-The shear exponent is only visible for a profile that supplies heights.
-Zero disables height scaling exactly, which is the builder default. A
-muzzle crosswind is what enables aerodynamic jump; a pure headwind or
-tailwind does not.
+The shear exponent defaults to zero (disabling height scaling exactly).
+In the UI, it is typically shown alongside a wind profile that supplies
+heights, though inside the solver a nonzero exponent also scales wind
+with projectile height above the shot plane even when profile heights
+are omitted (1-ft reference) or for uniform wind. A muzzle crosswind is
+what enables aerodynamic jump; a pure headwind or tailwind does not.
 
 ## Shot geometry and Earth gate
 
@@ -215,7 +217,7 @@ a partial table as complete.
 | Range angle | 0 degrees |
 | Coriolis | Off |
 | Maximum time | No limit |
-| Minimum speed | 0 (no limit) |
+| Minimum speed | 0 (stops only if speed drops to 0) |
 | Minimum energy | No limit |
 | Step size | 1 yd |
 | Mass | Energy is not meaningful |

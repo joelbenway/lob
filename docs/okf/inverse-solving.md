@@ -108,10 +108,11 @@ there is nothing to refine. Iterative solving returns early when the
 angle is NaN.
 
 Ordering matters for the table. Both inverse operations validate
-increasing range order (via the forward pass) and reject tables that are
-not in increasing order rather than silently reordering them. Sorting a
-caller's data would hide a mistake instead of surfacing it, which is the
-same reasoning as not reordering velocity bands.
+strictly increasing range order (no duplicates, via the forward pass)
+and reject tables that are not in strictly increasing order rather than
+silently reordering them. Sorting a caller's data would hide a mistake
+instead of surfacing it, which is the same reasoning as not reordering
+velocity bands.
 
 ## Which to call
 

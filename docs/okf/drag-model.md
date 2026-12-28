@@ -86,11 +86,9 @@ At every step of the trajectory integration, the solver evaluates the
 curve at the projectile's current Mach number and scales it by the
 local air density. Two things follow from how that works.
 
-Mach is recomputed each step from the projectile's speed and the local
-speed of sound, so a bullet climbing through changing air is
-corrected as it goes rather than being evaluated once against fixed
-conditions. Relatedly, there are two variants of the step: one holds
-the density and speed of sound at the firing site, and the other
+Mach is recomputed each step from the projectile's ground speed and the
+local speed of sound. Relatedly, there are two variants of the step: one
+holds the density and speed of sound at the firing site, and the other
 recomputes both per step for shots that climb far enough to care.
 Which one the inverse solver picks is a speed-versus-fidelity
 tradeoff; they are not guaranteed to agree when altitude-dependent drag
@@ -113,7 +111,7 @@ table search.
 
 - [Performance Posture](performance-posture.md): why the spline
   representation is chosen for evaluation cost.
-- [Angle Solver, in Depth](angle-solver.md): the root-finding
+- [Angle Solver Mechanics](angle-solver.md): the root-finding
   that fires candidate trajectories against this curve.
 - [Adams-Bashforth Integration](adams-bashforth-integration.md): the integrator that steps
   through it.

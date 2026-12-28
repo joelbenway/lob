@@ -58,17 +58,19 @@ weather reading taken at ground level does not describe the air a
 long-range shot crosses at altitude, so each point's height matters.
 
 Heights are normalized once, when the context is built, against a fixed
-reference height using the standard power-law relation for wind speed
-versus height over open terrain. Building the profile up front means the
-per-step query stays a simple interpolation rather than a computation.
+1-ft reference height using the power-law relation for wind speed versus
+height with the caller-supplied shear exponent (defaulting to `0`, which
+disables height scaling exactly). Building the profile up front means the
+per-step query stays a simple interpolation rather than a `pow` call.
 
 At solve time the profile does two things. It interpolates between the
 points by down-range position, so a wind that changes along the shot
-changes where the bullet is. And it scales with altitude according to a
-shear exponent, which models wind increasing with height. The exponent
-defaults to no shear, so a caller who supplies a profile and nothing
-else gets a constant wind that varies by range only; shear is something
-you opt into.
+changes where the bullet is. And, when a nonzero shear exponent is set,
+it scales with height above the shot plane (clamped to `[1, 300]` ft)
+using octave-reduced cubic Hermite interpolation, modeling wind
+increasing with height. The exponent defaults to no shear, so a caller
+who supplies a profile and nothing else gets a wind that varies by range
+only; shear is something you opt into.
 
 Inclined fire has one subtlety. Height is measured against the plane
 containing the trajectory, not against flat ground, so a downhill shot
@@ -102,9 +104,8 @@ azimuth gets no Coriolis, which is the correct answer to the question
 they did not ask.
 
 lob does not model the related effect of a plumb line tilting away from
-true vertical with altitude. Where that would matter, its effect is
-folded into the reported deflection and elevation rather than being a
-separate term in the trajectory.
+true vertical with down-range distance (Earth curvature). Only the three
+Coriolis cross-product terms in the firing-site frame are applied.
 
 ## Limitations
 

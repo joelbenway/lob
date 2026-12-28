@@ -32,7 +32,7 @@ Small arms fire control, tank gunnery, and automated turret targeting all employ
 
 ## Direct / Portable Azimuth Zero
 
-When using portable zero angles or calibrated turret offsets from external fire-control computers, `ZeroAzimuthMOA` directly sets $\phi_0$ in MOA, bypassing numerical zero search. If `zero_angle_moa` is set without zero distance and without `zero_azimuth_moa`, `zero_azimuth` defaults to $0.0$.
+When using portable zero angles or calibrated turret offsets from external fire-control computers, `ZeroAzimuthMOA` directly sets $\phi_0$ in MOA, bypassing numerical zero search. If `zero_angle_moa` is set with a `zero_distance` (and without `zero_azimuth_moa`), `BuildZeroAzimuth` computes the closed-form geometric azimuth $\phi_0 = \arctan(\text{offset} / R_0)$ without air integration. If `zero_angle_moa` is set without zero distance and without `zero_azimuth_moa`, `zero_azimuth` defaults to $0.0$.
 
 ## Scope and Limitations
 
