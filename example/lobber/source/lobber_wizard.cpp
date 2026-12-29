@@ -899,18 +899,24 @@ void WizardPhaseGeometry(nlohmann::json* j) {
     (*j)["RangeAngleDeg"] = kRangeAngle;
   }
 
-  const bool kCoriolis = PromptYesNo(
-      "Include Earth rotation / Coriolis correction?", /*default_yes=*/false);
-  if (kCoriolis) {
+  const bool kHasLatitude = PromptYesNo(
+      "Specify shooting site latitude (for local gravity and optional "
+      "Coriolis)?",
+      /*default_yes=*/false);
+  if (kHasLatitude) {
     const double kLat = PromptDouble(
         "Enter shooting site latitude in degrees (-90 to +90, + North)",
         /*required=*/true, kDefaultLatitudeDeg);
     (*j)["LatitudeDeg"] = kLat;
 
-    const double kAz = PromptDouble(
-        "Enter azimuth / firing direction in degrees (0=North, 90=East)",
-        /*required=*/true, kDefaultAzimuthDeg);
-    (*j)["AzimuthDeg"] = kAz;
+    const bool kCoriolis = PromptYesNo(
+        "Include Earth rotation / Coriolis correction?", /*default_yes=*/false);
+    if (kCoriolis) {
+      const double kAz = PromptDouble(
+          "Enter azimuth / firing direction in degrees (0=North, 90=East)",
+          /*required=*/true, kDefaultAzimuthDeg);
+      (*j)["AzimuthDeg"] = kAz;
+    }
   }
 }
 

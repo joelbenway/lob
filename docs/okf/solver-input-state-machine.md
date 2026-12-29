@@ -161,14 +161,16 @@ These are independent questions.
 | Question | Visible when | Default |
 | --- | --- | --- |
 | Range angle (up/down slope) | The user opts into shot geometry | 0 degrees |
+| Latitude | Always optional (required when Coriolis is on) | None |
 | Include Coriolis? | Always an option | No |
-| Latitude | Coriolis is on | None |
 | Azimuth | Coriolis is on | None |
 
-Coriolis requires both latitude and azimuth. Supplying only one leaves
-the effect disabled; the UI should ask for the pair, not one field at a
-time. Range angle changes gravity and the wind frame; it is not part of
-Coriolis.
+Latitude (and/or firing-site altitude) alone enables WGS 84 Somigliana
+normal gravity and Cassinis height dependence (held constant in
+fixed-density solvers, scaled in flight in ELR solvers). Coriolis still
+requires both latitude and azimuth; when Coriolis is off, latitude can
+be supplied on its own and azimuth is skipped. Range angle rotates
+gravity and the wind frame; it is not part of Coriolis.
 
 ## Solver controls gate
 
@@ -198,6 +200,7 @@ a partial table as complete.
 | Dynamic density | Firing-site altitude | Density and speed-of-sound change along the trajectory |
 | Measured atmosphere | Pressure, temperature, or humidity | Replaces the ISA defaults; station altitudes adjust measurements to the firing site |
 | Windage | Uniform or profile wind | Lateral deflection and crosswind aerodynamic jump |
+| Local gravity | Firing-site altitude or latitude | WGS 84 Somigliana normal gravity and Cassinis height dependence (scaled in flight in ELR solvers) |
 | Coriolis | Latitude and azimuth | Earth-rotation correction |
 | Stop conditions | Maximum time, minimum speed, or minimum energy | Earlier termination and fewer output rows |
 | Fine integration | Step size | Accuracy and cost trade-off |
@@ -214,6 +217,7 @@ a partial table as complete.
 | Wind | Calm, uniform mode |
 | Wind shear | 0 (disabled exactly) |
 | Range angle | 0 degrees |
+| Latitude | Standard gravity (45° used when only altitude is supplied) |
 | Coriolis | Off |
 | Maximum time | No limit |
 | Minimum speed | 0 (no limit) |

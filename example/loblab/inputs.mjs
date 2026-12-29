@@ -444,6 +444,8 @@ export function readConfig(values) {
   if (config.coriolisEnabled) {
     config.latitudeDeg = requiredNumber(values, "latitudeDeg", -90, 90);
     config.azimuthDeg = requiredNumber(values, "azimuthDeg", 0, 360);
+  } else {
+    config.latitudeDeg = optionalNumber(values, "latitudeDeg", -90, 90);
   }
 
   config.advancedEnabled = checkbox(values, "advancedEnabled");
@@ -607,8 +609,11 @@ export function applyConfig(builder, config) {
   if (config.rangeAngleEnabled) {
     builder.rangeAngleDeg(config.rangeAngleDeg);
   }
+  if (config.latitudeDeg !== undefined) {
+    builder.latitudeDeg(config.latitudeDeg);
+  }
   if (config.coriolisEnabled) {
-    builder.latitudeDeg(config.latitudeDeg).azimuthDeg(config.azimuthDeg);
+    builder.azimuthDeg(config.azimuthDeg);
   }
 
   if (config.advancedEnabled) {
