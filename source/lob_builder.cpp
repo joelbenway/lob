@@ -1318,6 +1318,8 @@ void CleanFailureState(LobContext* presult) noexcept {
   presult->optic_height = NaN();
   presult->optic_offset = NaN();
   presult->k_lapse = 0.0;
+  presult->gravity_c1 = 0.0;
+  presult->gravity_c2 = 0.0;
   presult->speed_of_sound = NaN();
   presult->drag_coeff = NaN();
   presult->coriolis = LobCoriolis{};
@@ -1903,6 +1905,8 @@ void LobBuilderBuild(LobBuilder* pbuilder, LobContext* presult) {
   presult->aerodynamic_jump = NaN();
   presult->spindrift_factor = NaN();
   presult->k_lapse = 0.0;
+  presult->gravity_c1 = 0.0;
+  presult->gravity_c2 = 0.0;
   presult->speed_of_sound = NaN();
   presult->drag_coeff = NaN();
   presult->coriolis = LobCoriolis{};

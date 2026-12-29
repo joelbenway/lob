@@ -140,6 +140,8 @@ struct Context {
   double aerodynamic_jump;  ///< @brief Aerodynamic jump effect in Moa.
   double spindrift_factor;  ///< @brief Spin drift factor.
   double k_lapse;           ///< @brief Projected linear density lapse coeff.
+  double gravity_c1;        ///< @brief Linear Cassinis scale coeff per (p · g).
+  double gravity_c2;  ///< @brief Quadratic Cassinis scale coeff per (p · g)^2.
   double max_time;          ///< @brief Max time of flight for solver.
   std::array<float, kLobCoeffsSize> drags;  ///< @brief Drag curve coefficients.
   std::array<WindNode, LOB_WIND_POINTS>
@@ -192,6 +194,12 @@ static_assert(offsetof(Context, spindrift_factor) ==
               "spindrift_factor offset drift");
 static_assert(offsetof(Context, k_lapse) == offsetof(::LobContext, k_lapse),
               "k_lapse offset drift");
+static_assert(offsetof(Context, gravity_c1) ==
+                  offsetof(::LobContext, gravity_c1),
+              "gravity_c1 offset drift");
+static_assert(offsetof(Context, gravity_c2) ==
+                  offsetof(::LobContext, gravity_c2),
+              "gravity_c2 offset drift");
 static_assert(offsetof(Context, max_time) == offsetof(::LobContext, max_time),
               "max_time offset drift");
 static_assert(offsetof(Context, drags) == offsetof(::LobContext, drags),
