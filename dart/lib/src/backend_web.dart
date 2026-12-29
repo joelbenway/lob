@@ -1303,8 +1303,29 @@ final class _WebContextState {
 
   final _WasmExports _exports;
   int ctxPtr;
+  int rangesPtr = 0;
+  int outsPtr = 0;
+  int flatPtr = 0;
+  int scratchCapacity = 0;
+
+  void releaseScratch() {
+    if (flatPtr != 0) {
+      _exports.free(flatPtr);
+      flatPtr = 0;
+    }
+    if (outsPtr != 0) {
+      _exports.free(outsPtr);
+      outsPtr = 0;
+    }
+    if (rangesPtr != 0) {
+      _exports.free(rangesPtr);
+      rangesPtr = 0;
+    }
+    scratchCapacity = 0;
+  }
 
   void release() {
+    releaseScratch();
     final ptr = ctxPtr;
     if (ptr != 0) {
       ctxPtr = 0;
@@ -1356,63 +1377,76 @@ final class _WebContextHandle implements ContextHandle {
     }
 
     final count = rangesFt.length;
-    var rangesPtr = 0;
-    var outsPtr = 0;
-    var flatPtr = 0;
-    try {
-      rangesPtr = _backend._malloc(count * Uint32List.bytesPerElement);
-      outsPtr = _backend._malloc(count * _backend._outputSize);
-      flatPtr = _backend._malloc(
-        count * _outputDoubleCount * Float64List.bytesPerElement,
-      );
-
-      // Acquire fresh view AFTER all allocations complete.
-      final rangesView = _backend._uint32View(rangesPtr, count);
-      for (var i = 0; i < count; i++) {
-        rangesView[i] = rangesFt[i];
-      }
-
-      final solved = solver(_state.ctxPtr, rangesPtr, outsPtr, count);
-      if (solved == 0) {
-        return const [];
-      }
-
-      _exports.lobWasmOutputsToDoubles(outsPtr, solved, flatPtr);
-
-      // Acquire fresh view AFTER WASM calls (in case linear memory grew).
-      final flat = _backend._float64View(flatPtr, solved * _outputDoubleCount);
-      return List<T>.generate(solved, (i) {
-        final base = i * _outputDoubleCount;
-        final rangeFt = flat[base].toInt();
-        final velocityFps = flat[base + 1];
-        final energyFtLbs = flat[base + 2].toInt();
-        final elevation = flat[base + 3];
-        final deflection = flat[base + 4];
-        final timeOfFlightSec = flat[base + 5];
-        final mach = flat[base + 6];
-        final rangeYds = _exports.lobFtToYd(rangeFt.toDouble());
-        return rowBuilder(
-          rangeFt,
-          rangeYds,
-          velocityFps,
-          energyFtLbs,
-          elevation,
-          deflection,
-          timeOfFlightSec,
-          mach,
+    if (count > _state.scratchCapacity) {
+      var newRangesPtr = 0;
+      var newOutsPtr = 0;
+      var newFlatPtr = 0;
+      try {
+        newRangesPtr = _backend._malloc(count * Uint32List.bytesPerElement);
+        newOutsPtr = _backend._malloc(count * _backend._outputSize);
+        newFlatPtr = _backend._malloc(
+          count * _outputDoubleCount * Float64List.bytesPerElement,
         );
-      }, growable: false);
-    } finally {
-      if (flatPtr != 0) {
-        _exports.free(flatPtr);
+      } catch (_) {
+        if (newFlatPtr != 0) {
+          _exports.free(newFlatPtr);
+        }
+        if (newOutsPtr != 0) {
+          _exports.free(newOutsPtr);
+        }
+        if (newRangesPtr != 0) {
+          _exports.free(newRangesPtr);
+        }
+        rethrow;
       }
-      if (outsPtr != 0) {
-        _exports.free(outsPtr);
-      }
-      if (rangesPtr != 0) {
-        _exports.free(rangesPtr);
-      }
+      _state.releaseScratch();
+      _state
+        ..rangesPtr = newRangesPtr
+        ..outsPtr = newOutsPtr
+        ..flatPtr = newFlatPtr
+        ..scratchCapacity = count;
     }
+
+    final rangesPtr = _state.rangesPtr;
+    final outsPtr = _state.outsPtr;
+    final flatPtr = _state.flatPtr;
+
+    // Acquire fresh view AFTER all allocations complete.
+    final rangesView = _backend._uint32View(rangesPtr, count);
+    for (var i = 0; i < count; i++) {
+      rangesView[i] = rangesFt[i];
+    }
+
+    final solved = solver(_state.ctxPtr, rangesPtr, outsPtr, count);
+    if (solved == 0) {
+      return const [];
+    }
+
+    _exports.lobWasmOutputsToDoubles(outsPtr, solved, flatPtr);
+
+    // Acquire fresh view AFTER WASM calls (in case linear memory grew).
+    final flat = _backend._float64View(flatPtr, solved * _outputDoubleCount);
+    return List<T>.generate(solved, (i) {
+      final base = i * _outputDoubleCount;
+      final rangeFt = flat[base].toInt();
+      final velocityFps = flat[base + 1];
+      final energyFtLbs = flat[base + 2].toInt();
+      final elevation = flat[base + 3];
+      final deflection = flat[base + 4];
+      final timeOfFlightSec = flat[base + 5];
+      final mach = flat[base + 6];
+      final rangeYds = _exports.lobFtToYd(rangeFt.toDouble());
+      return rowBuilder(
+        rangeFt,
+        rangeYds,
+        velocityFps,
+        energyFtLbs,
+        elevation,
+        deflection,
+        timeOfFlightSec,
+        mach,
+      );
+    }, growable: false);
   }
 
   @override

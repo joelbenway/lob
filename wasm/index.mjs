@@ -113,7 +113,7 @@ const ERROR_NAMES = [
 ];
 
 const registry = new FinalizationRegistry(
-  ({ kind, ptr, dragBuffers, windBuffer }) => {
+  ({ kind, ptr, dragBuffers, windBuffer, scratch }) => {
     if (kind === "builder") {
       if (ptr !== 0) {
         wasm._LobBuilderDestroy(ptr);
@@ -124,6 +124,10 @@ const registry = new FinalizationRegistry(
       if (windBuffer !== 0) {
         wasm._free(windBuffer);
       }
+    } else if (scratch) {
+      wasm._free(scratch.ranges);
+      wasm._free(scratch.outputs);
+      wasm._free(scratch.doubles);
     }
     wasm._free(ptr);
   },
@@ -1229,6 +1233,7 @@ const CONTEXT_TOKEN = Symbol("Context");
  */
 export class Context {
   #ptr;
+  #scratch = { ranges: 0, outputs: 0, doubles: 0, capacity: 0 };
 
   /**
    * @private
@@ -1241,7 +1246,11 @@ export class Context {
       throw new Error("lob: invalid Context pointer");
     }
     this.#ptr = pointer;
-    registry.register(this, { kind: "context", ptr: pointer }, this);
+    registry.register(
+      this,
+      { kind: "context", ptr: pointer, scratch: this.#scratch },
+      this,
+    );
   }
 
   #assert() {
@@ -1250,63 +1259,72 @@ export class Context {
     }
   }
 
+  #ensureScratch(count) {
+    const scratch = this.#scratch;
+    if (count <= scratch.capacity) {
+      return scratch;
+    }
+    const ranges = wasm._malloc(count * Uint32Array.BYTES_PER_ELEMENT);
+    const outputs = wasm._malloc(count * OUTPUT_SIZE);
+    const doubles = wasm._malloc(
+      count * OUTPUT_FIELDS * Float64Array.BYTES_PER_ELEMENT,
+    );
+    if (ranges === 0 || outputs === 0 || doubles === 0) {
+      wasm._free(ranges);
+      wasm._free(outputs);
+      wasm._free(doubles);
+      throw new Error("lob: out of wasm memory");
+    }
+    wasm._free(scratch.ranges);
+    wasm._free(scratch.outputs);
+    wasm._free(scratch.doubles);
+    scratch.ranges = ranges;
+    scratch.outputs = outputs;
+    scratch.doubles = doubles;
+    scratch.capacity = count;
+    return scratch;
+  }
+
   #run(feet, mode) {
     this.#assert();
     const count = feet.length;
     if (count === 0) {
       return [];
     }
-    const rangesPointer = wasm._malloc(count * Uint32Array.BYTES_PER_ELEMENT);
-    const outputsPointer = wasm._malloc(count * OUTPUT_SIZE);
-    const doublesPointer = wasm._malloc(
-      count * OUTPUT_FIELDS * Float64Array.BYTES_PER_ELEMENT,
-    );
-    if (rangesPointer === 0 || outputsPointer === 0 || doublesPointer === 0) {
-      wasm._free(rangesPointer);
-      wasm._free(outputsPointer);
-      wasm._free(doublesPointer);
-      throw new Error("lob: out of wasm memory");
+    const {
+      ranges: rangesPointer,
+      outputs: outputsPointer,
+      doubles: doublesPointer,
+    } = this.#ensureScratch(count);
+    new Uint32Array(wasm.HEAPU32.buffer, rangesPointer, count).set(feet);
+    let solved;
+    if (mode === "solve") {
+      solved = wasm._LobSolve(this.#ptr, rangesPointer, outputsPointer, count);
+    } else if (mode === "solve-elr") {
+      solved = wasm._LobSolveELR(
+        this.#ptr,
+        rangesPointer,
+        outputsPointer,
+        count,
+      );
+    } else if (mode === "inverse") {
+      solved = wasm._LobSolveInverse(
+        this.#ptr,
+        rangesPointer,
+        outputsPointer,
+        count,
+      );
+    } else {
+      solved = wasm._LobSolveInverseELR(
+        this.#ptr,
+        rangesPointer,
+        outputsPointer,
+        count,
+      );
     }
-    try {
-      new Uint32Array(wasm.HEAPU32.buffer, rangesPointer, count).set(feet);
-      let solved;
-      if (mode === "solve") {
-        solved = wasm._LobSolve(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      } else if (mode === "solve-elr") {
-        solved = wasm._LobSolveELR(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      } else if (mode === "inverse") {
-        solved = wasm._LobSolveInverse(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      } else {
-        solved = wasm._LobSolveInverseELR(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      }
-      wasm._LobWasmOutputsToDoubles(outputsPointer, solved, doublesPointer);
-      const isInverse = mode === "inverse" || mode === "inverse-elr";
-      return readRows(solved, doublesPointer, isInverse);
-    } finally {
-      wasm._free(rangesPointer);
-      wasm._free(outputsPointer);
-      wasm._free(doublesPointer);
-    }
+    wasm._LobWasmOutputsToDoubles(outputsPointer, solved, doublesPointer);
+    const isInverse = mode === "inverse" || mode === "inverse-elr";
+    return readRows(solved, doublesPointer, isInverse);
   }
 
   /**
@@ -1442,6 +1460,13 @@ export class Context {
       return;
     }
     registry.unregister(this);
+    wasm._free(this.#scratch.ranges);
+    wasm._free(this.#scratch.outputs);
+    wasm._free(this.#scratch.doubles);
+    this.#scratch.ranges = 0;
+    this.#scratch.outputs = 0;
+    this.#scratch.doubles = 0;
+    this.#scratch.capacity = 0;
     wasm._free(this.#ptr);
     this.#ptr = 0;
   }
