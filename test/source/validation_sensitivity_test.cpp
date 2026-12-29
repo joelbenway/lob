@@ -462,7 +462,7 @@ inline void ParetoApply(lob::Builder* b, ParetoKind kind, double v,
 inline void ParetoApplyProfile(lob::Builder* b,
                                std::array<lob::WindPoint, 2>* pts, double v) {
   (*pts)[1].height_ft = v;
-  b->WindProfile(pts->data(), pts->size());
+  b->WindProfileHeading(pts->data(), pts->size());
 }
 
 // Builds + solves one perturbed point over all ranges. Returns false (with
