@@ -20,10 +20,12 @@ of the speed range precisely where long-range shooting lives.
 The straightforward way to use several coefficients is to pick the one
 whose measured speed is nearest, and switch as the bullet accelerates.
 Do not do that. A coefficient that jumps produces a drag curve with a
-step in it, and a step in the drag curve is a step in the trajectory
-and in its derivative. The integrator would have to cope with a
-discontinuous right-hand side, and the solver's smoothness assumptions
-would no longer hold exactly where the bullet is moving fastest.
+step in it, and a step in the drag curve creates a discontinuity in
+acceleration and a kink in velocity (and trajectory curvature can jump
+whenever the acceleration change has a component normal to velocity).
+The integrator would have to cope with a discontinuous right-hand side,
+and the solver's smoothness assumptions would no longer hold exactly
+where the bullet is moving fastest.
 
 So the measurements are treated as samples of a smooth underlying
 function rather than as a lookup table. The bullet flies the smooth
@@ -38,12 +40,13 @@ temperatures. Each coefficient is normalized to the same atmosphere
 convention the library uses internally, so the numbers mean what they
 mean everywhere else in lob.
 
-The measurements must be well-formed: strictly increasing velocity,
-positive and finite coefficients, and velocities inside the range the
-reference drag curve covers. Violations are rejected at build time
-rather than producing a curve nobody intended. Tables are not sorted
-for you, because silently reordering a caller's data hides a mistake
-rather than fixing it.
+The measurements must be well-formed: between 2 and 16 bands, velocities
+supplied in feet per second (converted to Mach via the local speed of
+sound) that are positive, strictly increasing in Mach, and with the
+highest strictly below Mach 5, plus finite coefficients in `[1e-4, 1e5]`
+psi. Violations are rejected at build time rather than producing a curve
+nobody intended. Tables are not sorted for you, because silently
+reordering a caller's data hides a mistake rather than fixing it.
 
 ## Building the curve
 
@@ -82,12 +85,12 @@ Overshoot would invent drag that nobody measured, in the region between
 data points where the bullet is actually flying.
 
 Outside the measured range the curve is held flat, at the value of the
-nearest measurement. A bullet leaves the muzzle slower than any
-published band and arrives slower than the fastest band, so extrapolation
-is not an edge case, it is most of the flight. Holding the edge value
-is the assumption that needs the fewest additional facts. A caller who
-knows better can supply additional bands near the ends and define the
-behavior explicitly.
+nearest measurement. A bullet often leaves the muzzle faster than the
+highest published band and arrives slower than the lowest band, so
+extrapolation is not an edge case, it is often a large part of the
+flight. Holding the edge value is the assumption that needs the fewest
+additional facts. A caller who knows better can supply additional bands
+near the ends and define the behavior explicitly.
 
 ## The constant case
 

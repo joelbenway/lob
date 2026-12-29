@@ -101,8 +101,9 @@ every range, for extreme shots and published tables — call
 `lob::SolveInverseELR` instead. It starts from the cheap answer above
 and iterates from there.
 
-Ranges must be in increasing order. A table that is not is rejected
-rather than quietly sorted, so that a mistake shows up as a mistake.
+Ranges must be in strictly increasing order (no duplicates). A table that
+is not is rejected rather than quietly sorted, so that a mistake shows up
+as a mistake.
 
 ## Adding real data
 
@@ -111,15 +112,15 @@ from describing the bullet properly, because the more you say, the more
 of lob's models can engage.
 
 Bullet geometry, such as its diameter, length, nose profile, meplat and
-base, unlocks the higher-fidelity spin corrections and the velocity-band
-drag transformation. A muzzle crosswind is needed before aerodynamic
-jump can be computed at all. Weather conditions replace the standard
-atmosphere defaults, and every one of them can be specified
-independently, with the rest defaulted.
+base, unlocks the higher-fidelity spin corrections. A muzzle crosswind is
+needed before aerodynamic jump can be computed at all. Weather conditions
+replace the standard atmosphere defaults, and every one of them can be
+specified independently, with the rest defaulted.
 
 If you have a manufacturer's velocity-dependent coefficients, supply
-them as bands rather than picking one. That is the difference between a
-proportionally scaled standard curve and a curve shaped like your bullet.
+them as bands rather than picking one (no extra bullet geometry is
+required). That is the difference between a proportionally scaled
+standard curve and a curve shaped like your bullet.
 
 ## Units
 

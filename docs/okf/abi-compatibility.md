@@ -12,7 +12,8 @@ status: stable
 
 `include/lob/lob.h` is the sole binary interface boundary for `lob`.
 The C++ wrapper (`include/lob/lob.hpp`) is header-only and adds no exported
-symbols of its own; Python (`ctypes`), JavaScript/WebAssembly, and future
+symbols of its own; Python (`ctypes`), JavaScript/WebAssembly, Dart &
+Flutter (`dart:ffi` / `dart:js_interop` WebAssembly), and future
 language bindings all call through the C symbols declared in `lob.h`.
 See [C ABI Narrow Waist](c-abi-narrow-waist.md) for the rationale behind this
 architecture.
@@ -185,11 +186,12 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
 
 ## Guidance for Language Bindings and Integrators
 
-- **Check `LobVersion()` at load time.** Both the Python `ctypes` loader and
-  the JavaScript/WebAssembly wrapper enforce a SemVer ABI epoch check against
-  `LobVersion()` on load (`0.Y.*` pre-1.0, `>=X.Y.0, <X+1.0.0` post-1.0) and
-  fail fast on mismatch. Callers loading `liblob` dynamically via `dlopen` or
-  other FFI layers should enforce the same check.
+- **Check `LobVersion()` at load time.** The Python `ctypes` loader,
+  JavaScript/WebAssembly wrapper, and Dart bindings all enforce a SemVer
+  ABI epoch check against `LobVersion()` on load (`0.Y.*` pre-1.0,
+  `>=X.Y.0, <X+1.0.0` post-1.0) and fail fast on mismatch. Callers
+  loading `liblob` dynamically via `dlopen` or other FFI layers should
+  enforce the same check.
 - **Prefer Tier 1 opaque allocation for FFI.** Allocate `LobBuilder` and
   `LobContext` using `LobBuilderSize()` and `LobContextSize()` on 8-byte
   aligned storage, and inspect build status with `LobContextError()`.
