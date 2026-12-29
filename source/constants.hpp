@@ -36,9 +36,6 @@ constexpr double kArmyToIcaoBcConversionFactor =
 constexpr double kAngularVelocityOfEarthRadPerSec = 7.292115E-5;
 
 namespace gravity {
-constexpr double kFeetToMeters = 0.3048;
-constexpr double kStandardGravityMps2 =
-    kStandardGravityFtPerSecSq * kFeetToMeters;
 // WGS 84 Somigliana normal gravity constants
 constexpr double kWgs84EquatorialMps2 = 9.7803253359;
 constexpr double kWgs84FormulaK = 0.00193185265241;

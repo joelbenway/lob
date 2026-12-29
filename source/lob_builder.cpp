@@ -345,8 +345,9 @@ void BuildGravity(const Impl* pimpl, FeetT altitude_of_firing_site,
     const double kSinLat = std::sin(kLat.Value());
     const double kSin2 = kSinLat * kSinLat;
     const double kHeightM = MeterT(kAlt).Value();
-    const double kSiteMps2 = g_site_fps2 * gravity::kFeetToMeters;
-    constexpr double kFtToM2 = gravity::kFeetToMeters * gravity::kFeetToMeters;
+    constexpr double kFtToM = MeterT(FeetT(1.0)).Value();
+    const double kSiteMps2 = MeterT(FeetT(g_site_fps2)).Value();
+    constexpr double kFtToM2 = kFtToM * kFtToM;
     constexpr double kFtToM4 = kFtToM2 * kFtToM2;
     const double kGrad = gravity::kCassinisA1 - (gravity::kCassinisA2 * kSin2) -
                          (2.0 * gravity::kCassinisB * kHeightM);

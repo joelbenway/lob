@@ -203,7 +203,7 @@ inline FpsSqT CalculateNormalGravityWgs84(RadiansT latitude) {
       gravity::kWgs84EquatorialMps2 *
       (1.0 + (gravity::kWgs84FormulaK * kSin2)) /
       std::sqrt(1.0 - (gravity::kWgs84EccentricitySq * kSin2));
-  return FpsSqT(kGravityMps2 / gravity::kFeetToMeters);
+  return FpsSqT(FeetT(MeterT(kGravityMps2)).Value());
 }
 
 // https://en.wikipedia.org/wiki/Theoretical_gravity
@@ -216,13 +216,12 @@ inline FpsSqT CalculateGravityAtAltitudeCassinis(FeetT altitude,
   const double kSinLat = std::sin(latitude.Value());
   const double kSin2 = kSinLat * kSinLat;
   const double kHeightM = MeterT(altitude).Value();
-  const double kSeaLevelMps2 =
-      sea_level_gravity.Value() * gravity::kFeetToMeters;
+  const double kSeaLevelMps2 = MeterT(FeetT(sea_level_gravity.Value())).Value();
   const double kGravityMps2 =
       kSeaLevelMps2 -
       ((gravity::kCassinisA1 - (gravity::kCassinisA2 * kSin2)) * kHeightM) +
       (gravity::kCassinisB * kHeightM * kHeightM);
-  return FpsSqT(kGravityMps2 / gravity::kFeetToMeters);
+  return FpsSqT(FeetT(MeterT(kGravityMps2)).Value());
 }
 
 template <typename T>
