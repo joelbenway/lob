@@ -143,7 +143,8 @@
       },
       "delta_ref": {
         "value": 0.29302107648231868,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },
@@ -508,7 +509,8 @@
       },
       "delta_ref": {
         "value": 0.29302107648231868,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },
@@ -973,7 +975,8 @@
       },
       "delta_ref": {
         "value": 0.29302107648231868,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },
@@ -1361,7 +1364,8 @@
       },
       "delta_ref": {
         "value": 0.29302107648231868,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },
