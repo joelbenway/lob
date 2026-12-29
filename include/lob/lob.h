@@ -169,7 +169,7 @@ typedef struct {
   double k_lapse;           ///< @brief Projected linear density lapse coeff.
   double gravity_c1;        ///< @brief Linear Cassinis scale coeff per (p · g).
   double gravity_c2;  ///< @brief Quadratic Cassinis scale coeff per (p · g)^2.
-  double max_time;          ///< @brief Max time of flight for solver.
+  double max_time;    ///< @brief Max time of flight for solver.
   float drags[LOB_SPLINE_SEGMENTS * 4];     ///< @brief Drag curve coefficients.
   LobWindNode wind_nodes[LOB_WIND_POINTS];  ///< @brief Frame-resolved profile
                                             ///< nodes; [0] is the muzzle.

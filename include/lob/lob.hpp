@@ -142,7 +142,7 @@ struct Context {
   double k_lapse;           ///< @brief Projected linear density lapse coeff.
   double gravity_c1;        ///< @brief Linear Cassinis scale coeff per (p · g).
   double gravity_c2;  ///< @brief Quadratic Cassinis scale coeff per (p · g)^2.
-  double max_time;          ///< @brief Max time of flight for solver.
+  double max_time;    ///< @brief Max time of flight for solver.
   std::array<float, kLobCoeffsSize> drags;  ///< @brief Drag curve coefficients.
   std::array<WindNode, LOB_WIND_POINTS>
       wind_nodes;              ///< @brief Frame-resolved nodes; [0] is muzzle.
