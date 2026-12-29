@@ -61,6 +61,9 @@ characteristics:
      field order, field types, or alignment is a breaking ABI change.
 
 3. **Tier 3 — Transparent C/C++ Context Layout (Tightly Coupled).**
+   - `LobContext` (epoch `0.18`): adds `double gravity_c1` and
+     `double gravity_c2` immediately after `k_lapse` for in-flight Cassinis
+     gravity scaling in ELR solvers.
    - `LobContext`, `LobGravity`, `LobCoriolis`, `LobWindNode`, and compile-time
      sizing macros (`LOB_SPLINE_SEGMENTS`, `LOB_WIND_POINTS`,
      `LOB_BUILDER_BUFFER_SIZE`).

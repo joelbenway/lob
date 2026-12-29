@@ -74,7 +74,15 @@ Gravity and the rotation of the Earth are handled as adjustments to
 that frame rather than as separate physics. Gravity is rotated into the
 trajectory's own axes by the range inclination, so a shot downhill and
 the same shot uphill fall in the direction the shooter is actually
-facing. The Coriolis term is the standard coupling of the three axes
+facing. When latitude and/or firing-site altitude are supplied, `g` is
+computed from WGS 84 Somigliana normal gravity and Cassinis height
+dependence (`source/calc.hpp`) rather than the constant standard value
+`32.17405 ft/s^2`; fixed-density solvers hold that firing-site `g`
+constant, while ELR (`DensityMode::kLapse`) solvers also evaluate the
+exact quadratic Cassinis height scaling continuously in flight via
+precomputed `gravity_c1` and `gravity_c2` multipliers on `p · g`. When
+neither latitude nor altitude is supplied, `g` stays exactly
+`32.17405 ft/s^2` with `gravity_c1 = gravity_c2 = 0.0`. The Coriolis term is the standard coupling of the three axes
 for a rotating observer:
 
 ```text
