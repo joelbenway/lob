@@ -369,6 +369,10 @@ void BuildGravity(const Impl* pimpl, FeetT altitude_of_firing_site,
   }
 }
 
+double ContextGravityMagnitude(const LobContext& ctx) noexcept {
+  return std::hypot(ctx.gravity.x, ctx.gravity.y);
+}
+
 RadiansT HeadingDegToRad(double value) {
   if (!std::isfinite(value)) {
     return RadiansT(value);
@@ -1145,7 +1149,8 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   const double kQTS = boatright::CalculatePotentialDragForce(
       kD, pimpl->air_density_lbs_per_cu_ft, kTransonicBarrier);
   const auto kBetaROfT = boatright::CalculateYawOfRepose(
-      kVelocity, kTwist, kIyOverIx, kR, kOmega, kV);
+      kVelocity, kTwist, kIyOverIx, kR, kOmega, kV,
+      FpsSqT(ContextGravityMagnitude(*pout)));
 
   PmsiT bc_g7(0);
   if (pimpl->drag_table_mode == DragTableMode::kStandard &&
@@ -2037,7 +2042,7 @@ double LobContextGravityFpsSq(const LobContext* pctx) {
   if (!IsValidContext(pctx)) {
     return NaN();
   }
-  return std::hypot(pctx->gravity.x, pctx->gravity.y);
+  return ContextGravityMagnitude(*pctx);
 }
 
 double LobContextZeroAngleMoa(const LobContext* pctx) {
