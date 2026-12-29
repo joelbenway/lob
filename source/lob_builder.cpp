@@ -374,7 +374,8 @@ RadiansT HeadingDegToRad(double value) {
   }
   const double kFullTurn = static_cast<double>(kDegreesPerTurn);
   const double kQuarterTurn = kFullTurn / 4.0;
-  double angle = std::fmod(-value + kQuarterTurn, kFullTurn);
+  double angle =
+      std::fmod(-std::fmod(value, kFullTurn) + kQuarterTurn, kFullTurn);
   if (angle < 0.0) {
     angle += kFullTurn;
   }
@@ -726,10 +727,11 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     double hx = 0.0;
     double hz = 0.0;
     if (std::fabs(kSpeedFps) > 0.0) {
+      const double kFullTurn = static_cast<double>(kDegreesPerTurn);
+      const double kWrappedDeg = std::fmod(point.origin_deg, kFullTurn);
       const double kPointDeg =
-          point.origin_deg + (pimpl->wind_profile_uses_heading
-                                  ? 0.0
-                                  : static_cast<double>(kDegreesPerTurn) / 2.0);
+          kWrappedDeg +
+          (pimpl->wind_profile_uses_heading ? 0.0 : kFullTurn / 2.0);
       const double kHeadingRad = HeadingDegToRad(kPointDeg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;

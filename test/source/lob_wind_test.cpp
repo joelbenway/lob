@@ -789,6 +789,53 @@ TEST(LobWindTest, WindProfileOriginAndResetSemantics) {
   EXPECT_LT(kAfterReset.wind_nodes[0].z_fps, 0.0);
 }
 
+TEST(WindProfileTest, HugeFiniteAngleWrapsBeforeOffsets) {
+  constexpr double kHugeDeg = 1e20;
+  const double kWrapped = std::fmod(kHugeDeg, 360.0);
+  const std::array<lob::WindPoint, 1> kHugePts = {
+      {{0.0, kHugeDeg, 10.0, std::numeric_limits<double>::quiet_NaN()}}};
+  const std::array<lob::WindPoint, 1> kWrappedPts = {
+      {{0.0, kWrapped, 10.0, std::numeric_limits<double>::quiet_NaN()}}};
+
+  const lob::Context kOriginHuge = lob::Builder()
+                                       .BallisticCoefficientPsi(0.5)
+                                       .InitialVelocityFps(2800.0)
+                                       .ZeroAngleMOA(5.0)
+                                       .WindProfile(kHugePts)
+                                       .Build();
+  const lob::Context kOriginWrapped = lob::Builder()
+                                          .BallisticCoefficientPsi(0.5)
+                                          .InitialVelocityFps(2800.0)
+                                          .ZeroAngleMOA(5.0)
+                                          .WindProfile(kWrappedPts)
+                                          .Build();
+  ASSERT_EQ(kOriginHuge.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kOriginWrapped.error, lob::ErrorT::kNone);
+  EXPECT_NEAR(kOriginHuge.wind_nodes[0].x_fps,
+              kOriginWrapped.wind_nodes[0].x_fps, 1e-12);
+  EXPECT_NEAR(kOriginHuge.wind_nodes[0].z_fps,
+              kOriginWrapped.wind_nodes[0].z_fps, 1e-12);
+
+  const lob::Context kHeadingHuge = lob::Builder()
+                                        .BallisticCoefficientPsi(0.5)
+                                        .InitialVelocityFps(2800.0)
+                                        .ZeroAngleMOA(5.0)
+                                        .WindProfileHeading(kHugePts)
+                                        .Build();
+  const lob::Context kHeadingWrapped = lob::Builder()
+                                           .BallisticCoefficientPsi(0.5)
+                                           .InitialVelocityFps(2800.0)
+                                           .ZeroAngleMOA(5.0)
+                                           .WindProfileHeading(kWrappedPts)
+                                           .Build();
+  ASSERT_EQ(kHeadingHuge.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kHeadingWrapped.error, lob::ErrorT::kNone);
+  EXPECT_NEAR(kHeadingHuge.wind_nodes[0].x_fps,
+              kHeadingWrapped.wind_nodes[0].x_fps, 1e-12);
+  EXPECT_NEAR(kHeadingHuge.wind_nodes[0].z_fps,
+              kHeadingWrapped.wind_nodes[0].z_fps, 1e-12);
+}
+
 }  // namespace tests
 
 // This file is part of lob.
