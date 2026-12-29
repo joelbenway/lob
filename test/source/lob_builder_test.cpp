@@ -1468,7 +1468,7 @@ TEST_F(BuilderTestFixture, ReadmeExampleIsValid) {
           .AirPressureInHg(30.3)
           .TemperatureDegF(63.1)
           .RelativeHumidityPercent(77.0)
-          .WindHeading(lob::ClockAngleT::kIII)
+          .WindOrigin(lob::ClockAngleT::kIX)
           .WindSpeedMph(5.0)
           .LatitudeDeg(43.04)
           .AzimuthDeg(180.0)

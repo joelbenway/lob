@@ -126,7 +126,7 @@ const lob::Context kBetterCtx =
   .AirPressureInHg(30.3)
   .TemperatureDegF(63.1)
   .RelativeHumidityPercent(77.0)
-  .WindHeading(lob::ClockAngleT::kIII)
+  .WindOrigin(lob::ClockAngleT::kIX)  // 9 o'clock origin (left-to-right)
   .WindSpeedMph(5.0)
   .LatitudeDeg(43.04)  // hello from Milwaukee!
   .AzimuthDeg(180.0)
