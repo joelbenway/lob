@@ -442,10 +442,11 @@ inline bool ApplyProfile(std::mt19937_64& engine, const Dimension& dim,
       return false;
     }
     draws->push_back(kSpeed.value);
-    draws->push_back(WrapHeading(kHeading.value));
+    const double kWrappedHeading = WrapHeading(kHeading.value);
+    draws->push_back(kWrappedHeading);
     lob::WindPoint point{};
     point.range_ft = station.range_ft;
-    point.origin_deg = WrapHeading(kHeading.value + kHalfTurnDeg);
+    point.origin_deg = WrapHeading(kWrappedHeading + kHalfTurnDeg);
     point.speed_mph = kSpeed.value;
     if (std::fabs(shear_alpha) > 0.0) {
       const Sample kHeight = SampleNormal(engine, station.height_ft,

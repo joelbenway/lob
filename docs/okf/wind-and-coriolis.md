@@ -62,7 +62,8 @@ profile shapes that still compile or parse unchanged (C/C++ aggregate
 `LobWindPoint{r, deg, spd}`, Python `WindPoint(0, 90, 10)`, `lobber`
 positional JSON arrays and text lines, and `loblab` profile text) now
 interpret the angle as **origin** rather than heading — a silent 180°
-reversal unless migrated by adding `180°`.
+reversal unless migrated with `(heading + 180°) mod 360°` (for example,
+`0,270,10` becomes `0,90,10`).
 
 ## Wind profiles
 

@@ -86,7 +86,7 @@ enum ClockAngle {
   /// 5 o'clock.
   v(5),
 
-  /// 6 o'clock (pure headwind).
+  /// 6 o'clock (pure headwind for heading setters; tailwind for origin).
   vi(6),
 
   /// 7 o'clock.
@@ -104,7 +104,7 @@ enum ClockAngle {
   /// 11 o'clock.
   xi(11),
 
-  /// 12 o'clock (pure tailwind).
+  /// 12 o'clock (pure tailwind for heading setters; headwind for origin).
   xii(12);
 
   const ClockAngle(this.value);
@@ -672,7 +672,9 @@ final class Builder {
   Builder windHeadingDeg(double value) =>
       _setFloat(value, _handle.windHeadingDeg);
 
-  /// Sets the wind origin (direction air blows from) as a clock-face position.
+  /// Sets the wind origin (direction air blows from) as a clock-face position
+  /// (`xii` = headwind, `vi` = tailwind, `iii` = right-to-left crosswind,
+  /// `ix` = left-to-right crosswind).
   Builder windOriginClock(ClockAngle value) =>
       _setEnum(value.value, _handle.windOriginClock);
 
