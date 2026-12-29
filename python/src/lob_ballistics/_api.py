@@ -952,7 +952,10 @@ class Context:
         """Return an owned copy of the 60 pre-scaled drag spline coefficients.
 
         BC and atmosphere reference are baked in; pair with
-        ``Builder.spline_coefficients`` to cache curves across weather rebuilds.
+        ``Builder.spline_coefficients`` to cache curves across rebuilds. For
+        FPS-based BC velocity bands, firing-site speed of sound is also baked
+        into the FPS-to-Mach mapping, so cached coefficients are only valid at
+        the same speed of sound (otherwise refit the original FPS bands).
         """
         buf = self._require_buf()
         count = 60

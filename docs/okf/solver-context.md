@@ -122,7 +122,10 @@ ballistic coefficient and atmosphere reference are baked into the 60
 exported spline floats, they round-trip 1-to-1 with
 `LobBuilderSplineCoefficients` for caching fitted curves across
 environment/range rebuilds, but are not reusable across different BCs
-without refitting.
+without refitting. For FPS-based BC velocity bands, build-time firing-site
+speed of sound is also baked into the FPS-to-Mach mapping, so reusing
+exported coefficients requires an unchanged firing-site speed of sound;
+otherwise retain and refit the original FPS bands.
 
 
 ## What is worth knowing about the contents

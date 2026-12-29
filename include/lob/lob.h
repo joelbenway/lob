@@ -816,9 +816,10 @@ LOB_EXPORT extern double LobContextAerodynamicJumpMoa(const LobContext* pctx);
  * @details Copies LOB_SPLINE_SEGMENTS * 4 (60) floats representing the exact
  * spline stored in pctx->drags with BC and atmosphere reference already baked
  * in. Pairs 1-to-1 with LobBuilderSplineCoefficients for caching fitted curves
- * (e.g., custom tables or BC velocity bands) across environment/range rebuilds.
- * Because BC and atmosphere reference are baked in, exported coefficients are
- * not interchangeable across different BCs without refitting.
+ * across rebuilds. Because BC, atmosphere reference, and (for FPS-based BC
+ * velocity bands) build-time speed of sound are baked in, exported coefficients
+ * are not interchangeable across different BCs—or across speed-of-sound
+ * changes for BC velocity bands—without refitting from the original inputs.
  * @param pctx Pointer to the LobContext to inspect.
  * @param pcoefs Destination buffer for at least count floats.
  * @param count Capacity of pcoefs in floats.
