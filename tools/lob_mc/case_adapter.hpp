@@ -429,6 +429,7 @@ inline bool ApplyProfile(std::mt19937_64& engine, const Dimension& dim,
                          std::vector<double>* draws,
                          std::vector<lob::WindPoint>* profile) {
   constexpr double kPositiveLo = 0.0;
+  constexpr double kHalfTurnDeg = 180.0;
   const Truncation kPositiveTrunc =
       DrawWindow(dim, kPositiveLo, std::numeric_limits<double>::max());
   profile->clear();
@@ -444,7 +445,7 @@ inline bool ApplyProfile(std::mt19937_64& engine, const Dimension& dim,
     draws->push_back(WrapHeading(kHeading.value));
     lob::WindPoint point{};
     point.range_ft = station.range_ft;
-    point.origin_deg = WrapHeading(kHeading.value + 180.0);
+    point.origin_deg = WrapHeading(kHeading.value + kHalfTurnDeg);
     point.speed_mph = kSpeed.value;
     if (std::fabs(shear_alpha) > 0.0) {
       const Sample kHeight = SampleNormal(engine, station.height_ft,

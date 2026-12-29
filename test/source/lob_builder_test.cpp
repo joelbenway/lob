@@ -15,6 +15,7 @@
 #include <memory>
 #include <utility>
 
+#include "calc.hpp"
 #include "constants.hpp"
 #include "eng_units.hpp"
 #include "helpers.hpp"
@@ -3435,38 +3436,43 @@ TEST(LobBuilderTest, UniformWindClockAngleOutOfRangeRejected) {
   }
 }
 
-TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
+namespace {
+
+lob::Builder MakeLocalGravityBaseBuilder() {
+  constexpr double kBc = 0.5;
+  constexpr double kInitialVelocityFps = 2800.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  return lob::Builder()
+      .BallisticCoefficientPsi(kBc)
+      .InitialVelocityFps(kInitialVelocityFps)
+      .ZeroAngleMOA(kZeroAngleMoa);
+}
+
+void VerifyLocalGravityAtLatitude(double lat_deg) {
   constexpr double kTol = 1e-9;
-  auto base = []() {
-    return lob::Builder()
-        .BallisticCoefficientPsi(0.5)
-        .InitialVelocityFps(2800.0)
-        .ZeroAngleMOA(5.0);
-  };
+  const lob::Context kCtx =
+      MakeLocalGravityBaseBuilder().LatitudeDeg(lat_deg).Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+  const double kExpected =
+      lob::CalculateNormalGravityWgs84(lob::DegreesT(lat_deg)).Value();
+  EXPECT_NEAR(std::hypot(kCtx.gravity.x, kCtx.gravity.y), kExpected,
+              kExpected * kTol);
+  EXPECT_DOUBLE_EQ(kCtx.coriolis.sin_l, 0.0);
+  EXPECT_GT(kCtx.gravity_c1, 0.0);
+  EXPECT_GT(kCtx.gravity_c2, 0.0);
+}
 
-  // Neither latitude nor altitude -> legacy constant g0, c1 = c2 = 0.
-  const lob::Context kDefault = base().Build();
-  ASSERT_EQ(kDefault.error, lob::ErrorT::kNone);
-  EXPECT_DOUBLE_EQ(kDefault.gravity.y, -lob::kStandardGravityFtPerSecSq);
-  EXPECT_DOUBLE_EQ(kDefault.gravity_c1, 0.0);
-  EXPECT_DOUBLE_EQ(kDefault.gravity_c2, 0.0);
-
-  // Latitude only -> WGS 84 at sea level, Coriolis remains zero.
+void VerifyLocalGravityLatitudeOnly() {
   for (const double kLatDeg : {0.0, 45.0, 90.0, -90.0}) {
-    const lob::Context kCtx = base().LatitudeDeg(kLatDeg).Build();
-    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
-    const double kExpected =
-        lob::CalculateNormalGravityWgs84(lob::DegreesT(kLatDeg)).Value();
-    EXPECT_NEAR(std::hypot(kCtx.gravity.x, kCtx.gravity.y), kExpected,
-                kExpected * kTol);
-    EXPECT_DOUBLE_EQ(kCtx.coriolis.sin_l, 0.0);
-    EXPECT_GT(kCtx.gravity_c1, 0.0);
-    EXPECT_GT(kCtx.gravity_c2, 0.0);
+    VerifyLocalGravityAtLatitude(kLatDeg);
   }
+}
 
-  // Altitude only -> Cassinis with 45 deg reference over g0.
+void VerifyLocalGravityAltitudeOnly() {
+  constexpr double kTol = 1e-9;
   for (const double kAltFt : {5000.0, 10000.0, -1000.0}) {
-    const lob::Context kCtx = base().AltitudeOfFiringSiteFt(kAltFt).Build();
+    const lob::Context kCtx =
+        MakeLocalGravityBaseBuilder().AltitudeOfFiringSiteFt(kAltFt).Build();
     ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
     const double kExpected =
         lob::CalculateGravityAtAltitudeCassinis(
@@ -3478,10 +3484,14 @@ TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
     EXPECT_GT(kCtx.gravity_c1, 0.0);
     EXPECT_GT(kCtx.gravity_c2, 0.0);
   }
+}
 
-  // Combined latitude + altitude -> WGS 84 + Cassinis.
-  const lob::Context kBoth =
-      base().LatitudeDeg(30.0).AltitudeOfFiringSiteFt(6000.0).Build();
+void VerifyLocalGravityCombined() {
+  constexpr double kTol = 1e-9;
+  const lob::Context kBoth = MakeLocalGravityBaseBuilder()
+                                 .LatitudeDeg(30.0)
+                                 .AltitudeOfFiringSiteFt(6000.0)
+                                 .Build();
   ASSERT_EQ(kBoth.error, lob::ErrorT::kNone);
   const lob::FpsSqT kSea =
       lob::CalculateNormalGravityWgs84(lob::DegreesT(30.0));
@@ -3491,11 +3501,14 @@ TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
           .Value();
   EXPECT_NEAR(std::hypot(kBoth.gravity.x, kBoth.gravity.y), kExpectedBoth,
               kExpectedBoth * kTol);
+}
 
-  // Sloped range_angle + extreme latitude + wind: wind speed unaffected by g.
+void VerifyLocalGravityCombinedAndFallback() {
+  VerifyLocalGravityCombined();
+
   constexpr double kSpeedMph = 15.0;
   const double kSpeedFps = lob::FpsT(lob::MphT(kSpeedMph)).Value();
-  const lob::Context kSloped = base()
+  const lob::Context kSloped = MakeLocalGravityBaseBuilder()
                                    .LatitudeDeg(90.0)
                                    .RangeAngleDeg(30.0)
                                    .WindHeadingDeg(90.0)
@@ -3506,8 +3519,7 @@ TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
   EXPECT_NEAR(std::hypot(std::hypot(n0.x_fps, n0.y_fps), n0.z_fps), kSpeedFps,
               1e-9);
 
-  // Failed build clears gravity_c1 / gravity_c2.
-  const lob::Context kFailed = base()
+  const lob::Context kFailed = MakeLocalGravityBaseBuilder()
                                    .LatitudeDeg(45.0)
                                    .AltitudeOfFiringSiteFt(5000.0)
                                    .BallisticCoefficientPsi(-1.0)
@@ -3515,6 +3527,21 @@ TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
   EXPECT_NE(kFailed.error, lob::ErrorT::kNone);
   EXPECT_DOUBLE_EQ(kFailed.gravity_c1, 0.0);
   EXPECT_DOUBLE_EQ(kFailed.gravity_c2, 0.0);
+}
+
+}  // namespace
+
+TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
+  // Neither latitude nor altitude -> legacy constant g0, c1 = c2 = 0.
+  const lob::Context kDefault = MakeLocalGravityBaseBuilder().Build();
+  ASSERT_EQ(kDefault.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kDefault.gravity.y, -lob::kStandardGravityFtPerSecSq);
+  EXPECT_DOUBLE_EQ(kDefault.gravity_c1, 0.0);
+  EXPECT_DOUBLE_EQ(kDefault.gravity_c2, 0.0);
+
+  VerifyLocalGravityLatitudeOnly();
+  VerifyLocalGravityAltitudeOnly();
+  VerifyLocalGravityCombinedAndFallback();
 }
 
 }  // namespace tests

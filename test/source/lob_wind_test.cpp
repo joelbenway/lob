@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "eng_units.hpp"
+#include "lob/lob.h"
 #include "lob/lob.hpp"
 #include "testing.hpp"
 
@@ -647,26 +649,35 @@ TEST_F(LobWindTestFixture, SolveWithAngleWindNegativeAngle) {
                    kTimeOfFlightError});
 }
 
-TEST(LobWindTest, WindOriginMatchesOppositeHeadingAcrossClockAndDegrees) {
-  constexpr double kTol = 1e-12;
-  auto build_uniform = [](auto configure) {
-    lob::Builder b;
-    b.BallisticCoefficientPsi(0.5)
-        .InitialVelocityFps(2800.0)
-        .ZeroAngleMOA(5.0)
-        .WindSpeedMph(10.0);
-    configure(b);
-    return b.Build();
-  };
+namespace {
 
-  for (uint8_t c = kLobClockAngleI; c <= kLobClockAngleXII; ++c) {
-    const auto kClock = static_cast<lob::ClockAngleT>(c);
+template <typename ConfigureFn>
+lob::Context BuildUniformWindTestContext(ConfigureFn configure) {
+  constexpr double kBc = 0.5;
+  constexpr double kVelocityFps = 2800.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kWindSpeedMph = 10.0;
+  lob::Builder builder;
+  builder.BallisticCoefficientPsi(kBc)
+      .InitialVelocityFps(kVelocityFps)
+      .ZeroAngleMOA(kZeroAngleMoa)
+      .WindSpeedMph(kWindSpeedMph);
+  configure(builder);
+  return builder.Build();
+}
+
+}  // namespace
+
+TEST(LobWindTest, WindOriginMatchesOppositeHeadingClockAngles) {
+  constexpr double kTol = 1e-12;
+  for (uint8_t clock = kLobClockAngleI; clock <= kLobClockAngleXII; ++clock) {
+    const auto kClock = static_cast<lob::ClockAngleT>(clock);
     const auto kOpposite =
-        static_cast<lob::ClockAngleT>(((c - 1U + 6U) % 12U) + 1U);
-    const lob::Context kOrigin =
-        build_uniform([&](lob::Builder& b) { b.WindOrigin(kClock); });
-    const lob::Context kHeading =
-        build_uniform([&](lob::Builder& b) { b.WindHeading(kOpposite); });
+        static_cast<lob::ClockAngleT>(((clock - 1U + 6U) % 12U) + 1U);
+    const lob::Context kOrigin = BuildUniformWindTestContext(
+        [&](lob::Builder& builder) { builder.WindOrigin(kClock); });
+    const lob::Context kHeading = BuildUniformWindTestContext(
+        [&](lob::Builder& builder) { builder.WindHeading(kOpposite); });
     ASSERT_EQ(kOrigin.error, lob::ErrorT::kNone);
     ASSERT_EQ(kHeading.error, lob::ErrorT::kNone);
     EXPECT_NEAR(kOrigin.wind_nodes[0].x_fps, kHeading.wind_nodes[0].x_fps,
@@ -674,14 +685,21 @@ TEST(LobWindTest, WindOriginMatchesOppositeHeadingAcrossClockAndDegrees) {
     EXPECT_NEAR(kOrigin.wind_nodes[0].z_fps, kHeading.wind_nodes[0].z_fps,
                 kTol);
   }
+}
 
+TEST(LobWindTest, WindOriginMatchesOppositeHeadingDegrees) {
+  constexpr double kTol = 1e-12;
+  constexpr double kHalfTurnDeg = 180.0;
+  constexpr double kFullTurnDeg = 360.0;
   for (const double kDeg :
        {0.0, 45.0, 90.0, 180.0, 270.0, 360.0, -90.0, -180.0, -360.0}) {
-    const lob::Context kOrigin =
-        build_uniform([&](lob::Builder& b) { b.WindOriginDeg(kDeg); });
-    const double kWrappedHeading = std::fmod(kDeg + 180.0, 360.0);
-    const lob::Context kHeading = build_uniform(
-        [&](lob::Builder& b) { b.WindHeadingDeg(kWrappedHeading); });
+    const lob::Context kOrigin = BuildUniformWindTestContext(
+        [&](lob::Builder& builder) { builder.WindOriginDeg(kDeg); });
+    const double kWrappedHeading = std::fmod(kDeg + kHalfTurnDeg, kFullTurnDeg);
+    const lob::Context kHeading =
+        BuildUniformWindTestContext([&](lob::Builder& builder) {
+          builder.WindHeadingDeg(kWrappedHeading);
+        });
     ASSERT_EQ(kOrigin.error, lob::ErrorT::kNone) << "deg=" << kDeg;
     ASSERT_EQ(kHeading.error, lob::ErrorT::kNone) << "deg=" << kDeg;
     EXPECT_NEAR(kOrigin.wind_nodes[0].x_fps, kHeading.wind_nodes[0].x_fps,
@@ -689,46 +707,61 @@ TEST(LobWindTest, WindOriginMatchesOppositeHeadingAcrossClockAndDegrees) {
     EXPECT_NEAR(kOrigin.wind_nodes[0].z_fps, kHeading.wind_nodes[0].z_fps,
                 kTol);
   }
+}
 
+TEST(LobWindTest, WindOriginPrecedenceAndNanDefault) {
   // Last-setter-wins between Origin and Heading.
-  const lob::Context kHeadingWins = build_uniform([](lob::Builder& b) {
-    b.WindOrigin(lob::ClockAngleT::kXII).WindHeading(lob::ClockAngleT::kXII);
-  });
+  const lob::Context kHeadingWins =
+      BuildUniformWindTestContext([](lob::Builder& builder) {
+        builder.WindOrigin(lob::ClockAngleT::kXII)
+            .WindHeading(lob::ClockAngleT::kXII);
+      });
   EXPECT_GT(kHeadingWins.wind_nodes[0].x_fps, 0.0);
 
-  const lob::Context kOriginWins = build_uniform([](lob::Builder& b) {
-    b.WindHeading(lob::ClockAngleT::kXII).WindOrigin(lob::ClockAngleT::kXII);
-  });
+  const lob::Context kOriginWins =
+      BuildUniformWindTestContext([](lob::Builder& builder) {
+        builder.WindHeading(lob::ClockAngleT::kXII)
+            .WindOrigin(lob::ClockAngleT::kXII);
+      });
   EXPECT_LT(kOriginWins.wind_nodes[0].x_fps, 0.0);
 
-  // Null builder returns nullptr; invalid clock and out-of-range degrees error.
-  EXPECT_EQ(LobBuilderWindOrigin(nullptr, kLobClockAngleXII), nullptr);
-  EXPECT_EQ(LobBuilderWindOriginDeg(nullptr, 0.0), nullptr);
-  EXPECT_EQ(build_uniform([](lob::Builder& b) {
-              b.WindOrigin(static_cast<LobClockAngleT>(0U));
-            }).error,
-            lob::ErrorT::kWindHeadingOOR);
-  EXPECT_EQ(build_uniform([](lob::Builder& b) {
-              b.WindOrigin(static_cast<LobClockAngleT>(13U));
-            }).error,
-            lob::ErrorT::kWindHeadingOOR);
-  EXPECT_EQ(
-      build_uniform([](lob::Builder& b) { b.WindOriginDeg(361.0); }).error,
-      lob::ErrorT::kWindHeadingOOR);
-  EXPECT_EQ(
-      build_uniform([](lob::Builder& b) { b.WindOriginDeg(-361.0); }).error,
-      lob::ErrorT::kWindHeadingOOR);
-  EXPECT_EQ(build_uniform([](lob::Builder& b) {
-              b.WindOriginDeg(std::numeric_limits<double>::infinity());
-            }).error,
-            lob::ErrorT::kWindHeadingOOR);
-
   // NaN origin defaults to tailwind 0 deg (matching WindHeadingDeg(NaN)).
-  const lob::Context kNanOrigin = build_uniform([](lob::Builder& b) {
-    b.WindOriginDeg(std::numeric_limits<double>::quiet_NaN());
-  });
+  const lob::Context kNanOrigin =
+      BuildUniformWindTestContext([](lob::Builder& builder) {
+        builder.WindOriginDeg(std::numeric_limits<double>::quiet_NaN());
+      });
   ASSERT_EQ(kNanOrigin.error, lob::ErrorT::kNone);
   EXPECT_GT(kNanOrigin.wind_nodes[0].x_fps, 0.0);
+}
+
+TEST(LobWindTest, WindOriginNullBuilderReturnsNullptr) {
+  EXPECT_EQ(LobBuilderWindOrigin(nullptr, kLobClockAngleXII), nullptr);
+  EXPECT_EQ(LobBuilderWindOriginDeg(nullptr, 0.0), nullptr);
+}
+
+TEST(LobWindTest, WindOriginValidationRejectsOutOfRange) {
+  constexpr double kOutOfRangeDeg = 361.0;
+
+  EXPECT_EQ(BuildUniformWindTestContext([](lob::Builder& builder) {
+              builder.WindOrigin(static_cast<LobClockAngleT>(0U));
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(BuildUniformWindTestContext([](lob::Builder& builder) {
+              builder.WindOrigin(static_cast<LobClockAngleT>(13U));
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(BuildUniformWindTestContext([&](lob::Builder& builder) {
+              builder.WindOriginDeg(kOutOfRangeDeg);
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(BuildUniformWindTestContext([&](lob::Builder& builder) {
+              builder.WindOriginDeg(-kOutOfRangeDeg);
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
+  EXPECT_EQ(BuildUniformWindTestContext([](lob::Builder& builder) {
+              builder.WindOriginDeg(std::numeric_limits<double>::infinity());
+            }).error,
+            lob::ErrorT::kWindHeadingOOR);
 }
 
 TEST(LobWindTest, WindProfileOriginMatchesUniformOrigin) {

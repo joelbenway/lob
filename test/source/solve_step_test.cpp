@@ -489,14 +489,23 @@ TEST(TrajectoryStepperTests, InterpolateAtZeroSpanReturnsCurrState) {
 }
 
 TEST(TrajectoryStepperTests, InFlightCassinisAppliesToElrOnlyAndClamps) {
+  constexpr double kBc = 0.5;
+  constexpr double kInitialVelocityFps = 2800.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kLatDeg = 45.0;
+  constexpr double kAltFt = 5000.0;
+  constexpr double kDeltaHeightFt = 1000.0;
+  constexpr double kProbeSpeedFps = 2000.0;
+  constexpr double kMinGravityScale = 0.5;
+
   LobBuilder builder{};
   LobBuilderInit(&builder);
-  LobBuilderBallisticCoefficientPsi(&builder, 0.5);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
   LobBuilderBCDragFunction(&builder, kLobDragFunctionG7);
-  LobBuilderInitialVelocityFps(&builder, 2800.0);
-  LobBuilderZeroAngleMOA(&builder, 5.0);
-  LobBuilderLatitudeDeg(&builder, 45.0);
-  LobBuilderAltitudeOfFiringSiteFt(&builder, 5000.0);
+  LobBuilderInitialVelocityFps(&builder, kInitialVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kZeroAngleMoa);
+  LobBuilderLatitudeDeg(&builder, kLatDeg);
+  LobBuilderAltitudeOfFiringSiteFt(&builder, kAltFt);
   LobContext ctx{};
   LobBuilderBuild(&builder, &ctx);
   LobBuilderDestroy(&builder);
@@ -519,9 +528,9 @@ TEST(TrajectoryStepperTests, InFlightCassinisAppliesToElrOnlyAndClamps) {
   // ELR step reflects weaker gravity at +1000 ft and stronger at -1000 ft.
   lob::spline::CurveView curve(lob::spline::kKnots.data(), &ctx.drags[0]);
   lob::TrajectoryStateT up_var(
-      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(1000.0),
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(kDeltaHeightFt),
                                   lob::FeetT(0.0)),
-      lob::CartesianT<lob::FpsT>(lob::FpsT(2000.0), lob::FpsT(0.0),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
                                  lob::FpsT(0.0)));
   lob::TrajectoryStateT up_const = up_var;
   lob::SolveStepELR(ctx, &up_var, &curve);
@@ -529,9 +538,9 @@ TEST(TrajectoryStepperTests, InFlightCassinisAppliesToElrOnlyAndClamps) {
   EXPECT_GT(up_var.V().Y().Value(), up_const.V().Y().Value());
 
   lob::TrajectoryStateT down_var(
-      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(-1000.0),
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(-kDeltaHeightFt),
                                   lob::FeetT(0.0)),
-      lob::CartesianT<lob::FpsT>(lob::FpsT(2000.0), lob::FpsT(0.0),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
                                  lob::FpsT(0.0)));
   lob::TrajectoryStateT down_const = down_var;
   lob::SolveStepELR(ctx, &down_var, &curve);
@@ -545,18 +554,18 @@ TEST(TrajectoryStepperTests, InFlightCassinisAppliesToElrOnlyAndClamps) {
   lob::TrajectoryStateT huge(
       lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(100.0),
                                   lob::FeetT(0.0)),
-      lob::CartesianT<lob::FpsT>(lob::FpsT(2000.0), lob::FpsT(0.0),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
                                  lob::FpsT(0.0)));
   lob::SolveStepELR(clamped_ctx, &huge, &curve);
   EXPECT_TRUE(std::isfinite(huge.V().Y().Value()));
   EXPECT_LT(huge.V().Y().Value(), 0.0);
   LobContext half_ctx = const_ctx;
-  half_ctx.gravity.x *= 0.5;
-  half_ctx.gravity.y *= 0.5;
+  half_ctx.gravity.x *= kMinGravityScale;
+  half_ctx.gravity.y *= kMinGravityScale;
   lob::TrajectoryStateT ref_half(
       lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(100.0),
                                   lob::FeetT(0.0)),
-      lob::CartesianT<lob::FpsT>(lob::FpsT(2000.0), lob::FpsT(0.0),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
                                  lob::FpsT(0.0)));
   lob::SolveStepELR(half_ctx, &ref_half, &curve);
   EXPECT_NEAR(huge.V().Y().Value(), ref_half.V().Y().Value(), 1e-6);
