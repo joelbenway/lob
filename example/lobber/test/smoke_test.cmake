@@ -230,6 +230,22 @@ assert_lobber_wind_sign(
   "uniform WindOriginDeg=90 (from right, -Z)")
 message(STATUS "PASS: wind origin vs legacy heading signs")
 
+# --json latitude-only input reaches local gravity independently of azimuth
+set(LAT_EQ_TEMP "lat_eq_${FIXTURE_STEM}_temp.json")
+set(LAT_POLE_TEMP "lat_pole_${FIXTURE_STEM}_temp.json")
+file(WRITE "${LAT_EQ_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"LatitudeDeg\":0,\"Ranges\":[1000]}")
+file(WRITE "${LAT_POLE_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"LatitudeDeg\":90,\"Ranges\":[1000]}")
+execute_process(COMMAND "${LOBBER}" --json INPUT_FILE "${LAT_EQ_TEMP}" RESULT_VARIABLE EQ_RES OUTPUT_VARIABLE EQ_OUT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND "${LOBBER}" --json INPUT_FILE "${LAT_POLE_TEMP}" RESULT_VARIABLE POLE_RES OUTPUT_VARIABLE POLE_OUT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${LAT_EQ_TEMP}" "${LAT_POLE_TEMP}")
+if(NOT EQ_RES EQUAL 0 OR NOT POLE_RES EQUAL 0)
+  message(FATAL_ERROR "latitude-only solve failed (eq=${EQ_RES}, pole=${POLE_RES})")
+endif()
+if("${EQ_OUT}" STREQUAL "${POLE_OUT}")
+  message(FATAL_ERROR "latitude-only input had no effect on trajectory output")
+endif()
+message(STATUS "PASS: latitude-only local gravity")
+
 # forward table mode
 execute_process(
   COMMAND "${LOBBER}"

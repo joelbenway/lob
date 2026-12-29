@@ -639,8 +639,11 @@ void ApplyGeometry(lob::Builder* builder, const nlohmann::json& j) {
   if (std::isnan(az)) {
     az = JsonToDouble(j, "azimuthDeg");
   }
-  if (!std::isnan(lat) && !std::isnan(az)) {
-    builder->LatitudeDeg(lat).AzimuthDeg(az);
+  if (!std::isnan(lat)) {
+    builder->LatitudeDeg(lat);
+  }
+  if (!std::isnan(az)) {
+    builder->AzimuthDeg(az);
   }
 }
 
