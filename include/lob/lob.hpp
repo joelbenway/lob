@@ -1025,15 +1025,15 @@ inline size_t Solve(const Context& ctx, const uint32_t* pranges, Output* pouts,
 
 /** @brief Returns firing-site speed of sound in fps, or NaN if invalid. */
 inline double ContextSpeedOfSoundFps(const Context& ctx) noexcept {
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextSpeedOfSoundFps(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
 /** @brief Returns firing-site air density in lb/ft^3, or NaN if invalid. */
 inline double ContextAirDensityLbsPerCuFt(const Context& ctx) noexcept {
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextAirDensityLbsPerCuFt(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
@@ -1054,23 +1054,23 @@ inline double ContextZeroAngleMoa(const Context& ctx) noexcept {
 /** @brief Returns computed bore azimuth zero angle in MOA, or NaN if invalid.
  */
 inline double ContextZeroAzimuthMoa(const Context& ctx) noexcept {
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextZeroAzimuthMoa(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
 /** @brief Returns gyroscopic stability factor (Sg), or NaN if invalid/unset. */
 inline double ContextStabilityFactor(const Context& ctx) noexcept {
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextStabilityFactor(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
 /** @brief Returns Litz aerodynamic jump in MOA (0.0 if unset), or NaN if
  * invalid. */
 inline double ContextAerodynamicJumpMoa(const Context& ctx) noexcept {
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextAerodynamicJumpMoa(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
@@ -1080,8 +1080,8 @@ inline double ContextAerodynamicJumpMoa(const Context& ctx) noexcept {
  */
 inline size_t ContextSplineCoefficients(const Context& ctx, float* pcoefs,
                                         size_t count) noexcept {
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobContextSplineCoefficients(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const ::LobContext*>(&ctx), pcoefs, count);
 }
 

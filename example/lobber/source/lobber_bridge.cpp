@@ -576,6 +576,40 @@ void ApplyAtmosphere(lob::Builder* builder, const nlohmann::json& j) {
   }
 }
 
+void ApplyUniformWindDirection(lob::Builder* builder, const nlohmann::json& j) {
+  double odeg = JsonToDouble(j, "WindOriginDeg");
+  if (std::isnan(odeg)) {
+    odeg = JsonToDouble(j, "windOriginDeg");
+  }
+  if (!std::isnan(odeg)) {
+    builder->WindOriginDeg(odeg);
+    return;
+  }
+  if (j.contains("WindOrigin")) {
+    builder->WindOrigin(JsonToClockAngle(j, "WindOrigin"));
+    return;
+  }
+  if (j.contains("windOriginClock")) {
+    builder->WindOrigin(JsonToClockAngle(j, "windOriginClock"));
+    return;
+  }
+  double wdeg = JsonToDouble(j, "WindHeadingDeg");
+  if (std::isnan(wdeg)) {
+    wdeg = JsonToDouble(j, "windHeadingDeg");
+  }
+  if (!std::isnan(wdeg)) {
+    builder->WindHeadingDeg(wdeg);
+    return;
+  }
+  if (j.contains("WindHeading")) {
+    builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
+    return;
+  }
+  if (j.contains("windClock")) {
+    builder->WindHeading(JsonToClockAngle(j, "windClock"));
+  }
+}
+
 void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
                std::vector<lob::WindPoint>* wind_buffer) {
   *wind_buffer = ParseWindProfile(j);
@@ -588,37 +622,16 @@ void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
     if (!std::isnan(shear) && shear >= 0.0) {
       builder->WindShearExponent(shear);
     }
-  } else {
-    double wspd = JsonToDouble(j, "WindSpeedMph");
-    if (std::isnan(wspd)) {
-      wspd = JsonToDouble(j, "windSpeedMph");
-    }
-    if (!std::isnan(wspd) && wspd > 0.0) {
-      builder->WindSpeedMph(wspd);
-      double odeg = JsonToDouble(j, "WindOriginDeg");
-      if (std::isnan(odeg)) {
-        odeg = JsonToDouble(j, "windOriginDeg");
-      }
-      if (!std::isnan(odeg)) {
-        builder->WindOriginDeg(odeg);
-      } else if (j.contains("WindOrigin")) {
-        builder->WindOrigin(JsonToClockAngle(j, "WindOrigin"));
-      } else if (j.contains("windOriginClock")) {
-        builder->WindOrigin(JsonToClockAngle(j, "windOriginClock"));
-      } else {
-        double wdeg = JsonToDouble(j, "WindHeadingDeg");
-        if (std::isnan(wdeg)) {
-          wdeg = JsonToDouble(j, "windHeadingDeg");
-        }
-        if (!std::isnan(wdeg)) {
-          builder->WindHeadingDeg(wdeg);
-        } else if (j.contains("WindHeading")) {
-          builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
-        } else if (j.contains("windClock")) {
-          builder->WindHeading(JsonToClockAngle(j, "windClock"));
-        }
-      }
-    }
+    return;
+  }
+
+  double wspd = JsonToDouble(j, "WindSpeedMph");
+  if (std::isnan(wspd)) {
+    wspd = JsonToDouble(j, "windSpeedMph");
+  }
+  if (!std::isnan(wspd) && wspd > 0.0) {
+    builder->WindSpeedMph(wspd);
+    ApplyUniformWindDirection(builder, j);
   }
 }
 

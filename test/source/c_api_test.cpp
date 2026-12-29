@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -704,22 +705,30 @@ TEST(CApiTest, ContextAccessorsRejectNullAndFailedContext) {
   EXPECT_TRUE(std::isnan(LobContextZeroAzimuthMoa(nullptr)));
   EXPECT_TRUE(std::isnan(LobContextStabilityFactor(nullptr)));
   EXPECT_TRUE(std::isnan(LobContextAerodynamicJumpMoa(nullptr)));
+  constexpr float kSentinelCoef = 123.0F;
+  constexpr double kFakeSpeedOfSound = 1116.45;
+  constexpr double kFakeGravity = -32.17405;
+  constexpr double kFakeZeroAngle = 4.2;
+  constexpr double kFakeZeroAzimuth = -0.3;
+  constexpr double kFakeStabilityFactor = 1.7;
+  constexpr double kFakeAeroJump = 0.25;
+  constexpr float kFakeDrag = 99.0F;
   std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
-  coefs.fill(123.0F);
+  coefs.fill(kSentinelCoef);
   EXPECT_EQ(LobContextSplineCoefficients(nullptr, coefs.data(), coefs.size()),
             0U);
-  EXPECT_FLOAT_EQ(coefs[0], 123.0F);
+  EXPECT_FLOAT_EQ(coefs[0], kSentinelCoef);
 
   LobContext failed{};
   failed.error = kLobErrorBallisticCoefficientRequired;
-  failed.speed_of_sound = 1116.45;
+  failed.speed_of_sound = kFakeSpeedOfSound;
   failed.drag_coeff = 1.0;
-  failed.gravity = {0.0, -32.17405};
-  failed.zero_angle = 4.2;
-  failed.zero_azimuth = -0.3;
-  failed.stability_factor = 1.7;
-  failed.aerodynamic_jump = 0.25;
-  failed.drags[1] = 99.0F;
+  failed.gravity = {0.0, kFakeGravity};
+  failed.zero_angle = kFakeZeroAngle;
+  failed.zero_azimuth = kFakeZeroAzimuth;
+  failed.stability_factor = kFakeStabilityFactor;
+  failed.aerodynamic_jump = kFakeAeroJump;
+  failed.drags[1] = kFakeDrag;
 
   EXPECT_TRUE(std::isnan(LobContextSpeedOfSoundFps(&failed)));
   EXPECT_TRUE(std::isnan(LobContextAirDensityLbsPerCuFt(&failed)));
@@ -730,105 +739,148 @@ TEST(CApiTest, ContextAccessorsRejectNullAndFailedContext) {
   EXPECT_TRUE(std::isnan(LobContextAerodynamicJumpMoa(&failed)));
   EXPECT_EQ(LobContextSplineCoefficients(&failed, coefs.data(), coefs.size()),
             0U);
-  EXPECT_FLOAT_EQ(coefs[1], 123.0F);
+  EXPECT_FLOAT_EQ(coefs[1], kSentinelCoef);
 }
 
-TEST(CApiTest, ContextAccessorsReturnExactValuesAndRejectShortBuffer) {
+namespace {
+
+LobContext BuildNonStandardAtmosphereContext() {
+  constexpr double kBc = 0.25;
+  constexpr double kInitialVelocityFps = 2800.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kAltitudeFt = 5000.0;
+  constexpr double kTempDegF = 20.0;
+  constexpr double kHumidityPct = 80.0;
   LobBuilder builder{};
   LobBuilderInit(&builder);
-  LobBuilderBallisticCoefficientPsi(&builder, 0.25);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
   LobBuilderBCDragFunction(&builder, kLobDragFunctionG7);
-  LobBuilderInitialVelocityFps(&builder, 2800.0);
-  LobBuilderZeroAngleMOA(&builder, 5.0);
-  LobBuilderAltitudeOfFiringSiteFt(&builder, 5000.0);
-  LobBuilderTemperatureDegF(&builder, 20.0);
-  LobBuilderRelativeHumidityPercent(&builder, 80.0);
+  LobBuilderInitialVelocityFps(&builder, kInitialVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kZeroAngleMoa);
+  LobBuilderAltitudeOfFiringSiteFt(&builder, kAltitudeFt);
+  LobBuilderTemperatureDegF(&builder, kTempDegF);
+  LobBuilderRelativeHumidityPercent(&builder, kHumidityPct);
   LobContext ctx{};
   LobBuilderBuild(&builder, &ctx);
   LobBuilderDestroy(&builder);
-  ASSERT_EQ(ctx.error, kLobErrorNone);
+  return ctx;
+}
 
+void ExpectContextAtmosphereFields(const LobContext& ctx) {
+  constexpr double kStandardSos = 1116.45;
+  constexpr double kDragScale = 3.14159265358979323846 / (144.0 * 8.0);
   EXPECT_DOUBLE_EQ(LobContextSpeedOfSoundFps(&ctx), ctx.speed_of_sound);
-  EXPECT_NE(LobContextSpeedOfSoundFps(&ctx), 1116.45);
+  EXPECT_NE(LobContextSpeedOfSoundFps(&ctx), kStandardSos);
   const double kDensity = LobContextAirDensityLbsPerCuFt(&ctx);
   EXPECT_GT(kDensity, 0.0);
-  constexpr double kDragScale = 3.14159265358979323846 / (144.0 * 8.0);
   EXPECT_NEAR(kDensity, ctx.drag_coeff / kDragScale, 1e-12);
+}
+
+void ExpectContextMatchesFields(const LobContext& ctx) {
+  ExpectContextAtmosphereFields(ctx);
   EXPECT_DOUBLE_EQ(LobContextGravityFpsSq(&ctx),
                    std::hypot(ctx.gravity.x, ctx.gravity.y));
   EXPECT_DOUBLE_EQ(LobContextZeroAngleMoa(&ctx), ctx.zero_angle);
   EXPECT_DOUBLE_EQ(LobContextZeroAzimuthMoa(&ctx), ctx.zero_azimuth);
   EXPECT_TRUE(std::isnan(LobContextStabilityFactor(&ctx)));
   EXPECT_DOUBLE_EQ(LobContextAerodynamicJumpMoa(&ctx), 0.0);
+}
 
+void ExpectSplineBufferRejectionsAndCopy(const LobContext& ctx) {
+  constexpr float kSentinelCoef = -7.0F;
   std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
-  coefs.fill(-7.0F);
+  coefs.fill(kSentinelCoef);
   EXPECT_EQ(LobContextSplineCoefficients(&ctx, nullptr, coefs.size()), 0U);
   EXPECT_EQ(LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size() - 1U),
             0U);
-  EXPECT_FLOAT_EQ(coefs[0], -7.0F);
+  EXPECT_FLOAT_EQ(coefs[0], kSentinelCoef);
   EXPECT_EQ(LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size()),
             coefs.size());
-  for (size_t i = 0; i < coefs.size(); ++i) {
-    EXPECT_FLOAT_EQ(coefs[i], ctx.drags[i]);
+  EXPECT_TRUE(std::equal(coefs.begin(), coefs.end(), &ctx.drags[0]));
+}
+
+void ExpectOutputRowEqual(const LobOutput& actual, const LobOutput& expected,
+                          bool check_deflection) {
+  EXPECT_DOUBLE_EQ(actual.velocity, expected.velocity);
+  EXPECT_DOUBLE_EQ(actual.elevation, expected.elevation);
+  if (check_deflection) {
+    EXPECT_DOUBLE_EQ(actual.deflection, expected.deflection);
+  }
+  EXPECT_DOUBLE_EQ(actual.time_of_flight, expected.time_of_flight);
+}
+
+void ExpectForwardEqual(const LobContext& src, const LobContext& dst) {
+  const std::array<uint32_t, 3> kRanges = {0U, 900U, 3000U};
+  std::array<LobOutput, 3> src_fwd{};
+  std::array<LobOutput, 3> dst_fwd{};
+  EXPECT_EQ(LobSolve(&src, kRanges.data(), src_fwd.data(), kRanges.size()), 3U);
+  EXPECT_EQ(LobSolve(&dst, kRanges.data(), dst_fwd.data(), kRanges.size()), 3U);
+  for (size_t i = 0; i < 3U; ++i) {
+    ExpectOutputRowEqual(dst_fwd.at(i), src_fwd.at(i),
+                         /*check_deflection=*/true);
   }
 }
 
+void ExpectElrEqual(const LobContext& src, const LobContext& dst) {
+  const std::array<uint32_t, 3> kRanges = {0U, 900U, 3000U};
+  std::array<LobOutput, 3> src_elr{};
+  std::array<LobOutput, 3> dst_elr{};
+  EXPECT_EQ(LobSolveELR(&src, kRanges.data(), src_elr.data(), kRanges.size()),
+            3U);
+  EXPECT_EQ(LobSolveELR(&dst, kRanges.data(), dst_elr.data(), kRanges.size()),
+            3U);
+  for (size_t i = 0; i < 3U; ++i) {
+    ExpectOutputRowEqual(dst_elr.at(i), src_elr.at(i),
+                         /*check_deflection=*/false);
+  }
+}
+
+void VerifySplineRoundTrip(const LobContext& src) {
+  ASSERT_EQ(src.error, kLobErrorNone);
+  std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
+  ASSERT_EQ(LobContextSplineCoefficients(&src, coefs.data(), coefs.size()),
+            coefs.size());
+
+  LobBuilder rebuilt_builder{};
+  LobBuilderInit(&rebuilt_builder);
+  LobBuilderSplineCoefficients(&rebuilt_builder, coefs.data());
+  LobBuilderInitialVelocityFps(&rebuilt_builder, src.velocity);
+  LobBuilderZeroAngleMOA(&rebuilt_builder, src.zero_angle);
+  LobContext dst{};
+  LobBuilderBuild(&rebuilt_builder, &dst);
+  LobBuilderDestroy(&rebuilt_builder);
+  ASSERT_EQ(dst.error, kLobErrorNone);
+
+  ExpectForwardEqual(src, dst);
+  ExpectElrEqual(src, dst);
+}
+
+}  // namespace
+
+TEST(CApiTest, ContextAccessorsReturnExactValuesAndRejectShortBuffer) {
+  const LobContext kCtx = BuildNonStandardAtmosphereContext();
+  ASSERT_EQ(kCtx.error, kLobErrorNone);
+  ExpectContextMatchesFields(kCtx);
+  ExpectSplineBufferRejectionsAndCopy(kCtx);
+}
+
 TEST(CApiTest, ContextSplineCoefficientsRoundTripBitIdentical) {
-  auto verify_round_trip = [](const LobContext& src) {
-    ASSERT_EQ(src.error, kLobErrorNone);
-    std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
-    ASSERT_EQ(LobContextSplineCoefficients(&src, coefs.data(), coefs.size()),
-              coefs.size());
-
-    LobBuilder rebuilt_builder{};
-    LobBuilderInit(&rebuilt_builder);
-    LobBuilderSplineCoefficients(&rebuilt_builder, coefs.data());
-    LobBuilderInitialVelocityFps(&rebuilt_builder, src.velocity);
-    LobBuilderZeroAngleMOA(&rebuilt_builder, src.zero_angle);
-    LobContext dst{};
-    LobBuilderBuild(&rebuilt_builder, &dst);
-    LobBuilderDestroy(&rebuilt_builder);
-    ASSERT_EQ(dst.error, kLobErrorNone);
-
-    const std::array<uint32_t, 3> kRanges = {0U, 900U, 3000U};
-    std::array<LobOutput, 3> src_fwd{};
-    std::array<LobOutput, 3> dst_fwd{};
-    EXPECT_EQ(LobSolve(&src, kRanges.data(), src_fwd.data(), kRanges.size()),
-              3U);
-    EXPECT_EQ(LobSolve(&dst, kRanges.data(), dst_fwd.data(), kRanges.size()),
-              3U);
-    for (size_t i = 0; i < 3U; ++i) {
-      EXPECT_DOUBLE_EQ(dst_fwd[i].velocity, src_fwd[i].velocity);
-      EXPECT_DOUBLE_EQ(dst_fwd[i].elevation, src_fwd[i].elevation);
-      EXPECT_DOUBLE_EQ(dst_fwd[i].deflection, src_fwd[i].deflection);
-      EXPECT_DOUBLE_EQ(dst_fwd[i].time_of_flight, src_fwd[i].time_of_flight);
-    }
-
-    std::array<LobOutput, 3> src_elr{};
-    std::array<LobOutput, 3> dst_elr{};
-    EXPECT_EQ(LobSolveELR(&src, kRanges.data(), src_elr.data(), kRanges.size()),
-              3U);
-    EXPECT_EQ(LobSolveELR(&dst, kRanges.data(), dst_elr.data(), kRanges.size()),
-              3U);
-    for (size_t i = 0; i < 3U; ++i) {
-      EXPECT_DOUBLE_EQ(dst_elr[i].velocity, src_elr[i].velocity);
-      EXPECT_DOUBLE_EQ(dst_elr[i].elevation, src_elr[i].elevation);
-      EXPECT_DOUBLE_EQ(dst_elr[i].time_of_flight, src_elr[i].time_of_flight);
-    }
-  };
+  constexpr double kInitialVelocityFps = 2850.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kG7Bc = 0.275;
+  constexpr double kTableBc = 0.5;
 
   {
     LobBuilder b{};
     LobBuilderInit(&b);
-    LobBuilderBallisticCoefficientPsi(&b, 0.275);
+    LobBuilderBallisticCoefficientPsi(&b, kG7Bc);
     LobBuilderBCDragFunction(&b, kLobDragFunctionG7);
-    LobBuilderInitialVelocityFps(&b, 2850.0);
-    LobBuilderZeroAngleMOA(&b, 5.0);
+    LobBuilderInitialVelocityFps(&b, kInitialVelocityFps);
+    LobBuilderZeroAngleMOA(&b, kZeroAngleMoa);
     LobContext ctx{};
     LobBuilderBuild(&b, &ctx);
     LobBuilderDestroy(&b);
-    verify_round_trip(ctx);
+    VerifySplineRoundTrip(ctx);
   }
   {
     const std::array<float, 4> kMachs = {0.5F, 1.0F, 1.5F, 3.0F};
@@ -836,13 +888,13 @@ TEST(CApiTest, ContextSplineCoefficientsRoundTripBitIdentical) {
     LobBuilder b{};
     LobBuilderInit(&b);
     LobBuilderSplineFitTable(&b, kMachs.data(), kDrags.data(), kMachs.size());
-    LobBuilderBallisticCoefficientPsi(&b, 0.5);
-    LobBuilderInitialVelocityFps(&b, 2850.0);
-    LobBuilderZeroAngleMOA(&b, 5.0);
+    LobBuilderBallisticCoefficientPsi(&b, kTableBc);
+    LobBuilderInitialVelocityFps(&b, kInitialVelocityFps);
+    LobBuilderZeroAngleMOA(&b, kZeroAngleMoa);
     LobContext ctx{};
     LobBuilderBuild(&b, &ctx);
     LobBuilderDestroy(&b);
-    verify_round_trip(ctx);
+    VerifySplineRoundTrip(ctx);
   }
   {
     const std::array<float, 3> kMaxFps = {1800.0F, 2400.0F, 3000.0F};
@@ -851,12 +903,12 @@ TEST(CApiTest, ContextSplineCoefficientsRoundTripBitIdentical) {
     LobBuilderInit(&b);
     LobBuilderBCDragFunction(&b, kLobDragFunctionG7);
     LobBuilderBCVelocityBands(&b, kMaxFps.data(), kBcs.data(), kMaxFps.size());
-    LobBuilderInitialVelocityFps(&b, 2850.0);
-    LobBuilderZeroAngleMOA(&b, 5.0);
+    LobBuilderInitialVelocityFps(&b, kInitialVelocityFps);
+    LobBuilderZeroAngleMOA(&b, kZeroAngleMoa);
     LobContext ctx{};
     LobBuilderBuild(&b, &ctx);
     LobBuilderDestroy(&b);
-    verify_round_trip(ctx);
+    VerifySplineRoundTrip(ctx);
   }
 }
 
