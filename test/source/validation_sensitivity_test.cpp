@@ -964,7 +964,7 @@ TEST(SensitivityFullPareto, C6Shear) {
   }};
   lob::Builder base = ParetoWindBaseBuilder();
   constexpr double kShearExponent = 0.25;
-  base.WindProfile(kTwoPoint).WindShearExponent(kShearExponent);
+  base.WindProfileHeading(kTwoPoint).WindShearExponent(kShearExponent);
   const std::vector<ParetoInput> kInputs = {
       {"shear_exponent", kParetoShear, 0.25, 0.02, 0.0, true},
       {"height_ft", kParetoHeight2, 6.0, 1.0, 0.0, false},

@@ -42,8 +42,9 @@ characteristics:
      internal `LobBuilder` and `LobContext` layout changes.
 
 2. **Tier 2 — By-Value Data Structs (Fixed Layout).**
-   - `LobWindPoint`: four contiguous IEEE-754 `double` fields (`range_ft`,
-     `heading_deg`, `speed_mph`, `height_ft`), no internal padding.
+   - `LobWindPoint` (epoch `0.18`): four contiguous IEEE-754 `double` fields
+     (`range_ft`, `origin_deg`, `speed_mph`, `height_ft`), no internal padding.
+     Renamed `heading_deg` -> `origin_deg` to match origin-based `WindProfile`.
    - `LobOutput` (epoch `0.18`): `uint32_t range`, `uint32_t energy`,
      `double velocity`, `double elevation`, `double deflection`,
      `double time_of_flight`. Packing the two `uint32_t` fields

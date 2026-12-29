@@ -248,7 +248,7 @@ TEST(ValidationConvergenceWind, ScaledProfileLadderDecreasesWithoutRegression) {
   auto build_profile = [&kTwoPoint](uint16_t step) {
     constexpr double kShearExponent = 0.25;
     lob::Builder b = MakeWindBaseBuilder();
-    b.WindProfile(kTwoPoint).WindShearExponent(kShearExponent);
+    b.WindProfileHeading(kTwoPoint).WindShearExponent(kShearExponent);
     return BuildAtStep(b, step);
   };
   const lob::Context kProbe = build_profile(36U);
@@ -405,7 +405,7 @@ TEST(ValidationFloorSurvey, SurveyCells) {
     auto build_profile = [&kTwoPoint](uint16_t step) {
       constexpr double kShearExponent = 0.25;
       lob::Builder b = MakeWindBaseBuilder();
-      b.WindProfile(kTwoPoint).WindShearExponent(kShearExponent);
+      b.WindProfileHeading(kTwoPoint).WindShearExponent(kShearExponent);
       return BuildAtStep(b, step);
     };
     const lob::Context kProbe = build_profile(36U);

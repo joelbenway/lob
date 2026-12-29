@@ -151,7 +151,7 @@ class WindPoint:
     """Downrange wind profile measurement point."""
 
     range_ft: float
-    heading_deg: float
+    origin_deg: float
     speed_mph: float
     height_ft: float | None = None
 
@@ -231,7 +231,7 @@ def _float_sequence(values: object, name: str) -> list[float]:
     ]
 
 
-_WIND_POINT_REQUIRED_KEYS = frozenset({"range_ft", "heading_deg", "speed_mph"})
+_WIND_POINT_REQUIRED_KEYS = frozenset({"range_ft", "origin_deg", "speed_mph"})
 _WIND_POINT_KEYS = _WIND_POINT_REQUIRED_KEYS | {"height_ft"}
 
 
@@ -240,7 +240,7 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
     for index, item in enumerate(_iter_items(points, "points")):
         if isinstance(item, WindPoint):
             raw_range: object = item.range_ft
-            raw_heading: object = item.heading_deg
+            raw_heading: object = item.origin_deg
             raw_speed: object = item.speed_mph
             raw_height: object = item.height_ft
         elif isinstance(item, Mapping):
@@ -258,7 +258,7 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
                     f"lob: points[{index}] missing required keys: {missing_keys}"
                 )
             raw_range = item["range_ft"]
-            raw_heading = item["heading_deg"]
+            raw_heading = item["origin_deg"]
             raw_speed = item["speed_mph"]
             raw_height = item.get("height_ft")
         else:
@@ -267,14 +267,14 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
             )
 
         range_ft = finite_float(raw_range, f"points[{index}].range_ft")
-        heading_deg = finite_float(raw_heading, f"points[{index}].heading_deg")
+        origin_deg = finite_float(raw_heading, f"points[{index}].origin_deg")
         speed_mph = finite_float(raw_speed, f"points[{index}].speed_mph")
         height_ft = (
             math.nan
             if raw_height is None
             else finite_float(raw_height, f"points[{index}].height_ft")
         )
-        result.append((range_ft, heading_deg, speed_mph, height_ft))
+        result.append((range_ft, origin_deg, speed_mph, height_ft))
     return result
 
 
@@ -656,10 +656,10 @@ class Builder:
         _ffi.lib.LobBuilderWindProfile(buf, c_points, count)
         return self
 
-    def wind_profile_origin(
+    def wind_profile_heading(
         self, points: Iterable[WindPoint | Mapping[str, float | None]]
     ) -> Builder:
-        """Configure a downrange wind profile with heading_deg as wind origin."""
+        """Configure a downrange wind profile with origin_deg as wind heading."""
         buf = self._require_buf()
         rows = _wind_points(points)
         count = len(rows)
@@ -667,7 +667,7 @@ class Builder:
             *(_ffi.LobWindPointStruct(*row) for row in rows)
         )
         self._wind_buffer = c_points
-        _ffi.lib.LobBuilderWindProfileOrigin(buf, c_points, count)
+        _ffi.lib.LobBuilderWindProfileHeading(buf, c_points, count)
         return self
 
     def wind_shear_exponent(self, value: float) -> Builder:

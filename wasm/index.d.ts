@@ -57,7 +57,7 @@ export interface WindPoint {
   /** Distance downrange from firing site, in feet. */
   readonly rangeFt: number;
   /** Wind direction angle, in degrees clockwise from line of fire (0..360). */
-  readonly headingDeg: number;
+  readonly originDeg: number;
   /** Wind velocity, in miles per hour. */
   readonly speedMph: number;
   /** Optional altitude of measurement above ground, in feet. */
@@ -218,11 +218,11 @@ export class Builder {
   /** Set wind speed, in miles per hour. */
   windSpeedMph(value: number): this;
 
-  /** Set multi-point downrange wind profile. */
+  /** Set multi-point downrange wind profile (originDeg = direction air blows from). */
   windProfile(points: readonly WindPoint[]): this;
 
-  /** Set multi-point downrange wind profile interpreting headingDeg as wind origin (from). */
-  windProfileOrigin(points: readonly WindPoint[]): this;
+  /** Set multi-point downrange wind profile interpreting originDeg as wind heading (toward). */
+  windProfileHeading(points: readonly WindPoint[]): this;
 
   /** Set atmospheric wind shear power law exponent. */
   windShearExponent(value: number): this;

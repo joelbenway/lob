@@ -69,7 +69,7 @@ class PublicApiTest(unittest.TestCase):
             self.assertIs(builder.wind_speed_fps(10.0), builder)
             self.assertIs(builder.wind_speed_mph(10.0), builder)
             self.assertIs(
-                builder.wind_profile([WindPoint(0.0, 90.0, 10.0)]), builder
+                builder.wind_profile_heading([WindPoint(0.0, 90.0, 10.0)]), builder
             )
             self.assertIs(builder.wind_shear_exponent(0.143), builder)
             self.assertIs(builder.azimuth_deg(90.0), builder)
@@ -250,7 +250,7 @@ class PublicApiTest(unittest.TestCase):
 
         with _make_308_builder() as builder:
             builder.bc_velocity_bands([2000, 3000], [0.24, 0.24])
-            builder.wind_profile(
+            builder.wind_profile_heading(
                 [
                     WindPoint(0.0, 90.0, 10.0, height_ft=5.0),
                     WindPoint(900.0, 90.0, 12.0, height_ft=10.0),
@@ -266,7 +266,7 @@ class PublicApiTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 builder.spline_coefficients([0.1, 0.2])
             with self.assertRaises(ValueError):
-                builder.wind_profile([{"range_ft": 0.0}])
+                builder.wind_profile_heading([{"range_ft": 0.0}])
 
             with builder.build() as after_fail_ctx:
                 after_fail = after_fail_ctx.solve_yds([100, 300])
@@ -277,7 +277,7 @@ class PublicApiTest(unittest.TestCase):
 
         with _make_308_builder() as b1:
             b1.wind_shear_exponent(0.2)
-            b1.wind_profile(
+            b1.wind_profile_heading(
                 [
                     WindPoint(0.0, 90.0, 10.0),
                     WindPoint(1000.0, 90.0, 10.0, height_ft=10.0),
@@ -288,12 +288,12 @@ class PublicApiTest(unittest.TestCase):
 
         with _make_308_builder() as b2:
             b2.wind_shear_exponent(0.2)
-            b2.wind_profile(
+            b2.wind_profile_heading(
                 [
-                    {"range_ft": 0.0, "heading_deg": 90.0, "speed_mph": 10.0},
+                    {"range_ft": 0.0, "origin_deg": 90.0, "speed_mph": 10.0},
                     {
                         "range_ft": 1000.0,
-                        "heading_deg": 90.0,
+                        "origin_deg": 90.0,
                         "speed_mph": 10.0,
                         "height_ft": 10.0,
                     },
@@ -304,7 +304,7 @@ class PublicApiTest(unittest.TestCase):
 
         with _make_308_builder() as b3:
             b3.wind_shear_exponent(0.2)
-            b3.wind_profile(
+            b3.wind_profile_heading(
                 [
                     WindPoint(0.0, 90.0, 10.0, height_ft=1.0),
                     WindPoint(1000.0, 90.0, 10.0, height_ft=10.0),
@@ -332,7 +332,7 @@ class PublicApiTest(unittest.TestCase):
                 .initial_velocity_fps(2700)
                 .zero_distance_yds(100)
                 .bc_velocity_bands([2000, 3000], [0.24, 0.25])
-                .wind_profile([WindPoint(0.0, 90.0, 10.0)])
+                .wind_profile_heading([WindPoint(0.0, 90.0, 10.0)])
             )
             with b.build() as ctx:
                 self.assertEqual(len(ctx.solve_yds([100])), 1)
@@ -393,7 +393,7 @@ class PublicApiTest(unittest.TestCase):
                 # Mutate builder options, bands, and wind profile and rebuild.
                 builder.initial_velocity_fps(2850)
                 builder.bc_velocity_bands([2000, 3000], [0.28, 0.28])
-                builder.wind_profile([WindPoint(0.0, 270.0, 15.0)])
+                builder.wind_profile_heading([WindPoint(0.0, 270.0, 15.0)])
                 with builder.build() as ctx2:
                     rows2 = ctx2.solve_yds([100, 300])
                     self.assertNotEqual(rows2, baseline1)
@@ -500,10 +500,10 @@ class PublicApiTest(unittest.TestCase):
                 self.assertEqual(c1.solve_yds([300]), c2.solve_yds([300]))
 
         with _make_308_builder() as b_orig, _make_308_builder() as b_head:
-            b_orig.wind_profile_origin(
+            b_orig.wind_profile(
                 [WindPoint(0.0, 90.0, 10.0, 5.0), WindPoint(900.0, 0.0, 12.0)]
             )
-            b_head.wind_profile(
+            b_head.wind_profile_heading(
                 [WindPoint(0.0, 270.0, 10.0, 5.0), WindPoint(900.0, 180.0, 12.0)]
             )
             with b_orig.build() as c1, b_head.build() as c2:

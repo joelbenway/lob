@@ -20,7 +20,7 @@ final class _LobWindPoint extends Struct {
   external double rangeFt;
 
   @Double()
-  external double headingDeg;
+  external double originDeg;
 
   @Double()
   external double speedMph;
@@ -363,9 +363,9 @@ external Pointer<Uint8> _lobBuilderWindProfile(
 );
 
 @Native<Pointer<Uint8> Function(Pointer<Uint8>, Pointer<_LobWindPoint>, Size)>(
-  symbol: 'LobBuilderWindProfileOrigin',
+  symbol: 'LobBuilderWindProfileHeading',
 )
-external Pointer<Uint8> _lobBuilderWindProfileOrigin(
+external Pointer<Uint8> _lobBuilderWindProfileHeading(
   Pointer<Uint8> pbuilder,
   Pointer<_LobWindPoint> ppoints,
   int count,
@@ -1298,7 +1298,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
     _ensureNotDisposed();
     void install(Pointer<_LobWindPoint> ptr, int count) {
       if (origin) {
-        _lobBuilderWindProfileOrigin(_state.builderPtr!, ptr, count);
+        _lobBuilderWindProfileHeading(_state.builderPtr!, ptr, count);
       } else {
         _lobBuilderWindProfile(_state.builderPtr!, ptr, count);
       }
@@ -1321,7 +1321,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
         final point = points[i];
         final slot = newBuf[i];
         slot.rangeFt = point.rangeFt;
-        slot.headingDeg = point.headingDeg;
+        slot.originDeg = point.originDeg;
         slot.speedMph = point.speedMph;
         slot.heightFt = point.heightFt ?? double.nan;
       }
@@ -1344,7 +1344,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
       _windProfileImpl(points, origin: false);
 
   @override
-  void windProfileOrigin(List<WindPoint> points) =>
+  void windProfileHeading(List<WindPoint> points) =>
       _windProfileImpl(points, origin: true);
 
   @override

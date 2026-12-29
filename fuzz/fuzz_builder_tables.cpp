@@ -219,7 +219,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
       wind_pts.resize(wind_count);
       for (size_t i = 0U; i < wind_count; ++i) {
         wind_pts[i].range_ft = reader.ReadDouble();
-        wind_pts[i].heading_deg = reader.ReadDouble();
+        wind_pts[i].origin_deg = reader.ReadDouble();
         wind_pts[i].speed_mph = reader.ReadDouble();
         wind_pts[i].height_ft = reader.ReadDouble();
       }

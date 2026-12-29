@@ -128,7 +128,7 @@ class Impl {
   LobDragFunctionT drag_function{kLobDragFunctionG1};
   DragTableMode drag_table_mode{DragTableMode::kStandard};
   WindTableMode wind_table_mode{WindTableMode::kUniform};
-  bool wind_profile_uses_origin{false};
+  bool wind_profile_uses_heading{false};
 };
 
 namespace {
@@ -413,7 +413,7 @@ LobErrorT ValidateWindProfile(Impl* pimpl) {
   }
   for (size_t i = 0; i < pimpl->wind_profile_count; i++) {
     const LobWindPoint& point = pimpl->wind_profile_points[i];
-    if (!std::isfinite(point.range_ft) || !std::isfinite(point.heading_deg) ||
+    if (!std::isfinite(point.range_ft) || !std::isfinite(point.origin_deg) ||
         !std::isfinite(point.speed_mph) ||
         (!std::isnan(point.height_ft) && !std::isfinite(point.height_ft))) {
       return kLobErrorWindProfileInvalid;
@@ -727,9 +727,9 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     double hz = 0.0;
     if (std::fabs(kSpeedFps) > 0.0) {
       const double kPointDeg =
-          point.heading_deg + (pimpl->wind_profile_uses_origin
-                                   ? static_cast<double>(kDegreesPerTurn) / 2.0
-                                   : 0.0);
+          point.origin_deg + (pimpl->wind_profile_uses_heading
+                                  ? 0.0
+                                  : static_cast<double>(kDegreesPerTurn) / 2.0);
       const double kHeadingRad = HeadingDegToRad(kPointDeg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;
@@ -1412,7 +1412,7 @@ void LobBuilderInit(LobBuilder* pbuilder) {
                 "LobCoriolis ABI layout drift");
   static_assert(sizeof(LobWindPoint) == 4U * sizeof(double) &&
                     offsetof(LobWindPoint, range_ft) == 0U &&
-                    offsetof(LobWindPoint, heading_deg) == sizeof(double) &&
+                    offsetof(LobWindPoint, origin_deg) == sizeof(double) &&
                     offsetof(LobWindPoint, speed_mph) == 2U * sizeof(double) &&
                     offsetof(LobWindPoint, height_ft) == 3U * sizeof(double),
                 "LobWindPoint ABI layout drift");
@@ -1838,13 +1838,13 @@ LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
   pimpl->wind_profile_points = ppoints;
   pimpl->wind_profile_count = count;
   pimpl->wind_table_mode = WindTableMode::kProfile;
-  pimpl->wind_profile_uses_origin = false;
+  pimpl->wind_profile_uses_heading = false;
   return pbuilder;
 }
 
-LobBuilder* LobBuilderWindProfileOrigin(LobBuilder* pbuilder,
-                                        const LobWindPoint* ppoints,
-                                        size_t count) {
+LobBuilder* LobBuilderWindProfileHeading(LobBuilder* pbuilder,
+                                         const LobWindPoint* ppoints,
+                                         size_t count) {
   if (pbuilder == nullptr) {
     return nullptr;
   }
@@ -1852,7 +1852,7 @@ LobBuilder* LobBuilderWindProfileOrigin(LobBuilder* pbuilder,
   pimpl->wind_profile_points = ppoints;
   pimpl->wind_profile_count = count;
   pimpl->wind_table_mode = WindTableMode::kProfile;
-  pimpl->wind_profile_uses_origin = true;
+  pimpl->wind_profile_uses_heading = true;
   return pbuilder;
 }
 

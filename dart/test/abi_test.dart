@@ -243,7 +243,7 @@ void main() {
         );
         expect(
           () => builder.windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
           ]),
           throwsStateError,
         );
@@ -322,8 +322,8 @@ void main() {
 
           // Set and replace wind profile (including null heightFt -> NaN).
           builder.windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
-            WindPoint(rangeFt: 600, headingDeg: 270, speedMph: 5, heightFt: 10),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
+            WindPoint(rangeFt: 600, originDeg: 270, speedMph: 5, heightFt: 10),
           ]);
           expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
           final ctxWind1 = builder.build();
@@ -331,7 +331,7 @@ void main() {
           ctxWind1.dispose();
 
           builder.windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 45, speedMph: 8, heightFt: 6),
+            WindPoint(rangeFt: 0, originDeg: 45, speedMph: 8, heightFt: 6),
           ]);
           expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
           final ctxWind2 = builder.build();
@@ -347,7 +347,7 @@ void main() {
           builder
             ..machVsDragTable(machsA, dragsA)
             ..windProfile(const [
-              WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+              WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
             ]);
           expect(ffiBuilderHasRetainedDragBuffers(builder), isTrue);
           expect(ffiBuilderHasRetainedWindBuffer(builder), isTrue);
@@ -382,7 +382,7 @@ void main() {
           ctxDst.dispose();
         }
         src.windProfile(const [
-          WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+          WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
         ]);
         expect(() => ffiCopyBuilderForTest(dst, src), throwsStateError);
       } finally {
@@ -475,7 +475,7 @@ void main() {
           ..windSpeedFps(14.67)
           ..windSpeedMph(10.0)
           ..windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
           ])
           ..windShearExponent(0.143)
           ..azimuthDeg(90.0)

@@ -242,56 +242,56 @@ test("windProfile validates array shape, point objects, and optional height", ()
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, height: 5 },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, height: 5 },
       ]),
     TypeError,
   );
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, extra: 1 },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, extra: 1 },
       ]),
     TypeError,
   );
   assert.throws(
-    () => builder.windProfile([{ rangeFt: "0", headingDeg: 90, speedMph: 10 }]),
+    () => builder.windProfile([{ rangeFt: "0", originDeg: 90, speedMph: 10 }]),
     TypeError,
   );
   assert.throws(
-    () => builder.windProfile([{ rangeFt: NaN, headingDeg: 90, speedMph: 10 }]),
+    () => builder.windProfile([{ rangeFt: NaN, originDeg: 90, speedMph: 10 }]),
     RangeError,
   );
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: "10" },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: "10" },
       ]),
     TypeError,
   );
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: NaN },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: NaN },
       ]),
     RangeError,
   );
 
   // Valid point with heightFt omitted
   assert.equal(
-    builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 10 }]),
+    builder.windProfile([{ rangeFt: 0, originDeg: 90, speedMph: 10 }]),
     builder,
   );
   // Valid point with explicit heightFt
   assert.equal(
     builder.windProfile([
-      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 5 },
+      { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 5 },
     ]),
     builder,
   );
   // Valid point with null heightFt
   assert.equal(
     builder.windProfile([
-      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: null },
+      { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: null },
     ]),
     builder,
   );

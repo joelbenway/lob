@@ -573,7 +573,7 @@ TEST_F(LobSpinTestFixture, BoatrightRejectsSubnormalWindHeight) {
                                     .TailLengthInch(kTailLength)
                                     .OgiveRtR(kRtR)
                                     .WindShearExponent(kShearExponent)
-                                    .WindProfile(kExtremeProfile)
+                                    .WindProfileHeading(kExtremeProfile)
                                     .Build();
   EXPECT_EQ(kContext.error, lob::ErrorT::kWindProfileInvalid);
 }

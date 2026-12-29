@@ -78,7 +78,7 @@ Requested ranges must be non-negative and strictly ascending. If a projectile fa
 
 ## Wind Profiles
 
-Model multi-point downrange wind with `Builder.windProfile(...)` using `WindPoint` instances and optional power-law boundary layer shear via `Builder.windShearExponent(...)`. Wind heading is the direction air blows *toward* (`0.0°` / `12` o'clock = tailwind / `+X`, `90.0°` / `3` o'clock = left-to-right / `+Z` shooter's right, `180.0°` / `6` o'clock = headwind / `-X`, `270.0°` / `9` o'clock = right-to-left / `-Z` shooter's left); for the direction air blows *from*, use `Builder.windOriginDeg(...)`, `Builder.windOriginClock(...)`, or `Builder.windProfileOrigin(...)` (`0.0°` / `12` = headwind / `-X`, `90.0°` / `3` = right-to-left / `-Z`, last setter wins; finite degrees in `[-360, 360]`). Positive `deflectionInch` and positive `opticLateralOffsetInches` both correspond to `+Z` (the shooter's right):
+Model multi-point downrange wind with `Builder.windProfile(...)` using `WindPoint` instances (`originDeg` is the direction air blows *from*; use `Builder.windProfileHeading(...)` to interpret `originDeg` as heading *toward*) and optional power-law boundary layer shear via `Builder.windShearExponent(...)`. For uniform wind, `Builder.windHeadingDeg(...)` / `Builder.windHeadingClock(...)` specify the direction air blows *toward* (`0.0°` / `12` o'clock = tailwind / `+X`, `90.0°` / `3` o'clock = left-to-right / `+Z` shooter's right, `180.0°` / `6` o'clock = headwind / `-X`, `270.0°` / `9` o'clock = right-to-left / `-Z` shooter's left), while `Builder.windOriginDeg(...)` / `Builder.windOriginClock(...)` specify the direction air blows *from* (`0.0°` / `12` = headwind / `-X`, `90.0°` / `3` = right-to-left / `-Z`, last setter wins; finite degrees in `[-360, 360]`). Positive `deflectionInch` and positive `opticLateralOffsetInches` both correspond to `+Z` (the shooter's right):
 
 ```dart
 import 'package:lob/lob.dart';
@@ -97,11 +97,11 @@ Future<void> main() async {
       ..windProfile([
         const WindPoint(
           rangeFt: 0.0,
-          headingDeg: 90.0,
+          originDeg: 90.0,
           speedMph: 8.0,
           heightFt: 5.0,
         ),
-        const WindPoint(rangeFt: 1500.0, headingDeg: 75.0, speedMph: 12.0),
+        const WindPoint(rangeFt: 1500.0, originDeg: 75.0, speedMph: 12.0),
       ])
       ..windShearExponent(0.143);
 

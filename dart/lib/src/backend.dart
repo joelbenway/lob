@@ -256,11 +256,11 @@ abstract interface class BuilderHandle {
   /// Sets the uniform wind speed in miles per hour.
   void windSpeedMph(double value);
 
-  /// Sets a downrange wind profile.
+  /// Sets a downrange wind profile (originDeg = direction air blows from).
   void windProfile(List<WindPoint> points);
 
-  /// Sets a downrange wind profile interpreting headingDeg as wind origin.
-  void windProfileOrigin(List<WindPoint> points);
+  /// Sets a downrange wind profile interpreting originDeg as heading (toward).
+  void windProfileHeading(List<WindPoint> points);
 
   /// Sets the Hellmann wind shear exponent.
   void windShearExponent(double value);

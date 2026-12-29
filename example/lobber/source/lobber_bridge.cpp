@@ -152,8 +152,8 @@ bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
       range = item["range"].get<double>();
     }
     double heading = 0.0;
-    if (item.contains("heading_deg")) {
-      heading = item["heading_deg"].get<double>();
+    if (item.contains("origin_deg")) {
+      heading = item["origin_deg"].get<double>();
     } else if (item.contains("heading")) {
       heading = item["heading"].get<double>();
     }
@@ -563,7 +563,7 @@ void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
                std::vector<lob::WindPoint>* wind_buffer) {
   *wind_buffer = ParseWindProfile(j);
   if (!wind_buffer->empty()) {
-    builder->WindProfile(wind_buffer->data(), wind_buffer->size());
+    builder->WindProfileHeading(wind_buffer->data(), wind_buffer->size());
     double shear = JsonToDouble(j, "WindShearExponent");
     if (std::isnan(shear)) {
       shear = JsonToDouble(j, "windShearExponent");

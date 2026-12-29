@@ -166,7 +166,7 @@ inline LobContext BuildProbeC6(double incline_deg) {
   LobBuilderInitialVelocityFps(&builder, kVelocityFps);
   LobBuilderZeroAngleMOA(&builder, kZeroAngleMoa);
   LobBuilderOpticHeightInches(&builder, kOpticHeightIn);
-  LobBuilderWindProfile(&builder, kTwoPoint.data(), kTwoPoint.size());
+  LobBuilderWindProfileHeading(&builder, kTwoPoint.data(), kTwoPoint.size());
   LobBuilderWindShearExponent(&builder, kShearExponent);
   LobBuilderRangeAngleDeg(&builder, incline_deg);
   LobContext ctx{};

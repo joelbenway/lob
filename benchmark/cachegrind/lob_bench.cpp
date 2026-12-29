@@ -161,7 +161,7 @@ lob::Context BuildWindShear() {
                             .BCDragFunction(lob::DragFunctionT::kG7)
                             .InitialVelocityFps(kVelocity)
                             .ZeroAngleMOA(kZeroAngle)
-                            .WindProfile(points)
+                            .WindProfileHeading(points)
                             .WindShearExponent(kShearExponent)
                             .Build();
   return kContext;

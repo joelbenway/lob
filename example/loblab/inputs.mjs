@@ -202,9 +202,9 @@ function parseWindProfile(text) {
   const profile = [];
   parsed.forEach((cells, index) => {
     const rangeFt = cell(cells, 0, "windProfileText", index, 0, Infinity);
-    const headingDeg = cell(cells, 1, "windProfileText", index, 0, 360);
+    const originDeg = cell(cells, 1, "windProfileText", index, 0, 360);
     const speedMph = cell(cells, 2, "windProfileText", index, 0, 1000);
-    const point = { rangeFt, headingDeg, speedMph };
+    const point = { rangeFt, originDeg, speedMph };
     if (index === 0 && rangeFt !== 0) {
       throw new RangeError(`${label} first range must be 0`);
     }

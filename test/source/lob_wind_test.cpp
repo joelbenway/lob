@@ -704,7 +704,7 @@ TEST(LobWindTest, WindOriginMatchesOppositeHeadingAcrossClockAndDegrees) {
   // Null builder returns nullptr; invalid clock and out-of-range degrees error.
   EXPECT_EQ(LobBuilderWindOrigin(nullptr, kLobClockAngleXII), nullptr);
   EXPECT_EQ(LobBuilderWindOriginDeg(nullptr, 0.0), nullptr);
-  EXPECT_EQ(LobBuilderWindProfileOrigin(nullptr, nullptr, 0U), nullptr);
+  EXPECT_EQ(LobBuilderWindProfileHeading(nullptr, nullptr, 0U), nullptr);
   EXPECT_EQ(build_uniform([](lob::Builder& b) {
               b.WindOrigin(static_cast<LobClockAngleT>(0U));
             }).error,
@@ -749,7 +749,7 @@ TEST(LobWindTest, WindProfileOriginAndResetSemantics) {
                                    .ZeroAngleMOA(5.0)
                                    .RangeAngleDeg(15.0)
                                    .WindShearExponent(0.15)
-                                   .WindProfileOrigin(kOriginPts)
+                                   .WindProfile(kOriginPts)
                                    .Build();
   lob::Builder b_heading;
   const lob::Context kHeading = b_heading.BallisticCoefficientPsi(0.5)
@@ -757,7 +757,7 @@ TEST(LobWindTest, WindProfileOriginAndResetSemantics) {
                                     .ZeroAngleMOA(5.0)
                                     .RangeAngleDeg(15.0)
                                     .WindShearExponent(0.15)
-                                    .WindProfile(kHeadingPts)
+                                    .WindProfileHeading(kHeadingPts)
                                     .Build();
   ASSERT_EQ(kOrigin.error, lob::ErrorT::kNone);
   ASSERT_EQ(kHeading.error, lob::ErrorT::kNone);
@@ -771,21 +771,22 @@ TEST(LobWindTest, WindProfileOriginAndResetSemantics) {
                 kTol);
   }
 
-  // Last-setter-wins: Profile overrides ProfileOrigin; Origin switches uniform.
-  b_origin.WindProfile(kOriginPts);
-  const lob::Context kAfterProfile = b_origin.Build();
-  ASSERT_EQ(kAfterProfile.error, lob::ErrorT::kNone);
-  EXPECT_GT(kAfterProfile.wind_nodes[0].z_fps, 0.0);
+  // Last-setter-wins: ProfileHeading overrides Profile; Reset clears back to
+  // origin-based default.
+  b_origin.WindProfileHeading(kOriginPts);
+  const lob::Context kAfterProfileHeading = b_origin.Build();
+  ASSERT_EQ(kAfterProfileHeading.error, lob::ErrorT::kNone);
+  EXPECT_GT(kAfterProfileHeading.wind_nodes[0].z_fps, 0.0);
 
-  // Reset clears wind_profile_uses_origin.
-  b_origin.WindProfileOrigin(kOriginPts).Reset();
+  // Reset clears wind_profile_uses_heading back to origin-based default.
+  b_origin.WindProfileHeading(kOriginPts).Reset();
   const lob::Context kAfterReset = b_origin.BallisticCoefficientPsi(0.5)
                                        .InitialVelocityFps(2800.0)
                                        .ZeroAngleMOA(5.0)
                                        .WindProfile(kOriginPts)
                                        .Build();
   ASSERT_EQ(kAfterReset.error, lob::ErrorT::kNone);
-  EXPECT_GT(kAfterReset.wind_nodes[0].z_fps, 0.0);
+  EXPECT_LT(kAfterReset.wind_nodes[0].z_fps, 0.0);
 }
 
 }  // namespace tests

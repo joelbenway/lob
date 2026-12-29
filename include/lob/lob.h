@@ -121,15 +121,15 @@ typedef struct {
 
 /** @brief Downrange wind profile point (horizontal-plane wind). */
 typedef struct {
-  double range_ft;     ///< @brief Downrange position in feet.
-  double heading_deg;  ///< @brief Direction wind blows toward in degrees (0
-                       ///< tailwind, 90 left-to-right toward shooter's right,
-                       ///< 180 headwind, 270 right-to-left toward shooter's
-                       ///< left); wraps mod 360.
-  double speed_mph;    ///< @brief Wind speed in miles per hour (effective
-                       ///< height-normalized magnitude <= 1e5 fps).
-  double height_ft;    ///< @brief Measurement height above ground in feet
-                       ///< (>= 1e-3 ft, or NaN for 1-ft reference).
+  double range_ft;    ///< @brief Downrange position in feet.
+  double origin_deg;  ///< @brief Direction wind blows from in degrees (0
+                      ///< tailwind, 90 left-to-right toward shooter's right,
+                      ///< 180 headwind, 270 right-to-left toward shooter's
+                      ///< left); wraps mod 360.
+  double speed_mph;   ///< @brief Wind speed in miles per hour (effective
+                      ///< height-normalized magnitude <= 1e5 fps).
+  double height_ft;   ///< @brief Measurement height above ground in feet
+                      ///< (>= 1e-3 ft, or NaN for 1-ft reference).
 } LobWindPoint;
 
 /** @brief Solver-ready wind profile node with frame-resolved components. */
@@ -630,10 +630,12 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedMph(LobBuilder* pbuilder,
                                                      double value);
 
 /**
- * @brief Sets the downrange wind profile points.
- * @note Each point's wind is normalized to the fixed 1-ft reference at
- * Build via the power law using its measurement height (>= 1e-3 ft, or NaN
- * for the 1-ft reference); normalized speed magnitude must not exceed 1e5 fps.
+ * @brief Sets the downrange wind profile points (origin-based).
+ * @note Each point's origin_deg is the direction air blows from (0 = headwind
+ * -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
+ * Each point's wind is normalized to the fixed 1-ft reference at Build via the
+ * power law using its measurement height (>= 1e-3 ft, or NaN for the 1-ft
+ * reference); normalized speed magnitude must not exceed 1e5 fps.
  * @param pbuilder Pointer to the builder.
  * @param ppoints Pointer to an array of wind profile points.
  * @param count The number of wind profile points.
@@ -645,15 +647,15 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
 
 /**
  * @brief Sets downrange wind profile points interpreting each point's
- * heading_deg field as wind origin (direction air blows from).
- * @note Keeps LobWindPoint ABI unchanged; adds 180 deg during Build().
+ * origin_deg field as wind heading (direction air blows toward).
+ * @note Keeps LobWindPoint ABI unchanged; skips the +180 deg origin rotation.
  * Last setter wins against LobBuilderWindProfile and uniform wind setters.
  * @param pbuilder Pointer to the builder.
  * @param ppoints Pointer to an array of wind profile points.
  * @param count The number of wind profile points.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
-LOB_EXPORT extern LobBuilder* LobBuilderWindProfileOrigin(
+LOB_EXPORT extern LobBuilder* LobBuilderWindProfileHeading(
     LobBuilder* pbuilder, const LobWindPoint* ppoints, size_t count);
 
 /**

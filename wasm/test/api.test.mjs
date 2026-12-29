@@ -227,9 +227,9 @@ test("BC velocity bands build and solve", () => {
 
 test("wind profile build and solve", () => {
   const context = makeBuilder()
-    .windProfile([
-      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 1 },
-      { rangeFt: 1000, headingDeg: 90, speedMph: 10, heightFt: 10 },
+    .windProfileHeading([
+      { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 1 },
+      { rangeFt: 1000, originDeg: 90, speedMph: 10, heightFt: 10 },
     ])
     .build();
   assert.equal(context.solveYds([100, 200]).length, 2);
@@ -322,14 +322,17 @@ test("builder switching drag table modes keeps only the latest curve", () => {
 test("failed drag or wind replacement leaves prior valid configuration intact", () => {
   const builder = makeBuilder()
     .bcVelocityBands([2000, 3000], [0.24, 0.24])
-    .windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 10 }]);
+    .windProfileHeading([{ rangeFt: 0, originDeg: 90, speedMph: 10 }]);
   const baselineCtx = builder.build();
   const baseline = baselineCtx.solveYds([300])[0];
   baselineCtx.dispose();
 
   assert.throws(() => builder.machVsDragTable([1.5, 2.0], [0.2]), RangeError);
   assert.throws(
-    () => builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: NaN }]),
+    () =>
+      builder.windProfileHeading([
+        { rangeFt: 0, originDeg: 90, speedMph: NaN },
+      ]),
     RangeError,
   );
 
@@ -338,7 +341,7 @@ test("failed drag or wind replacement leaves prior valid configuration intact", 
   afterErrorCtx.dispose();
   assert.deepEqual(afterError, baseline);
 
-  builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 20 }]);
+  builder.windProfileHeading([{ rangeFt: 0, originDeg: 90, speedMph: 20 }]);
   const updatedCtx = builder.build();
   const updated = updatedCtx.solveYds([300])[0];
   updatedCtx.dispose();
@@ -471,15 +474,15 @@ test("windOriginClock, windOriginDeg, and windProfileOrigin match opposite headi
   d2.dispose();
 
   const p1 = makeBuilder()
-    .windProfileOrigin([
-      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 5 },
-      { rangeFt: 900, headingDeg: 0, speedMph: 12 },
+    .windProfile([
+      { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 5 },
+      { rangeFt: 900, originDeg: 0, speedMph: 12 },
     ])
     .build();
   const p2 = makeBuilder()
-    .windProfile([
-      { rangeFt: 0, headingDeg: 270, speedMph: 10, heightFt: 5 },
-      { rangeFt: 900, headingDeg: 180, speedMph: 12 },
+    .windProfileHeading([
+      { rangeFt: 0, originDeg: 270, speedMph: 10, heightFt: 5 },
+      { rangeFt: 900, originDeg: 180, speedMph: 12 },
     ])
     .build();
   assert.deepEqual(p1.solveYds([300, 600]), p2.solveYds([300, 600]));

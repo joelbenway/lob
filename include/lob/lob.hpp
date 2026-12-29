@@ -891,23 +891,23 @@ class Builder {
   Builder& WindProfile(const std::array<LobWindPoint, N>&& points) = delete;
 
   /**
-   * @brief Loads a downrange wind profile interpreting heading_deg as origin
-   * (direction air blows from). Keeps LobWindPoint unchanged.
+   * @brief Loads a downrange wind profile interpreting origin_deg as heading
+   * (direction air blows toward). Keeps LobWindPoint unchanged.
    */
-  Builder& WindProfileOrigin(const LobWindPoint* ppoints, size_t count) {
-    ::LobBuilderWindProfileOrigin(&builder_, ppoints, count);
+  Builder& WindProfileHeading(const LobWindPoint* ppoints, size_t count) {
+    ::LobBuilderWindProfileHeading(&builder_, ppoints, count);
     return *this;
   }
 
-  /** @brief Loads a downrange wind profile interpreting heading_deg as origin.
+  /** @brief Loads a downrange wind profile interpreting origin_deg as heading.
    */
   template <size_t N>
-  Builder& WindProfileOrigin(const std::array<LobWindPoint, N>& points) {
-    ::LobBuilderWindProfileOrigin(&builder_, points.data(), points.size());
+  Builder& WindProfileHeading(const std::array<LobWindPoint, N>& points) {
+    ::LobBuilderWindProfileHeading(&builder_, points.data(), points.size());
     return *this;
   }
   template <size_t N>
-  Builder& WindProfileOrigin(const std::array<LobWindPoint, N>&& points) =
+  Builder& WindProfileHeading(const std::array<LobWindPoint, N>&& points) =
       delete;
 
   /**

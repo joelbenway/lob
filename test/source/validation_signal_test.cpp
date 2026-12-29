@@ -254,7 +254,7 @@ inline lob::Context BuildC5Profile() {
       {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
   }};
   lob::Builder b = BuildC5WindBase();
-  return b.WindProfile(kOne).Build();
+  return b.WindProfileHeading(kOne).Build();
 }
 
 inline lob::Context BuildC5Uniform() {
@@ -652,7 +652,7 @@ inline lob::Context BuildC6(double shear_exponent, double incline_deg,
       .InitialVelocityFps(kVelocityFps)
       .ZeroAngleMOA(kZeroAngleMoa)
       .OpticHeightInches(kOpticHeightIn)
-      .WindProfile(kTwoPoint)
+      .WindProfileHeading(kTwoPoint)
       .WindShearExponent(shear_exponent)
       .RangeAngleDeg(incline_deg)
       .Build();
@@ -708,7 +708,7 @@ inline lob::Context BuildC6cMortar() {
       .InitialVelocityFps(kVelocityFps)
       .ZeroAngleMOA(kMortarZeroMoa)
       .OpticHeightInches(kOpticHeightIn);
-  return b.WindProfile(kPts).WindShearExponent(kShearExponent).Build();
+  return b.WindProfileHeading(kPts).WindShearExponent(kShearExponent).Build();
 }
 
 // Byte-compare helper for the duplicate-vector check: dumps the "expected"

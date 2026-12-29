@@ -68,7 +68,7 @@ _EXPECTED_EXPORTS = (
     "LobBuilderWindSpeedFps",
     "LobBuilderWindSpeedMph",
     "LobBuilderWindProfile",
-    "LobBuilderWindProfileOrigin",
+    "LobBuilderWindProfileHeading",
     "LobBuilderWindShearExponent",
     "LobBuilderAzimuthDeg",
     "LobBuilderLatitudeDeg",
@@ -171,7 +171,7 @@ class FfiExportsTest(unittest.TestCase):
 
         self.assertEqual(ctypes.sizeof(_ffi.LobWindPointStruct), 32)
         self.assertEqual(_ffi.LobWindPointStruct.range_ft.offset, 0)
-        self.assertEqual(_ffi.LobWindPointStruct.heading_deg.offset, 8)
+        self.assertEqual(_ffi.LobWindPointStruct.origin_deg.offset, 8)
         self.assertEqual(_ffi.LobWindPointStruct.speed_mph.offset, 16)
         self.assertEqual(_ffi.LobWindPointStruct.height_ft.offset, 24)
 

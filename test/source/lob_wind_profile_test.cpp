@@ -84,7 +84,7 @@ void ExpectMaxPointsNodesMatch(const lob::Context& ctx, double step_ft,
 }  // namespace
 
 TEST_F(WindProfileBuildFixture, CopiesProfileAndSetsCount) {
-  const lob::Context kCtx = builder.WindProfile(kTwoPoint).Build();
+  const lob::Context kCtx = builder.WindProfileHeading(kTwoPoint).Build();
   EXPECT_EQ(kCtx.error, lob::ErrorT::kNone);
   EXPECT_EQ(kCtx.wind_count, 2U);
   EXPECT_DOUBLE_EQ(kCtx.wind_nodes.at(0).x_fps, 0.0);
@@ -101,7 +101,7 @@ TEST_F(WindProfileBuildFixture, SinglePointEqualsUniform) {
       {0.0, kCrosswindHeadingDeg, kMuzzleWindMph,
        std::numeric_limits<double>::quiet_NaN()},
   }};
-  const lob::Context kProfile = builder.WindProfile(kOne).Build();
+  const lob::Context kProfile = builder.WindProfileHeading(kOne).Build();
   lob::Builder plain = ConfiguredBuilder();
   plain.WindHeadingDeg(kCrosswindHeadingDeg).WindSpeedMph(kMuzzleWindMph);
   const lob::Context kUniform = plain.Build();
@@ -119,7 +119,7 @@ TEST_F(WindProfileBuildFixture, RejectsTooLong) {
     many.at(i).range_ft = 100.0 * static_cast<double>(i);
     many.at(i).speed_mph = 1.0;
   }
-  EXPECT_EQ(builder.WindProfile(many).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(many).Build().error,
             lob::ErrorT::kWindProfileTooLong);
 }
 
@@ -132,7 +132,7 @@ TEST_F(WindProfileBuildFixture, RejectsNonMonotonic) {
       {1500.0, kCrosswindHeadingDeg, 3.0,
        std::numeric_limits<double>::quiet_NaN()},
   }};
-  EXPECT_EQ(builder.WindProfile(kBad).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kBad).Build().error,
             lob::ErrorT::kWindProfileNotMonotonic);
 }
 
@@ -143,23 +143,23 @@ TEST_F(WindProfileBuildFixture, RejectsNonzeroFirstRange) {
       {1500.0, kCrosswindHeadingDeg, 2.0,
        std::numeric_limits<double>::quiet_NaN()},
   }};
-  EXPECT_EQ(builder.WindProfile(kBad).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kBad).Build().error,
             lob::ErrorT::kWindProfileNotMonotonic);
 }
 
 TEST_F(WindProfileBuildFixture, RejectsEmptyProfile) {
-  EXPECT_EQ(builder.WindProfile(kTwoPoint.data(), 0).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kTwoPoint.data(), 0).Build().error,
             lob::ErrorT::kWindProfileInvalid);
 }
 
 TEST_F(WindProfileBuildFixture, LastWindCallWinsBothDirections) {
   const lob::Context kProfileLast = builder.WindHeading(lob::ClockAngleT::kIII)
                                         .WindSpeedMph(kLightWindSpeedMph)
-                                        .WindProfile(kTwoPoint)
+                                        .WindProfileHeading(kTwoPoint)
                                         .Build();
   EXPECT_EQ(kProfileLast.wind_count, 2U);
   lob::Builder other = ConfiguredBuilder();
-  other.WindProfile(kTwoPoint)
+  other.WindProfileHeading(kTwoPoint)
       .WindHeading(lob::ClockAngleT::kIII)
       .WindSpeedMph(kLightWindSpeedMph);
   const lob::Context kUniformLast = other.Build();
@@ -174,8 +174,9 @@ TEST_F(WindProfileBuildFixture, NormalizesHighMeasurementToReference) {
       {0.0, kCrosswindHeadingDeg, kMuzzleWindMph, 1.0},
       {1500.0, kCrosswindHeadingDeg, 10.0, 50.0},
   }};
-  const lob::Context kCtx =
-      builder.WindProfile(kPts).WindShearExponent(kTestShearExponent).Build();
+  const lob::Context kCtx = builder.WindProfileHeading(kPts)
+                                .WindShearExponent(kTestShearExponent)
+                                .Build();
   EXPECT_EQ(kCtx.error, lob::ErrorT::kNone);
   EXPECT_NEAR(kCtx.wind_nodes.at(1).z_fps,
               lob::FpsT(lob::MphT(10.0)).Value() * kHeightFactor, 1E-9);
@@ -188,7 +189,7 @@ TEST_F(WindProfileBuildFixture, ZeroShearExponentStoresVerbatim) {
       {1500.0, kCrosswindHeadingDeg, 10.0, 50.0},
   }};
   const lob::Context kCtx =
-      builder.WindProfile(kPts).WindShearExponent(0.0).Build();
+      builder.WindProfileHeading(kPts).WindShearExponent(0.0).Build();
   EXPECT_EQ(kCtx.error, lob::ErrorT::kNone);
   EXPECT_DOUBLE_EQ(kCtx.wind_nodes.at(1).z_fps,
                    lob::FpsT(lob::MphT(10.0)).Value());
@@ -216,7 +217,7 @@ TEST_F(WindProfileBuildFixture, RejectsBadShearConfig) {
       {1500.0, kCrosswindHeadingDeg, 10.0, 0.0},
   }};
   lob::Builder b3 = ConfiguredBuilder();
-  b3.WindProfile(kLow);
+  b3.WindProfileHeading(kLow);
   EXPECT_EQ(b3.Build().error, lob::ErrorT::kWindProfileInvalid);
 }
 
@@ -237,24 +238,25 @@ TEST_F(WindProfileBuildFixture, RejectsNonFiniteProfileValues) {
       {{0.0, kCrosswindHeadingDeg, kInfinity, kNaN}}};
   const std::array<lob::WindPoint, 1> kInfHeight = {
       {{0.0, kCrosswindHeadingDeg, kMuzzleWindMph, kInfinity}}};
-  EXPECT_EQ(builder.WindProfile(kNanRange).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kNanRange).Build().error,
             lob::ErrorT::kWindProfileInvalid);
-  EXPECT_EQ(builder.WindProfile(kInfRange).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kInfRange).Build().error,
             lob::ErrorT::kWindProfileInvalid);
-  EXPECT_EQ(builder.WindProfile(kNanHeading).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kNanHeading).Build().error,
             lob::ErrorT::kWindProfileInvalid);
-  EXPECT_EQ(builder.WindProfile(kInfHeading).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kInfHeading).Build().error,
             lob::ErrorT::kWindProfileInvalid);
-  EXPECT_EQ(builder.WindProfile(kNanSpeed).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kNanSpeed).Build().error,
             lob::ErrorT::kWindProfileInvalid);
-  EXPECT_EQ(builder.WindProfile(kInfSpeed).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kInfSpeed).Build().error,
             lob::ErrorT::kWindProfileInvalid);
-  EXPECT_EQ(builder.WindProfile(kInfHeight).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kInfHeight).Build().error,
             lob::ErrorT::kWindProfileInvalid);
 }
 
 TEST_F(WindProfileBuildFixture, MissingHeightsStoreVerbatim) {
-  const lob::Context kProfileCtx = builder.WindProfile(kTwoPoint).Build();
+  const lob::Context kProfileCtx =
+      builder.WindProfileHeading(kTwoPoint).Build();
   ASSERT_EQ(kProfileCtx.error, lob::ErrorT::kNone);
   EXPECT_DOUBLE_EQ(kProfileCtx.wind_nodes.at(0).z_fps,
                    lob::FpsT(lob::MphT(kMuzzleWindMph)).Value());
@@ -275,7 +277,7 @@ TEST_F(WindProfileBuildFixture, RejectsUnstorableValues) {
       {1500.5, kCrosswindHeadingDeg, kMuzzleWindMph,
        std::numeric_limits<double>::quiet_NaN()},
   }};
-  EXPECT_EQ(builder.WindProfile(kFractional).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kFractional).Build().error,
             lob::ErrorT::kWindProfileInvalid);
   const std::array<lob::WindPoint, 2> kHugeRange = {{
       {0.0, kCrosswindHeadingDeg, kMuzzleWindMph,
@@ -283,7 +285,7 @@ TEST_F(WindProfileBuildFixture, RejectsUnstorableValues) {
       {1e300, kCrosswindHeadingDeg, kMuzzleWindMph,
        std::numeric_limits<double>::quiet_NaN()},
   }};
-  EXPECT_EQ(builder.WindProfile(kHugeRange).Build().error,
+  EXPECT_EQ(builder.WindProfileHeading(kHugeRange).Build().error,
             lob::ErrorT::kWindProfileInvalid);
 }
 
@@ -297,7 +299,7 @@ TEST_F(WindProfileBuildFixture, InclineBakesPitchIntoNodes) {
   const double kTheta = lob::RadiansT(lob::DegreesT(kInclineDeg)).Value();
   const double kTailFps = lob::FpsT(lob::MphT(kMuzzleWindMph)).Value();
   const lob::Context kCtx =
-      builder.WindProfile(kTailwind).RangeAngleDeg(kInclineDeg).Build();
+      builder.WindProfileHeading(kTailwind).RangeAngleDeg(kInclineDeg).Build();
   ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
   EXPECT_NEAR(kCtx.wind_nodes.at(0).x_fps, kTailFps * std::cos(kTheta), 1E-9);
   EXPECT_NEAR(kCtx.wind_nodes.at(0).y_fps, -kTailFps * std::sin(kTheta), 1E-9);
@@ -325,9 +327,10 @@ TEST_F(WindProfileBuildFixture, ProfileRefinementMatchesCoarseSolve) {
   const std::array<uint32_t, 4> kRanges = {500, 1000, 1500, 2000};
   std::array<lob::Output, 4> coarse_outs{};
   std::array<lob::Output, 4> fine_outs{};
-  lob::Solve(builder.WindProfile(kCoarse).Build(), kRanges, &coarse_outs);
+  lob::Solve(builder.WindProfileHeading(kCoarse).Build(), kRanges,
+             &coarse_outs);
   lob::Builder fb = ConfiguredBuilder();
-  fb.WindProfile(kFine);
+  fb.WindProfileHeading(kFine);
   lob::Solve(fb.Build(), kRanges, &fine_outs);
   for (size_t i = 0; i < kRanges.size(); ++i) {
     EXPECT_NEAR(fine_outs.at(i).deflection, coarse_outs.at(i).deflection, 1e-6);
@@ -356,9 +359,9 @@ TEST_F(WindProfileBuildFixture, ClampedTailMatchesExplicitExtension) {
                                                          2000, 2500, 3000};
   std::array<lob::Output, kSolutionLength> short_outs{};
   std::array<lob::Output, kSolutionLength> long_outs{};
-  lob::Solve(builder.WindProfile(kShort).Build(), kRanges, &short_outs);
+  lob::Solve(builder.WindProfileHeading(kShort).Build(), kRanges, &short_outs);
   lob::Builder lb = ConfiguredBuilder();
-  lb.WindProfile(kLong);
+  lb.WindProfileHeading(kLong);
   lob::Solve(lb.Build(), kRanges, &long_outs);
   for (size_t i = 0; i < kRanges.size(); ++i) {
     EXPECT_DOUBLE_EQ(long_outs.at(i).deflection, short_outs.at(i).deflection);
@@ -378,7 +381,7 @@ TEST_F(WindProfileBuildFixture, PiecewiseWindForwardSolution) {
   constexpr lob::InchT kInchError{0.1};
   constexpr lob::SecT kTimeOfFlightError{0.01};
   constexpr size_t kSolutionLength = 12;
-  const auto kContext = builder.WindProfile(kPts).Build();
+  const auto kContext = builder.WindProfileHeading(kPts).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
       0, 150, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000};
   const std::vector<lob::Output> kExpected = {
@@ -415,8 +418,9 @@ TEST_F(WindProfileBuildFixture, PiecewiseWindScaledForwardSolution) {
   constexpr lob::InchT kInchError{0.1};
   constexpr lob::SecT kTimeOfFlightError{0.01};
   constexpr size_t kSolutionLength = 12;
-  const auto kContext =
-      builder.WindProfile(kPts).WindShearExponent(kTestShearExponent).Build();
+  const auto kContext = builder.WindProfileHeading(kPts)
+                            .WindShearExponent(kTestShearExponent)
+                            .Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
       0, 150, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000};
   const std::vector<lob::Output> kExpected = {
@@ -452,10 +456,10 @@ TEST_F(WindProfileBuildFixture, InclinedScaledGrowsDrift) {
   std::array<lob::Output, 3> plain_outs{};
   std::array<lob::Output, 3> scaled_outs{};
   lob::Builder pb = ConfiguredBuilder();
-  pb.WindProfile(kPts).WindShearExponent(0.0).RangeAngleDeg(kInclineDeg);
+  pb.WindProfileHeading(kPts).WindShearExponent(0.0).RangeAngleDeg(kInclineDeg);
   lob::Solve(pb.Build(), kRanges, &plain_outs);
   lob::Builder sb = ConfiguredBuilder();
-  sb.WindProfile(kPts)
+  sb.WindProfileHeading(kPts)
       .WindShearExponent(kTestShearExponent)
       .RangeAngleDeg(kInclineDeg);
   lob::Solve(sb.Build(), kRanges, &scaled_outs);
@@ -494,7 +498,7 @@ TEST_F(WindProfileBuildFixture, CeilingClampCompletesHighArcSolve) {
   std::array<lob::Output, 3> outs{};
   lob::Builder mb = ConfiguredBuilder();
   mb.ZeroAngleMOA(kMortarZeroMoa)
-      .WindProfile(kPts)
+      .WindProfileHeading(kPts)
       .WindShearExponent(kTestShearExponent);
   const lob::Context kCtx = mb.Build();
   ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
@@ -516,8 +520,8 @@ TEST_F(WindProfileBuildFixture, TwoPointFlatProfileMatchesUniformSolve) {
   const std::array<uint32_t, 4> kRanges = {300, 900, 1800, 3000};
   std::array<lob::Output, 4> profile_outs{};
   std::array<lob::Output, 4> uniform_outs{};
-  const size_t kNProfile =
-      lob::Solve(builder.WindProfile(kFlat).Build(), kRanges, &profile_outs);
+  const size_t kNProfile = lob::Solve(builder.WindProfileHeading(kFlat).Build(),
+                                      kRanges, &profile_outs);
   lob::Builder ub = ConfiguredBuilder();
   ub.WindHeadingDeg(kCrosswindHeadingDeg).WindSpeedMph(kWindSpeedMph);
   const size_t kNUniform = lob::Solve(ub.Build(), kRanges, &uniform_outs);
@@ -564,14 +568,14 @@ TEST_F(WindProfileBuildFixture, AltitudeScalingGrowsApexDrift) {
   const std::array<uint32_t, 3> kRanges = {900, 1800, 3000};
   std::array<lob::Output, 3> plain_outs{};
   std::array<lob::Output, 3> scaled_outs{};
-  const lob::Context kPlainCtx = builder.WindProfile(kPts)
+  const lob::Context kPlainCtx = builder.WindProfileHeading(kPts)
                                      .ZeroAngleMOA(kHighArcZeroMoa)
                                      .WindShearExponent(0.0)
                                      .Build();
   ASSERT_EQ(kPlainCtx.error, lob::ErrorT::kNone);
   lob::Builder sb = ConfiguredBuilder();
   sb.ZeroAngleMOA(kHighArcZeroMoa)
-      .WindProfile(kPts)
+      .WindProfileHeading(kPts)
       .WindShearExponent(kTestShearExponent);
   const lob::Context kScaledCtx = sb.Build();
   ASSERT_EQ(kScaledCtx.error, lob::ErrorT::kNone);
@@ -615,7 +619,10 @@ TEST_F(WindProfileBuildFixture, RejectsTinyHeightAndExcessiveWindSpeed) {
     if (fixed_angle) {
       cfg.ZeroAngleMOA(kZeroAngleMoa);
     }
-    return cfg.WindProfile(pts, cnt).WindShearExponent(shear).Build().error;
+    return cfg.WindProfileHeading(pts, cnt)
+        .WindShearExponent(shear)
+        .Build()
+        .error;
   };
 
   // Height at minimum bound (1e-3 ft) is accepted and stays finite
@@ -678,12 +685,12 @@ TEST_F(WindProfileBuildFixture, RejectsTinyHeightAndExcessiveWindSpeed) {
 }
 
 TEST_F(WindProfileBuildFixture, RejectsNullProfilePointer) {
-  EXPECT_EQ(ConfiguredBuilder().WindProfile(nullptr, 1U).Build().error,
+  EXPECT_EQ(ConfiguredBuilder().WindProfileHeading(nullptr, 1U).Build().error,
             lob::ErrorT::kWindProfileInvalid);
-  EXPECT_EQ(ConfiguredBuilder().WindProfile(nullptr, 0U).Build().error,
+  EXPECT_EQ(ConfiguredBuilder().WindProfileHeading(nullptr, 0U).Build().error,
             lob::ErrorT::kWindProfileInvalid);
   EXPECT_EQ(ConfiguredBuilder()
-                .WindProfile(nullptr, lob::kLobWindPoints + 1U)
+                .WindProfileHeading(nullptr, lob::kLobWindPoints + 1U)
                 .Build()
                 .error,
             lob::ErrorT::kWindProfileTooLong);
@@ -699,13 +706,13 @@ TEST_F(WindProfileBuildFixture, RejectsNegativeFirstRange) {
       {kNegativeFirstRangeFt, kCrosswindHeadingDeg, kMuzzleWindMph, kNaN},
       {kSecondRangeFt, kCrosswindHeadingDeg, kWindSpeedMph, kNaN},
   }};
-  EXPECT_EQ(ConfiguredBuilder().WindProfile(kNegFirst).Build().error,
+  EXPECT_EQ(ConfiguredBuilder().WindProfileHeading(kNegFirst).Build().error,
             lob::ErrorT::kWindProfileNotMonotonic);
 
   const std::array<lob::WindPoint, 1> kSingleNeg = {{
       {kNegativeFirstRangeFt, kCrosswindHeadingDeg, kMuzzleWindMph, kNaN},
   }};
-  EXPECT_EQ(ConfiguredBuilder().WindProfile(kSingleNeg).Build().error,
+  EXPECT_EQ(ConfiguredBuilder().WindProfileHeading(kSingleNeg).Build().error,
             lob::ErrorT::kWindProfileNotMonotonic);
 
   const std::array<lob::WindPoint, 3> kDecreasing = {{
@@ -713,7 +720,7 @@ TEST_F(WindProfileBuildFixture, RejectsNegativeFirstRange) {
       {kSecondRangeFt, kCrosswindHeadingDeg, kWindSpeedMph, kNaN},
       {kThirdRangeFt, kCrosswindHeadingDeg, kWindSpeedMph, kNaN},
   }};
-  EXPECT_EQ(ConfiguredBuilder().WindProfile(kDecreasing).Build().error,
+  EXPECT_EQ(ConfiguredBuilder().WindProfileHeading(kDecreasing).Build().error,
             lob::ErrorT::kWindProfileNotMonotonic);
 }
 
@@ -731,7 +738,7 @@ TEST_F(WindProfileBuildFixture, ZeroAndNegativeProfileWindSpeeds) {
       {kStationRangeFt, kTailwindHeadingDeg, 0.0, kNaN},
   }};
   const lob::Context kCalmCtx =
-      ConfiguredBuilder().WindProfile(kCalmProfile).Build();
+      ConfiguredBuilder().WindProfileHeading(kCalmProfile).Build();
   ASSERT_EQ(kCalmCtx.error, lob::ErrorT::kNone);
   EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(0).x_fps, 0.0);
   EXPECT_DOUBLE_EQ(kCalmCtx.wind_nodes.at(0).y_fps, 0.0);
@@ -751,11 +758,11 @@ TEST_F(WindProfileBuildFixture, ZeroAndNegativeProfileWindSpeeds) {
       {kStationRangeFt, kReversedTailHeadingDeg, kWindSpeedMph, kNaN},
   }};
   const lob::Context kNegCtx = ConfiguredBuilder()
-                                   .WindProfile(kNegCross)
+                                   .WindProfileHeading(kNegCross)
                                    .RangeAngleDeg(kInclineDeg)
                                    .Build();
   const lob::Context kOppCtx = ConfiguredBuilder()
-                                   .WindProfile(kOppositeCross)
+                                   .WindProfileHeading(kOppositeCross)
                                    .RangeAngleDeg(kInclineDeg)
                                    .Build();
   ASSERT_EQ(kNegCtx.error, lob::ErrorT::kNone);
@@ -784,7 +791,8 @@ TEST_F(WindProfileBuildFixture, MaxPointsProfileFillsAllNodes) {
     points.at(i) = {static_cast<double>(i) * kStepFt, kCrosswindHeadingDeg,
                     static_cast<double>(i + 1U) * kSpeedStepMph, kNaN};
   }
-  const lob::Context kCtx = ConfiguredBuilder().WindProfile(points).Build();
+  const lob::Context kCtx =
+      ConfiguredBuilder().WindProfileHeading(points).Build();
   ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
   EXPECT_EQ(kCtx.wind_count, lob::kLobWindPoints);
   ExpectMaxPointsNodesMatch(kCtx, kStepFt, kSpeedStepMph);

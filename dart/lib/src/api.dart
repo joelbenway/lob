@@ -448,7 +448,7 @@ final class WindPoint {
   /// fixed 1-ft reference height.
   const WindPoint({
     required this.rangeFt,
-    required this.headingDeg,
+    required this.originDeg,
     required this.speedMph,
     this.heightFt,
   });
@@ -457,7 +457,7 @@ final class WindPoint {
   final double rangeFt;
 
   /// Wind heading in degrees (`0` = tailwind, `180` = headwind).
-  final double headingDeg;
+  final double originDeg;
 
   /// Wind speed in miles per hour.
   final double speedMph;
@@ -470,18 +470,18 @@ final class WindPoint {
       identical(this, other) ||
       other is WindPoint &&
           rangeFt == other.rangeFt &&
-          headingDeg == other.headingDeg &&
+          originDeg == other.originDeg &&
           speedMph == other.speedMph &&
           heightFt == other.heightFt;
 
   @override
-  int get hashCode => Object.hash(rangeFt, headingDeg, speedMph, heightFt);
+  int get hashCode => Object.hash(rangeFt, originDeg, speedMph, heightFt);
 
   @override
   String toString() =>
       'WindPoint('
       'rangeFt: $rangeFt, '
-      'headingDeg: $headingDeg, '
+      'originDeg: $originDeg, '
       'speedMph: $speedMph, '
       'heightFt: $heightFt'
       ')';
@@ -694,9 +694,9 @@ final class Builder {
         point.rangeFt,
         'points[$index].rangeFt',
       );
-      final headingDeg = requireFiniteDouble(
-        point.headingDeg,
-        'points[$index].headingDeg',
+      final originDeg = requireFiniteDouble(
+        point.originDeg,
+        'points[$index].originDeg',
       );
       final speedMph = requireFiniteDouble(
         point.speedMph,
@@ -709,7 +709,7 @@ final class Builder {
       validated.add(
         WindPoint(
           rangeFt: rangeFt,
-          headingDeg: headingDeg,
+          originDeg: originDeg,
           speedMph: speedMph,
           heightFt: heightFt,
         ),
@@ -719,17 +719,17 @@ final class Builder {
     return validated;
   }
 
-  /// Configures a downrange piecewise wind profile.
+  /// Configures a downrange piecewise wind profile (originDeg = from).
   Builder windProfile(Iterable<WindPoint> points) {
     _ensureNotDisposed();
     _handle.windProfile(_validateWindProfile(points));
     return this;
   }
 
-  /// Configures a downrange wind profile interpreting headingDeg as origin.
-  Builder windProfileOrigin(Iterable<WindPoint> points) {
+  /// Configures a downrange wind profile interpreting originDeg as heading.
+  Builder windProfileHeading(Iterable<WindPoint> points) {
     _ensureNotDisposed();
-    _handle.windProfileOrigin(_validateWindProfile(points));
+    _handle.windProfileHeading(_validateWindProfile(points));
     return this;
   }
 

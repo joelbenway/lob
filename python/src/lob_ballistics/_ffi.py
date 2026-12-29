@@ -21,7 +21,7 @@ class LobWindPointStruct(ctypes.Structure):
 
     _fields_ = [
         ("range_ft", ctypes.c_double),
-        ("heading_deg", ctypes.c_double),
+        ("origin_deg", ctypes.c_double),
         ("speed_mph", ctypes.c_double),
         ("height_ft", ctypes.c_double),
     ]
@@ -208,7 +208,7 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
     )
     for name in (
         "LobBuilderWindProfile",
-        "LobBuilderWindProfileOrigin",
+        "LobBuilderWindProfileHeading",
     ):
         _bind(
             library,
