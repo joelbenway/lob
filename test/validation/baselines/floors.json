@@ -1,10 +1,10 @@
 {
   "artifact_schema": 1,
   "provenance": {
-    "lob_version": "0.17.0",
-    "git_sha": "33d7fa1",
+    "lob_version": "0.18.0",
+    "git_sha": "71dc742",
     "platform": "x86_64-linux",
-    "created_utc": "2026-12-20",
+    "created_utc": "2026-12-29",
     "derived_from": "ValidationConvergenceC1.StepLadderDecreasesWithoutRegression",
     "survey_test": "ValidationFloorSurvey.SurveyCells (C5/C6/C8/C9) + C1-ICAO 18->9 probe"
   },

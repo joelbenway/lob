@@ -2,10 +2,10 @@
   "artifact_schema": 1,
   "_reading_note": "cutoff_90 is share-ranked regardless of genuine status; join with per-driver status before treating a cutoff driver as informative.",
   "provenance": {
-    "lob_version": "0.17.0",
-    "git_sha": "33d7fa1",
+    "lob_version": "0.18.0",
+    "git_sha": "71dc742",
     "platform": "x86_64-linux",
-    "created_utc": "2026-12-20",
+    "created_utc": "2026-12-29",
     "derived_from": "SensitivityFullPareto driver (LOB_FULL_PARETO=1)",
     "survey_test": "ValidationFloorSurvey.SurveyCells",
     "driver": "ValidationFullPareto"
