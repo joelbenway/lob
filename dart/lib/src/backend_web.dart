@@ -210,6 +210,12 @@ extension type _WasmExports._(JSObject _) implements JSObject {
   @JS('LobBuilderWindHeadingDeg')
   external int lobBuilderWindHeadingDeg(int pbuilder, double value);
 
+  @JS('LobBuilderWindOrigin')
+  external int lobBuilderWindOrigin(int pbuilder, int value);
+
+  @JS('LobBuilderWindOriginDeg')
+  external int lobBuilderWindOriginDeg(int pbuilder, double value);
+
   @JS('LobBuilderWindSpeedFps')
   external int lobBuilderWindSpeedFps(int pbuilder, double value);
 
@@ -218,6 +224,13 @@ extension type _WasmExports._(JSObject _) implements JSObject {
 
   @JS('LobBuilderWindProfile')
   external int lobBuilderWindProfile(int pbuilder, int ppoints, int count);
+
+  @JS('LobBuilderWindProfileOrigin')
+  external int lobBuilderWindProfileOrigin(
+    int pbuilder,
+    int ppoints,
+    int count,
+  );
 
   @JS('LobBuilderWindShearExponent')
   external int lobBuilderWindShearExponent(int pbuilder, double value);
@@ -1181,6 +1194,18 @@ final class _WebBuilderHandle implements BuilderHandle {
   }
 
   @override
+  void windOriginClock(int value) {
+    _ensureNotDisposed();
+    _exports.lobBuilderWindOrigin(_state.builderPtr, value);
+  }
+
+  @override
+  void windOriginDeg(double value) {
+    _ensureNotDisposed();
+    _exports.lobBuilderWindOriginDeg(_state.builderPtr, value);
+  }
+
+  @override
   void windSpeedFps(double value) {
     _ensureNotDisposed();
     _exports.lobBuilderWindSpeedFps(_state.builderPtr, value);
@@ -1192,11 +1217,18 @@ final class _WebBuilderHandle implements BuilderHandle {
     _exports.lobBuilderWindSpeedMph(_state.builderPtr, value);
   }
 
-  @override
-  void windProfile(List<WindPoint> points) {
+  void _windProfileImpl(List<WindPoint> points, {required bool origin}) {
     _ensureNotDisposed();
+    void install(int ptr, int count) {
+      if (origin) {
+        _exports.lobBuilderWindProfileOrigin(_state.builderPtr, ptr, count);
+      } else {
+        _exports.lobBuilderWindProfile(_state.builderPtr, ptr, count);
+      }
+    }
+
     if (points.isEmpty) {
-      _exports.lobBuilderWindProfile(_state.builderPtr, 0, 0);
+      install(0, 0);
       final old = _state.windBuf;
       _state.windBuf = 0;
       if (old != 0) {
@@ -1218,7 +1250,7 @@ final class _WebBuilderHandle implements BuilderHandle {
         view[base + 2] = point.speedMph;
         view[base + 3] = point.heightFt ?? double.nan;
       }
-      _exports.lobBuilderWindProfile(_state.builderPtr, newBuf, count);
+      install(newBuf, count);
       final old = _state.windBuf;
       _state.windBuf = newBuf;
       committed = true;
@@ -1231,6 +1263,14 @@ final class _WebBuilderHandle implements BuilderHandle {
       }
     }
   }
+
+  @override
+  void windProfile(List<WindPoint> points) =>
+      _windProfileImpl(points, origin: false);
+
+  @override
+  void windProfileOrigin(List<WindPoint> points) =>
+      _windProfileImpl(points, origin: true);
 
   @override
   void windShearExponent(double value) {

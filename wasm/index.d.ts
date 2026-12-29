@@ -206,6 +206,12 @@ export class Builder {
   /** Set wind direction (direction air blows toward), in degrees clockwise from line of fire (0 = tailwind, 90 = left-to-right toward shooter's right, 180 = headwind, 270 = right-to-left toward shooter's left). */
   windHeadingDeg(value: number): this;
 
+  /** Set wind origin (direction air blows from) by clock angle (1..12). 12 = headwind (-X), 3 = right-to-left (-Z), 6 = tailwind (+X), 9 = left-to-right (+Z). */
+  windOriginClock(value: number): this;
+
+  /** Set wind origin (direction air blows from) in degrees (-360..360). 0 = headwind (-X), 90 = right-to-left (-Z), 180 = tailwind (+X), 270 = left-to-right (+Z). */
+  windOriginDeg(value: number): this;
+
   /** Set wind speed, in feet per second. */
   windSpeedFps(value: number): this;
 
@@ -214,6 +220,9 @@ export class Builder {
 
   /** Set multi-point downrange wind profile. */
   windProfile(points: readonly WindPoint[]): this;
+
+  /** Set multi-point downrange wind profile interpreting headingDeg as wind origin (from). */
+  windProfileOrigin(points: readonly WindPoint[]): this;
 
   /** Set atmospheric wind shear power law exponent. */
   windShearExponent(value: number): this;

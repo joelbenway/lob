@@ -485,6 +485,31 @@ class PublicApiTest(unittest.TestCase):
                 self.assertTrue(math.isnan(ctx_plain.stability_factor))
                 self.assertEqual(ctx_plain.aerodynamic_jump_moa, 0.0)
 
+    def test_wind_origin_equivalences(self) -> None:
+        from lob_ballistics import WindPoint
+
+        with _make_308_builder() as b_orig, _make_308_builder() as b_head:
+            b_orig.wind_origin_clock(12).wind_speed_mph(10.0)
+            b_head.wind_heading_clock(6).wind_speed_mph(10.0)
+            with b_orig.build() as c1, b_head.build() as c2:
+                self.assertEqual(c1.solve_yds([300]), c2.solve_yds([300]))
+
+        with _make_308_builder() as b_orig, _make_308_builder() as b_head:
+            b_orig.wind_origin_deg(90.0).wind_speed_mph(10.0)
+            b_head.wind_heading_deg(270.0).wind_speed_mph(10.0)
+            with b_orig.build() as c1, b_head.build() as c2:
+                self.assertEqual(c1.solve_yds([300]), c2.solve_yds([300]))
+
+        with _make_308_builder() as b_orig, _make_308_builder() as b_head:
+            b_orig.wind_profile_origin(
+                [WindPoint(0.0, 90.0, 10.0, 5.0), WindPoint(900.0, 0.0, 12.0)]
+            )
+            b_head.wind_profile(
+                [WindPoint(0.0, 270.0, 10.0, 5.0), WindPoint(900.0, 180.0, 12.0)]
+            )
+            with b_orig.build() as c1, b_head.build() as c2:
+                self.assertEqual(c1.solve_yds([300, 600]), c2.solve_yds([300, 600]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -87,6 +87,8 @@ context.dispose();
 
 `Context` exposes read-only derived values from the build: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor` (`NaN` if unset), `aerodynamicJumpMoa` (`0` if no crosswind/spin), and `splineCoefficients()` (owned `Float32Array` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.splineCoefficients(...)`).
 
+For wind input, `windHeadingClock`/`windHeadingDeg`/`windProfile` specify the direction air blows *toward* (`12`/`0°` = tailwind `+X`, `3`/`90°` = left-to-right `+Z`), while `windOriginClock`/`windOriginDeg`/`windProfileOrigin` specify the direction air blows *from* (`12`/`0°` = headwind `-X`, `3`/`90°` = right-to-left `-Z`; last setter wins; finite degrees in `[-360, 360]`).
+
 ## Low-Level Raw API
 
 For direct access to the underlying Emscripten C ABI functions, import the module factory from `@joelbenway/lob/raw`:

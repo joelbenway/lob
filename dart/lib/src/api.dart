@@ -672,15 +672,21 @@ final class Builder {
   Builder windHeadingDeg(double value) =>
       _setFloat(value, _handle.windHeadingDeg);
 
+  /// Sets the wind origin (direction air blows from) as a clock-face position.
+  Builder windOriginClock(ClockAngle value) =>
+      _setEnum(value.value, _handle.windOriginClock);
+
+  /// Sets the wind origin (direction air blows from) in degrees (-360..360).
+  Builder windOriginDeg(double value) =>
+      _setFloat(value, _handle.windOriginDeg);
+
   /// Sets the uniform wind speed in feet per second.
   Builder windSpeedFps(double value) => _setFloat(value, _handle.windSpeedFps);
 
   /// Sets the uniform wind speed in miles per hour.
   Builder windSpeedMph(double value) => _setFloat(value, _handle.windSpeedMph);
 
-  /// Configures a downrange piecewise wind profile.
-  Builder windProfile(Iterable<WindPoint> points) {
-    _ensureNotDisposed();
+  List<WindPoint> _validateWindProfile(Iterable<WindPoint> points) {
     final validated = <WindPoint>[];
     var index = 0;
     for (final point in points) {
@@ -710,7 +716,20 @@ final class Builder {
       );
       index++;
     }
-    _handle.windProfile(validated);
+    return validated;
+  }
+
+  /// Configures a downrange piecewise wind profile.
+  Builder windProfile(Iterable<WindPoint> points) {
+    _ensureNotDisposed();
+    _handle.windProfile(_validateWindProfile(points));
+    return this;
+  }
+
+  /// Configures a downrange wind profile interpreting headingDeg as origin.
+  Builder windProfileOrigin(Iterable<WindPoint> points) {
+    _ensureNotDisposed();
+    _handle.windProfileOrigin(_validateWindProfile(points));
     return this;
   }
 

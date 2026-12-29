@@ -580,12 +580,35 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindHeading(LobBuilder* pbuilder,
  * shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind
  * blowing toward shooter's left (-Z).
  * @param pbuilder Pointer to the builder.
- * @param value The wind heading in degrees, finite with wrapped heading in
- * [-360, 360] deg (i.e. [-270, 810] deg).
+ * @param value The wind heading in degrees, finite in [-360, 360] deg.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderWindHeadingDeg(LobBuilder* pbuilder,
                                                        double value);
+
+/**
+ * @brief Sets the wind origin (direction air blows from) using a clock angle.
+ * @note 12 = headwind (-X), 3 = right-to-left crosswind from shooter's right
+ * (-Z), 6 = tailwind (+X), 9 = left-to-right crosswind from shooter's left
+ * (+Z). Last setter wins against LobBuilderWindHeading*.
+ * @param pbuilder Pointer to the builder.
+ * @param value The wind origin as a clock angle in [1, 12].
+ * @return Pointer to the builder, or nullptr if pbuilder is null.
+ */
+LOB_EXPORT extern LobBuilder* LobBuilderWindOrigin(LobBuilder* pbuilder,
+                                                   LobClockAngleT value);
+
+/**
+ * @brief Sets the wind origin (direction air blows from) in degrees.
+ * @note 0 = headwind (-X), 90 = right-to-left crosswind from shooter's right
+ * (-Z), 180 = tailwind (+X), 270 = left-to-right crosswind from shooter's left
+ * (+Z). Last setter wins against LobBuilderWindHeading*.
+ * @param pbuilder Pointer to the builder.
+ * @param value The wind origin in degrees, finite in [-360, 360] deg.
+ * @return Pointer to the builder, or nullptr if pbuilder is null.
+ */
+LOB_EXPORT extern LobBuilder* LobBuilderWindOriginDeg(LobBuilder* pbuilder,
+                                                      double value);
 
 /**
  * @brief Sets the wind speed in feet per second.
@@ -618,6 +641,19 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedMph(LobBuilder* pbuilder,
 LOB_EXPORT extern LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
                                                     const LobWindPoint* ppoints,
                                                     size_t count);
+
+/**
+ * @brief Sets downrange wind profile points interpreting each point's
+ * heading_deg field as wind origin (direction air blows from).
+ * @note Keeps LobWindPoint ABI unchanged; adds 180 deg during Build().
+ * Last setter wins against LobBuilderWindProfile and uniform wind setters.
+ * @param pbuilder Pointer to the builder.
+ * @param ppoints Pointer to an array of wind profile points.
+ * @param count The number of wind profile points.
+ * @return Pointer to the builder, or nullptr if pbuilder is null.
+ */
+LOB_EXPORT extern LobBuilder* LobBuilderWindProfileOrigin(
+    LobBuilder* pbuilder, const LobWindPoint* ppoints, size_t count);
 
 /**
  * @brief Sets the Hellmann shear exponent for wind profile height scaling.

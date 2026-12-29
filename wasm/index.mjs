@@ -955,6 +955,32 @@ export class Builder {
   }
 
   /**
+   * Set wind origin (direction air blows from) by clock angle (1..12).
+   * 12 is headwind (-X), 3 is right-to-left (-Z), 6 is tailwind (+X), 9 is left-to-right (+Z).
+   * @param {number} value Clock angle 1..12.
+   * @returns {this}
+   */
+  windOriginClock(value) {
+    return this.#call(
+      "_LobBuilderWindOrigin",
+      clockAngle(value, "windOriginClock"),
+    );
+  }
+
+  /**
+   * Set wind origin (direction air blows from) in degrees (-360..360).
+   * 0 is headwind (-X), 90 is right-to-left (-Z), 180 is tailwind (+X), 270 is left-to-right (+Z).
+   * @param {number} value Origin angle in degrees.
+   * @returns {this}
+   */
+  windOriginDeg(value) {
+    return this.#call(
+      "_LobBuilderWindOriginDeg",
+      finiteNumber(value, "windOriginDeg"),
+    );
+  }
+
+  /**
    * Set wind velocity, in feet per second.
    *
    * @param {number} value Wind speed in fps.
@@ -1031,6 +1057,47 @@ export class Builder {
     }
     const pointer = this.#replaceWindBuffer(rows);
     return this.#call("_LobBuilderWindProfile", pointer, rows.length);
+  }
+
+  /**
+   * Configure a downrange wind profile interpreting headingDeg as wind origin (from).
+   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number | null}>} points
+   * @returns {this}
+   */
+  windProfileOrigin(points) {
+    if (!Array.isArray(points)) {
+      throw new TypeError("lob: points must be an array");
+    }
+    const rows = [];
+    for (let index = 0; index < points.length; index += 1) {
+      const point = points[index];
+      if (typeof point !== "object" || point === null || Array.isArray(point)) {
+        throw new TypeError(`lob: points[${index}] must be an object`);
+      }
+      for (const key of Object.keys(point)) {
+        if (!WIND_POINT_KEYS.has(key)) {
+          throw new TypeError(
+            `lob: points[${index}] has unknown property "${key}"`,
+          );
+        }
+      }
+      const rangeFt = finiteNumber(point.rangeFt, `points[${index}].rangeFt`);
+      const headingDeg = finiteNumber(
+        point.headingDeg,
+        `points[${index}].headingDeg`,
+      );
+      const speedMph = finiteNumber(
+        point.speedMph,
+        `points[${index}].speedMph`,
+      );
+      let height = NaN;
+      if (point.heightFt !== undefined && point.heightFt !== null) {
+        height = finiteNumber(point.heightFt, `points[${index}].heightFt`);
+      }
+      rows.push([rangeFt, headingDeg, speedMph, height]);
+    }
+    const pointer = this.#replaceWindBuffer(rows);
+    return this.#call("_LobBuilderWindProfileOrigin", pointer, rows.length);
   }
 
   /**
