@@ -711,7 +711,8 @@ void PrintForwardRow(const lob::Output& out, int width) {
             << "\n";
 }
 
-nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode) {
+nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode,
+                           double speed_of_sound_fps) {
   double elev_moa = 0.0;
   double elev_mil = 0.0;
   double elev_inch = 0.0;
@@ -740,7 +741,7 @@ nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode) {
   return {
       {"range", out.range},
       {"velocity", out.velocity},
-      {"mach", out.mach},
+      {"mach", out.velocity / speed_of_sound_fps},
       {"energy", out.energy},
       {"elevation", out.elevation},
       {"deflection", out.deflection},
@@ -1327,12 +1328,14 @@ void PrintTable(const lob::Context& ctx, const lob::Output* outputs,
   std::cout << "\n";
 }
 
-nlohmann::json OutputsToJson(const lob::Output* outputs, size_t count,
+nlohmann::json OutputsToJson(const lob::Context& ctx,
+                             const lob::Output* outputs, size_t count,
                              SolverMode mode, AngularUnit unit) {
   (void)unit;
+  const double kSosFps = lob::ContextSpeedOfSoundFps(ctx);
   nlohmann::json j = nlohmann::json::array();
   for (size_t i = 0; i < count; ++i) {
-    j.push_back(MakeRowJson(outputs[i], mode));
+    j.push_back(MakeRowJson(outputs[i], mode, kSosFps));
   }
   return j;
 }

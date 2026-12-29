@@ -61,7 +61,7 @@ const BUILDER_SIZE = wasm._LobBuilderSize();
 const CONTEXT_SIZE = wasm._LobContextSize();
 const OUTPUT_SIZE = wasm._LobWasmOutputSize();
 const WIND_POINT_SIZE = wasm._LobWasmWindPointSize();
-const OUTPUT_FIELDS = 7;
+const OUTPUT_FIELDS = 6;
 const UINT32_MAX = 0xffffffff;
 const WIND_POINT_KEYS = new Set([
   "rangeFt",
@@ -278,7 +278,7 @@ function rangesToFeet(values, yards) {
   return feet;
 }
 
-function readRows(count, pointer, inverse) {
+function readRows(count, pointer, inverse, speedOfSoundFps) {
   const values = new Float64Array(
     wasm.HEAPF64.buffer,
     pointer,
@@ -289,15 +289,16 @@ function readRows(count, pointer, inverse) {
   const rows = [];
   for (let i = 0; i < count; i++) {
     const base = i * OUTPUT_FIELDS;
+    const velocityFps = values[base + 1];
     rows.push({
       rangeFt: values[base],
       rangeYds: wasm._LobFtToYd(values[base]),
-      velocityFps: values[base + 1],
+      velocityFps,
       energyFtLbs: values[base + 2],
       [elevation]: values[base + 3],
       [deflection]: values[base + 4],
       timeOfFlightSec: values[base + 5],
-      mach: values[base + 6],
+      mach: velocityFps / speedOfSoundFps,
     });
   }
   return rows;
@@ -1391,7 +1392,12 @@ export class Context {
     }
     wasm._LobWasmOutputsToDoubles(outputsPointer, solved, doublesPointer);
     const isInverse = mode === "inverse" || mode === "inverse-elr";
-    return readRows(solved, doublesPointer, isInverse);
+    return readRows(
+      solved,
+      doublesPointer,
+      isInverse,
+      wasm._LobContextSpeedOfSoundFps(this.#ptr),
+    );
   }
 
   /**

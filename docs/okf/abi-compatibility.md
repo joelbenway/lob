@@ -44,15 +44,18 @@ characteristics:
 2. **Tier 2 — By-Value Data Structs (Fixed Layout).**
    - `LobWindPoint`: four contiguous IEEE-754 `double` fields (`range_ft`,
      `heading_deg`, `speed_mph`, `height_ft`), no internal padding.
-   - `LobOutput` (epoch `0.17`): `uint32_t range`, `uint32_t energy`,
+   - `LobOutput` (epoch `0.18`): `uint32_t range`, `uint32_t energy`,
      `double velocity`, `double elevation`, `double deflection`,
-     `double time_of_flight`, `double mach`. Packing the two `uint32_t` fields
-     ahead of the five `double` fields gives **zero internal padding** and an
-     identical **48-byte** layout on both 4-byte and 8-byte `double` alignment
+     `double time_of_flight`. Packing the two `uint32_t` fields
+     ahead of the four `double` fields gives **zero internal padding** and an
+     identical **40-byte** layout on both 4-byte and 8-byte `double` alignment
      ABIs (`range@0`, `energy@4`, `velocity@8`, `elevation@16`, `deflection@24`,
-     `time_of_flight@32`, `mach@40`). (In epoch `0.16`, `velocity` was
-     `uint16_t` and `mach` was absent: 40 bytes on 8-byte `double` alignment,
-     36 bytes on 4-byte `double` alignment.)
+     `time_of_flight@32`). Mach is computed binding-side as
+     `velocity / speed_of_sound_fps` (firing-site SOS via
+     `LobContextSpeedOfSoundFps`). (In epoch `0.17`, `mach` was present: 48
+     bytes on both alignments. In epoch `0.16`, `velocity` was `uint16_t` and
+     `mach` was absent: 40 bytes on 8-byte `double` alignment, 36 bytes on
+     4-byte `double` alignment.)
    - Both structs are standard-layout and trivially copyable, enforced by
      compile-time `static_assert` checks in the library build. Any change to
      field order, field types, or alignment is a breaking ABI change.

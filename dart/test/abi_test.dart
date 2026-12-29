@@ -135,8 +135,8 @@ void main() {
       expect(expectedAbiMinor, equals(minor));
     });
 
-    test('LobOutput FFI struct is packed to 48 bytes', () {
-      expect(lobOutputStructSizeForTest, equals(48));
+    test('LobOutput FFI struct is packed to 40 bytes', () {
+      expect(lobOutputStructSizeForTest, equals(40));
     });
   });
 
@@ -150,7 +150,7 @@ void main() {
 
     test('FFI struct sizes and opaque buffer sizes match C ABI', () {
       expect(ffiLobWindPointSize, equals(32));
-      expect(ffiLobOutputSize, equals(48));
+      expect(ffiLobOutputSize, equals(40));
       expect(ffiLobBuilderSize, greaterThanOrEqualTo(320));
       expect(ffiLobContextSize, greaterThan(0));
     });

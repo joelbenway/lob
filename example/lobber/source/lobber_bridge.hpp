@@ -71,7 +71,8 @@ void PrintTable(const lob::Context& ctx, const lob::Output* outputs,
                 SolverMode mode = SolverMode::kForward,
                 AngularUnit unit = AngularUnit::kMoa);
 
-nlohmann::json OutputsToJson(const lob::Output* outputs, size_t count,
+nlohmann::json OutputsToJson(const lob::Context& ctx,
+                             const lob::Output* outputs, size_t count,
                              SolverMode mode = SolverMode::kForward,
                              AngularUnit unit = AngularUnit::kMoa);
 

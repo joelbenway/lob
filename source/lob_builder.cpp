@@ -1402,9 +1402,7 @@ void LobBuilderInit(LobBuilder* pbuilder) {
               kOutputElevationOffset + sizeof(double) &&
           offsetof(LobOutput, time_of_flight) ==
               kOutputElevationOffset + (2U * sizeof(double)) &&
-          offsetof(LobOutput, mach) ==
-              kOutputElevationOffset + (3U * sizeof(double)) &&
-          sizeof(LobOutput) == kOutputElevationOffset + (4U * sizeof(double)),
+          sizeof(LobOutput) == kOutputElevationOffset + (3U * sizeof(double)),
       "LobOutput ABI layout drift");
   static_assert(sizeof(LobDragFunctionT) == 1U &&
                     sizeof(LobAtmosphereReferenceT) == 1U &&

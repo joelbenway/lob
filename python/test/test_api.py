@@ -377,10 +377,9 @@ class PublicApiTest(unittest.TestCase):
         ) as elr_ctx:
             [elr_row] = elr_ctx.solve_elr_yds([1000])
             [flat_row] = elr_ctx.solve_yds([1000])
-            self.assertGreater(
-                elr_row.mach / elr_row.velocity_fps,
-                flat_row.mach / flat_row.velocity_fps,
-            )
+            sos = elr_ctx.speed_of_sound_fps
+            self.assertEqual(elr_row.mach, elr_row.velocity_fps / sos)
+            self.assertEqual(flat_row.mach, flat_row.velocity_fps / sos)
 
     def test_builder_reuse_and_context_snapshot_independence(self) -> None:
         from lob_ballistics import WindPoint

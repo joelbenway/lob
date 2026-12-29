@@ -407,6 +407,10 @@ test("Context exposes derived accessors and owned splineCoefficients round-trip"
   assert.ok(coefs instanceof Float32Array);
   assert.equal(coefs.length, 60);
   const expectedRows = ctx.solveYds([0, 300, 600]);
+  assert.equal(
+    expectedRows[2].mach,
+    expectedRows[2].velocityFps / ctx.speedOfSoundFps,
+  );
   const zeroAngle = ctx.zeroAngleMoa;
   const zeroAz = ctx.zeroAzimuthMoa;
   const saved = Float32Array.from(coefs);

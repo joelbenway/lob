@@ -181,8 +181,7 @@ class FfiExportsTest(unittest.TestCase):
         self.assertEqual(_ffi.LobOutputStruct.elevation.offset, 16)
         self.assertEqual(_ffi.LobOutputStruct.deflection.offset, 24)
         self.assertEqual(_ffi.LobOutputStruct.time_of_flight.offset, 32)
-        self.assertEqual(_ffi.LobOutputStruct.mach.offset, 40)
-        self.assertEqual(ctypes.sizeof(_ffi.LobOutputStruct), 48)
+        self.assertEqual(ctypes.sizeof(_ffi.LobOutputStruct), 40)
 
     def test_abi_semver_compatibility_rules(self) -> None:
         from lob_ballistics import _ffi

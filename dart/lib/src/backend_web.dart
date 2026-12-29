@@ -16,7 +16,7 @@ import 'wasm_bytes.dart';
 const int _windPointDoubleCount = 4;
 const int _windPointByteSize =
     _windPointDoubleCount * Float64List.bytesPerElement;
-const int _outputDoubleCount = 7;
+const int _outputDoubleCount = 6;
 
 // ---- Strict dart:js_interop WebAssembly declarations ----
 
@@ -1487,6 +1487,7 @@ final class _WebContextHandle implements ContextHandle {
     }
 
     _exports.lobWasmOutputsToDoubles(outsPtr, solved, flatPtr);
+    final sosFps = _exports.lobContextSpeedOfSoundFps(_state.ctxPtr);
 
     // Acquire fresh view AFTER WASM calls (in case linear memory grew).
     final flat = _backend._float64View(flatPtr, solved * _outputDoubleCount);
@@ -1498,7 +1499,7 @@ final class _WebContextHandle implements ContextHandle {
       final elevation = flat[base + 3];
       final deflection = flat[base + 4];
       final timeOfFlightSec = flat[base + 5];
-      final mach = flat[base + 6];
+      final mach = velocityFps / sosFps;
       final rangeYds = _exports.lobFtToYd(rangeFt.toDouble());
       return rowBuilder(
         rangeFt,
