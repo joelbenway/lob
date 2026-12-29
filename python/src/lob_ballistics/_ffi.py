@@ -12,7 +12,7 @@ import re
 import sys
 from typing import Any
 
-EXPECTED_ABI_VERSION: tuple[int, int] = (0, 17)
+EXPECTED_ABI_VERSION: tuple[int, int] = (0, 18)
 _SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$", re.ASCII)
 
 
@@ -21,7 +21,7 @@ class LobWindPointStruct(ctypes.Structure):
 
     _fields_ = [
         ("range_ft", ctypes.c_double),
-        ("heading_deg", ctypes.c_double),
+        ("origin_deg", ctypes.c_double),
         ("speed_mph", ctypes.c_double),
         ("height_ft", ctypes.c_double),
     ]
@@ -206,16 +206,12 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         [ctypes.c_void_p, c_float_p],
         ctypes.c_void_p,
     )
-    for name in (
+    _bind(
+        library,
         "LobBuilderWindProfile",
-        "LobBuilderWindProfileOrigin",
-    ):
-        _bind(
-            library,
-            name,
-            [ctypes.c_void_p, wind_point_p, ctypes.c_size_t],
-            ctypes.c_void_p,
-        )
+        [ctypes.c_void_p, wind_point_p, ctypes.c_size_t],
+        ctypes.c_void_p,
+    )
 
     for name in (
         "LobBuilderBallisticCoefficientPsi",

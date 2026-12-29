@@ -20,7 +20,7 @@ final class _LobWindPoint extends Struct {
   external double rangeFt;
 
   @Double()
-  external double headingDeg;
+  external double originDeg;
 
   @Double()
   external double speedMph;
@@ -357,15 +357,6 @@ external Pointer<Uint8> _lobBuilderWindSpeedMph(
   symbol: 'LobBuilderWindProfile',
 )
 external Pointer<Uint8> _lobBuilderWindProfile(
-  Pointer<Uint8> pbuilder,
-  Pointer<_LobWindPoint> ppoints,
-  int count,
-);
-
-@Native<Pointer<Uint8> Function(Pointer<Uint8>, Pointer<_LobWindPoint>, Size)>(
-  symbol: 'LobBuilderWindProfileOrigin',
-)
-external Pointer<Uint8> _lobBuilderWindProfileOrigin(
   Pointer<Uint8> pbuilder,
   Pointer<_LobWindPoint> ppoints,
   int count,
@@ -1294,18 +1285,11 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
     _lobBuilderWindSpeedMph(_state.builderPtr!, value);
   }
 
-  void _windProfileImpl(List<WindPoint> points, {required bool origin}) {
+  @override
+  void windProfile(List<WindPoint> points) {
     _ensureNotDisposed();
-    void install(Pointer<_LobWindPoint> ptr, int count) {
-      if (origin) {
-        _lobBuilderWindProfileOrigin(_state.builderPtr!, ptr, count);
-      } else {
-        _lobBuilderWindProfile(_state.builderPtr!, ptr, count);
-      }
-    }
-
     if (points.isEmpty) {
-      install(nullptr, 0);
+      _lobBuilderWindProfile(_state.builderPtr!, nullptr, 0);
       final old = _state.windBuf;
       _state.windBuf = null;
       if (old != null) {
@@ -1321,11 +1305,11 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
         final point = points[i];
         final slot = newBuf[i];
         slot.rangeFt = point.rangeFt;
-        slot.headingDeg = point.headingDeg;
+        slot.originDeg = point.originDeg;
         slot.speedMph = point.speedMph;
         slot.heightFt = point.heightFt ?? double.nan;
       }
-      install(newBuf, count);
+      _lobBuilderWindProfile(_state.builderPtr!, newBuf, count);
       final old = _state.windBuf;
       _state.windBuf = newBuf;
       committed = true;
@@ -1338,14 +1322,6 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
       }
     }
   }
-
-  @override
-  void windProfile(List<WindPoint> points) =>
-      _windProfileImpl(points, origin: false);
-
-  @override
-  void windProfileOrigin(List<WindPoint> points) =>
-      _windProfileImpl(points, origin: true);
 
   @override
   void windShearExponent(double value) {

@@ -721,6 +721,29 @@ TEST_F(LobSpinTestFixture, BoatrightSpinDriftUsesExactTerminalRange) {
   EXPECT_LT(kSweep.max_jump, kSweep.spindrift_factor * kMaxJumpFactorIn);
 }
 
+TEST_F(LobSpinTestFixture, BoatrightUsesLocalGravity) {
+  constexpr double kBarrelTwist = 10.0;
+  const lob::Builder kBase = puut->ZeroAngleMOA(5.0)
+                                 .NoseLengthInch(kOgiveLength)
+                                 .TailLengthInch(kTailLength)
+                                 .BaseDiameterInch(kBaseDiameter)
+                                 .MeplatDiameterInch(kMeplatDiameter)
+                                 .OgiveRtR(kRtR)
+                                 .TwistInchesPerTurn(kBarrelTwist);
+  lob::Builder b_eq = kBase;
+  lob::Builder b_pole = kBase;
+  const lob::Context kEq = b_eq.LatitudeDeg(0.0).Build();
+  const lob::Context kPole = b_pole.LatitudeDeg(90.0).Build();
+  ASSERT_EQ(kEq.error, lob::ErrorT::kNone);
+  ASSERT_EQ(kPole.error, lob::ErrorT::kNone);
+  ASSERT_GT(kEq.spindrift_factor, 0.0);
+  ASSERT_GT(kPole.spindrift_factor, 0.0);
+  const double kExpectedRatio =
+      lob::ContextGravityFpsSq(kPole) / lob::ContextGravityFpsSq(kEq);
+  EXPECT_NEAR(kPole.spindrift_factor / kEq.spindrift_factor, kExpectedRatio,
+              1e-12);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

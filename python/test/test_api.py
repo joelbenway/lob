@@ -290,10 +290,10 @@ class PublicApiTest(unittest.TestCase):
             b2.wind_shear_exponent(0.2)
             b2.wind_profile(
                 [
-                    {"range_ft": 0.0, "heading_deg": 90.0, "speed_mph": 10.0},
+                    {"range_ft": 0.0, "origin_deg": 90.0, "speed_mph": 10.0},
                     {
                         "range_ft": 1000.0,
-                        "heading_deg": 90.0,
+                        "origin_deg": 90.0,
                         "speed_mph": 10.0,
                         "height_ft": 10.0,
                     },
@@ -499,15 +499,12 @@ class PublicApiTest(unittest.TestCase):
             with b_orig.build() as c1, b_head.build() as c2:
                 self.assertEqual(c1.solve_yds([300]), c2.solve_yds([300]))
 
-        with _make_308_builder() as b_orig, _make_308_builder() as b_head:
-            b_orig.wind_profile_origin(
-                [WindPoint(0.0, 90.0, 10.0, 5.0), WindPoint(900.0, 0.0, 12.0)]
-            )
-            b_head.wind_profile(
-                [WindPoint(0.0, 270.0, 10.0, 5.0), WindPoint(900.0, 180.0, 12.0)]
-            )
-            with b_orig.build() as c1, b_head.build() as c2:
-                self.assertEqual(c1.solve_yds([300, 600]), c2.solve_yds([300, 600]))
+        with _make_308_builder() as b_orig, _make_308_builder() as b_unif:
+            b_orig.wind_profile([WindPoint(0.0, 90.0, 10.0, 5.0)])
+            b_unif.wind_origin_deg(90.0).wind_speed_mph(10.0)
+            with b_orig.build() as c1, b_unif.build() as c2:
+                self.assertEqual(c1.solve_yds([0])[0], c2.solve_yds([0])[0])
+                self.assertLess(c1.solve_yds([300])[0].deflection_inch, 0.0)
 
 
 if __name__ == "__main__":

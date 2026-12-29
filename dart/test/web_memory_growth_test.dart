@@ -27,9 +27,9 @@ void main() {
     final validMachs = const <double>[0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
     final validDrags = const <double>[0.14, 0.14, 0.38, 0.36, 0.32, 0.27, 0.22];
     final windPoints = const <WindPoint>[
-      WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 8, heightFt: 10),
-      WindPoint(rangeFt: 1500, headingDeg: 110, speedMph: 12, heightFt: 15),
-      WindPoint(rangeFt: 3000, headingDeg: 75, speedMph: 10),
+      WindPoint(rangeFt: 0, originDeg: 90, speedMph: 8, heightFt: 10),
+      WindPoint(rangeFt: 1500, originDeg: 110, speedMph: 12, heightFt: 15),
+      WindPoint(rangeFt: 3000, originDeg: 75, speedMph: 10),
     ];
     final rangesFt = List<int>.generate(5000, (i) => i, growable: false);
 

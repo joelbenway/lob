@@ -238,8 +238,8 @@ TEST(ValidationConvergenceWind, UniformLadderDecreasesWithoutRegression) {
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 TEST(ValidationConvergenceWind, ScaledProfileLadderDecreasesWithoutRegression) {
   const std::array<lob::WindPoint, 2> kTwoPoint = {{
-      {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
-      {1500.0, 90.0, 10.0, 6.0},
+      {0.0, 270.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
+      {1500.0, 270.0, 10.0, 6.0},
   }};
   const std::array<uint32_t, 3> kRanges = {900U, 1800U, 2700U};
   std::array<lob::Output, 3> outs36{};
@@ -395,8 +395,8 @@ TEST(ValidationFloorSurvey, SurveyCells) {
   // C6-scaled: wind-base + two-point 90-degree profile with shear 0.25.
   {
     const std::array<lob::WindPoint, 2> kTwoPoint = {{
-        {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
-        {1500.0, 90.0, 10.0, 6.0},
+        {0.0, 270.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
+        {1500.0, 270.0, 10.0, 6.0},
     }};
     const std::array<uint32_t, 3> kRanges = {900U, 1800U, 2700U};
     std::array<lob::Output, 3> outs36{};

@@ -23,7 +23,7 @@ export interface ForwardTrajectoryRow {
   readonly deflectionInch: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
-  /** Arrival Mach number (speed divided by local speed of sound). */
+  /** Mach number computed binding-side as velocityFps / speedOfSoundFps (firing-site SOS). */
   readonly mach: number;
 }
 
@@ -46,7 +46,7 @@ export interface InverseTrajectoryRow {
   readonly deflectionMoa: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
-  /** Arrival Mach number (speed divided by local speed of sound). */
+  /** Mach number computed binding-side as velocityFps / speedOfSoundFps (firing-site SOS). */
   readonly mach: number;
 }
 
@@ -56,8 +56,8 @@ export interface InverseTrajectoryRow {
 export interface WindPoint {
   /** Distance downrange from firing site, in feet. */
   readonly rangeFt: number;
-  /** Wind direction angle, in degrees clockwise from line of fire (0..360). */
-  readonly headingDeg: number;
+  /** Wind origin (direction air blows from), in degrees clockwise from line of fire (0 = headwind, 90 = right-to-left, 180 = tailwind, 270 = left-to-right). */
+  readonly originDeg: number;
   /** Wind velocity, in miles per hour. */
   readonly speedMph: number;
   /** Optional altitude of measurement above ground, in feet. */
@@ -218,11 +218,8 @@ export class Builder {
   /** Set wind speed, in miles per hour. */
   windSpeedMph(value: number): this;
 
-  /** Set multi-point downrange wind profile. */
+  /** Set multi-point downrange wind profile (originDeg = direction air blows from). */
   windProfile(points: readonly WindPoint[]): this;
-
-  /** Set multi-point downrange wind profile interpreting headingDeg as wind origin (from). */
-  windProfileOrigin(points: readonly WindPoint[]): this;
 
   /** Set atmospheric wind shear power law exponent. */
   windShearExponent(value: number): this;

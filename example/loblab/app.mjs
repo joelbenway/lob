@@ -270,7 +270,11 @@ function updateSummary(config, elr, inverse) {
   }[config.windSource];
   const earth = [
     config.rangeAngleEnabled ? `range angle ${config.rangeAngleDeg}°` : null,
-    config.coriolisEnabled ? "Coriolis" : null,
+    config.coriolisEnabled
+      ? "Coriolis"
+      : config.latitudeDeg !== undefined
+        ? `latitude ${config.latitudeDeg}°`
+        : null,
   ]
     .filter(Boolean)
     .join(" and ");

@@ -3,8 +3,8 @@ type: DesignDecision
 title: C ABI Compatibility Policy
 description: Binary compatibility guarantees, SemVer ABI epochs, layout tiers, and FFI rules for include/lob/lob.h.
 tags: [architecture, api, abi, ffi]
-generated: {by: human:joel, at: 2026-12-06T00:00:00Z}
-verified: [{by: human:joel, at: 2026-12-07T00:00:00Z}]
+generated: { by: human:joel, at: 2026-12-06T00:00:00Z }
+verified: [{ by: human:joel, at: 2026-12-07T00:00:00Z }]
 status: stable
 ---
 
@@ -29,7 +29,12 @@ characteristics:
 1. **Tier 1 — Opaque Handles, Functions, and Fixed-Width Enums (Strongest
    Guarantee).**
    - Exported C functions (`LOB_EXPORT extern ...`): `LobVersion`,
-     `LobBuilderSize`, `LobContextSize`, `LobContextError`, builder lifecycle
+     `LobBuilderSize`, `LobContextSize`, `LobContextError`, the eight
+     derived-value context accessors (`LobContextSpeedOfSoundFps`,
+     `LobContextAirDensityLbsPerCuFt`, `LobContextGravityFpsSq`,
+     `LobContextZeroAngleMoa`, `LobContextZeroAzimuthMoa`,
+     `LobContextStabilityFactor`, `LobContextAerodynamicJumpMoa`,
+     `LobContextSplineCoefficients`), builder lifecycle
      (`LobBuilderInit`, `LobBuilderDestroy`, `LobBuilderCopy`,
      `LobBuilderReset`, `LobBuilderBuild`), builder setters, solve entry points
      (`LobSolve`, `LobSolveELR`, `LobSolveInverse`, `LobSolveInverseELR`), and
@@ -42,8 +47,9 @@ characteristics:
      internal `LobBuilder` and `LobContext` layout changes.
 
 2. **Tier 2 — By-Value Data Structs (Fixed Layout).**
-   - `LobWindPoint`: four contiguous IEEE-754 `double` fields (`range_ft`,
-     `heading_deg`, `speed_mph`, `height_ft`), no internal padding.
+   - `LobWindPoint` (epoch `0.18`): four contiguous IEEE-754 `double` fields
+     (`range_ft`, `origin_deg`, `speed_mph`, `height_ft`), no internal padding.
+     Renamed `heading_deg` -> `origin_deg` to match origin-based `WindProfile`.
    - `LobOutput` (epoch `0.18`): `uint32_t range`, `uint32_t energy`,
      `double velocity`, `double elevation`, `double deflection`,
      `double time_of_flight`. Packing the two `uint32_t` fields
@@ -52,7 +58,9 @@ characteristics:
      ABIs (`range@0`, `energy@4`, `velocity@8`, `elevation@16`, `deflection@24`,
      `time_of_flight@32`). Mach is computed binding-side as
      `velocity / speed_of_sound_fps` (firing-site SOS via
-     `LobContextSpeedOfSoundFps`). (In epoch `0.17`, `mach` was present: 48
+     `LobContextSpeedOfSoundFps`; on ELR rows this uses firing-site SOS
+     rather than local altitude SOS, unlike epoch `0.17`). (In epoch `0.17`,
+     `mach` was present: 48
      bytes on both alignments. In epoch `0.16`, `velocity` was `uint16_t` and
      `mach` was absent: 40 bytes on 8-byte `double` alignment, 36 bytes on
      4-byte `double` alignment.)
@@ -61,6 +69,9 @@ characteristics:
      field order, field types, or alignment is a breaking ABI change.
 
 3. **Tier 3 — Transparent C/C++ Context Layout (Tightly Coupled).**
+   - `LobContext` (epoch `0.18`): adds `double gravity_c1` and
+     `double gravity_c2` immediately after `k_lapse` for in-flight Cassinis
+     gravity scaling in ELR solvers.
    - `LobContext`, `LobGravity`, `LobCoriolis`, `LobWindNode`, and compile-time
      sizing macros (`LOB_SPLINE_SEGMENTS`, `LOB_WIND_POINTS`,
      `LOB_BUILDER_BUFFER_SIZE`).
@@ -91,13 +102,13 @@ compatibility boundary:
 
 ### Compatibility Matrix
 
-| Release Type | Tier 1 (Functions & Enums) | Tier 2 (`LobWindPoint`, `LobOutput`) | Tier 3 (`LobContext` & Macros) | Shared Library `SOVERSION` |
-| :--- | :--- | :--- | :--- | :--- |
-| Pre-1.0 Patch (`0.Y.Z+1`) | Preserved (bug fixes only) | Frozen | Frozen | Unchanged (`0.Y`) |
-| Pre-1.0 Minor (`0.Y+1.0`) | Additive or breaking changes allowed | May change | May change | Incremented (`0.Y+1`) |
-| Post-1.0 Patch (`X.Y.Z+1`) | Preserved (bug fixes only) | Frozen | Frozen | Unchanged (`X`) |
-| Post-1.0 Minor (`X.Y+1.0`) | Additive only (new symbols, appended enums) | Frozen | Frozen | Unchanged (`X`) |
-| Post-1.0 Major (`X+1.0.0`) | Breaking changes allowed | Breaking changes allowed | Breaking changes allowed | Incremented (`X+1`) |
+| Release Type               | Tier 1 (Functions & Enums)                  | Tier 2 (`LobWindPoint`, `LobOutput`) | Tier 3 (`LobContext` & Macros) | Shared Library `SOVERSION` |
+| :------------------------- | :------------------------------------------ | :----------------------------------- | :----------------------------- | :------------------------- |
+| Pre-1.0 Patch (`0.Y.Z+1`)  | Preserved (bug fixes only)                  | Frozen                               | Frozen                         | Unchanged (`0.Y`)          |
+| Pre-1.0 Minor (`0.Y+1.0`)  | Additive or breaking changes allowed        | May change                           | May change                     | Incremented (`0.Y+1`)      |
+| Post-1.0 Patch (`X.Y.Z+1`) | Preserved (bug fixes only)                  | Frozen                               | Frozen                         | Unchanged (`X`)            |
+| Post-1.0 Minor (`X.Y+1.0`) | Additive only (new symbols, appended enums) | Frozen                               | Frozen                         | Unchanged (`X`)            |
+| Post-1.0 Major (`X+1.0.0`) | Breaking changes allowed                    | Breaking changes allowed             | Breaking changes allowed       | Incremented (`X+1`)        |
 
 ### What Counts as a Breaking ABI Change
 
@@ -186,7 +197,7 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
   target language's C-layout struct representation (`#[repr(C)]` in Rust,
   `final class ... extends Struct` in Dart `dart:ffi`, `ctypes.Structure` in
   Python) even though both structs are packed with zero internal padding in
-  epoch `0.17`, so FFI bindings remain correct across future layout changes.
+  epoch `0.18`, so FFI bindings remain correct across future layout changes.
 - **Pin or vendor for OEM deployments.** OEM integrators linking statically or
   shipping a private shared library get compile-time header verification and
   deterministic upgrades across releases.

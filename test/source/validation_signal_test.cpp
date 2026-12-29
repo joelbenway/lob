@@ -251,7 +251,7 @@ inline lob::Context BuildC5Profile() {
   // One-station 5 mph crosswind profile; the array must outlive Build()
   // (WindProfile borrows) — Build copies synchronously below, so it does.
   const std::array<lob::WindPoint, 1> kOne = {{
-      {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
+      {0.0, 270.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
   }};
   lob::Builder b = BuildC5WindBase();
   return b.WindProfile(kOne).Build();
@@ -632,7 +632,7 @@ inline lob::Context BuildC6(double shear_exponent, double incline_deg,
   constexpr int kVelocityFps = 2720;
   constexpr double kZeroAngleMoa = 4.78;
   constexpr double kOpticHeightIn = 2.5;
-  constexpr double kCrosswindHeadingDeg = 90.0;
+  constexpr double kCrosswindOriginDeg = 270.0;
   constexpr double kMuzzleWindMph = 5.0;
   constexpr double kAloftWindMph = 10.0;
   constexpr double kAloftRangeFt = 1500.0;
@@ -640,9 +640,9 @@ inline lob::Context BuildC6(double shear_exponent, double incline_deg,
   const double kSecondHeight =
       nan_heights ? std::numeric_limits<double>::quiet_NaN() : kAloftHeightFt;
   const std::array<lob::WindPoint, 2> kTwoPoint = {{
-      {0.0, kCrosswindHeadingDeg, kMuzzleWindMph,
+      {0.0, kCrosswindOriginDeg, kMuzzleWindMph,
        std::numeric_limits<double>::quiet_NaN()},
-      {kAloftRangeFt, kCrosswindHeadingDeg, kAloftWindMph, kSecondHeight},
+      {kAloftRangeFt, kCrosswindOriginDeg, kAloftWindMph, kSecondHeight},
   }};
   lob::Builder b;
   return b.BallisticCoefficientPsi(kBcPsi)
@@ -690,14 +690,14 @@ inline lob::Context BuildC6cMortar() {
   constexpr int kVelocityFps = 2720;
   constexpr double kMortarZeroMoa = 500.0;
   constexpr double kOpticHeightIn = 2.5;
-  constexpr double kCrosswindHeadingDeg = 90.0;
+  constexpr double kCrosswindOriginDeg = 270.0;
   constexpr double kWindMph = 10.0;
   constexpr double kFarRangeFt = 3000.0;
   constexpr double kShearExponent = 0.25;
   const std::array<lob::WindPoint, 2> kPts = {{
-      {0.0, kCrosswindHeadingDeg, kWindMph,
+      {0.0, kCrosswindOriginDeg, kWindMph,
        std::numeric_limits<double>::quiet_NaN()},
-      {kFarRangeFt, kCrosswindHeadingDeg, kWindMph,
+      {kFarRangeFt, kCrosswindOriginDeg, kWindMph,
        std::numeric_limits<double>::quiet_NaN()},
   }};
   lob::Builder b;

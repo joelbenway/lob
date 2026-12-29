@@ -3,8 +3,8 @@ type: Concept
 title: Wind and Coriolis
 description: The two corrections that act on velocity rather than on geometry.
 tags: [wind, coriolis, crosswind, shear]
-generated: {by: human:joel, at: 2026-10-09T00:00:00Z}
-verified: [{by: human:joel, at: 2026-10-09T00:00:00Z}]
+generated: { by: human:joel, at: 2026-10-09T00:00:00Z }
+verified: [{ by: human:joel, at: 2026-10-09T00:00:00Z }]
 status: stable
 ---
 
@@ -48,15 +48,21 @@ uprange, $-X$), and nine o'clock (270°) is a right-to-left crosswind
 (blowing toward the shooter's left, $-Z$).
 
 If you prefer the meteorological/shooting **origin** convention (the
-direction air blows *from*), use `WindOrigin`, `WindOriginDeg`, or
-`WindProfileOrigin` (`LobBuilderWindOrigin`, `LobBuilderWindOriginDeg`,
-`LobBuilderWindProfileOrigin`). Twelve o'clock (`0°`) origin is a
-headwind ($-X$), three o'clock (`90°`) is right-to-left ($-Z$), six
-o'clock (`180°`) is a tailwind ($+X$), and nine o'clock (`270°`) is
-left-to-right ($+Z$). Origin setters convert internally to heading
-(adding `180°`) with last-setter-wins semantics against `WindHeading*`
-and `WindProfile`. Both `WindHeadingDeg` and `WindOriginDeg` accept
-finite angles in `[-360, 360]°`.
+direction air blows _from_), use `WindOrigin`, `WindOriginDeg`, or
+`WindProfile` (`LobBuilderWindOrigin`, `LobBuilderWindOriginDeg`,
+`LobBuilderWindProfile`, using `LobWindPoint::origin_deg`). Twelve
+o'clock (`0°`) origin is a headwind ($-X$), three o'clock (`90°`) is
+right-to-left ($-Z$), six o'clock (`180°`) is a tailwind ($+X$), and
+nine o'clock (`270°`) is left-to-right ($+Z$). Origin setters convert internally to
+heading (adding `180°`) with last-setter-wins semantics against
+`WindHeading*` and `WindProfile`. Both `WindHeadingDeg` and
+`WindOriginDeg` accept finite angles in `[-360, 360]°` (narrowed in
+`0.18.0`; angles like `450°` now error). In `0.18.0`, positional wind
+profile shapes that still compile or parse unchanged (C/C++ aggregate
+`LobWindPoint{r, deg, spd}`, Python `WindPoint(0, 90, 10)`, `lobber`
+positional JSON arrays and text lines, and `loblab` profile text) now
+interpret the angle as **origin** rather than heading — a silent 180°
+reversal unless migrated by adding `180°`.
 
 ## Wind profiles
 
@@ -64,7 +70,8 @@ A single wind vector is the common case and is the default, but wind
 does not hold still over a long trajectory, and lob can represent that.
 
 A **profile** is a list of wind points along the trajectory, each with a
-magnitude, a heading, and the height at which it was measured. A
+magnitude, an origin angle (`origin_deg`, direction the wind blows
+_from_), and the height at which it was measured. A
 weather reading taken at ground level does not describe the air a
 long-range shot crosses at altitude, so each point's height matters.
 

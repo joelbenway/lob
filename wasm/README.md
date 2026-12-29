@@ -53,7 +53,7 @@ context.dispose();
   - `solveInverse*` uses a closed-form geometric correction on top of the forward solution (no iteration).
 - **Extended Long Range (ELR)**:
   - `solveELRFt`, `solveELRYds`, `solveInverseELRFt`, `solveInverseELRYds` continuously recalculate ambient air density, air pressure, and speed of sound at each integration step as projectile altitude changes.
-- **Coordinate & Wind Signs**: Right-handed frame where `+X` is downrange, `+Y` is up, and `+Z` is to the shooter's right (positive `opticLateralOffsetInches` and positive `deflectionInch`). Wind heading is the direction air blows _toward_ (`0°` / `12` = tailwind, `90°` / `3` = left-to-right toward `+Z`, `180°` / `6` = headwind, `270°` / `9` = right-to-left toward `-Z`).
+- **Coordinate & Wind Signs**: Right-handed frame where `+X` is downrange, `+Y` is up, and `+Z` is to the shooter's right (positive `opticLateralOffsetInches` and positive `deflectionInch`). Wind heading (`windHeading*`) is the direction air blows _toward_ (`0°` / `12` = tailwind, `90°` / `3` = left-to-right toward `+Z`, `180°` / `6` = headwind, `270°` / `9` = right-to-left toward `-Z`); wind origin (`windOrigin*`, and `windProfile` via `originDeg`) is the direction air blows _from_ (`0°` / `12` = headwind, `90°` / `3` = right-to-left, `180°` / `6` = tailwind, `270°` / `9` = left-to-right).
 - **Fall-Short Trajectories**: If a projectile stops on configured time, speed, or steep-trajectory limits before reaching distant ranges, solvers return only reached rows without throwing (without assuming ground impact or terrain).
 - **Resource Management**: Instances manage WASM memory automatically via `FinalizationRegistry`, but explicit `dispose()` is recommended for predictable resource reclamation.
 
@@ -85,9 +85,9 @@ context.dispose();
 
 ## Context Accessors
 
-`Context` exposes read-only derived values from the build: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor` (`NaN` if unset), `aerodynamicJumpMoa` (`0` if no crosswind/spin), and `splineCoefficients()` (owned `Float32Array` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.splineCoefficients(...)`).
+`Context` exposes read-only derived values from the build: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor` (`NaN` if unset), `aerodynamicJumpMoa` (`0` if no crosswind/spin), and `splineCoefficients()` (owned `Float32Array` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.splineCoefficients(...)`). Row `mach` is computed binding-side as `velocityFps / speedOfSoundFps` (using firing-site SOS on both flat and ELR rows).
 
-For wind input, `windHeadingClock`/`windHeadingDeg`/`windProfile` specify the direction air blows _toward_ (`12`/`0°` = tailwind `+X`, `3`/`90°` = left-to-right `+Z`), while `windOriginClock`/`windOriginDeg`/`windProfileOrigin` specify the direction air blows _from_ (`12`/`0°` = headwind `-X`, `3`/`90°` = right-to-left `-Z`; last setter wins; finite degrees in `[-360, 360]`).
+For wind input, `windHeadingClock`/`windHeadingDeg` specify the direction air blows _toward_ (`12`/`0°` = tailwind `+X`, `3`/`90°` = left-to-right `+Z`), while `windOriginClock`/`windOriginDeg`/`windProfile` (via `originDeg`) specify the direction air blows _from_ (`12`/`0°` = headwind `-X`, `3`/`90°` = right-to-left `-Z`; last setter wins; finite degrees in `[-360, 360]`).
 
 ## Low-Level Raw API
 

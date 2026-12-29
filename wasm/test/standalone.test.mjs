@@ -86,7 +86,7 @@ test("lob_standalone.wasm exports unminified C API and minimal imports", async (
     .filter((line) => line.startsWith("LOB_EXPORT"))
     .map((line) => /\b(Lob\w+)\(/.exec(line)?.[1])
     .filter(Boolean);
-  assert.equal(names.length, 108);
+  assert.equal(names.length, 107);
   for (const name of names) {
     assert.equal(
       exportMap.get(name),

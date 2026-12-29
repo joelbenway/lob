@@ -121,15 +121,15 @@ typedef struct {
 
 /** @brief Downrange wind profile point (horizontal-plane wind). */
 typedef struct {
-  double range_ft;     ///< @brief Downrange position in feet.
-  double heading_deg;  ///< @brief Direction wind blows toward in degrees (0
-                       ///< tailwind, 90 left-to-right toward shooter's right,
-                       ///< 180 headwind, 270 right-to-left toward shooter's
-                       ///< left); wraps mod 360.
-  double speed_mph;    ///< @brief Wind speed in miles per hour (effective
-                       ///< height-normalized magnitude <= 1e5 fps).
-  double height_ft;    ///< @brief Measurement height above ground in feet
-                       ///< (>= 1e-3 ft, or NaN for 1-ft reference).
+  double range_ft;    ///< @brief Downrange position in feet.
+  double origin_deg;  ///< @brief Direction wind blows from in degrees (0
+                      ///< headwind, 90 right-to-left from shooter's right,
+                      ///< 180 tailwind, 270 left-to-right from shooter's
+                      ///< left); wraps mod 360.
+  double speed_mph;   ///< @brief Wind speed in miles per hour (effective
+                      ///< height-normalized magnitude <= 1e5 fps).
+  double height_ft;   ///< @brief Measurement height above ground in feet
+                      ///< (>= 1e-3 ft, or NaN for 1-ft reference).
 } LobWindPoint;
 
 /** @brief Solver-ready wind profile node with frame-resolved components. */
@@ -167,7 +167,9 @@ typedef struct {
   double aerodynamic_jump;  ///< @brief Aerodynamic jump effect in Moa.
   double spindrift_factor;  ///< @brief Spin drift factor.
   double k_lapse;           ///< @brief Projected linear density lapse coeff.
-  double max_time;          ///< @brief Max time of flight for solver.
+  double gravity_c1;        ///< @brief Linear Cassinis scale coeff per (p · g).
+  double gravity_c2;  ///< @brief Quadratic Cassinis scale coeff per (p · g)^2.
+  double max_time;    ///< @brief Max time of flight for solver.
   float drags[LOB_SPLINE_SEGMENTS * 4];     ///< @brief Drag curve coefficients.
   LobWindNode wind_nodes[LOB_WIND_POINTS];  ///< @brief Frame-resolved profile
                                             ///< nodes; [0] is the muzzle.
@@ -628,10 +630,12 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedMph(LobBuilder* pbuilder,
                                                      double value);
 
 /**
- * @brief Sets the downrange wind profile points.
- * @note Each point's wind is normalized to the fixed 1-ft reference at
- * Build via the power law using its measurement height (>= 1e-3 ft, or NaN
- * for the 1-ft reference); normalized speed magnitude must not exceed 1e5 fps.
+ * @brief Sets the downrange wind profile points (origin-based).
+ * @note Each point's origin_deg is the direction air blows from (0 = headwind
+ * -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
+ * Each point's wind is normalized to the fixed 1-ft reference at Build via the
+ * power law using its measurement height (>= 1e-3 ft, or NaN for the 1-ft
+ * reference); normalized speed magnitude must not exceed 1e5 fps.
  * @param pbuilder Pointer to the builder.
  * @param ppoints Pointer to an array of wind profile points.
  * @param count The number of wind profile points.
@@ -640,19 +644,6 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedMph(LobBuilder* pbuilder,
 LOB_EXPORT extern LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
                                                     const LobWindPoint* ppoints,
                                                     size_t count);
-
-/**
- * @brief Sets downrange wind profile points interpreting each point's
- * heading_deg field as wind origin (direction air blows from).
- * @note Keeps LobWindPoint ABI unchanged; adds 180 deg during Build().
- * Last setter wins against LobBuilderWindProfile and uniform wind setters.
- * @param pbuilder Pointer to the builder.
- * @param ppoints Pointer to an array of wind profile points.
- * @param count The number of wind profile points.
- * @return Pointer to the builder, or nullptr if pbuilder is null.
- */
-LOB_EXPORT extern LobBuilder* LobBuilderWindProfileOrigin(
-    LobBuilder* pbuilder, const LobWindPoint* ppoints, size_t count);
 
 /**
  * @brief Sets the Hellmann shear exponent for wind profile height scaling.
@@ -812,9 +803,10 @@ LOB_EXPORT extern double LobContextAerodynamicJumpMoa(const LobContext* pctx);
  * @details Copies LOB_SPLINE_SEGMENTS * 4 (60) floats representing the exact
  * spline stored in pctx->drags with BC and atmosphere reference already baked
  * in. Pairs 1-to-1 with LobBuilderSplineCoefficients for caching fitted curves
- * (e.g., custom tables or BC velocity bands) across environment/range rebuilds.
- * Because BC and atmosphere reference are baked in, exported coefficients are
- * not interchangeable across different BCs without refitting.
+ * across rebuilds. Because BC, atmosphere reference, and (for FPS-based BC
+ * velocity bands) build-time speed of sound are baked in, exported coefficients
+ * are not interchangeable across different BCs—or across speed-of-sound
+ * changes for BC velocity bands—without refitting from the original inputs.
  * @param pctx Pointer to the LobContext to inspect.
  * @param pcoefs Destination buffer for at least count floats.
  * @param count Capacity of pcoefs in floats.

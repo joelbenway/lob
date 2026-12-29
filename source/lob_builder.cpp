@@ -128,7 +128,6 @@ class Impl {
   LobDragFunctionT drag_function{kLobDragFunctionG1};
   DragTableMode drag_table_mode{DragTableMode::kStandard};
   WindTableMode wind_table_mode{WindTableMode::kUniform};
-  bool wind_profile_uses_origin{false};
 };
 
 namespace {
@@ -161,8 +160,10 @@ void BuildDynamicDensity(DegFT temperature_at_firing_site, LobContext* pout) {
 }
 
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
-void BuildEnvironment(Impl* pimpl, LobContext* pout) {
-  assert(pimpl != nullptr && pout != nullptr);
+void BuildEnvironment(Impl* pimpl, LobContext* pout,
+                      FeetT* paltitude_of_firing_site) {
+  assert(pimpl != nullptr && pout != nullptr &&
+         paltitude_of_firing_site != nullptr);
   FeetT altitude_of_firing_site = FeetT(0);
   FeetT altitude_of_barometer = FeetT(0);
   FeetT altitude_of_thermometer = FeetT(0);
@@ -184,17 +185,6 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
   if (!kRangeAngleValid) {
     pout->error = kLobErrorRangeAngleOOR;
     return;
-  }
-
-  if (!(pimpl->range_angle_rad > RadiansT(0) ||
-        pimpl->range_angle_rad < RadiansT(0))) {
-    pout->gravity.x = 0.0;
-    pout->gravity.y = -kStandardGravityFtPerSecSq;
-  } else {
-    pout->gravity.x = kStandardGravityFtPerSecSq * -1 *
-                      std::sin(pimpl->range_angle_rad.Value());
-    pout->gravity.y = kStandardGravityFtPerSecSq * -1 *
-                      std::cos(pimpl->range_angle_rad.Value());
   }
 
   auto is_altitude_valid = [](FeetT altitude) -> bool {
@@ -329,7 +319,57 @@ void BuildEnvironment(Impl* pimpl, LobContext* pout) {
 
   pout->speed_of_sound = kSpeedOfSound.Value();
 
+  *paltitude_of_firing_site = altitude_of_firing_site;
   BuildDynamicDensity(temperature_at_firing_site, pout);
+}
+
+void BuildGravity(const Impl* pimpl, FeetT altitude_of_firing_site,
+                  LobContext* pout) {
+  assert(pimpl != nullptr && pout != nullptr);
+  const bool kHasLat = !std::isnan(pimpl->latitude_rad);
+  const bool kHasAlt = !std::isnan(pimpl->altitude_ft);
+  double g_site_fps2 = kStandardGravityFtPerSecSq;
+
+  if (kHasLat || kHasAlt) {
+    const RadiansT kLat =
+        kHasLat ? pimpl->latitude_rad : RadiansT(DegreesT(45.0));
+    const FpsSqT kSeaLevelG = kHasLat ? CalculateNormalGravityWgs84(kLat)
+                                      : FpsSqT(kStandardGravityFtPerSecSq);
+    const FeetT kAlt = kHasAlt ? altitude_of_firing_site : FeetT(0.0);
+    const FpsSqT kSiteG =
+        CalculateGravityAtAltitudeCassinis(kAlt, kSeaLevelG, kLat);
+    g_site_fps2 = kSiteG.Value();
+    assert(std::isfinite(g_site_fps2) && g_site_fps2 > 0.0);
+
+    const double kSinLat = std::sin(kLat.Value());
+    const double kSin2 = kSinLat * kSinLat;
+    const double kHeightM = MeterT(kAlt).Value();
+    constexpr double kFtToM = MeterT(FeetT(1.0)).Value();
+    const double kSiteMps2 = MeterT(FeetT(g_site_fps2)).Value();
+    constexpr double kFtToM2 = kFtToM * kFtToM;
+    constexpr double kFtToM4 = kFtToM2 * kFtToM2;
+    const double kGrad = gravity::kCassinisA1 - (gravity::kCassinisA2 * kSin2) -
+                         (2.0 * gravity::kCassinisB * kHeightM);
+    pout->gravity_c1 = (kFtToM2 * kGrad) / (kSiteMps2 * kSiteMps2);
+    pout->gravity_c2 =
+        (kFtToM4 * gravity::kCassinisB) / (kSiteMps2 * kSiteMps2 * kSiteMps2);
+  } else {
+    pout->gravity_c1 = 0.0;
+    pout->gravity_c2 = 0.0;
+  }
+
+  if (!(pimpl->range_angle_rad > RadiansT(0) ||
+        pimpl->range_angle_rad < RadiansT(0))) {
+    pout->gravity.x = 0.0;
+    pout->gravity.y = -g_site_fps2;
+  } else {
+    pout->gravity.x = -g_site_fps2 * std::sin(pimpl->range_angle_rad.Value());
+    pout->gravity.y = -g_site_fps2 * std::cos(pimpl->range_angle_rad.Value());
+  }
+}
+
+double ContextGravityMagnitude(const LobContext& ctx) noexcept {
+  return std::hypot(ctx.gravity.x, ctx.gravity.y);
 }
 
 RadiansT HeadingDegToRad(double value) {
@@ -338,7 +378,8 @@ RadiansT HeadingDegToRad(double value) {
   }
   const double kFullTurn = static_cast<double>(kDegreesPerTurn);
   const double kQuarterTurn = kFullTurn / 4.0;
-  double angle = std::fmod(-value + kQuarterTurn, kFullTurn);
+  double angle =
+      std::fmod(-std::fmod(value, kFullTurn) + kQuarterTurn, kFullTurn);
   if (angle < 0.0) {
     angle += kFullTurn;
   }
@@ -377,7 +418,7 @@ LobErrorT ValidateWindProfile(Impl* pimpl) {
   }
   for (size_t i = 0; i < pimpl->wind_profile_count; i++) {
     const LobWindPoint& point = pimpl->wind_profile_points[i];
-    if (!std::isfinite(point.range_ft) || !std::isfinite(point.heading_deg) ||
+    if (!std::isfinite(point.range_ft) || !std::isfinite(point.origin_deg) ||
         !std::isfinite(point.speed_mph) ||
         (!std::isnan(point.height_ft) && !std::isfinite(point.height_ft))) {
       return kLobErrorWindProfileInvalid;
@@ -666,9 +707,8 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     return;
   }
 
-  constexpr double kInvGravity = 1.0 / kStandardGravityFtPerSecSq;
-  const double kCos = -pout->gravity.y * kInvGravity;
-  const double kSin = -pout->gravity.x * kInvGravity;
+  const double kCos = std::cos(pimpl->range_angle_rad.Value());
+  const double kSin = std::sin(pimpl->range_angle_rad.Value());
 
   // Raw pointer: count is runtime-validated (pro-bounds-constant-array-index).
   LobWindNode* wind_nodes = &pout->wind_nodes[0];
@@ -691,10 +731,9 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     double hx = 0.0;
     double hz = 0.0;
     if (std::fabs(kSpeedFps) > 0.0) {
+      const double kFullTurn = static_cast<double>(kDegreesPerTurn);
       const double kPointDeg =
-          point.heading_deg + (pimpl->wind_profile_uses_origin
-                                   ? static_cast<double>(kDegreesPerTurn) / 2.0
-                                   : 0.0);
+          std::fmod(point.origin_deg, kFullTurn) + (kFullTurn / 2.0);
       const double kHeadingRad = HeadingDegToRad(kPointDeg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;
@@ -752,9 +791,8 @@ void BuildUniformWind(Impl* pimpl, LobContext* pout) {
       wind_nodes[0].x_fps = kWindXFps;
       wind_nodes[0].y_fps = 0.0;
     } else {
-      constexpr double kInvGravity = 1.0 / kStandardGravityFtPerSecSq;
-      const double kCos = -pout->gravity.y * kInvGravity;
-      const double kSin = -pout->gravity.x * kInvGravity;
+      const double kCos = std::cos(pimpl->range_angle_rad.Value());
+      const double kSin = std::sin(pimpl->range_angle_rad.Value());
       wind_nodes[0].x_fps = kWindXFps * kCos;
       wind_nodes[0].y_fps = -kWindXFps * kSin;
     }
@@ -1108,7 +1146,8 @@ void BuildBoatright(Impl* pimpl, LobContext* pout) {
   const double kQTS = boatright::CalculatePotentialDragForce(
       kD, pimpl->air_density_lbs_per_cu_ft, kTransonicBarrier);
   const auto kBetaROfT = boatright::CalculateYawOfRepose(
-      kVelocity, kTwist, kIyOverIx, kR, kOmega, kV);
+      kVelocity, kTwist, kIyOverIx, kR, kOmega, kV,
+      FpsSqT(ContextGravityMagnitude(*pout)));
 
   PmsiT bc_g7(0);
   if (pimpl->drag_table_mode == DragTableMode::kStandard &&
@@ -1318,6 +1357,8 @@ void CleanFailureState(LobContext* presult) noexcept {
   presult->optic_height = NaN();
   presult->optic_offset = NaN();
   presult->k_lapse = 0.0;
+  presult->gravity_c1 = 0.0;
+  presult->gravity_c2 = 0.0;
   presult->speed_of_sound = NaN();
   presult->drag_coeff = NaN();
   presult->coriolis = LobCoriolis{};
@@ -1376,7 +1417,7 @@ void LobBuilderInit(LobBuilder* pbuilder) {
                 "LobCoriolis ABI layout drift");
   static_assert(sizeof(LobWindPoint) == 4U * sizeof(double) &&
                     offsetof(LobWindPoint, range_ft) == 0U &&
-                    offsetof(LobWindPoint, heading_deg) == sizeof(double) &&
+                    offsetof(LobWindPoint, origin_deg) == sizeof(double) &&
                     offsetof(LobWindPoint, speed_mph) == 2U * sizeof(double) &&
                     offsetof(LobWindPoint, height_ft) == 3U * sizeof(double),
                 "LobWindPoint ABI layout drift");
@@ -1802,21 +1843,6 @@ LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
   pimpl->wind_profile_points = ppoints;
   pimpl->wind_profile_count = count;
   pimpl->wind_table_mode = WindTableMode::kProfile;
-  pimpl->wind_profile_uses_origin = false;
-  return pbuilder;
-}
-
-LobBuilder* LobBuilderWindProfileOrigin(LobBuilder* pbuilder,
-                                        const LobWindPoint* ppoints,
-                                        size_t count) {
-  if (pbuilder == nullptr) {
-    return nullptr;
-  }
-  auto* pimpl = Pimpl(pbuilder);
-  pimpl->wind_profile_points = ppoints;
-  pimpl->wind_profile_count = count;
-  pimpl->wind_table_mode = WindTableMode::kProfile;
-  pimpl->wind_profile_uses_origin = true;
   return pbuilder;
 }
 
@@ -1903,6 +1929,8 @@ void LobBuilderBuild(LobBuilder* pbuilder, LobContext* presult) {
   presult->aerodynamic_jump = NaN();
   presult->spindrift_factor = NaN();
   presult->k_lapse = 0.0;
+  presult->gravity_c1 = 0.0;
+  presult->gravity_c2 = 0.0;
   presult->speed_of_sound = NaN();
   presult->drag_coeff = NaN();
   presult->coriolis = LobCoriolis{};
@@ -1916,7 +1944,8 @@ void LobBuilderBuild(LobBuilder* pbuilder, LobContext* presult) {
   presult->zero_azimuth =
       pimpl->zero_azimuth_moa.IsNaN() ? 0.0 : pimpl->zero_azimuth_moa.Value();
 
-  BuildEnvironment(pimpl, presult);
+  FeetT altitude_of_firing_site(0.0);
+  BuildEnvironment(pimpl, presult, &altitude_of_firing_site);
   if (presult->error == kLobErrorNotFormed) {
     BuildSpline(pimpl, presult);
   }
@@ -1932,6 +1961,9 @@ void LobBuilderBuild(LobBuilder* pbuilder, LobContext* presult) {
   }
   if (presult->error == kLobErrorNotFormed) {
     BuildCoriolis(pimpl, presult);
+  }
+  if (presult->error == kLobErrorNotFormed) {
+    BuildGravity(pimpl, altitude_of_firing_site, presult);
   }
   if (presult->error == kLobErrorNotFormed) {
     BuildBoatright(pimpl, presult);
@@ -1992,7 +2024,7 @@ double LobContextGravityFpsSq(const LobContext* pctx) {
   if (!IsValidContext(pctx)) {
     return NaN();
   }
-  return std::hypot(pctx->gravity.x, pctx->gravity.y);
+  return ContextGravityMagnitude(*pctx);
 }
 
 double LobContextZeroAngleMoa(const LobContext* pctx) {

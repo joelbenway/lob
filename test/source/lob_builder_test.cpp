@@ -1468,7 +1468,7 @@ TEST_F(BuilderTestFixture, ReadmeExampleIsValid) {
           .AirPressureInHg(30.3)
           .TemperatureDegF(63.1)
           .RelativeHumidityPercent(77.0)
-          .WindHeading(lob::ClockAngleT::kIII)
+          .WindOrigin(lob::ClockAngleT::kIX)
           .WindSpeedMph(5.0)
           .LatitudeDeg(43.04)
           .AzimuthDeg(180.0)
@@ -3433,6 +3433,88 @@ TEST(LobBuilderTest, UniformWindClockAngleOutOfRangeRejected) {
             .Build();
     EXPECT_EQ(kCtx.error, lob::ErrorT::kWindHeadingOOR);
   }
+}
+
+TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
+  constexpr double kTol = 1e-9;
+  auto base = []() {
+    return lob::Builder()
+        .BallisticCoefficientPsi(0.5)
+        .InitialVelocityFps(2800.0)
+        .ZeroAngleMOA(5.0);
+  };
+
+  // Neither latitude nor altitude -> legacy constant g0, c1 = c2 = 0.
+  const lob::Context kDefault = base().Build();
+  ASSERT_EQ(kDefault.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kDefault.gravity.y, -lob::kStandardGravityFtPerSecSq);
+  EXPECT_DOUBLE_EQ(kDefault.gravity_c1, 0.0);
+  EXPECT_DOUBLE_EQ(kDefault.gravity_c2, 0.0);
+
+  // Latitude only -> WGS 84 at sea level, Coriolis remains zero.
+  for (const double kLatDeg : {0.0, 45.0, 90.0, -90.0}) {
+    const lob::Context kCtx = base().LatitudeDeg(kLatDeg).Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+    const double kExpected =
+        lob::CalculateNormalGravityWgs84(lob::DegreesT(kLatDeg)).Value();
+    EXPECT_NEAR(std::hypot(kCtx.gravity.x, kCtx.gravity.y), kExpected,
+                kExpected * kTol);
+    EXPECT_DOUBLE_EQ(kCtx.coriolis.sin_l, 0.0);
+    EXPECT_GT(kCtx.gravity_c1, 0.0);
+    EXPECT_GT(kCtx.gravity_c2, 0.0);
+  }
+
+  // Altitude only -> Cassinis with 45 deg reference over g0.
+  for (const double kAltFt : {5000.0, 10000.0, -1000.0}) {
+    const lob::Context kCtx = base().AltitudeOfFiringSiteFt(kAltFt).Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+    const double kExpected =
+        lob::CalculateGravityAtAltitudeCassinis(
+            lob::FeetT(kAltFt), lob::FpsSqT(lob::kStandardGravityFtPerSecSq),
+            lob::DegreesT(45.0))
+            .Value();
+    EXPECT_NEAR(std::hypot(kCtx.gravity.x, kCtx.gravity.y), kExpected,
+                kExpected * kTol);
+    EXPECT_GT(kCtx.gravity_c1, 0.0);
+    EXPECT_GT(kCtx.gravity_c2, 0.0);
+  }
+
+  // Combined latitude + altitude -> WGS 84 + Cassinis.
+  const lob::Context kBoth =
+      base().LatitudeDeg(30.0).AltitudeOfFiringSiteFt(6000.0).Build();
+  ASSERT_EQ(kBoth.error, lob::ErrorT::kNone);
+  const lob::FpsSqT kSea =
+      lob::CalculateNormalGravityWgs84(lob::DegreesT(30.0));
+  const double kExpectedBoth =
+      lob::CalculateGravityAtAltitudeCassinis(lob::FeetT(6000.0), kSea,
+                                              lob::DegreesT(30.0))
+          .Value();
+  EXPECT_NEAR(std::hypot(kBoth.gravity.x, kBoth.gravity.y), kExpectedBoth,
+              kExpectedBoth * kTol);
+
+  // Sloped range_angle + extreme latitude + wind: wind speed unaffected by g.
+  constexpr double kSpeedMph = 15.0;
+  const double kSpeedFps = lob::FpsT(lob::MphT(kSpeedMph)).Value();
+  const lob::Context kSloped = base()
+                                   .LatitudeDeg(90.0)
+                                   .RangeAngleDeg(30.0)
+                                   .WindHeadingDeg(90.0)
+                                   .WindSpeedMph(kSpeedMph)
+                                   .Build();
+  ASSERT_EQ(kSloped.error, lob::ErrorT::kNone);
+  const auto& n0 = kSloped.wind_nodes[0];
+  EXPECT_NEAR(std::hypot(std::hypot(n0.x_fps, n0.y_fps), n0.z_fps), kSpeedFps,
+              1e-9);
+
+  // Failed build clears gravity_c1 / gravity_c2.
+  const lob::Context kFailed = base()
+                                   .LatitudeDeg(45.0)
+                                   .AltitudeOfFiringSiteFt(5000.0)
+                                   .BallisticCoefficientPsi(-1.0)
+                                   .Build();
+  EXPECT_NE(kFailed.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kFailed.gravity_c1, 0.0);
+  EXPECT_DOUBLE_EQ(kFailed.gravity_c2, 0.0);
 }
 
 }  // namespace tests

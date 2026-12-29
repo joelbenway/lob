@@ -142,8 +142,9 @@
         "source": "floors.json C1-ICAO floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13523340976365716,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "value": 0.29302107648231868,
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },
@@ -507,8 +508,9 @@
         "source": "floors.json C5-uniform floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13523340976365716,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "value": 0.29302107648231868,
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },
@@ -972,8 +974,9 @@
         "source": "floors.json C8-Litz floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13523340976365716,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "value": 0.29302107648231868,
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },
@@ -1360,8 +1363,9 @@
         "source": "floors.json C6-scaled floors_18_9 elevation_in"
       },
       "delta_ref": {
-        "value": 0.13523340976365716,
-        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)"
+        "value": 0.29302107648231868,
+        "source": "envelope_report.json worst_residual elevation_in (max across FullMatrix cells)",
+        "note": "Increased from 0.13523 in 0.18.0 because altitude reference cases now use WGS 84 + Cassinis local g while the transcribed reference trajectories remain 0.13.0 standard-g output."
       },
       "eta_ref": "unknown"
     },

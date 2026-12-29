@@ -113,7 +113,7 @@ TEST_F(LobCoriolisTestFixture, NorthernHemisphereDeflectionNorth) {
   constexpr double kAzimuth = 0.0;  // North
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -141,7 +141,7 @@ TEST_F(LobCoriolisTestFixture, NorthernHemisphereDeflectionEast) {
   constexpr double kAzimuth = 90.0;  // East
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -170,7 +170,7 @@ TEST_F(LobCoriolisTestFixture,
   constexpr double kAzimuth = -270.0;  // East
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -198,7 +198,7 @@ TEST_F(LobCoriolisTestFixture, NorthernHemisphereDeflectionSouth) {
   constexpr double kAzimuth = 180.0;  // South
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -227,7 +227,7 @@ TEST_F(LobCoriolisTestFixture,
   constexpr double kAzimuth = -180.0;  // South
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -255,7 +255,7 @@ TEST_F(LobCoriolisTestFixture, NorthernHemisphereCoriolisDeflectionWest) {
   constexpr double kAzimuth = 270.0;  // West
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -284,7 +284,7 @@ TEST_F(LobCoriolisTestFixture,
   constexpr double kAzimuth = -90.0;  // West
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -312,7 +312,7 @@ TEST_F(LobCoriolisTestFixture, SouthernHemisphereCoriolisDeflectionNorth) {
   constexpr double kAzimuth = 0.0;  // North
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -340,7 +340,7 @@ TEST_F(LobCoriolisTestFixture, SouthernHemisphereDeflectionEast) {
   constexpr double kAzimuth = 90.0;  // East
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -368,7 +368,7 @@ TEST_F(LobCoriolisTestFixture, SouthernHemisphereCoriolisDeflectionSouth) {
   constexpr double kAzimuth = 180.0;  // South
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {
@@ -396,7 +396,7 @@ TEST_F(LobCoriolisTestFixture, SouthernHemisphereCoriolisDeflectionWest) {
   constexpr double kAzimuth = 270.0;  // West
   constexpr double kInchError = 0.1;
   constexpr size_t kSolutionLength = 16;
-  const auto kContext1 = puut->Build();
+  const auto kContext1 = puut->LatitudeDeg(kLatitude).Build();
   const auto kContext2 =
       puut->LatitudeDeg(kLatitude).AzimuthDeg(kAzimuth).Build();
   const std::array<uint32_t, kSolutionLength> kRanges = {

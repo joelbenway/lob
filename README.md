@@ -16,10 +16,11 @@ The following can be accounted for in lob's solutions:
    * High-performance drag curves evaluated via cubic Hermite splines :brain:
    * Extended Long Range (ELR) atmospheric density and temperature lapse mid-flight :exploding_head:
  * **Gravity & Planetary mechanics** :earth_americas:
-   * Point-mass gravitational acceleration
+   * Local gravity via WGS 84 Somigliana normal gravity and Cassinis height dependence when latitude or altitude is supplied (with in-flight height scaling in ELR solvers; standard `32.17405 ft/s²` otherwise)
    * Full Coriolis effect (latitude and firing azimuth) :globe_with_meridians:
  * **Wind & Atmospheric boundary layer** :flags:
-   * Multi-point down-range wind profiles (varying wind by altitude and range)
+   * Uniform wind by heading (direction *toward*) or meteorological origin (direction *from*) in clock angles or degrees
+   * Multi-point down-range wind profiles (origin-based via `LobWindPoint::origin_deg`) varying wind by altitude and range
    * Power-law atmospheric boundary layer wind shear scaling with height
  * **Atmospheric conditions** :partly_sunny:
    * Altitude, station pressure, temperature, and relative humidity :mountain_snow: :thermometer:
@@ -33,12 +34,12 @@ The following can be accounted for in lob's solutions:
    * Optical centerline vertical height (`OpticHeightInches`)
    * Lateral optic offset (`OpticLateralOffsetInches`, positive = right of bore) with 3D sight-line convergence at zero range
  * **Dual Solver Architecture**
-   * **Forward solutions**: Computes trajectory drop, windage deflection, velocity, energy, time of flight, and arrival Mach number
-   * **Inverse solutions**: Computes precise optic dial elevation and windage adjustments (in MOA) alongside velocity, energy, time of flight, and arrival Mach number; `SolveInverse` uses a closed-form geometric correction without iterative overhead, while `SolveInverseELR` solves each nonzero reached range with lapse-scaled atmosphere recalculation
+   * **Forward solutions**: Computes trajectory drop, windage deflection, velocity, energy, and time of flight (bindings also expose `mach` computed as `velocity / speed_of_sound_fps` from the firing-site context SOS)
+   * **Inverse solutions**: Computes precise optic dial elevation and windage adjustments (in MOA) alongside velocity, energy, and time of flight; `SolveInverse` uses a closed-form geometric correction without iterative overhead, while `SolveInverseELR` solves each nonzero reached range with lapse-scaled atmosphere recalculation
    * **ELR Solvers**: Continuously updates local atmospheric lapse rates along the flight path (`SolveELR`, `SolveInverseELR`)
    * **Graceful fall-short handling**: Accurately reports trajectory rows until requested target bounds are reached or the solver stops on time, speed, or steep-trajectory limits without assuming ground impact or terrain
 
-In addition to ballistic solutions, lob provides calculated instrumental values including local speed of sound, stability factor, and the "zero angle" between the line of sight and line of fire. All native units are customary American freedom units :statue_of_liberty: but a collection of unit conversion functions are included. :hammer_and_wrench:
+In addition to ballistic solutions, lob provides Tier-1 context accessors for derived build values including speed of sound, air density, gravity, zero angle, zero azimuth, stability factor, aerodynamic jump, and the 60 pre-scaled drag spline coefficients. All native units are customary American freedom units :statue_of_liberty: but a collection of unit conversion functions are included. :hammer_and_wrench:
 
 ### Ecosystem & Tooling
  * **C++ & C**: C++14 wrapper API ([`lob.hpp`](include/lob/lob.hpp)) implemented in the header atop compiled library functions (link with `lob::lob`), with a stable C ABI narrow waist ([`lob.h`](include/lob/lob.h)).
@@ -125,7 +126,7 @@ const lob::Context kBetterCtx =
   .AirPressureInHg(30.3)
   .TemperatureDegF(63.1)
   .RelativeHumidityPercent(77.0)
-  .WindHeading(lob::ClockAngleT::kIII)
+  .WindOrigin(lob::ClockAngleT::kIX)  // 9 o'clock origin (left-to-right)
   .WindSpeedMph(5.0)
   .LatitudeDeg(43.04)  // hello from Milwaukee!
   .AzimuthDeg(180.0)

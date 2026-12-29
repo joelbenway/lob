@@ -959,8 +959,8 @@ TEST(SensitivityFullPareto, C6Shear) {
                                 4.522657804e-10, 0.0};
   const std::vector<uint32_t> kRanges = {900U, 1800U, 2700U};
   const std::array<lob::WindPoint, 2> kTwoPoint = {{
-      {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
-      {1500.0, 90.0, 10.0, 6.0},
+      {0.0, 270.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
+      {1500.0, 270.0, 10.0, 6.0},
   }};
   lob::Builder base = ParetoWindBaseBuilder();
   constexpr double kShearExponent = 0.25;

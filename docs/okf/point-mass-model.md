@@ -3,8 +3,8 @@ type: Concept
 title: Point-Mass Model
 description: The equations lob integrates, and why it steps by distance instead of time.
 tags: [physics, equations-of-motion, integration]
-generated: {by: human:joel, at: 2026-10-09T00:00:00Z}
-verified: [{by: human:joel, at: 2026-10-09T00:00:00Z}]
+generated: { by: human:joel, at: 2026-10-09T00:00:00Z }
+verified: [{ by: human:joel, at: 2026-10-09T00:00:00Z }]
 status: draft
 ---
 
@@ -53,7 +53,7 @@ d(TOF)/dt = 1
 
 where `w` is the wind vector, `g` is gravity, and `k` collects the
 Mach-dependent drag coefficient with the local air density. Drag acts
-on the velocity *relative to the air*, not relative to the ground,
+on the velocity _relative to the air_, not relative to the ground,
 which is the entire reason wind enters the drag term and not as a
 separate nudge.
 
@@ -74,7 +74,15 @@ Gravity and the rotation of the Earth are handled as adjustments to
 that frame rather than as separate physics. Gravity is rotated into the
 trajectory's own axes by the range inclination, so a shot downhill and
 the same shot uphill fall in the direction the shooter is actually
-facing. The Coriolis term is the standard coupling of the three axes
+facing. When latitude and/or firing-site altitude are supplied, `g` is
+computed from WGS 84 Somigliana normal gravity and Cassinis height
+dependence (`source/calc.hpp`) rather than the constant standard value
+`32.17405 ft/s^2`; fixed-density solvers hold that firing-site `g`
+constant, while ELR (`DensityMode::kLapse`) solvers also evaluate the
+exact quadratic Cassinis height scaling continuously in flight via
+precomputed `gravity_c1` and `gravity_c2` multipliers on `p · g`. When
+neither latitude nor altitude is supplied, `g` stays exactly
+`32.17405 ft/s^2` with `gravity_c1 = gravity_c2 = 0.0`. The Coriolis term is the standard coupling of the three axes
 for a rotating observer:
 
 ```text
@@ -90,19 +98,29 @@ context is built rather than on every step.
 ## Frame and signs
 
 `lob` coordinates are right-handed in the firing-site frame:
+
 - **$+X$**: down-range along the horizontal bore azimuth
 - **$+Y$**: vertical, positive up
 - **$+Z$**: lateral horizontal, **positive to the shooter's right**
 
 Wind heading is the **direction the wind blows toward** (not meteorological origin):
+
 - $0^\circ$ / 12 o'clock: tailwind (blowing toward $+X$, downrange)
 - $90^\circ$ / 3 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)
 - $180^\circ$ / 6 o'clock: headwind (blowing toward $-X$, uprange)
 - $270^\circ$ / 9 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)
 
+Wind origin (`WindOrigin`, `WindOriginDeg`, and the default for `WindProfile` via `LobWindPoint::origin_deg`) is the **direction the wind blows from**:
+
+- $0^\circ$ / 12 o'clock: headwind (blowing toward $-X$, uprange)
+- $90^\circ$ / 3 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)
+- $180^\circ$ / 6 o'clock: tailwind (blowing toward $+X$, downrange)
+- $270^\circ$ / 9 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)
+
 A $90^\circ$ / 3 o'clock crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).
 
 Caller-facing conventions share this same frame:
+
 - `OpticLateralOffsetInches`: positive places the optic to the **shooter's right** (`+Z`, stored as `+value / 12 ft` in `LobContext.optic_offset`).
 - `ZeroAzimuthMOA`: positive aims the bore to the **shooter's right** (toward `+Z`, e.g., toward a right-offset optic).
 - `deflection`: forward output is bullet position minus line-of-sight plane ($Z_{\text{bullet}} - Z_{\text{sight}}$), so positive deflection means the bullet is to the **shooter's right** of the reticle. Inverse output negates the miss, so positive MOA means **dial right**.
@@ -177,8 +195,10 @@ Stated plainly, because they bound what the solutions mean:
   aerodynamic jump enters the launch angle, and spin drift enters the
   lateral deflection.
 - **Flat Earth** over the horizon a trajectory actually covers.
-  Altitude-dependent air density comes from the lapse variant, not
-  from a curved gravity field.
+  Earth curvature is not modeled; when latitude or altitude is supplied,
+  `g` uses WGS 84 Somigliana normal gravity and Cassinis height
+  dependence (held constant in fixed-density solvers, scaled in flight
+  in ELR solvers).
 - **Stationary, horizontally planar wind field.** Wind can vary piecewise linearly along down-range stations (`WindProfile`) and scale vertically with height via a Hellmann power-law exponent (`WindShearExponent`), or be supplied as a uniform vector, rather than modeling unsteady turbulence.
 
 ## Related

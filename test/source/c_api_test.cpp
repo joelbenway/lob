@@ -465,7 +465,7 @@ TEST(LobCAPITest, PublicStructLayoutsAndPinnedErrorValues) {
 
   EXPECT_EQ(sizeof(LobWindPoint), 4U * sizeof(double));
   EXPECT_EQ(offsetof(LobWindPoint, range_ft), 0U);
-  EXPECT_EQ(offsetof(LobWindPoint, heading_deg), sizeof(double));
+  EXPECT_EQ(offsetof(LobWindPoint, origin_deg), sizeof(double));
   EXPECT_EQ(offsetof(LobWindPoint, speed_mph), 2U * sizeof(double));
   EXPECT_EQ(offsetof(LobWindPoint, height_ft), 3U * sizeof(double));
 

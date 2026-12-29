@@ -188,6 +188,64 @@ if(DEC_RES EQUAL 0)
 endif()
 message(STATUS "PASS: lobber JSON bridge fixes")
 
+# --json wind origin vs legacy heading sign semantics
+function(assert_lobber_wind_sign json_payload expected_sign context_label)
+  set(wind_temp "wind_sign_${FIXTURE_STEM}_temp.json")
+  file(WRITE "${wind_temp}" "${json_payload}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${wind_temp}"
+    RESULT_VARIABLE wind_res
+    OUTPUT_VARIABLE wind_out
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  file(REMOVE "${wind_temp}")
+  if(NOT wind_res EQUAL 0)
+    message(FATAL_ERROR "${context_label} exited ${wind_res}")
+  endif()
+  if("${expected_sign}" STREQUAL "neg")
+    string(REGEX MATCH "\"deflection\":[ ]*-[0-9]" found_sign "${wind_out}")
+  else()
+    string(REGEX MATCH "\"deflection\":[ ]*[1-9][0-9]*\\.|\"deflection\":[ ]*0\\.[0-9]*[1-9]" found_sign "${wind_out}")
+  endif()
+  if(NOT found_sign)
+    message(FATAL_ERROR "${context_label} expected ${expected_sign} deflection, got: ${wind_out}")
+  endif()
+endfunction()
+
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"origin_deg\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "neg"
+  "profile origin_deg=90 (from right, -Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"heading_deg\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "pos"
+  "profile legacy heading_deg=90 (toward right, +Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"heading\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "pos"
+  "profile legacy heading=90 (toward right, +Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindOriginDeg\":90,\"Ranges\":[500]}"
+  "neg"
+  "uniform WindOriginDeg=90 (from right, -Z)")
+message(STATUS "PASS: wind origin vs legacy heading signs")
+
+# --json latitude-only input reaches local gravity independently of azimuth
+set(LAT_EQ_TEMP "lat_eq_${FIXTURE_STEM}_temp.json")
+set(LAT_POLE_TEMP "lat_pole_${FIXTURE_STEM}_temp.json")
+file(WRITE "${LAT_EQ_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"LatitudeDeg\":0,\"Ranges\":[1000]}")
+file(WRITE "${LAT_POLE_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"LatitudeDeg\":90,\"Ranges\":[1000]}")
+execute_process(COMMAND "${LOBBER}" --json INPUT_FILE "${LAT_EQ_TEMP}" RESULT_VARIABLE EQ_RES OUTPUT_VARIABLE EQ_OUT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND "${LOBBER}" --json INPUT_FILE "${LAT_POLE_TEMP}" RESULT_VARIABLE POLE_RES OUTPUT_VARIABLE POLE_OUT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${LAT_EQ_TEMP}" "${LAT_POLE_TEMP}")
+if(NOT EQ_RES EQUAL 0 OR NOT POLE_RES EQUAL 0)
+  message(FATAL_ERROR "latitude-only solve failed (eq=${EQ_RES}, pole=${POLE_RES})")
+endif()
+if("${EQ_OUT}" STREQUAL "${POLE_OUT}")
+  message(FATAL_ERROR "latitude-only input had no effect on trajectory output")
+endif()
+message(STATUS "PASS: latitude-only local gravity")
+
 # forward table mode
 execute_process(
   COMMAND "${LOBBER}"

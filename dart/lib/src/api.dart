@@ -321,7 +321,7 @@ final class ForwardRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
-  /// Arrival Mach number (speed divided by local speed of sound).
+  /// Mach number computed binding-side as velocity / firing-site speedOfSoundFps.
   final double mach;
 
   @override
@@ -398,7 +398,7 @@ final class InverseRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
-  /// Arrival Mach number (speed divided by local speed of sound).
+  /// Mach number computed binding-side as velocity / firing-site speedOfSoundFps.
   final double mach;
 
   @override
@@ -448,7 +448,7 @@ final class WindPoint {
   /// fixed 1-ft reference height.
   const WindPoint({
     required this.rangeFt,
-    required this.headingDeg,
+    required this.originDeg,
     required this.speedMph,
     this.heightFt,
   });
@@ -456,8 +456,8 @@ final class WindPoint {
   /// Downrange position in feet.
   final double rangeFt;
 
-  /// Wind heading in degrees (`0` = tailwind, `180` = headwind).
-  final double headingDeg;
+  /// Wind origin (direction air blows from) in degrees (`0` = headwind, `90` = right-to-left, `180` = tailwind, `270` = left-to-right).
+  final double originDeg;
 
   /// Wind speed in miles per hour.
   final double speedMph;
@@ -470,18 +470,18 @@ final class WindPoint {
       identical(this, other) ||
       other is WindPoint &&
           rangeFt == other.rangeFt &&
-          headingDeg == other.headingDeg &&
+          originDeg == other.originDeg &&
           speedMph == other.speedMph &&
           heightFt == other.heightFt;
 
   @override
-  int get hashCode => Object.hash(rangeFt, headingDeg, speedMph, heightFt);
+  int get hashCode => Object.hash(rangeFt, originDeg, speedMph, heightFt);
 
   @override
   String toString() =>
       'WindPoint('
       'rangeFt: $rangeFt, '
-      'headingDeg: $headingDeg, '
+      'originDeg: $originDeg, '
       'speedMph: $speedMph, '
       'heightFt: $heightFt'
       ')';
@@ -694,9 +694,9 @@ final class Builder {
         point.rangeFt,
         'points[$index].rangeFt',
       );
-      final headingDeg = requireFiniteDouble(
-        point.headingDeg,
-        'points[$index].headingDeg',
+      final originDeg = requireFiniteDouble(
+        point.originDeg,
+        'points[$index].originDeg',
       );
       final speedMph = requireFiniteDouble(
         point.speedMph,
@@ -709,7 +709,7 @@ final class Builder {
       validated.add(
         WindPoint(
           rangeFt: rangeFt,
-          headingDeg: headingDeg,
+          originDeg: originDeg,
           speedMph: speedMph,
           heightFt: heightFt,
         ),
@@ -719,17 +719,10 @@ final class Builder {
     return validated;
   }
 
-  /// Configures a downrange piecewise wind profile.
+  /// Configures a downrange piecewise wind profile (originDeg = from).
   Builder windProfile(Iterable<WindPoint> points) {
     _ensureNotDisposed();
     _handle.windProfile(_validateWindProfile(points));
-    return this;
-  }
-
-  /// Configures a downrange wind profile interpreting headingDeg as origin.
-  Builder windProfileOrigin(Iterable<WindPoint> points) {
-    _ensureNotDisposed();
-    _handle.windProfileOrigin(_validateWindProfile(points));
     return this;
   }
 

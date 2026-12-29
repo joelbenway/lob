@@ -25,7 +25,7 @@ import createLobModule from "./lob.mjs";
  */
 
 const EXPECTED_ABI_MAJOR = 0;
-const EXPECTED_ABI_MINOR = 17;
+const EXPECTED_ABI_MINOR = 18;
 
 function isCompatibleAbi(versionString, expectedMajor, expectedMinor) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(versionString);
@@ -65,7 +65,7 @@ const OUTPUT_FIELDS = 6;
 const UINT32_MAX = 0xffffffff;
 const WIND_POINT_KEYS = new Set([
   "rangeFt",
-  "headingDeg",
+  "originDeg",
   "speedMph",
   "heightFt",
 ]);
@@ -1012,12 +1012,14 @@ export class Builder {
   }
 
   /**
-   * Configure a downrange piecewise wind profile.
+   * Configure a downrange piecewise wind profile (origin-based).
    *
    * Wind points define localized wind vectors at discrete distances from the
-   * firing site. Range points must be strictly ascending.
+   * firing site. Range points must be strictly ascending. Each point's
+   * `originDeg` is the direction air blows *from* (0 = headwind -X,
+   * 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
    *
-   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number | null}>} points
+   * @param {Array<{rangeFt: number, originDeg: number, speedMph: number, heightFt?: number | null}>} points
    *   Array of wind point objects.
    * @returns {this}
    * @throws {TypeError} If `points` is not an array or elements are not valid objects.
@@ -1042,9 +1044,9 @@ export class Builder {
         }
       }
       const rangeFt = finiteNumber(point.rangeFt, `points[${index}].rangeFt`);
-      const headingDeg = finiteNumber(
-        point.headingDeg,
-        `points[${index}].headingDeg`,
+      const originDeg = finiteNumber(
+        point.originDeg,
+        `points[${index}].originDeg`,
       );
       const speedMph = finiteNumber(
         point.speedMph,
@@ -1054,51 +1056,10 @@ export class Builder {
       if (point.heightFt !== undefined && point.heightFt !== null) {
         height = finiteNumber(point.heightFt, `points[${index}].heightFt`);
       }
-      rows.push([rangeFt, headingDeg, speedMph, height]);
+      rows.push([rangeFt, originDeg, speedMph, height]);
     }
     const pointer = this.#replaceWindBuffer(rows);
     return this.#call("_LobBuilderWindProfile", pointer, rows.length);
-  }
-
-  /**
-   * Configure a downrange wind profile interpreting headingDeg as wind origin (from).
-   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number | null}>} points
-   * @returns {this}
-   */
-  windProfileOrigin(points) {
-    if (!Array.isArray(points)) {
-      throw new TypeError("lob: points must be an array");
-    }
-    const rows = [];
-    for (let index = 0; index < points.length; index += 1) {
-      const point = points[index];
-      if (typeof point !== "object" || point === null || Array.isArray(point)) {
-        throw new TypeError(`lob: points[${index}] must be an object`);
-      }
-      for (const key of Object.keys(point)) {
-        if (!WIND_POINT_KEYS.has(key)) {
-          throw new TypeError(
-            `lob: points[${index}] has unknown property "${key}"`,
-          );
-        }
-      }
-      const rangeFt = finiteNumber(point.rangeFt, `points[${index}].rangeFt`);
-      const headingDeg = finiteNumber(
-        point.headingDeg,
-        `points[${index}].headingDeg`,
-      );
-      const speedMph = finiteNumber(
-        point.speedMph,
-        `points[${index}].speedMph`,
-      );
-      let height = NaN;
-      if (point.heightFt !== undefined && point.heightFt !== null) {
-        height = finiteNumber(point.heightFt, `points[${index}].heightFt`);
-      }
-      rows.push([rangeFt, headingDeg, speedMph, height]);
-    }
-    const pointer = this.#replaceWindBuffer(rows);
-    return this.#call("_LobBuilderWindProfileOrigin", pointer, rows.length);
   }
 
   /**

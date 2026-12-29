@@ -148,10 +148,14 @@ class InverseRow:
 
 @dataclass(frozen=True, slots=True)
 class WindPoint:
-    """Downrange wind profile measurement point."""
+    """Downrange wind profile measurement point.
+
+    `origin_deg` is the direction air blows *from* in degrees (0 = headwind
+    -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
+    """
 
     range_ft: float
-    heading_deg: float
+    origin_deg: float
     speed_mph: float
     height_ft: float | None = None
 
@@ -231,7 +235,7 @@ def _float_sequence(values: object, name: str) -> list[float]:
     ]
 
 
-_WIND_POINT_REQUIRED_KEYS = frozenset({"range_ft", "heading_deg", "speed_mph"})
+_WIND_POINT_REQUIRED_KEYS = frozenset({"range_ft", "origin_deg", "speed_mph"})
 _WIND_POINT_KEYS = _WIND_POINT_REQUIRED_KEYS | {"height_ft"}
 
 
@@ -240,7 +244,7 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
     for index, item in enumerate(_iter_items(points, "points")):
         if isinstance(item, WindPoint):
             raw_range: object = item.range_ft
-            raw_heading: object = item.heading_deg
+            raw_heading: object = item.origin_deg
             raw_speed: object = item.speed_mph
             raw_height: object = item.height_ft
         elif isinstance(item, Mapping):
@@ -258,7 +262,7 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
                     f"lob: points[{index}] missing required keys: {missing_keys}"
                 )
             raw_range = item["range_ft"]
-            raw_heading = item["heading_deg"]
+            raw_heading = item["origin_deg"]
             raw_speed = item["speed_mph"]
             raw_height = item.get("height_ft")
         else:
@@ -267,14 +271,14 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
             )
 
         range_ft = finite_float(raw_range, f"points[{index}].range_ft")
-        heading_deg = finite_float(raw_heading, f"points[{index}].heading_deg")
+        origin_deg = finite_float(raw_heading, f"points[{index}].origin_deg")
         speed_mph = finite_float(raw_speed, f"points[{index}].speed_mph")
         height_ft = (
             math.nan
             if raw_height is None
             else finite_float(raw_height, f"points[{index}].height_ft")
         )
-        result.append((range_ft, heading_deg, speed_mph, height_ft))
+        result.append((range_ft, origin_deg, speed_mph, height_ft))
     return result
 
 
@@ -645,7 +649,7 @@ class Builder:
     def wind_profile(
         self, points: Iterable[WindPoint | Mapping[str, float | None]]
     ) -> Builder:
-        """Configure a downrange piecewise wind profile."""
+        """Configure a downrange piecewise wind profile (origin_deg = from)."""
         buf = self._require_buf()
         rows = _wind_points(points)
         count = len(rows)
@@ -654,20 +658,6 @@ class Builder:
         )
         self._wind_buffer = c_points
         _ffi.lib.LobBuilderWindProfile(buf, c_points, count)
-        return self
-
-    def wind_profile_origin(
-        self, points: Iterable[WindPoint | Mapping[str, float | None]]
-    ) -> Builder:
-        """Configure a downrange wind profile with heading_deg as wind origin."""
-        buf = self._require_buf()
-        rows = _wind_points(points)
-        count = len(rows)
-        c_points = (_ffi.LobWindPointStruct * max(1, count))(
-            *(_ffi.LobWindPointStruct(*row) for row in rows)
-        )
-        self._wind_buffer = c_points
-        _ffi.lib.LobBuilderWindProfileOrigin(buf, c_points, count)
         return self
 
     def wind_shear_exponent(self, value: float) -> Builder:
@@ -946,7 +936,10 @@ class Context:
         """Return an owned copy of the 60 pre-scaled drag spline coefficients.
 
         BC and atmosphere reference are baked in; pair with
-        ``Builder.spline_coefficients`` to cache curves across weather rebuilds.
+        ``Builder.spline_coefficients`` to cache curves across rebuilds. For
+        FPS-based BC velocity bands, firing-site speed of sound is also baked
+        into the FPS-to-Mach mapping, so cached coefficients are only valid at
+        the same speed of sound (otherwise refit the original FPS bands).
         """
         buf = self._require_buf()
         count = 60
