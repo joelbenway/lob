@@ -372,16 +372,16 @@ double ContextGravityMagnitude(const LobContext& ctx) noexcept {
   return std::hypot(ctx.gravity.x, ctx.gravity.y);
 }
 
+constexpr auto kFullTurnDeg = static_cast<double>(kDegreesPerTurn);
+constexpr double kHalfTurnDeg = kFullTurnDeg / 2.0;
+constexpr double kQuarterTurnDeg = kFullTurnDeg / 4.0;
+
 RadiansT HeadingDegToRad(double value) {
-  if (!std::isfinite(value)) {
-    return RadiansT(value);
-  }
-  const double kFullTurn = static_cast<double>(kDegreesPerTurn);
-  const double kQuarterTurn = kFullTurn / 4.0;
-  double angle =
-      std::fmod(-std::fmod(value, kFullTurn) + kQuarterTurn, kFullTurn);
+  assert(std::isfinite(value));
+  double angle = std::fmod(-std::fmod(value, kFullTurnDeg) + kQuarterTurnDeg,
+                           kFullTurnDeg);
   if (angle < 0.0) {
-    angle += kFullTurn;
+    angle += kFullTurnDeg;
   }
   return RadiansT(DegreesT(angle));
 }
@@ -390,8 +390,7 @@ RadiansT ValidatedHeadingDegToRad(double value) {
   if (std::isnan(value)) {
     return RadiansT(value);
   }
-  if (!std::isfinite(value) ||
-      std::fabs(value) > static_cast<double>(kDegreesPerTurn)) {
+  if (!std::isfinite(value) || std::fabs(value) > kFullTurnDeg) {
     return RadiansT(std::numeric_limits<double>::infinity());
   }
   return HeadingDegToRad(value);
@@ -401,11 +400,10 @@ RadiansT ValidatedOriginDegToRad(double value) {
   if (std::isnan(value)) {
     return RadiansT(value);
   }
-  if (!std::isfinite(value) ||
-      std::fabs(value) > static_cast<double>(kDegreesPerTurn)) {
+  if (!std::isfinite(value) || std::fabs(value) > kFullTurnDeg) {
     return RadiansT(std::numeric_limits<double>::infinity());
   }
-  return HeadingDegToRad(value + (static_cast<double>(kDegreesPerTurn) / 2.0));
+  return HeadingDegToRad(value + kHalfTurnDeg);
 }
 
 LobErrorT ValidateWindProfile(Impl* pimpl) {
@@ -731,9 +729,8 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     double hx = 0.0;
     double hz = 0.0;
     if (std::fabs(kSpeedFps) > 0.0) {
-      const double kFullTurn = static_cast<double>(kDegreesPerTurn);
       const double kPointDeg =
-          std::fmod(point.origin_deg, kFullTurn) + (kFullTurn / 2.0);
+          std::fmod(point.origin_deg, kFullTurnDeg) + kHalfTurnDeg;
       const double kHeadingRad = HeadingDegToRad(kPointDeg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;
@@ -753,10 +750,7 @@ void BuildUniformWind(Impl* pimpl, LobContext* pout) {
     pimpl->wind_heading_rad = HeadingDegToRad(0.0);
   }
 
-  const DegreesT kFullTurn(kDegreesPerTurn);
-  if (!std::isfinite(pimpl->wind_heading_rad.Value()) ||
-      pimpl->wind_heading_rad > kFullTurn ||
-      pimpl->wind_heading_rad < kFullTurn * -1) {
+  if (!std::isfinite(pimpl->wind_heading_rad.Value())) {
     pout->error = kLobErrorWindHeadingOOR;
     return;
   }
