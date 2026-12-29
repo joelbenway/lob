@@ -133,15 +133,30 @@ bool TryParseDragObject(const nlohmann::json& item, DragTablePoint* out) {
   return false;
 }
 
+double HeadingDegToOriginDeg(double heading_deg) {
+  if (!std::isfinite(heading_deg)) {
+    return heading_deg;
+  }
+  constexpr double kFullTurnDeg = 360.0;
+  constexpr double kHalfTurnDeg = 180.0;
+  double origin_deg = std::fmod(heading_deg, kFullTurnDeg) + kHalfTurnDeg;
+  if (origin_deg >= kFullTurnDeg) {
+    origin_deg -= kFullTurnDeg;
+  } else if (origin_deg < 0.0) {
+    origin_deg += kFullTurnDeg;
+  }
+  return origin_deg;
+}
+
 bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
   if (item.is_array() && item.size() >= 3) {
     const double kRange = item.at(0).get<double>();
-    const double kHeading = item.at(1).get<double>();
+    const double kOrigin = item.at(1).get<double>();
     const double kSpeed = item.at(2).get<double>();
     const double kHeight = (item.size() >= 4)
                                ? item.at(3).get<double>()
                                : std::numeric_limits<double>::quiet_NaN();
-    *out = {kRange, kHeading, kSpeed, kHeight};
+    *out = {kRange, kOrigin, kSpeed, kHeight};
     return true;
   }
   if (item.is_object()) {
@@ -151,11 +166,13 @@ bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
     } else if (item.contains("range")) {
       range = item["range"].get<double>();
     }
-    double heading = 0.0;
+    double origin_deg = 0.0;
     if (item.contains("origin_deg")) {
-      heading = item["origin_deg"].get<double>();
+      origin_deg = item["origin_deg"].get<double>();
+    } else if (item.contains("heading_deg")) {
+      origin_deg = HeadingDegToOriginDeg(item["heading_deg"].get<double>());
     } else if (item.contains("heading")) {
-      heading = item["heading"].get<double>();
+      origin_deg = HeadingDegToOriginDeg(item["heading"].get<double>());
     }
     double speed = 0.0;
     if (item.contains("speed_mph")) {
@@ -169,7 +186,7 @@ bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
     } else if (item.contains("height")) {
       height = item["height"].get<double>();
     }
-    *out = {range, heading, speed, height};
+    *out = {range, origin_deg, speed, height};
     return true;
   }
   return false;
@@ -563,7 +580,7 @@ void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
                std::vector<lob::WindPoint>* wind_buffer) {
   *wind_buffer = ParseWindProfile(j);
   if (!wind_buffer->empty()) {
-    builder->WindProfileHeading(wind_buffer->data(), wind_buffer->size());
+    builder->WindProfile(wind_buffer->data(), wind_buffer->size());
     double shear = JsonToDouble(j, "WindShearExponent");
     if (std::isnan(shear)) {
       shear = JsonToDouble(j, "windShearExponent");
@@ -578,16 +595,28 @@ void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
     }
     if (!std::isnan(wspd) && wspd > 0.0) {
       builder->WindSpeedMph(wspd);
-      double wdeg = JsonToDouble(j, "WindHeadingDeg");
-      if (std::isnan(wdeg)) {
-        wdeg = JsonToDouble(j, "windHeadingDeg");
+      double odeg = JsonToDouble(j, "WindOriginDeg");
+      if (std::isnan(odeg)) {
+        odeg = JsonToDouble(j, "windOriginDeg");
       }
-      if (!std::isnan(wdeg)) {
-        builder->WindHeadingDeg(wdeg);
-      } else if (j.contains("WindHeading")) {
-        builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
-      } else if (j.contains("windClock")) {
-        builder->WindHeading(JsonToClockAngle(j, "windClock"));
+      if (!std::isnan(odeg)) {
+        builder->WindOriginDeg(odeg);
+      } else if (j.contains("WindOrigin")) {
+        builder->WindOrigin(JsonToClockAngle(j, "WindOrigin"));
+      } else if (j.contains("windOriginClock")) {
+        builder->WindOrigin(JsonToClockAngle(j, "windOriginClock"));
+      } else {
+        double wdeg = JsonToDouble(j, "WindHeadingDeg");
+        if (std::isnan(wdeg)) {
+          wdeg = JsonToDouble(j, "windHeadingDeg");
+        }
+        if (!std::isnan(wdeg)) {
+          builder->WindHeadingDeg(wdeg);
+        } else if (j.contains("WindHeading")) {
+          builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
+        } else if (j.contains("windClock")) {
+          builder->WindHeading(JsonToClockAngle(j, "windClock"));
+        }
       }
     }
   }

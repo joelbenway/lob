@@ -188,6 +188,48 @@ if(DEC_RES EQUAL 0)
 endif()
 message(STATUS "PASS: lobber JSON bridge fixes")
 
+# --json wind origin vs legacy heading sign semantics
+function(assert_lobber_wind_sign json_payload expected_sign context_label)
+  set(wind_temp "wind_sign_${FIXTURE_STEM}_temp.json")
+  file(WRITE "${wind_temp}" "${json_payload}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${wind_temp}"
+    RESULT_VARIABLE wind_res
+    OUTPUT_VARIABLE wind_out
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  file(REMOVE "${wind_temp}")
+  if(NOT wind_res EQUAL 0)
+    message(FATAL_ERROR "${context_label} exited ${wind_res}")
+  endif()
+  if("${expected_sign}" STREQUAL "neg")
+    string(REGEX MATCH "\"deflection\":[ ]*-[0-9]" found_sign "${wind_out}")
+  else()
+    string(REGEX MATCH "\"deflection\":[ ]*[1-9][0-9]*\\.|\"deflection\":[ ]*0\\.[0-9]*[1-9]" found_sign "${wind_out}")
+  endif()
+  if(NOT found_sign)
+    message(FATAL_ERROR "${context_label} expected ${expected_sign} deflection, got: ${wind_out}")
+  endif()
+endfunction()
+
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"origin_deg\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "neg"
+  "profile origin_deg=90 (from right, -Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"heading_deg\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "pos"
+  "profile legacy heading_deg=90 (toward right, +Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"heading\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "pos"
+  "profile legacy heading=90 (toward right, +Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindOriginDeg\":90,\"Ranges\":[500]}"
+  "neg"
+  "uniform WindOriginDeg=90 (from right, -Z)")
+message(STATUS "PASS: wind origin vs legacy heading signs")
+
 # forward table mode
 execute_process(
   COMMAND "${LOBBER}"

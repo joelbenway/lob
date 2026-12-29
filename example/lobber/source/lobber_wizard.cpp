@@ -740,9 +740,12 @@ void WizardPhaseAtmosphere(nlohmann::json* j) {
 // ---------------------------------------------------------------------------
 // Phase 5: Wind Conditions
 // ---------------------------------------------------------------------------
-std::vector<lob::WindPoint> PromptInteractiveWindProfileHeading() {
+std::vector<lob::WindPoint> PromptInteractiveWindProfile() {
   std::cout << "\nEnter 1 to 8 downrange wind stations: range_ft, "
                "origin_deg, speed_mph [, height_ft].\n"
+            << "origin_deg is the direction air blows from (0 = headwind, "
+               "90 = from right / R-to-L, 180 = tailwind, 270 = from left / "
+               "L-to-R).\n"
             << "First station must start at range 0. Ranges must be "
                "strictly increasing. Press Enter on Station 1 for sample "
                "profile.\n";
@@ -754,14 +757,14 @@ std::vector<lob::WindPoint> PromptInteractiveWindProfileHeading() {
     if (kLine.empty()) {
       if (profile.empty()) {
         constexpr double kSampleRange1 = 0.0;
-        constexpr double kSampleHeading = 90.0;
+        constexpr double kSampleOrigin = 90.0;
         constexpr double kSampleSpeed1 = 10.0;
         constexpr double kSampleHeight = 6.0;
         constexpr double kSampleRange2 = 1500.0;
         constexpr double kSampleSpeed2 = 12.0;
         profile = {
-            {kSampleRange1, kSampleHeading, kSampleSpeed1, kSampleHeight},
-            {kSampleRange2, kSampleHeading, kSampleSpeed2, kSampleHeight}};
+            {kSampleRange1, kSampleOrigin, kSampleSpeed1, kSampleHeight},
+            {kSampleRange2, kSampleOrigin, kSampleSpeed2, kSampleHeight}};
         std::cout << "Using sample wind profile (2 stations).\n";
         break;
       }
@@ -788,7 +791,7 @@ std::vector<lob::WindPoint> PromptInteractiveWindProfileHeading() {
   return profile;
 }
 
-bool IsValidWindProfileHeading(const std::vector<lob::WindPoint>& profile) {
+bool IsValidWindProfile(const std::vector<lob::WindPoint>& profile) {
   if (profile.empty() || profile.size() > kMaxWindStations) {
     return false;
   }
@@ -814,7 +817,7 @@ std::vector<lob::WindPoint> LoadWindProfileFromFileOrInteractive() {
                 << "', falling back to interactive entry.\033[0m\n";
     } else {
       const auto kProfile = ParseWindProfileFromString(kContent);
-      if (IsValidWindProfileHeading(kProfile)) {
+      if (IsValidWindProfile(kProfile)) {
         return kProfile;
       }
       std::cerr
@@ -822,7 +825,7 @@ std::vector<lob::WindPoint> LoadWindProfileFromFileOrInteractive() {
              "interactive entry.\033[0m\n";
     }
   }
-  return PromptInteractiveWindProfileHeading();
+  return PromptInteractiveWindProfile();
 }
 
 void PromptMultiStationWind(nlohmann::json* j) {
