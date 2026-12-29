@@ -1223,6 +1223,10 @@ TEST(LobApiTest, ContextAccessorsMatchStoredFieldsAndExportSpline) {
   EXPECT_DOUBLE_EQ(lob::ContextAerodynamicJumpMoa(kCtx), kCtx.aerodynamic_jump);
 
   std::array<float, lob::kLobCoeffsSize> coefs{};
+  EXPECT_EQ(
+      lob::ContextSplineCoefficients(
+          kCtx, static_cast<std::array<float, lob::kLobCoeffsSize>*>(nullptr)),
+      0U);
   EXPECT_EQ(lob::ContextSplineCoefficients(kCtx, &coefs), lob::kLobCoeffsSize);
   EXPECT_EQ(coefs, kCtx.drags);
 
