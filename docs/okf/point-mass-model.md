@@ -55,7 +55,8 @@ where `w` is the wind vector, `g` is gravity, and `k` collects the
 Mach-dependent drag coefficient with the local air density. Drag acts
 on the velocity _relative to the air_, not relative to the ground,
 which is the entire reason wind enters the drag term and not as a
-separate nudge.
+separate nudge. (The drag-curve Mach lookup uses airspeed `|v - w|`
+divided by the local speed of sound.)
 
 Because lob steps by down-range distance, everything divides through by
 the down-range velocity component:
@@ -141,19 +142,24 @@ step through and dividing by its down-range velocity is undefined.
 That happens when a lofted shot has passed its apex and is falling
 nearly straight down.
 
-When down-range velocity becomes nonpositive, `DsDxCore` zeroes the
-derivative contribution and the step helpers hold velocity at zero;
-this prevents continued descent in the distance-based integration rather
-than producing a division by zero. Both solver families handle terminal
-and stalled states explicitly: the angle-solving helper `FireToTarget` —
-hence both `SolveAngle` and `SolveAngleELR` — checks for nonpositive
-down-range speed, `max_time`, and `minimum_speed` before each step and
-returns "no answer" (`NaN`). Likewise, `SolveRanges` — behind `LobSolve`
-and `LobSolveELR` — checks those thresholds at launch before stepping
-(including speed thresholds derived from `minimum_energy`), emits the
-launch state only if range zero was not already recorded, and thereby
-maintains the invariant that speed starts strictly above `minimum_speed`
-so any subsequent step that zeroes velocity terminates immediately on the
+When down-range velocity becomes nonpositive, `DsDxCore6` (wrapped by
+`DsDxCore`) zeroes the derivative contribution and `TrajectoryStepper::Step`
+holds velocity at zero; this prevents continued descent in the
+distance-based integration rather than producing a division by zero. Both
+solver families handle terminal and stalled states explicitly: the
+angle-solving helper `FireStateToTarget` — behind `SolveAngle`,
+`SolveAngleELR`, `SolveAngleAzimuth`, and `SolveZeroAngles` — checks for
+nonpositive down-range speed, `max_time`, `minimum_speed`, and the
+100,000-step cap before each step (using subdivided `StepToTarget`
+recovery if a step stalls mid-step) and returns "no answer" (`NaN`).
+Likewise, `SolveRanges` — behind `LobSolve` and `LobSolveELR` — checks
+those thresholds plus steep drop (`|vy| > 3 * vx`) at launch before
+stepping (including speed thresholds derived from `minimum_energy`),
+emits the launch state only if range zero was not already recorded, and
+places mid-step terminal rows via bisection on the cubic Hermite dense
+output. It also enforces the 100,000-step cap and maintains the
+invariant that speed starts strictly above `minimum_speed` so any
+subsequent step that zeroes velocity terminates immediately on the
 minimum-speed check.
 Because `LobSolveInverse` and `LobSolveInverseELR` start from `LobSolve`
 and truncate at the first row short of its requested range, all forward
@@ -199,7 +205,7 @@ Stated plainly, because they bound what the solutions mean:
   `g` uses WGS 84 Somigliana normal gravity and Cassinis height
   dependence (held constant in fixed-density solvers, scaled in flight
   in ELR solvers).
-- **Stationary, horizontally planar wind field.** Wind can vary piecewise linearly along down-range stations (`WindProfile`) and scale vertically with height via a Hellmann power-law exponent (`WindShearExponent`), or be supplied as a uniform vector, rather than modeling unsteady turbulence.
+- **Stationary, horizontally planar wind field.** Wind can vary piecewise linearly along down-range stations (`WindProfile`) and scale vertically with height via a Hellmann power-law exponent (`WindShearExponent`, with `height above shot plane + 1 ft` reference offset clamped to `[1, 300]` ft — so e.g. 1 ft above the shot plane uses a 2-ft shear height), or be supplied as a uniform vector, rather than modeling unsteady turbulence.
 
 ## Related
 
@@ -207,5 +213,5 @@ Stated plainly, because they bound what the solutions mean:
   how the ballistic coefficient is folded into it.
 - [Adams-Bashforth Integration](adams-bashforth-integration.md): the method that advances this
   system along its trajectory.
-- [Angle Solver, in Depth](angle-solver.md): fires candidate
+- [Angle Solver Mechanics](angle-solver.md): fires candidate
   trajectories through this model and reads back the miss.

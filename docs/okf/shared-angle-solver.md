@@ -22,5 +22,5 @@ features at once, with a smaller diff than guarding every caller. The
 two density flavors (`SolveAngle` and `SolveAngleELR`) are entry points
 over that one shared search, not rival implementations. See
 [Angle Solver Mechanics](angle-solver.md) for the dedicated treatment, and
-[Drag](drag-model.md) for how the curves it flies were
+[Drag Model](drag-model.md) for how the curves it flies were
 built.
