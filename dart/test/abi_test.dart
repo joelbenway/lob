@@ -516,7 +516,7 @@ void main() {
           r"symbol:\s*'(Lob[A-Za-z0-9]+)'",
         ).allMatches(ffiSrc).map((m) => m.group(1)!).toSet();
 
-        expect(headerSymbols, hasLength(97));
+        expect(headerSymbols, hasLength(105));
         expect(boundSymbols, equals(headerSymbols));
       },
     );

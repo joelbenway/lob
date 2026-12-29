@@ -988,6 +988,80 @@ inline size_t Solve(const Context& ctx, const uint32_t* pranges, Output* pouts,
                     size);
 }
 
+/** @brief Returns firing-site speed of sound in fps, or NaN if invalid. */
+inline double ContextSpeedOfSoundFps(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextSpeedOfSoundFps(
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns firing-site air density in lb/ft^3, or NaN if invalid. */
+inline double ContextAirDensityLbsPerCuFt(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextAirDensityLbsPerCuFt(
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns firing-site gravity magnitude in ft/s^2, or NaN if invalid.
+ */
+inline double ContextGravityFpsSq(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextGravityFpsSq(reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns computed bore elevation zero angle in MOA, or NaN if invalid.
+ */
+inline double ContextZeroAngleMoa(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextZeroAngleMoa(reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns computed bore azimuth zero angle in MOA, or NaN if invalid.
+ */
+inline double ContextZeroAzimuthMoa(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextZeroAzimuthMoa(
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns gyroscopic stability factor (Sg), or NaN if invalid/unset. */
+inline double ContextStabilityFactor(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextStabilityFactor(
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns Litz aerodynamic jump in MOA (0.0 if unset), or NaN if
+ * invalid. */
+inline double ContextAerodynamicJumpMoa(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextAerodynamicJumpMoa(
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/**
+ * @brief Copies pre-scaled lob-native drag spline coefficients into pcoefs.
+ * @return kLobCoeffsSize on success, or 0 if invalid or count too small.
+ */
+inline size_t ContextSplineCoefficients(const Context& ctx, float* pcoefs,
+                                        size_t count) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextSplineCoefficients(
+      reinterpret_cast<const ::LobContext*>(&ctx), pcoefs, count);
+}
+
+/**
+ * @brief Copies pre-scaled lob-native drag spline coefficients into pcoefs.
+ * @return kLobCoeffsSize on success, or 0 if invalid or pcoefs is null.
+ */
+inline size_t ContextSplineCoefficients(
+    const Context& ctx, std::array<float, kLobCoeffsSize>* pcoefs) noexcept {
+  if (pcoefs == nullptr) {
+    return 0U;
+  }
+  return ContextSplineCoefficients(ctx, pcoefs->data(), pcoefs->size());
+}
+
 /**
  * @brief Solves the exterior ballistics problem for a given set of ranges.
  * Results contain a forward-solution.

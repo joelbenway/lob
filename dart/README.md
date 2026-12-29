@@ -74,6 +74,8 @@ Future<void> main() async {
 
 Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without throwing.
 
+`Context` also exposes read-only derived values from the build: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor` (`NaN` if unset), `aerodynamicJumpMoa` (`0.0` if no crosswind/spin), and `splineCoefficients()` (owned `Float32List` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.splineCoefficients(...)`).
+
 ## Wind Profiles
 
 Model multi-point downrange wind with `Builder.windProfile(...)` using `WindPoint` instances and optional power-law boundary layer shear via `Builder.windShearExponent(...)`. Wind heading is the direction air blows *toward* (`0.0°` / `12` o'clock = tailwind / `+X`, `90.0°` / `3` o'clock = left-to-right / `+Z` shooter's right, `180.0°` / `6` o'clock = headwind / `-X`, `270.0°` / `9` o'clock = right-to-left / `-Z` shooter's left); positive `deflectionInch` and positive `opticLateralOffsetInches` both correspond to `+Z` (the shooter's right):

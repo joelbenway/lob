@@ -144,6 +144,22 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
     _bind(library, "LobBuilderSize", [], ctypes.c_size_t)
     _bind(library, "LobContextSize", [], ctypes.c_size_t)
     _bind(library, "LobContextError", [ctypes.c_void_p], ctypes.c_uint8)
+    for name in (
+        "LobContextSpeedOfSoundFps",
+        "LobContextAirDensityLbsPerCuFt",
+        "LobContextGravityFpsSq",
+        "LobContextZeroAngleMoa",
+        "LobContextZeroAzimuthMoa",
+        "LobContextStabilityFactor",
+        "LobContextAerodynamicJumpMoa",
+    ):
+        _bind(library, name, [ctypes.c_void_p], ctypes.c_double)
+    _bind(
+        library,
+        "LobContextSplineCoefficients",
+        [ctypes.c_void_p, c_float_p, ctypes.c_size_t],
+        ctypes.c_size_t,
+    )
 
     _bind(library, "LobBuilderInit", [ctypes.c_void_p], None)
     _bind(library, "LobBuilderDestroy", [ctypes.c_void_p], None)

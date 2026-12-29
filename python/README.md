@@ -74,6 +74,8 @@ with (
 
 Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without raising an error.
 
+`Context` also exposes read-only derived values from the build: `speed_of_sound_fps`, `air_density_lbs_per_cu_ft`, `gravity_fps_sq`, `zero_angle_moa`, `zero_azimuth_moa`, `stability_factor` (`NaN` if unset), `aerodynamic_jump_moa` (`0.0` if no crosswind/spin), and `spline_coefficients()` (owned `list[float]` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.spline_coefficients(...)`).
+
 ## Wind Configuration
 
 For uniform wind, specify direction (the direction air blows *toward*) with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire: `0.0` = tailwind / `+X`, `90.0` = left-to-right / `+Z` shooter's right, `180.0` = headwind / `-X`, `270.0` = right-to-left / `-Z` shooter's left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`: `12` = tailwind, `3` = left-to-right). Positive `deflection_inch` and positive `optic_lateral_offset_inches` both correspond to `+Z` (the shooter's right).

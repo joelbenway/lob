@@ -1269,9 +1269,10 @@ void PrintTable(const lob::Context& ctx, const lob::Output* outputs,
             << std::setw(extra_width(kSF)) << kSF << std::setw(extra_width(kSS))
             << kSS << "\033[0m\n";
   std::cout << std::left << std::setw(extra_width(kZA)) << std::fixed
-            << std::setprecision(2) << ctx.zero_angle
-            << std::setw(extra_width(kSF)) << ctx.stability_factor
-            << std::setw(extra_width(kSS)) << ctx.speed_of_sound << "\n\n";
+            << std::setprecision(2) << lob::ContextZeroAngleMoa(ctx)
+            << std::setw(extra_width(kSF)) << lob::ContextStabilityFactor(ctx)
+            << std::setw(extra_width(kSS)) << lob::ContextSpeedOfSoundFps(ctx)
+            << "\n\n";
 
   if (mode == SolverMode::kInverse) {
     std::cout

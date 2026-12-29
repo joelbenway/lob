@@ -1195,6 +1195,44 @@ TEST(LobAPITest, CoarseStepTimeOfFlightRemainsMonotonic) {
   }
 }
 
+TEST(LobApiTest, ContextAccessorsMatchStoredFieldsAndExportSpline) {
+  const lob::Context kCtx = lob::Builder()
+                                .BallisticCoefficientPsi(0.275)
+                                .BCDragFunction(lob::DragFunctionT::kG7)
+                                .InitialVelocityFps(2850.0)
+                                .ZeroAngleMOA(5.0)
+                                .DiameterInch(0.264)
+                                .MassGrains(140.0)
+                                .LengthInch(1.38)
+                                .TwistInchesPerTurn(8.0)
+                                .WindHeading(lob::ClockAngleT::kIII)
+                                .WindSpeedMph(10.0)
+                                .AltitudeOfFiringSiteFt(5000.0)
+                                .TemperatureDegF(20.0)
+                                .RelativeHumidityPercent(80.0)
+                                .Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+
+  EXPECT_DOUBLE_EQ(lob::ContextSpeedOfSoundFps(kCtx), kCtx.speed_of_sound);
+  EXPECT_GT(lob::ContextAirDensityLbsPerCuFt(kCtx), 0.0);
+  EXPECT_DOUBLE_EQ(lob::ContextGravityFpsSq(kCtx),
+                   std::hypot(kCtx.gravity.x, kCtx.gravity.y));
+  EXPECT_DOUBLE_EQ(lob::ContextZeroAngleMoa(kCtx), kCtx.zero_angle);
+  EXPECT_DOUBLE_EQ(lob::ContextZeroAzimuthMoa(kCtx), kCtx.zero_azimuth);
+  EXPECT_DOUBLE_EQ(lob::ContextStabilityFactor(kCtx), kCtx.stability_factor);
+  EXPECT_DOUBLE_EQ(lob::ContextAerodynamicJumpMoa(kCtx), kCtx.aerodynamic_jump);
+
+  std::array<float, lob::kLobCoeffsSize> coefs{};
+  EXPECT_EQ(lob::ContextSplineCoefficients(kCtx, &coefs), lob::kLobCoeffsSize);
+  EXPECT_EQ(coefs, kCtx.drags);
+
+  std::array<float, lob::kLobCoeffsSize> raw_coefs{};
+  EXPECT_EQ(
+      lob::ContextSplineCoefficients(kCtx, raw_coefs.data(), raw_coefs.size()),
+      lob::kLobCoeffsSize);
+  EXPECT_EQ(raw_coefs, kCtx.drags);
+}
+
 }  // namespace tests
 
 // This file is part of lob.

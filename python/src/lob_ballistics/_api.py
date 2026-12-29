@@ -868,6 +868,57 @@ class Context:
             row_factory=InverseRow,
         )
 
+    @property
+    def speed_of_sound_fps(self) -> float:
+        """Return firing-site speed of sound in fps stored in this context."""
+        return float(_ffi.lib.LobContextSpeedOfSoundFps(self._require_buf()))
+
+    @property
+    def air_density_lbs_per_cu_ft(self) -> float:
+        """Return firing-site air density in lb/ft^3 derived from this context."""
+        return float(
+            _ffi.lib.LobContextAirDensityLbsPerCuFt(self._require_buf())
+        )
+
+    @property
+    def gravity_fps_sq(self) -> float:
+        """Return firing-site gravity magnitude in ft/s^2 stored in this context."""
+        return float(_ffi.lib.LobContextGravityFpsSq(self._require_buf()))
+
+    @property
+    def zero_angle_moa(self) -> float:
+        """Return computed bore elevation zero angle in MOA."""
+        return float(_ffi.lib.LobContextZeroAngleMoa(self._require_buf()))
+
+    @property
+    def zero_azimuth_moa(self) -> float:
+        """Return computed bore azimuth zero angle in MOA."""
+        return float(_ffi.lib.LobContextZeroAzimuthMoa(self._require_buf()))
+
+    @property
+    def stability_factor(self) -> float:
+        """Return Miller/Boatright stability factor (Sg), or NaN if unset."""
+        return float(_ffi.lib.LobContextStabilityFactor(self._require_buf()))
+
+    @property
+    def aerodynamic_jump_moa(self) -> float:
+        """Return Litz aerodynamic jump in MOA (0.0 if no crosswind/spin)."""
+        return float(_ffi.lib.LobContextAerodynamicJumpMoa(self._require_buf()))
+
+    def spline_coefficients(self) -> list[float]:
+        """Return an owned copy of the 60 pre-scaled drag spline coefficients.
+
+        BC and atmosphere reference are baked in; pair with
+        ``Builder.spline_coefficients`` to cache curves across weather rebuilds.
+        """
+        buf = self._require_buf()
+        count = 60
+        out = (ctypes.c_float * count)()
+        copied = int(_ffi.lib.LobContextSplineCoefficients(buf, out, count))
+        if copied != count:
+            raise RuntimeError("lob: failed to read spline coefficients")
+        return [float(v) for v in out]
+
     def close(self) -> None:
         """Release the underlying context buffer."""
         self._buf = None

@@ -282,6 +282,30 @@ export class Context {
   /** Extended Long Range (ELR) inverse solve in yards returning MOA adjustments. */
   solveInverseELRYds(rangesYd: NumberSequence): InverseTrajectoryRow[];
 
+  /** Firing-site speed of sound in fps stored in this context. */
+  readonly speedOfSoundFps: number;
+
+  /** Firing-site air density in lb/ft^3 derived from this context. */
+  readonly airDensityLbsPerCuFt: number;
+
+  /** Firing-site gravity magnitude in ft/s^2 stored in this context. */
+  readonly gravityFpsSq: number;
+
+  /** Computed bore elevation zero angle in MOA. */
+  readonly zeroAngleMoa: number;
+
+  /** Computed bore azimuth zero angle in MOA. */
+  readonly zeroAzimuthMoa: number;
+
+  /** Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if unset. */
+  readonly stabilityFactor: number;
+
+  /** Computed Litz aerodynamic jump in MOA (0 if no crosswind/spin). */
+  readonly aerodynamicJumpMoa: number;
+
+  /** Owned copy of the 60 pre-scaled lob-native drag spline coefficients (BC/atmosphere baked in). */
+  splineCoefficients(): Float32Array;
+
   /** Explicitly release WebAssembly resources. Idempotent. */
   dispose(): void;
 

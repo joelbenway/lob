@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import 'dart:typed_data';
+
 import 'package:lob/lob.dart';
 import 'package:test/test.dart';
 
@@ -571,6 +573,80 @@ void main() {
       expect(ftLbsToJ(jToFtLbs(3500.0)), closeTo(3500.0, 1e-9));
       expect(sToMs(msToS(250.0)), closeTo(250.0, 1e-9));
       expect(sToUs(usToS(12500.0)), closeTo(12500.0, 1e-9));
+    });
+  });
+
+  group('Context derived accessors', () {
+    test('exposes exact values, owned spline copy, and guards disposed', () {
+      final b = _make308Builder()
+        ..lengthInch(1.38)
+        ..twistInchesPerTurn(8.0)
+        ..windHeadingClock(ClockAngle.iii)
+        ..windSpeedMph(10.0)
+        ..altitudeOfFiringSiteFt(5000.0)
+        ..temperatureDegF(20.0)
+        ..relativeHumidityPercent(80.0);
+      final ctx = b.build();
+      b.dispose();
+
+      final sos = ctx.speedOfSoundFps;
+      expect(sos.isFinite, isTrue);
+      expect(sos, isNot(equals(1116.45)));
+      expect(ctx.airDensityLbsPerCuFt, greaterThan(0.0));
+      expect(ctx.gravityFpsSq.isFinite, isTrue);
+      final za = ctx.zeroAngleMoa;
+      final zaz = ctx.zeroAzimuthMoa;
+      expect(za.isFinite, isTrue);
+      expect(zaz.isFinite, isTrue);
+      expect(ctx.stabilityFactor.isFinite, isTrue);
+      expect(ctx.aerodynamicJumpMoa.isFinite, isTrue);
+      final coefs = ctx.splineCoefficients();
+      expect(coefs, isA<Float32List>());
+      expect(coefs.length, equals(60));
+      final saved = Float32List.fromList(coefs);
+      final expected = ctx.solveYds([0, 300, 600]);
+      ctx.dispose();
+
+      expect(coefs, equals(saved));
+      expect(() => ctx.speedOfSoundFps, throwsStateError);
+      expect(() => ctx.airDensityLbsPerCuFt, throwsStateError);
+      expect(() => ctx.gravityFpsSq, throwsStateError);
+      expect(() => ctx.zeroAngleMoa, throwsStateError);
+      expect(() => ctx.zeroAzimuthMoa, throwsStateError);
+      expect(() => ctx.stabilityFactor, throwsStateError);
+      expect(() => ctx.aerodynamicJumpMoa, throwsStateError);
+      expect(ctx.splineCoefficients, throwsStateError);
+
+      final rebuilt = Builder()
+        ..splineCoefficients(coefs)
+        ..diameterInch(0.308)
+        ..massGrains(168)
+        ..lengthInch(1.38)
+        ..twistInchesPerTurn(8.0)
+        ..initialVelocityFps(2700)
+        ..zeroAngleMoa(za)
+        ..zeroAzimuthMoa(zaz)
+        ..windHeadingClock(ClockAngle.iii)
+        ..windSpeedMph(10.0)
+        ..altitudeOfFiringSiteFt(5000.0)
+        ..temperatureDegF(20.0)
+        ..relativeHumidityPercent(80.0);
+      final ctx2 = rebuilt.build();
+      rebuilt.dispose();
+      final got = ctx2.solveYds([0, 300, 600]);
+      ctx2.dispose();
+      expect(got[2].velocityFps, equals(expected[2].velocityFps));
+      expect(got[2].timeOfFlightSec, equals(expected[2].timeOfFlightSec));
+
+      final plain = Builder()
+        ..ballisticCoefficientPsi(0.243)
+        ..initialVelocityFps(2700)
+        ..zeroAngleMoa(5.0);
+      final ctxPlain = plain.build();
+      plain.dispose();
+      expect(ctxPlain.stabilityFactor.isNaN, isTrue);
+      expect(ctxPlain.aerodynamicJumpMoa, equals(0.0));
+      ctxPlain.dispose();
     });
   });
 }

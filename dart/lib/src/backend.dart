@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import 'dart:typed_data';
+
 import 'api.dart';
 import 'backend_stub.dart'
     if (dart.library.ffi) 'backend_ffi.dart'
@@ -296,6 +298,30 @@ abstract interface class ContextHandle {
 
   /// Solves inverse sight-adjustment rows for ascending whole-foot [rangesFt].
   List<InverseRow> solveInverse(List<int> rangesFt, {required bool elr});
+
+  /// Firing-site speed of sound in fps stored in this context.
+  double get speedOfSoundFps;
+
+  /// Firing-site air density in lb/ft^3 derived from this context.
+  double get airDensityLbsPerCuFt;
+
+  /// Firing-site gravity magnitude in ft/s^2 stored in this context.
+  double get gravityFpsSq;
+
+  /// Computed bore elevation zero angle in MOA.
+  double get zeroAngleMoa;
+
+  /// Computed bore azimuth zero angle in MOA.
+  double get zeroAzimuthMoa;
+
+  /// Computed gyroscopic stability factor (Sg), or NaN if unset.
+  double get stabilityFactor;
+
+  /// Computed Litz aerodynamic jump in MOA (0.0 if no crosswind/spin).
+  double get aerodynamicJumpMoa;
+
+  /// Owned copy of the 60 pre-scaled lob-native drag spline coefficients.
+  Float32List splineCoefficients();
 
   /// Releases the underlying context buffer.
   ///

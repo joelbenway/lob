@@ -6,6 +6,7 @@
 library;
 
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
@@ -417,6 +418,38 @@ external void _lobBuilderBuild(Pointer<Uint8> pbuilder, Pointer<Uint8> presult);
 
 @Native<Uint8 Function(Pointer<Uint8>)>(symbol: 'LobContextError')
 external int _lobContextError(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextSpeedOfSoundFps')
+external double _lobContextSpeedOfSoundFps(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(
+  symbol: 'LobContextAirDensityLbsPerCuFt',
+)
+external double _lobContextAirDensityLbsPerCuFt(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextGravityFpsSq')
+external double _lobContextGravityFpsSq(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextZeroAngleMoa')
+external double _lobContextZeroAngleMoa(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextZeroAzimuthMoa')
+external double _lobContextZeroAzimuthMoa(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextStabilityFactor')
+external double _lobContextStabilityFactor(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextAerodynamicJumpMoa')
+external double _lobContextAerodynamicJumpMoa(Pointer<Uint8> pctx);
+
+@Native<Size Function(Pointer<Uint8>, Pointer<Float>, Size)>(
+  symbol: 'LobContextSplineCoefficients',
+)
+external int _lobContextSplineCoefficients(
+  Pointer<Uint8> pctx,
+  Pointer<Float> pcoefs,
+  int count,
+);
 
 // 51-54: Solvers (4)
 @Native<
@@ -1452,6 +1485,63 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
       if (outsPtr != null) {
         calloc.free(outsPtr);
       }
+    }
+  }
+
+  @override
+  double get speedOfSoundFps {
+    _ensureNotDisposed();
+    return _lobContextSpeedOfSoundFps(_ptr);
+  }
+
+  @override
+  double get airDensityLbsPerCuFt {
+    _ensureNotDisposed();
+    return _lobContextAirDensityLbsPerCuFt(_ptr);
+  }
+
+  @override
+  double get gravityFpsSq {
+    _ensureNotDisposed();
+    return _lobContextGravityFpsSq(_ptr);
+  }
+
+  @override
+  double get zeroAngleMoa {
+    _ensureNotDisposed();
+    return _lobContextZeroAngleMoa(_ptr);
+  }
+
+  @override
+  double get zeroAzimuthMoa {
+    _ensureNotDisposed();
+    return _lobContextZeroAzimuthMoa(_ptr);
+  }
+
+  @override
+  double get stabilityFactor {
+    _ensureNotDisposed();
+    return _lobContextStabilityFactor(_ptr);
+  }
+
+  @override
+  double get aerodynamicJumpMoa {
+    _ensureNotDisposed();
+    return _lobContextAerodynamicJumpMoa(_ptr);
+  }
+
+  @override
+  Float32List splineCoefficients() {
+    _ensureNotDisposed();
+    final ptr = calloc<Float>(splineCoefCount);
+    try {
+      final copied = _lobContextSplineCoefficients(_ptr, ptr, splineCoefCount);
+      if (copied != splineCoefCount) {
+        throw StateError('Failed to read spline coefficients from context');
+      }
+      return Float32List.fromList(ptr.asTypedList(splineCoefCount));
+    } finally {
+      calloc.free(ptr);
     }
   }
 
