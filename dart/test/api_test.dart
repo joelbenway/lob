@@ -71,7 +71,7 @@ void main() {
         expect(builder.windSpeedFps(10.0), same(builder));
         expect(builder.windSpeedMph(10.0), same(builder));
         expect(
-          builder.windProfileHeading(const [
+          builder.windProfile(const [
             WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
           ]),
           same(builder),
@@ -360,7 +360,7 @@ void main() {
       () {
         final bNull = _make308Builder()
           ..windShearExponent(0.2)
-          ..windProfileHeading(const [
+          ..windProfile(const [
             WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
             WindPoint(rangeFt: 1000, originDeg: 90, speedMph: 10, heightFt: 10),
           ]);
@@ -371,7 +371,7 @@ void main() {
 
         final bOneFt = _make308Builder()
           ..windShearExponent(0.2)
-          ..windProfileHeading(const [
+          ..windProfile(const [
             WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 1.0),
             WindPoint(rangeFt: 1000, originDeg: 90, speedMph: 10, heightFt: 10),
           ]);
@@ -386,17 +386,17 @@ void main() {
     );
 
     test(
-      'windProfileHeading(const []) after populated profile fails build with LobError',
+      'windProfile(const []) after populated profile fails build with LobError',
       () {
         final builder = _make308Builder()
-          ..windProfileHeading(const [
+          ..windProfile(const [
             WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
           ]);
         final validCtx = builder.build();
         expect(validCtx.solveYds(const [100]), hasLength(1));
         validCtx.dispose();
 
-        builder.windProfileHeading(const []);
+        builder.windProfile(const []);
         try {
           expect(
             builder.build,
@@ -459,7 +459,7 @@ void main() {
             const [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0],
             const [0.14, 0.14, 0.38, 0.36, 0.32, 0.27, 0.22],
           )
-          ..windProfileHeading(const [
+          ..windProfile(const [
             WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 5.0),
             WindPoint(
               rangeFt: 900,
@@ -478,7 +478,7 @@ void main() {
           throwsArgumentError,
         );
         expect(
-          () => builder.windProfileHeading(const [
+          () => builder.windProfile(const [
             WindPoint(
               rangeFt: 0,
               originDeg: 90,
@@ -673,29 +673,17 @@ void main() {
 
       final p1 = _make308Builder()
         ..windProfile([
-          const WindPoint(
-            rangeFt: 0.0,
-            originDeg: 90.0,
-            speedMph: 10.0,
-            heightFt: 5.0,
-          ),
-          const WindPoint(rangeFt: 900.0, originDeg: 0.0, speedMph: 12.0),
+          const WindPoint(rangeFt: 0.0, originDeg: 90.0, speedMph: 10.0),
         ]);
       final p2 = _make308Builder()
-        ..windProfileHeading([
-          const WindPoint(
-            rangeFt: 0.0,
-            originDeg: 270.0,
-            speedMph: 10.0,
-            heightFt: 5.0,
-          ),
-          const WindPoint(rangeFt: 900.0, originDeg: 180.0, speedMph: 12.0),
-        ]);
+        ..windOriginDeg(90.0)
+        ..windSpeedMph(10.0);
       final cp1 = p1.build();
       final cp2 = p2.build();
       p1.dispose();
       p2.dispose();
-      expect(cp1.solveYds([300, 600]), equals(cp2.solveYds([300, 600])));
+      expect(cp1.solveYds([0])[0], equals(cp2.solveYds([0])[0]));
+      expect(cp1.solveYds([300])[0].deflectionInch, lessThan(0.0));
       cp1.dispose();
       cp2.dispose();
     });

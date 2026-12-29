@@ -1063,47 +1063,6 @@ export class Builder {
   }
 
   /**
-   * Configure a downrange wind profile interpreting originDeg as wind heading (toward).
-   * @param {Array<{rangeFt: number, originDeg: number, speedMph: number, heightFt?: number | null}>} points
-   * @returns {this}
-   */
-  windProfileHeading(points) {
-    if (!Array.isArray(points)) {
-      throw new TypeError("lob: points must be an array");
-    }
-    const rows = [];
-    for (let index = 0; index < points.length; index += 1) {
-      const point = points[index];
-      if (typeof point !== "object" || point === null || Array.isArray(point)) {
-        throw new TypeError(`lob: points[${index}] must be an object`);
-      }
-      for (const key of Object.keys(point)) {
-        if (!WIND_POINT_KEYS.has(key)) {
-          throw new TypeError(
-            `lob: points[${index}] has unknown property "${key}"`,
-          );
-        }
-      }
-      const rangeFt = finiteNumber(point.rangeFt, `points[${index}].rangeFt`);
-      const originDeg = finiteNumber(
-        point.originDeg,
-        `points[${index}].originDeg`,
-      );
-      const speedMph = finiteNumber(
-        point.speedMph,
-        `points[${index}].speedMph`,
-      );
-      let height = NaN;
-      if (point.heightFt !== undefined && point.heightFt !== null) {
-        height = finiteNumber(point.heightFt, `points[${index}].heightFt`);
-      }
-      rows.push([rangeFt, originDeg, speedMph, height]);
-    }
-    const pointer = this.#replaceWindBuffer(rows);
-    return this.#call("_LobBuilderWindProfileHeading", pointer, rows.length);
-  }
-
-  /**
    * Set atmospheric wind shear power law exponent.
    *
    * Defines how wind speed scales with altitude above ground level.

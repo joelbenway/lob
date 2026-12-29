@@ -20,7 +20,7 @@ The following can be accounted for in lob's solutions:
    * Full Coriolis effect (latitude and firing azimuth) :globe_with_meridians:
  * **Wind & Atmospheric boundary layer** :flags:
    * Uniform wind by heading (direction *toward*) or meteorological origin (direction *from*) in clock angles or degrees
-   * Multi-point down-range wind profiles (origin-based by default, or heading via `WindProfileHeading`) varying wind by altitude and range
+   * Multi-point down-range wind profiles (origin-based via `LobWindPoint::origin_deg`) varying wind by altitude and range
    * Power-law atmospheric boundary layer wind shear scaling with height
  * **Atmospheric conditions** :partly_sunny:
    * Altitude, station pressure, temperature, and relative humidity :mountain_snow: :thermometer:

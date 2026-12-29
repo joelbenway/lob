@@ -726,13 +726,6 @@ final class Builder {
     return this;
   }
 
-  /// Configures a downrange wind profile interpreting originDeg as heading.
-  Builder windProfileHeading(Iterable<WindPoint> points) {
-    _ensureNotDisposed();
-    _handle.windProfileHeading(_validateWindProfile(points));
-    return this;
-  }
-
   /// Sets the Hellmann wind shear power-law exponent.
   Builder windShearExponent(double value) =>
       _setFloat(value, _handle.windShearExponent);

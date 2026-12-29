@@ -891,26 +891,6 @@ class Builder {
   Builder& WindProfile(const std::array<LobWindPoint, N>&& points) = delete;
 
   /**
-   * @brief Loads a downrange wind profile interpreting origin_deg as heading
-   * (direction air blows toward). Keeps LobWindPoint unchanged.
-   */
-  Builder& WindProfileHeading(const LobWindPoint* ppoints, size_t count) {
-    ::LobBuilderWindProfileHeading(&builder_, ppoints, count);
-    return *this;
-  }
-
-  /** @brief Loads a downrange wind profile interpreting origin_deg as heading.
-   */
-  template <size_t N>
-  Builder& WindProfileHeading(const std::array<LobWindPoint, N>& points) {
-    ::LobBuilderWindProfileHeading(&builder_, points.data(), points.size());
-    return *this;
-  }
-  template <size_t N>
-  Builder& WindProfileHeading(const std::array<LobWindPoint, N>&& points) =
-      delete;
-
-  /**
    * @brief Sets the Hellmann shear exponent for wind profile height scaling.
    * @details Wind shear follows the power law with this exponent; scaling
    * is off unless opted in with a nonzero value (0 disables it exactly).

@@ -165,10 +165,9 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
   for lock-free concurrent reads across threads during `LobSolve*` calls (see
   [Solver Context](solver-context.md)).
 - **Borrowed Builder Inputs:** Pointers passed to `LobBuilderSplineFitTable`,
-  `LobBuilderBCVelocityBands`, `LobBuilderSplineCoefficients`,
-  `LobBuilderWindProfile`, and `LobBuilderWindProfileHeading` are borrowed
-  without copying and MUST remain valid and unmodified until
-  `LobBuilderBuild()` returns.
+  `LobBuilderBCVelocityBands`, `LobBuilderSplineCoefficients`, and
+  `LobBuilderWindProfile` are borrowed without copying and MUST remain valid
+  and unmodified until `LobBuilderBuild()` returns.
 - **Static Strings:** `LobVersion()` returns a pointer to a static,
   NUL-terminated UTF-8 string valid for the lifetime of the loaded library.
   Callers must never free or mutate it.
@@ -177,8 +176,7 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
   with a valid `pbuilder` does not return `NULL`: `LobBuilderSplineFitTable`,
   `LobBuilderBCVelocityBands`, and `LobBuilderSplineCoefficients` return
   `pbuilder` with its configuration unchanged, while `LobBuilderWindProfile`
-  and `LobBuilderWindProfileHeading` return `pbuilder` and defer validation
-  to `LobBuilderBuild()` (reporting
+  returns `pbuilder` and defers validation to `LobBuilderBuild()` (reporting
   `kLobErrorWindProfileInvalid` or `kLobErrorWindProfileTooLong`).
   `LobBuilderInit`, `LobBuilderDestroy`, `LobBuilderCopy`, and `LobBuilderBuild`
   treat `NULL` arguments as no-ops; `LobContextError(NULL)` returns

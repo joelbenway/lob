@@ -206,16 +206,12 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         [ctypes.c_void_p, c_float_p],
         ctypes.c_void_p,
     )
-    for name in (
+    _bind(
+        library,
         "LobBuilderWindProfile",
-        "LobBuilderWindProfileHeading",
-    ):
-        _bind(
-            library,
-            name,
-            [ctypes.c_void_p, wind_point_p, ctypes.c_size_t],
-            ctypes.c_void_p,
-        )
+        [ctypes.c_void_p, wind_point_p, ctypes.c_size_t],
+        ctypes.c_void_p,
+    )
 
     for name in (
         "LobBuilderBallisticCoefficientPsi",

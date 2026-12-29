@@ -221,9 +221,6 @@ export class Builder {
   /** Set multi-point downrange wind profile (originDeg = direction air blows from). */
   windProfile(points: readonly WindPoint[]): this;
 
-  /** Set multi-point downrange wind profile interpreting originDeg as wind heading (toward). */
-  windProfileHeading(points: readonly WindPoint[]): this;
-
   /** Set atmospheric wind shear power law exponent. */
   windShearExponent(value: number): this;
 

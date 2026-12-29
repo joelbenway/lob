@@ -259,9 +259,6 @@ abstract interface class BuilderHandle {
   /// Sets a downrange wind profile (originDeg = direction air blows from).
   void windProfile(List<WindPoint> points);
 
-  /// Sets a downrange wind profile interpreting originDeg as heading (toward).
-  void windProfileHeading(List<WindPoint> points);
-
   /// Sets the Hellmann wind shear exponent.
   void windShearExponent(double value);
 

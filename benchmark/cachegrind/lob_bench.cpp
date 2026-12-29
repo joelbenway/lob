@@ -147,11 +147,11 @@ lob::Context BuildWindShear() {
   constexpr double kStepFt = 250.0;
   constexpr double kBaseWindMph = 5.0;
   constexpr double kWindStepMph = 1.5;
-  constexpr double kHeadDeg = 90.0;
+  constexpr double kOriginDeg = 270.0;
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
   std::array<lob::WindPoint, lob::kLobWindPoints> points{};
   for (std::size_t i = 0; i < lob::kLobWindPoints; ++i) {
-    points.at(i) = {static_cast<double>(i) * kStepFt, kHeadDeg,
+    points.at(i) = {static_cast<double>(i) * kStepFt, kOriginDeg,
                     kBaseWindMph + (static_cast<double>(i) * kWindStepMph),
                     kNaN};
   }
@@ -161,7 +161,7 @@ lob::Context BuildWindShear() {
                             .BCDragFunction(lob::DragFunctionT::kG7)
                             .InitialVelocityFps(kVelocity)
                             .ZeroAngleMOA(kZeroAngle)
-                            .WindProfileHeading(points)
+                            .WindProfile(points)
                             .WindShearExponent(kShearExponent)
                             .Build();
   return kContext;

@@ -128,7 +128,6 @@ class Impl {
   LobDragFunctionT drag_function{kLobDragFunctionG1};
   DragTableMode drag_table_mode{DragTableMode::kStandard};
   WindTableMode wind_table_mode{WindTableMode::kUniform};
-  bool wind_profile_uses_heading{false};
 };
 
 namespace {
@@ -733,10 +732,8 @@ void BuildProfileWind(Impl* pimpl, LobContext* pout) {
     double hz = 0.0;
     if (std::fabs(kSpeedFps) > 0.0) {
       const double kFullTurn = static_cast<double>(kDegreesPerTurn);
-      const double kWrappedDeg = std::fmod(point.origin_deg, kFullTurn);
       const double kPointDeg =
-          kWrappedDeg +
-          (pimpl->wind_profile_uses_heading ? 0.0 : kFullTurn / 2.0);
+          std::fmod(point.origin_deg, kFullTurn) + (kFullTurn / 2.0);
       const double kHeadingRad = HeadingDegToRad(kPointDeg).Value();
       hx = FpsT(kSpeedFps * std::sin(kHeadingRad)).Value() * kHeightFactor;
       hz = FpsT(kSpeedFps * std::cos(kHeadingRad)).Value() * kHeightFactor;
@@ -1846,21 +1843,6 @@ LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
   pimpl->wind_profile_points = ppoints;
   pimpl->wind_profile_count = count;
   pimpl->wind_table_mode = WindTableMode::kProfile;
-  pimpl->wind_profile_uses_heading = false;
-  return pbuilder;
-}
-
-LobBuilder* LobBuilderWindProfileHeading(LobBuilder* pbuilder,
-                                         const LobWindPoint* ppoints,
-                                         size_t count) {
-  if (pbuilder == nullptr) {
-    return nullptr;
-  }
-  auto* pimpl = Pimpl(pbuilder);
-  pimpl->wind_profile_points = ppoints;
-  pimpl->wind_profile_count = count;
-  pimpl->wind_table_mode = WindTableMode::kProfile;
-  pimpl->wind_profile_uses_heading = true;
   return pbuilder;
 }
 

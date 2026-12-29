@@ -151,9 +151,7 @@ class WindPoint:
     """Downrange wind profile measurement point.
 
     `origin_deg` is the direction air blows *from* in degrees (0 = headwind
-    -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z) when
-    passed to `Builder.wind_profile`, or direction *toward* when passed to
-    `Builder.wind_profile_heading`.
+    -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
     """
 
     range_ft: float
@@ -660,20 +658,6 @@ class Builder:
         )
         self._wind_buffer = c_points
         _ffi.lib.LobBuilderWindProfile(buf, c_points, count)
-        return self
-
-    def wind_profile_heading(
-        self, points: Iterable[WindPoint | Mapping[str, float | None]]
-    ) -> Builder:
-        """Configure a downrange wind profile with origin_deg as wind heading."""
-        buf = self._require_buf()
-        rows = _wind_points(points)
-        count = len(rows)
-        c_points = (_ffi.LobWindPointStruct * max(1, count))(
-            *(_ffi.LobWindPointStruct(*row) for row in rows)
-        )
-        self._wind_buffer = c_points
-        _ffi.lib.LobBuilderWindProfileHeading(buf, c_points, count)
         return self
 
     def wind_shear_exponent(self, value: float) -> Builder:

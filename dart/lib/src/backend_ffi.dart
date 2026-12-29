@@ -362,15 +362,6 @@ external Pointer<Uint8> _lobBuilderWindProfile(
   int count,
 );
 
-@Native<Pointer<Uint8> Function(Pointer<Uint8>, Pointer<_LobWindPoint>, Size)>(
-  symbol: 'LobBuilderWindProfileHeading',
-)
-external Pointer<Uint8> _lobBuilderWindProfileHeading(
-  Pointer<Uint8> pbuilder,
-  Pointer<_LobWindPoint> ppoints,
-  int count,
-);
-
 @Native<Pointer<Uint8> Function(Pointer<Uint8>, Double)>(
   symbol: 'LobBuilderWindShearExponent',
 )
@@ -1294,18 +1285,11 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
     _lobBuilderWindSpeedMph(_state.builderPtr!, value);
   }
 
-  void _windProfileImpl(List<WindPoint> points, {required bool origin}) {
+  @override
+  void windProfile(List<WindPoint> points) {
     _ensureNotDisposed();
-    void install(Pointer<_LobWindPoint> ptr, int count) {
-      if (origin) {
-        _lobBuilderWindProfileHeading(_state.builderPtr!, ptr, count);
-      } else {
-        _lobBuilderWindProfile(_state.builderPtr!, ptr, count);
-      }
-    }
-
     if (points.isEmpty) {
-      install(nullptr, 0);
+      _lobBuilderWindProfile(_state.builderPtr!, nullptr, 0);
       final old = _state.windBuf;
       _state.windBuf = null;
       if (old != null) {
@@ -1325,7 +1309,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
         slot.speedMph = point.speedMph;
         slot.heightFt = point.heightFt ?? double.nan;
       }
-      install(newBuf, count);
+      _lobBuilderWindProfile(_state.builderPtr!, newBuf, count);
       final old = _state.windBuf;
       _state.windBuf = newBuf;
       committed = true;
@@ -1338,14 +1322,6 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
       }
     }
   }
-
-  @override
-  void windProfile(List<WindPoint> points) =>
-      _windProfileImpl(points, origin: false);
-
-  @override
-  void windProfileHeading(List<WindPoint> points) =>
-      _windProfileImpl(points, origin: true);
 
   @override
   void windShearExponent(double value) {

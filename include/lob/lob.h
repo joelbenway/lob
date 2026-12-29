@@ -646,19 +646,6 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindProfile(LobBuilder* pbuilder,
                                                     size_t count);
 
 /**
- * @brief Sets downrange wind profile points interpreting each point's
- * origin_deg field as wind heading (direction air blows toward).
- * @note Keeps LobWindPoint ABI unchanged; skips the +180 deg origin rotation.
- * Last setter wins against LobBuilderWindProfile and uniform wind setters.
- * @param pbuilder Pointer to the builder.
- * @param ppoints Pointer to an array of wind profile points.
- * @param count The number of wind profile points.
- * @return Pointer to the builder, or nullptr if pbuilder is null.
- */
-LOB_EXPORT extern LobBuilder* LobBuilderWindProfileHeading(
-    LobBuilder* pbuilder, const LobWindPoint* ppoints, size_t count);
-
-/**
  * @brief Sets the Hellmann shear exponent for wind profile height scaling.
  * @details Wind shear follows the power law with this exponent; scaling is
  * off unless opted in with a nonzero value (0 disables it exactly).
