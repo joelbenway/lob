@@ -321,7 +321,7 @@ final class ForwardRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
-  /// Arrival Mach number (speed divided by local speed of sound).
+  /// Mach number computed binding-side as velocity / firing-site speedOfSoundFps.
   final double mach;
 
   @override
@@ -398,7 +398,7 @@ final class InverseRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
-  /// Arrival Mach number (speed divided by local speed of sound).
+  /// Mach number computed binding-side as velocity / firing-site speedOfSoundFps.
   final double mach;
 
   @override

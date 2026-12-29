@@ -25,11 +25,6 @@ inline double DotGravity(const LobContext& ctx,
          (s.P().Y().Value() * ctx.gravity.y);
 }
 
-inline double GetDimensionlessAltitude(const LobContext& ctx,
-                                       const TrajectoryStateT& s) noexcept {
-  return -ctx.k_lapse * DotGravity(ctx, s);
-}
-
 inline double GetGravityScale(const LobContext& ctx, double g_dot_r) noexcept {
   const double kScale =
       1.0 + (g_dot_r * (ctx.gravity_c1 + (ctx.gravity_c2 * g_dot_r)));
@@ -403,16 +398,6 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
                      d1.dvz, kH00, kH10, kH01, kH11),
        MonotoneHermiteTof(s_prev.TOF().Value(), d0.dtof, s_curr.TOF().Value(),
                           d1.dtof, kSpan, kH00, kH10, kH01, kH11)});
-}
-
-double LocalInvSpeedOfSound(const LobContext& ctx, const TrajectoryStateT& s,
-                            DensityMode mode) noexcept {
-  assert(ctx.speed_of_sound > 0.0);
-  const double kInvSos = 1.0 / ctx.speed_of_sound;
-  if (mode == DensityMode::kLapse) {
-    return GetScaledInvSpeedOfSound(kInvSos, GetDimensionlessAltitude(ctx, s));
-  }
-  return kInvSos;
 }
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,

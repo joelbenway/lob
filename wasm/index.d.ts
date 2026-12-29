@@ -23,7 +23,7 @@ export interface ForwardTrajectoryRow {
   readonly deflectionInch: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
-  /** Arrival Mach number (speed divided by local speed of sound). */
+  /** Mach number computed binding-side as velocityFps / speedOfSoundFps (firing-site SOS). */
   readonly mach: number;
 }
 
@@ -46,7 +46,7 @@ export interface InverseTrajectoryRow {
   readonly deflectionMoa: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
-  /** Arrival Mach number (speed divided by local speed of sound). */
+  /** Mach number computed binding-side as velocityFps / speedOfSoundFps (firing-site SOS). */
   readonly mach: number;
 }
 

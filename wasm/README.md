@@ -85,7 +85,7 @@ context.dispose();
 
 ## Context Accessors
 
-`Context` exposes read-only derived values from the build: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor` (`NaN` if unset), `aerodynamicJumpMoa` (`0` if no crosswind/spin), and `splineCoefficients()` (owned `Float32Array` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.splineCoefficients(...)`).
+`Context` exposes read-only derived values from the build: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor` (`NaN` if unset), `aerodynamicJumpMoa` (`0` if no crosswind/spin), and `splineCoefficients()` (owned `Float32Array` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.splineCoefficients(...)`). Row `mach` is computed binding-side as `velocityFps / speedOfSoundFps` (using firing-site SOS on both flat and ELR rows).
 
 For wind input, `windHeadingClock`/`windHeadingDeg`/`windProfile` specify the direction air blows _toward_ (`12`/`0°` = tailwind `+X`, `3`/`90°` = left-to-right `+Z`), while `windOriginClock`/`windOriginDeg`/`windProfileOrigin` specify the direction air blows _from_ (`12`/`0°` = headwind `-X`, `3`/`90°` = right-to-left `-Z`; last setter wins; finite degrees in `[-360, 360]`).
 
