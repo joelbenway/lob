@@ -56,7 +56,7 @@ export interface InverseTrajectoryRow {
 export interface WindPoint {
   /** Distance downrange from firing site, in feet. */
   readonly rangeFt: number;
-  /** Wind direction angle, in degrees clockwise from line of fire (0..360). */
+  /** Wind origin (direction air blows from), in degrees clockwise from line of fire (0 = headwind, 90 = right-to-left, 180 = tailwind, 270 = left-to-right). */
   readonly originDeg: number;
   /** Wind velocity, in miles per hour. */
   readonly speedMph: number;

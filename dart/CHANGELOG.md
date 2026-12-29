@@ -1,3 +1,12 @@
+## 0.18.0
+
+- **Breaking (ABI):** Remove `mach` from core `LobOutput` (`48` → `40` bytes). `ForwardRow.mach` and `InverseRow.mach` remain on Dart rows and are computed binding-side as `velocityFps / context.speedOfSoundFps` (firing-site speed of sound on both flat and ELR rows).
+- **Breaking (ABI):** Default `Builder.windProfile` to meteorological origin (direction air blows *from*), rename `WindPoint.headingDeg` (`LobWindPoint.heading_deg`) to `originDeg` (`origin_deg`), and add `Builder.windProfileHeading` to interpret `originDeg` as wind heading (*toward*).
+- Add `Builder.windOriginClock` and `Builder.windOriginDeg` for uniform origin-based wind input (symmetric `[-360, 360]` degree bounds).
+- Add read-only `Context` accessors: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor`, `aerodynamicJumpMoa`, and `splineCoefficients()`.
+- Compute local gravity from WGS 84 Somigliana normal gravity and Cassinis height dependence when latitude or firing-site altitude is supplied (scaled in flight in ELR solvers; adds `gravity_c1`/`gravity_c2` to `LobContext`).
+- Advance ABI epoch check to `0.18.x`.
+
 ## 0.17.0
 
 - Widen `Builder.initialVelocityFps` (`LobBuilderInitialVelocityFps` and `LobContext.velocity`) to `double`, supporting fractional muzzle velocities in `(0, 65535]`.

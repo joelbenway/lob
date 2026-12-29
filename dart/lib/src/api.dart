@@ -456,7 +456,7 @@ final class WindPoint {
   /// Downrange position in feet.
   final double rangeFt;
 
-  /// Wind heading in degrees (`0` = tailwind, `180` = headwind).
+  /// Wind origin (direction air blows from) in degrees (`0` = headwind, `90` = right-to-left, `180` = tailwind, `270` = left-to-right).
   final double originDeg;
 
   /// Wind speed in miles per hour.

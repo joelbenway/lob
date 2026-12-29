@@ -29,7 +29,12 @@ characteristics:
 1. **Tier 1 — Opaque Handles, Functions, and Fixed-Width Enums (Strongest
    Guarantee).**
    - Exported C functions (`LOB_EXPORT extern ...`): `LobVersion`,
-     `LobBuilderSize`, `LobContextSize`, `LobContextError`, builder lifecycle
+     `LobBuilderSize`, `LobContextSize`, `LobContextError`, the eight
+     derived-value context accessors (`LobContextSpeedOfSoundFps`,
+     `LobContextAirDensityLbsPerCuFt`, `LobContextGravityFpsSq`,
+     `LobContextZeroAngleMoa`, `LobContextZeroAzimuthMoa`,
+     `LobContextStabilityFactor`, `LobContextAerodynamicJumpMoa`,
+     `LobContextSplineCoefficients`), builder lifecycle
      (`LobBuilderInit`, `LobBuilderDestroy`, `LobBuilderCopy`,
      `LobBuilderReset`, `LobBuilderBuild`), builder setters, solve entry points
      (`LobSolve`, `LobSolveELR`, `LobSolveInverse`, `LobSolveInverseELR`), and
@@ -158,9 +163,10 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
   for lock-free concurrent reads across threads during `LobSolve*` calls (see
   [Solver Context](solver-context.md)).
 - **Borrowed Builder Inputs:** Pointers passed to `LobBuilderSplineFitTable`,
-  `LobBuilderBCVelocityBands`, `LobBuilderSplineCoefficients`, and
-  `LobBuilderWindProfile` are borrowed without copying and MUST remain valid
-  and unmodified until `LobBuilderBuild()` returns.
+  `LobBuilderBCVelocityBands`, `LobBuilderSplineCoefficients`,
+  `LobBuilderWindProfile`, and `LobBuilderWindProfileHeading` are borrowed
+  without copying and MUST remain valid and unmodified until
+  `LobBuilderBuild()` returns.
 - **Static Strings:** `LobVersion()` returns a pointer to a static,
   NUL-terminated UTF-8 string valid for the lifetime of the loaded library.
   Callers must never free or mutate it.
@@ -169,7 +175,8 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
   with a valid `pbuilder` does not return `NULL`: `LobBuilderSplineFitTable`,
   `LobBuilderBCVelocityBands`, and `LobBuilderSplineCoefficients` return
   `pbuilder` with its configuration unchanged, while `LobBuilderWindProfile`
-  returns `pbuilder` and defers validation to `LobBuilderBuild()` (reporting
+  and `LobBuilderWindProfileHeading` return `pbuilder` and defer validation
+  to `LobBuilderBuild()` (reporting
   `kLobErrorWindProfileInvalid` or `kLobErrorWindProfileTooLong`).
   `LobBuilderInit`, `LobBuilderDestroy`, `LobBuilderCopy`, and `LobBuilderBuild`
   treat `NULL` arguments as no-ops; `LobContextError(NULL)` returns
@@ -190,7 +197,7 @@ binary compatibility and are permitted in post-1.0 minor releases (`X.Y+1.0`).
   target language's C-layout struct representation (`#[repr(C)]` in Rust,
   `final class ... extends Struct` in Dart `dart:ffi`, `ctypes.Structure` in
   Python) even though both structs are packed with zero internal padding in
-  epoch `0.17`, so FFI bindings remain correct across future layout changes.
+  epoch `0.18`, so FFI bindings remain correct across future layout changes.
 - **Pin or vendor for OEM deployments.** OEM integrators linking statically or
   shipping a private shared library get compile-time header verification and
   deterministic upgrades across releases.

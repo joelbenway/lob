@@ -142,11 +142,12 @@ uniform fields after a profile or the uniform mode wins.
 | Source | Ask | Notes |
 | --- | --- | --- |
 | None | Nothing | Windage and crosswind effects are zero |
-| Uniform | Wind speed; heading | Ask heading only when speed is nonzero; clock angle 1 through 12 or degrees |
-| Profile | Range, heading, speed, and optional height for each point; shear exponent | First range must be 0; ranges strictly increasing; at most eight points |
+| Uniform | Wind speed; heading or origin | Ask direction only when speed is nonzero; clock angle 1 through 12 or degrees (`WindHeading*` = toward, `WindOrigin*` = from) |
+| Profile | Range, origin angle (`origin_deg`), speed, and optional height for each point; shear exponent | First range must be 0; ranges strictly increasing; at most eight points; `WindProfile` defaults to origin (use `WindProfileHeading` for heading) |
 
 Uniform wind heading is a clock angle by convention in lobber, but the
-builder also accepts degrees. Pick one presentation and do not mix them.
+builder also accepts degrees and origin-based setters (`WindOrigin*`).
+Pick one presentation and do not mix them.
 
 The shear exponent is only visible for a profile that supplies heights.
 Zero disables height scaling exactly, which is the builder default. A

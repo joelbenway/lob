@@ -148,7 +148,13 @@ class InverseRow:
 
 @dataclass(frozen=True, slots=True)
 class WindPoint:
-    """Downrange wind profile measurement point."""
+    """Downrange wind profile measurement point.
+
+    `origin_deg` is the direction air blows *from* in degrees (0 = headwind
+    -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z) when
+    passed to `Builder.wind_profile`, or direction *toward* when passed to
+    `Builder.wind_profile_heading`.
+    """
 
     range_ft: float
     origin_deg: float
@@ -645,7 +651,7 @@ class Builder:
     def wind_profile(
         self, points: Iterable[WindPoint | Mapping[str, float | None]]
     ) -> Builder:
-        """Configure a downrange piecewise wind profile."""
+        """Configure a downrange piecewise wind profile (origin_deg = from)."""
         buf = self._require_buf()
         rows = _wind_points(points)
         count = len(rows)

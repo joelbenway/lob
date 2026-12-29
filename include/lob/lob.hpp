@@ -853,9 +853,9 @@ class Builder {
    * @warning The caller must keep ppoints valid until Build is called. The
    * builder copies no data; the pointer is referenced during Build().
    * @param ppoints Pointer to an array of wind profile points. First range
-   * must be 0 with strictly increasing whole-foot ranges; headings finite
-   * degrees, speeds finite mph (normalized magnitude <= 1e5 fps), heights
-   * >= 1e-3 ft or NaN.
+   * must be 0 with strictly increasing whole-foot ranges; origins finite
+   * degrees (direction air blows from), speeds finite mph (normalized
+   * magnitude <= 1e5 fps), heights >= 1e-3 ft or NaN.
    * @param count The number of points. Must be 1..LOB_WIND_POINTS.
    * @return A reference to the Builder object.
    */
@@ -877,9 +877,9 @@ class Builder {
    * at compile time.
    * @tparam N The number of wind profile points. Must be 1..LOB_WIND_POINTS.
    * @param points Reference to an array of wind profile points. First range
-   * must be 0 with strictly increasing whole-foot ranges; headings finite
-   * degrees, speeds finite mph (normalized magnitude <= 1e5 fps), heights
-   * >= 1e-3 ft or NaN.
+   * must be 0 with strictly increasing whole-foot ranges; origins finite
+   * degrees (direction air blows from), speeds finite mph (normalized
+   * magnitude <= 1e5 fps), heights >= 1e-3 ft or NaN.
    * @return A reference to the Builder object.
    */
   template <size_t N>

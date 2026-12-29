@@ -1012,10 +1012,12 @@ export class Builder {
   }
 
   /**
-   * Configure a downrange piecewise wind profile.
+   * Configure a downrange piecewise wind profile (origin-based).
    *
    * Wind points define localized wind vectors at discrete distances from the
-   * firing site. Range points must be strictly ascending.
+   * firing site. Range points must be strictly ascending. Each point's
+   * `originDeg` is the direction air blows *from* (0 = headwind -X,
+   * 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
    *
    * @param {Array<{rangeFt: number, originDeg: number, speedMph: number, heightFt?: number | null}>} points
    *   Array of wind point objects.

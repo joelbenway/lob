@@ -108,6 +108,14 @@ Wind heading is the **direction the wind blows toward** (not meteorological orig
 - $180^\circ$ / 6 o'clock: headwind (blowing toward $-X$, uprange)
 - $270^\circ$ / 9 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)
 
+Wind origin (`WindOrigin`, `WindOriginDeg`, and the default for `WindProfile` via `LobWindPoint::origin_deg`) is the **direction the wind blows from**:
+- $0^\circ$ / 12 o'clock: headwind (blowing toward $-X$, uprange)
+- $90^\circ$ / 3 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)
+- $180^\circ$ / 6 o'clock: tailwind (blowing toward $+X$, downrange)
+- $270^\circ$ / 9 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)
+
+Use `WindProfileHeading` to interpret `origin_deg` as heading instead.
+
 A $90^\circ$ / 3 o'clock crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).
 
 Caller-facing conventions share this same frame:
@@ -185,8 +193,10 @@ Stated plainly, because they bound what the solutions mean:
   aerodynamic jump enters the launch angle, and spin drift enters the
   lateral deflection.
 - **Flat Earth** over the horizon a trajectory actually covers.
-  Altitude-dependent air density comes from the lapse variant, not
-  from a curved gravity field.
+  Earth curvature is not modeled; when latitude or altitude is supplied,
+  `g` uses WGS 84 Somigliana normal gravity and Cassinis height
+  dependence (held constant in fixed-density solvers, scaled in flight
+  in ELR solvers).
 - **Stationary, horizontally planar wind field.** Wind can vary piecewise linearly along down-range stations (`WindProfile`) and scale vertically with height via a Hellmann power-law exponent (`WindShearExponent`), or be supplied as a uniform vector, rather than modeling unsteady turbulence.
 
 ## Related

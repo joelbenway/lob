@@ -16,10 +16,11 @@ The following can be accounted for in lob's solutions:
    * High-performance drag curves evaluated via cubic Hermite splines :brain:
    * Extended Long Range (ELR) atmospheric density and temperature lapse mid-flight :exploding_head:
  * **Gravity & Planetary mechanics** :earth_americas:
-   * Point-mass gravitational acceleration
+   * Local gravity via WGS 84 Somigliana normal gravity and Cassinis height dependence when latitude or altitude is supplied (with in-flight height scaling in ELR solvers; standard `32.17405 ft/s²` otherwise)
    * Full Coriolis effect (latitude and firing azimuth) :globe_with_meridians:
  * **Wind & Atmospheric boundary layer** :flags:
-   * Multi-point down-range wind profiles (varying wind by altitude and range)
+   * Uniform wind by heading (direction *toward*) or meteorological origin (direction *from*) in clock angles or degrees
+   * Multi-point down-range wind profiles (origin-based by default, or heading via `WindProfileHeading`) varying wind by altitude and range
    * Power-law atmospheric boundary layer wind shear scaling with height
  * **Atmospheric conditions** :partly_sunny:
    * Altitude, station pressure, temperature, and relative humidity :mountain_snow: :thermometer:
@@ -38,7 +39,7 @@ The following can be accounted for in lob's solutions:
    * **ELR Solvers**: Continuously updates local atmospheric lapse rates along the flight path (`SolveELR`, `SolveInverseELR`)
    * **Graceful fall-short handling**: Accurately reports trajectory rows until requested target bounds are reached or the solver stops on time, speed, or steep-trajectory limits without assuming ground impact or terrain
 
-In addition to ballistic solutions, lob provides calculated instrumental values including local speed of sound, stability factor, and the "zero angle" between the line of sight and line of fire. All native units are customary American freedom units :statue_of_liberty: but a collection of unit conversion functions are included. :hammer_and_wrench:
+In addition to ballistic solutions, lob provides Tier-1 context accessors for derived build values including speed of sound, air density, gravity, zero angle, zero azimuth, stability factor, aerodynamic jump, and the 60 pre-scaled drag spline coefficients. All native units are customary American freedom units :statue_of_liberty: but a collection of unit conversion functions are included. :hammer_and_wrench:
 
 ### Ecosystem & Tooling
  * **C++ & C**: C++14 wrapper API ([`lob.hpp`](include/lob/lob.hpp)) implemented in the header atop compiled library functions (link with `lob::lob`), with a stable C ABI narrow waist ([`lob.h`](include/lob/lob.h)).

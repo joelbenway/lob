@@ -123,8 +123,8 @@ typedef struct {
 typedef struct {
   double range_ft;    ///< @brief Downrange position in feet.
   double origin_deg;  ///< @brief Direction wind blows from in degrees (0
-                      ///< tailwind, 90 left-to-right toward shooter's right,
-                      ///< 180 headwind, 270 right-to-left toward shooter's
+                      ///< headwind, 90 right-to-left from shooter's right,
+                      ///< 180 tailwind, 270 left-to-right from shooter's
                       ///< left); wraps mod 360.
   double speed_mph;   ///< @brief Wind speed in miles per hour (effective
                       ///< height-normalized magnitude <= 1e5 fps).

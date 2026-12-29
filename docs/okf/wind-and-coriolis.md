@@ -66,7 +66,9 @@ A single wind vector is the common case and is the default, but wind
 does not hold still over a long trajectory, and lob can represent that.
 
 A **profile** is a list of wind points along the trajectory, each with a
-magnitude, a heading, and the height at which it was measured. A
+magnitude, an origin angle (`origin_deg`, direction the wind blows
+*from* by default, or heading when loaded via `WindProfileHeading`), and
+the height at which it was measured. A
 weather reading taken at ground level does not describe the air a
 long-range shot crosses at altitude, so each point's height matters.
 
