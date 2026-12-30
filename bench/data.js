@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798471829577,
+  "lastUpdate": 1798593420645,
   "repoUrl": "https://github.com/joelbenway/lob",
   "entries": {
     "lob instruction counts": [
@@ -3357,6 +3357,90 @@ window.BENCHMARK_DATA = {
           {
             "name": "lob_bench/solve_inverse_elr_long",
             "value": 10970456.9,
+            "unit": "Ir/op"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "157863269+joelbenway@users.noreply.github.com",
+            "name": "Joel Benway",
+            "username": "joelbenway"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "293546c97f25be22c2e81d677294f5638fe87821",
+          "message": "Merge pull request #97 from joelbenway/develop\n\nRelease 0.18.0",
+          "timestamp": "2026-12-29T19:15:26-06:00",
+          "tree_id": "ad41ede9270039442ccff35c9b71106ce066a466",
+          "url": "https://github.com/joelbenway/lob/commit/293546c97f25be22c2e81d677294f5638fe87821"
+        },
+        "date": 1798593419211,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "lob_bench/build_basic",
+            "value": 677,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_full",
+            "value": 2085,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_custom_table",
+            "value": 6692.001,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_boatright",
+            "value": 3003.006,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search",
+            "value": 30519.012,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/build_zero_search_coupled",
+            "value": 65659.005,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_basic",
+            "value": 168611.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_wind_shear",
+            "value": 293005.01,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_elr",
+            "value": 190749.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse",
+            "value": 169629.995,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr",
+            "value": 1485399.98,
+            "unit": "Ir/op"
+          },
+          {
+            "name": "lob_bench/solve_inverse_elr_long",
+            "value": 11118110.9,
             "unit": "Ir/op"
           }
         ]
