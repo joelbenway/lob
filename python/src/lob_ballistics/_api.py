@@ -929,7 +929,7 @@ class Context:
 
     @property
     def aerodynamic_jump_moa(self) -> float:
-        """Return Litz aerodynamic jump in MOA (0.0 if no crosswind/spin)."""
+        """Return Boatright or Litz aerodynamic jump in MOA (0.0 if unset)."""
         return float(_ffi.lib.LobContextAerodynamicJumpMoa(self._require_buf()))
 
     def spline_coefficients(self) -> list[float]:

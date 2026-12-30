@@ -682,10 +682,44 @@ void main() {
       final cp2 = p2.build();
       p1.dispose();
       p2.dispose();
-      expect(cp1.solveYds([0])[0], equals(cp2.solveYds([0])[0]));
+      expect(cp1.solveYds([0, 300]), equals(cp2.solveYds([0, 300])));
       expect(cp1.solveYds([300])[0].deflectionInch, lessThan(0.0));
       cp1.dispose();
       cp2.dispose();
+
+      for (final badDeg in const [360.1, -360.1, 450.0]) {
+        final bo = _make308Builder()
+          ..windOriginDeg(badDeg)
+          ..windSpeedMph(10.0);
+        final bh = _make308Builder()
+          ..windHeadingDeg(badDeg)
+          ..windSpeedMph(10.0);
+        try {
+          expect(
+            bo.build,
+            throwsA(
+              isA<LobError>().having(
+                (e) => e.errorCode,
+                'errorCode',
+                equals(LobErrorCode.windHeadingOor),
+              ),
+            ),
+          );
+          expect(
+            bh.build,
+            throwsA(
+              isA<LobError>().having(
+                (e) => e.errorCode,
+                'errorCode',
+                equals(LobErrorCode.windHeadingOor),
+              ),
+            ),
+          );
+        } finally {
+          bo.dispose();
+          bh.dispose();
+        }
+      }
     });
   });
 }

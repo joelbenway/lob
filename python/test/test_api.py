@@ -503,8 +503,30 @@ class PublicApiTest(unittest.TestCase):
             b_orig.wind_profile([WindPoint(0.0, 90.0, 10.0, 5.0)])
             b_unif.wind_origin_deg(90.0).wind_speed_mph(10.0)
             with b_orig.build() as c1, b_unif.build() as c2:
-                self.assertEqual(c1.solve_yds([0])[0], c2.solve_yds([0])[0])
+                self.assertEqual(c1.solve_yds([0, 300]), c2.solve_yds([0, 300]))
                 self.assertLess(c1.solve_yds([300])[0].deflection_inch, 0.0)
+
+        from lob_ballistics import LobError
+
+        with _make_308_builder() as b_bad:
+            b_bad.wind_origin_deg(360.1).wind_speed_mph(10.0)
+            with self.assertRaises(LobError):
+                b_bad.build()
+        with _make_308_builder() as b_bad_h:
+            b_bad_h.wind_heading_deg(-360.1).wind_speed_mph(10.0)
+            with self.assertRaises(LobError):
+                b_bad_h.build()
+        with _make_308_builder() as b_legacy:
+            with self.assertRaises((TypeError, ValueError)):
+                b_legacy.wind_profile(
+                    [
+                        {  # type: ignore[list-item]
+                            "range_ft": 0.0,
+                            "heading_deg": 90.0,
+                            "speed_mph": 10.0,
+                        }
+                    ]
+                )
 
 
 if __name__ == "__main__":

@@ -37,6 +37,7 @@ _FLOAT_SETTERS = (
     "altitude_of_thermometer_ft",
     "relative_humidity_percent",
     "wind_heading_deg",
+    "wind_origin_deg",
     "wind_speed_fps",
     "wind_speed_mph",
     "wind_shear_exponent",
@@ -498,10 +499,10 @@ class ApiValidatorTest(unittest.TestCase):
 
 
 class BuilderAndContextValidationTest(unittest.TestCase):
-    def test_all_31_float_setters_validate_types_and_finiteness(self) -> None:
+    def test_all_32_float_setters_validate_types_and_finiteness(self) -> None:
         from lob_ballistics import Builder
 
-        self.assertEqual(len(_FLOAT_SETTERS), 31)
+        self.assertEqual(len(_FLOAT_SETTERS), 32)
         with Builder() as builder:
             for setter_name in _FLOAT_SETTERS:
                 setter = getattr(builder, setter_name)
@@ -540,17 +541,17 @@ class BuilderAndContextValidationTest(unittest.TestCase):
         from lob_ballistics import Builder
 
         with Builder() as builder:
-            setter = builder.wind_heading_clock
-            for bad_type in ("3", None, True, 3.5):
-                with self.subTest(bad_type=bad_type):
-                    with self.assertRaises(TypeError):
-                        setter(bad_type)  # type: ignore[arg-type]
-            for bad_val in (0, 13, -1):
-                with self.subTest(bad_val=bad_val):
-                    with self.assertRaises(ValueError):
-                        setter(bad_val)
-            for clock_angle in range(1, 13):
-                self.assertIs(setter(clock_angle), builder)
+            for setter in (builder.wind_heading_clock, builder.wind_origin_clock):
+                for bad_type in ("3", None, True, 3.5):
+                    with self.subTest(setter=setter.__name__, bad_type=bad_type):
+                        with self.assertRaises(TypeError):
+                            setter(bad_type)  # type: ignore[arg-type]
+                for bad_val in (0, 13, -1):
+                    with self.subTest(setter=setter.__name__, bad_val=bad_val):
+                        with self.assertRaises(ValueError):
+                            setter(bad_val)
+                for clock_angle in range(1, 13):
+                    self.assertIs(setter(clock_angle), builder)
 
     def test_enum_setters_validate_types_aliases_and_values(self) -> None:
         from lob_ballistics import Atmosphere, Builder, DragFunction

@@ -472,6 +472,8 @@ void main() {
           ..relativeHumidityPercent(50.0)
           ..windHeadingClock(ClockAngle.iii.value)
           ..windHeadingDeg(90.0)
+          ..windOriginClock(ClockAngle.ix.value)
+          ..windOriginDeg(270.0)
           ..windSpeedFps(14.67)
           ..windSpeedMph(10.0)
           ..windProfile(const [

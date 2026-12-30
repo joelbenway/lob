@@ -474,10 +474,25 @@ test("windOriginClock, windOriginDeg, and windProfileOrigin match opposite headi
     .windProfile([{ rangeFt: 0, originDeg: 90, speedMph: 10 }])
     .build();
   const p2 = makeBuilder().windOriginDeg(90).windSpeedMph(10).build();
-  assert.deepEqual(p1.solveYds([0])[0], p2.solveYds([0])[0]);
+  assert.deepEqual(p1.solveYds([0, 300]), p2.solveYds([0, 300]));
   assert.ok(p1.solveYds([300])[0].deflectionInch < 0);
   p1.dispose();
   p2.dispose();
+
+  for (const badDeg of [360.1, -360.1, 450]) {
+    const bo = makeBuilder().windOriginDeg(badDeg).windSpeedMph(10);
+    const bh = makeBuilder().windHeadingDeg(badDeg).windSpeedMph(10);
+    assert.throws(() => bo.build(), /wind/i);
+    assert.throws(() => bh.build(), /wind/i);
+    bo.dispose();
+    bh.dispose();
+  }
+  const legacy = makeBuilder();
+  assert.throws(
+    () => legacy.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 10 }]),
+    /headingDeg|unknown/i,
+  );
+  legacy.dispose();
 });
 
 // This file is part of lob.

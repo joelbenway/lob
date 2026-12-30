@@ -169,6 +169,10 @@ bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
     double origin_deg = 0.0;
     if (item.contains("origin_deg")) {
       origin_deg = item["origin_deg"].get<double>();
+    } else if (item.contains("originDeg")) {
+      origin_deg = item["originDeg"].get<double>();
+    } else if (item.contains("origin")) {
+      origin_deg = item["origin"].get<double>();
     } else if (item.contains("heading_deg")) {
       origin_deg = HeadingDegToOriginDeg(item["heading_deg"].get<double>());
     } else if (item.contains("heading")) {
@@ -606,11 +610,11 @@ void ApplyUniformWindDirection(lob::Builder* builder, const nlohmann::json& j) {
     builder->WindHeadingDeg(wdeg);
     return;
   }
-  if (j.contains("WindHeading")) {
+  if (HasClockAngleValue(j, "WindHeading")) {
     builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
     return;
   }
-  if (j.contains("windClock")) {
+  if (HasClockAngleValue(j, "windClock")) {
     builder->WindHeading(JsonToClockAngle(j, "windClock"));
   }
 }
@@ -1206,7 +1210,7 @@ std::vector<lob::WindPoint> ParseWindProfileFromString(
       char* end2 = nullptr;
       char* end3 = nullptr;
       const double kRange = std::strtod(kTokens.at(0).c_str(), &end1);
-      const double kHeading = std::strtod(kTokens.at(1).c_str(), &end2);
+      const double kOrigin = std::strtod(kTokens.at(1).c_str(), &end2);
       const double kSpeed = std::strtod(kTokens.at(2).c_str(), &end3);
       double height = std::numeric_limits<double>::quiet_NaN();
       bool valid = (end1 != kTokens.at(0).c_str() && *end1 == '\0' &&
@@ -1220,7 +1224,7 @@ std::vector<lob::WindPoint> ParseWindProfileFromString(
         }
       }
       if (valid) {
-        result.push_back({kRange, kHeading, kSpeed, height});
+        result.push_back({kRange, kOrigin, kSpeed, height});
       }
     }
   }

@@ -112,11 +112,12 @@ build values without exposing internal layout (`LobContext*` in C,
 - `LobContextZeroAngleMoa` — computed bore elevation zero (MOA)
 - `LobContextZeroAzimuthMoa` — computed bore azimuth zero (MOA)
 - `LobContextStabilityFactor` — Miller/Boatright `Sg` (`NaN` when unset)
-- `LobContextAerodynamicJumpMoa` — Litz aerodynamic jump (MOA; `0.0` when no crosswind or spin)
+- `LobContextAerodynamicJumpMoa` — Boatright or Litz aerodynamic jump (MOA; `0.0` when no crosswind or spin)
 - `LobContextSplineCoefficients` — copies the 60 pre-scaled `lob`-native drag spline floats (`LOB_SPLINE_SEGMENTS * 4`)
 
-Every scalar accessor returns `NaN` when `pctx` is null or
-`pctx->error != kLobErrorNone`, and `LobContextSplineCoefficients`
+Every scalar accessor returns `NaN` when `pctx` is null,
+`pctx->error != kLobErrorNone`, or core context invariants fail (for example,
+a zero-initialized `LobContext{}`), and `LobContextSplineCoefficients`
 returns `0` without writing when null, too small, or invalid. Because
 ballistic coefficient and atmosphere reference are baked into the 60
 exported spline floats, they round-trip 1-to-1 with

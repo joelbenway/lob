@@ -53,7 +53,7 @@ function syncVisibility() {
     "tier-full": tier === "full",
     "zero-distance": zeroMode === "distance",
     "zero-angle": zeroMode === "angle",
-    "weather-altitude": weather === "altitude",
+    "weather-altitude": weather === "altitude" || weather === "measured",
     "weather-measured": weather === "measured",
     "weather-humidity": weather === "altitude" || weather === "measured",
     "weather-barometer-alt":
@@ -332,7 +332,15 @@ function solve(event) {
 }
 
 form.addEventListener("submit", solve);
-form.addEventListener("change", () => {
+form.addEventListener("change", (event) => {
+  if (
+    event.target?.id === "coriolisEnabled" &&
+    isChecked("coriolisEnabled") &&
+    value("latitudeDeg").trim() === ""
+  ) {
+    const latInput = element("latitudeDeg");
+    latInput.value = latInput.placeholder || "40";
+  }
   syncVisibility();
   solve();
 });

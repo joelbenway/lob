@@ -1994,7 +1994,20 @@ LobErrorT LobContextError(const LobContext* pctx) {
 
 namespace {
 bool IsValidContext(const LobContext* pctx) noexcept {
-  return pctx != nullptr && pctx->error == kLobErrorNone;
+  if (pctx == nullptr || pctx->error != kLobErrorNone) {
+    return false;
+  }
+  const bool kPositiveScalars =
+      std::isfinite(pctx->velocity) && pctx->velocity > 0.0 &&
+      std::isfinite(pctx->speed_of_sound) && pctx->speed_of_sound > 0.0 &&
+      std::isfinite(pctx->drag_coeff) && pctx->drag_coeff > 0.0;
+  const bool kValidGravity = std::isfinite(pctx->gravity.x) &&
+                             std::isfinite(pctx->gravity.y) &&
+                             ContextGravityMagnitude(*pctx) > 0.0;
+  const bool kValidWind =
+      pctx->wind_count >= 1U && pctx->wind_count <= LOB_WIND_POINTS;
+  return kPositiveScalars && kValidGravity && std::isfinite(pctx->zero_angle) &&
+         kValidWind;
 }
 }  // namespace
 

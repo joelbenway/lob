@@ -3503,26 +3503,35 @@ void VerifyLocalGravityCombined() {
               kExpectedBoth * kTol);
 }
 
-void VerifyLocalGravityCombinedAndFallback() {
-  VerifyLocalGravityCombined();
-
+void VerifySlopedWindInvariance() {
   constexpr double kSpeedMph = 15.0;
+  constexpr double kRangeAngleDeg = 30.0;
   const double kSpeedFps = lob::FpsT(lob::MphT(kSpeedMph)).Value();
+  const double kRangeAngleRad =
+      lob::RadiansT(lob::DegreesT(kRangeAngleDeg)).Value();
   const lob::Context kSloped = MakeLocalGravityBaseBuilder()
                                    .LatitudeDeg(90.0)
-                                   .RangeAngleDeg(30.0)
-                                   .WindHeadingDeg(90.0)
+                                   .RangeAngleDeg(kRangeAngleDeg)
+                                   .WindHeadingDeg(0.0)
                                    .WindSpeedMph(kSpeedMph)
                                    .Build();
   ASSERT_EQ(kSloped.error, lob::ErrorT::kNone);
   const auto& n0 = kSloped.wind_nodes[0];
-  EXPECT_NEAR(std::hypot(std::hypot(n0.x_fps, n0.y_fps), n0.z_fps), kSpeedFps,
-              1e-9);
+  EXPECT_NEAR(n0.x_fps, kSpeedFps * std::cos(kRangeAngleRad), 1e-9);
+  EXPECT_NEAR(n0.y_fps, -kSpeedFps * std::sin(kRangeAngleRad), 1e-9);
+  EXPECT_NEAR(n0.z_fps, 0.0, 1e-9);
+}
 
+void VerifyLocalGravityCombinedAndFallback() {
+  VerifyLocalGravityCombined();
+  VerifySlopedWindInvariance();
+
+  // Trigger a failure after BuildGravity (inside BuildControls) so
+  // CleanFailureState must clear previously populated gravity_c1 / gravity_c2.
   const lob::Context kFailed = MakeLocalGravityBaseBuilder()
                                    .LatitudeDeg(45.0)
                                    .AltitudeOfFiringSiteFt(5000.0)
-                                   .BallisticCoefficientPsi(-1.0)
+                                   .MaximumTime(-1.0)
                                    .Build();
   EXPECT_NE(kFailed.error, lob::ErrorT::kNone);
   EXPECT_DOUBLE_EQ(kFailed.gravity_c1, 0.0);

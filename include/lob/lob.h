@@ -791,7 +791,7 @@ LOB_EXPORT extern double LobContextZeroAzimuthMoa(const LobContext* pctx);
 LOB_EXPORT extern double LobContextStabilityFactor(const LobContext* pctx);
 
 /**
- * @brief Returns computed Litz aerodynamic jump in MOA.
+ * @brief Returns computed Boatright or Litz aerodynamic jump in MOA.
  * @param pctx Pointer to the LobContext to inspect.
  * @return Aerodynamic jump in MOA (0.0 when no crosswind/spin), or NaN if pctx
  * is null or failed to build.

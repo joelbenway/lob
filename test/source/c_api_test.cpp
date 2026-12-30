@@ -744,6 +744,85 @@ TEST(CApiTest, ContextAccessorsRejectNullAndFailedContext) {
 
 namespace {
 
+LobContext BuildValidAccessorGuardContext() {
+  constexpr double kBc = 0.25;
+  constexpr double kInitialVelocityFps = 2800.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
+  LobBuilderBCDragFunction(&builder, kLobDragFunctionG7);
+  LobBuilderInitialVelocityFps(&builder, kInitialVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kZeroAngleMoa);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  LobBuilderDestroy(&builder);
+  return ctx;
+}
+
+void ExpectAccessorsRejectContext(const LobContext& ctx) {
+  constexpr float kSentinelCoef = 42.0F;
+  std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
+  coefs.fill(kSentinelCoef);
+  EXPECT_TRUE(std::isnan(LobContextSpeedOfSoundFps(&ctx)));
+  EXPECT_TRUE(std::isnan(LobContextAirDensityLbsPerCuFt(&ctx)));
+  EXPECT_TRUE(std::isnan(LobContextGravityFpsSq(&ctx)));
+  EXPECT_EQ(LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size()), 0U);
+  EXPECT_FLOAT_EQ(coefs[0], kSentinelCoef);
+}
+
+void ExpectAccessorsRejectCorruptedField(const LobContext& base,
+                                         void (*corrupt)(LobContext*)) {
+  LobContext bad = base;
+  corrupt(&bad);
+  EXPECT_TRUE(std::isnan(LobContextSpeedOfSoundFps(&bad)));
+}
+
+}  // namespace
+
+TEST(CApiTest, ContextAccessorsRejectZeroInitAndCorruptedFields) {
+  const LobContext kZero{};
+  ExpectAccessorsRejectContext(kZero);
+
+  const LobContext kBase = BuildValidAccessorGuardContext();
+  ASSERT_EQ(kBase.error, kLobErrorNone);
+  EXPECT_TRUE(std::isfinite(LobContextSpeedOfSoundFps(&kBase)));
+
+  ExpectAccessorsRejectCorruptedField(
+      kBase, [](LobContext* ctx) { ctx->velocity = 0.0; });
+  ExpectAccessorsRejectCorruptedField(kBase, [](LobContext* ctx) {
+    ctx->velocity = std::numeric_limits<double>::quiet_NaN();
+  });
+  ExpectAccessorsRejectCorruptedField(
+      kBase, [](LobContext* ctx) { ctx->speed_of_sound = 0.0; });
+  ExpectAccessorsRejectCorruptedField(kBase, [](LobContext* ctx) {
+    ctx->speed_of_sound = std::numeric_limits<double>::quiet_NaN();
+  });
+  ExpectAccessorsRejectCorruptedField(
+      kBase, [](LobContext* ctx) { ctx->drag_coeff = 0.0; });
+  ExpectAccessorsRejectCorruptedField(kBase, [](LobContext* ctx) {
+    ctx->drag_coeff = std::numeric_limits<double>::quiet_NaN();
+  });
+  ExpectAccessorsRejectCorruptedField(kBase, [](LobContext* ctx) {
+    ctx->gravity.x = std::numeric_limits<double>::infinity();
+  });
+  ExpectAccessorsRejectCorruptedField(kBase, [](LobContext* ctx) {
+    ctx->gravity.y = std::numeric_limits<double>::quiet_NaN();
+  });
+  ExpectAccessorsRejectCorruptedField(
+      kBase, [](LobContext* ctx) { ctx->gravity = {0.0, 0.0}; });
+  ExpectAccessorsRejectCorruptedField(kBase, [](LobContext* ctx) {
+    ctx->zero_angle = std::numeric_limits<double>::quiet_NaN();
+  });
+  ExpectAccessorsRejectCorruptedField(
+      kBase, [](LobContext* ctx) { ctx->wind_count = 0U; });
+  ExpectAccessorsRejectCorruptedField(kBase, [](LobContext* ctx) {
+    ctx->wind_count = static_cast<uint8_t>(LOB_WIND_POINTS + 1U);
+  });
+}
+
+namespace {
+
 LobContext BuildNonStandardAtmosphereContext() {
   constexpr double kBc = 0.25;
   constexpr double kInitialVelocityFps = 2800.0;

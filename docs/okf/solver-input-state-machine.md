@@ -27,8 +27,9 @@ The machine describes questions, not presentation. A wizard can ask one
 gate at a time; a progressive form can reveal the same gates in place.
 The order below is the recommended reading order.
 
-The web solver example exposes every gate in this document, including
-the expert native-coefficient source. lobber can render the same gates
+The web solver example exposes the standard gates (`bc`, `bands`, and
+`table`); native spline coefficients are supported via JSON in `lobber`
+and the library APIs. lobber can render the same gates
 as prompts and does not need to show every field at once.
 
 ## Core path

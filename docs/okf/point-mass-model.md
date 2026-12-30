@@ -118,7 +118,7 @@ Wind origin (`WindOrigin`, `WindOriginDeg`, and the default for `WindProfile` vi
 - $180^\circ$ / 6 o'clock: tailwind (blowing toward $+X$, downrange)
 - $270^\circ$ / 9 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)
 
-A $90^\circ$ / 3 o'clock crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).
+A $90^\circ$ / 3 o'clock heading ($270^\circ$ / 9 o'clock origin) crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).
 
 Caller-facing conventions share this same frame:
 

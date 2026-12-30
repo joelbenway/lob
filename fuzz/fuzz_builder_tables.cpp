@@ -38,7 +38,7 @@
 //             4. Post-op BCDragFunction U8 (if lifecycle_mask & 0x10)
 //             5. WindProfile arguments (if table_ops & 0x10):
 //                  count = ReadCount(64), followed by `count` quads of
-//                  {range_ft, heading_deg, speed_mph, height_ft} via
+//                  {range_ft, origin_deg, speed_mph, height_ft} via
 //                  ReadDouble() when non-null
 
 #include <array>

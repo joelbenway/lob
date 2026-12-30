@@ -134,6 +134,7 @@ void main() {
           'altitudeOfThermometerFt': builder.altitudeOfThermometerFt,
           'relativeHumidityPercent': builder.relativeHumidityPercent,
           'windHeadingDeg': builder.windHeadingDeg,
+          'windOriginDeg': builder.windOriginDeg,
           'windSpeedFps': builder.windSpeedFps,
           'windSpeedMph': builder.windSpeedMph,
           'windShearExponent': builder.windShearExponent,
@@ -142,7 +143,7 @@ void main() {
           'rangeAngleDeg': builder.rangeAngleDeg,
           'maximumTime': builder.maximumTime,
         };
-        expect(setters, hasLength(31));
+        expect(setters, hasLength(32));
 
         const nonFinite = [
           double.nan,

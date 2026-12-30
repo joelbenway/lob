@@ -937,13 +937,13 @@ export class Builder {
   }
 
   /**
-   * Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°).
+   * Set wind direction (direction air blows toward) in degrees clockwise from line of fire (-360..360°).
    *
    * 0° is a direct tailwind (+X), 90° is a direct left-to-right crosswind
    * (blowing toward the shooter's right, +Z), 180° is a headwind (-X), and
    * 270° is a right-to-left crosswind (blowing toward the shooter's left, -Z).
    *
-   * @param {number} value Direction in degrees (0..360).
+   * @param {number} value Direction in degrees (-360..360).
    * @returns {this}
    * @throws {TypeError} If `value` is not a number.
    * @throws {RangeError} If `value` is non-finite.
@@ -1293,11 +1293,21 @@ export class Context {
     if (count <= scratch.capacity) {
       return scratch;
     }
-    const ranges = wasm._malloc(count * Uint32Array.BYTES_PER_ELEMENT);
-    const outputs = wasm._malloc(count * OUTPUT_SIZE);
-    const doubles = wasm._malloc(
-      count * OUTPUT_FIELDS * Float64Array.BYTES_PER_ELEMENT,
-    );
+    let ranges = 0;
+    let outputs = 0;
+    let doubles = 0;
+    try {
+      ranges = wasm._malloc(count * Uint32Array.BYTES_PER_ELEMENT);
+      outputs = wasm._malloc(count * OUTPUT_SIZE);
+      doubles = wasm._malloc(
+        count * OUTPUT_FIELDS * Float64Array.BYTES_PER_ELEMENT,
+      );
+    } catch (error) {
+      wasm._free(ranges);
+      wasm._free(outputs);
+      wasm._free(doubles);
+      throw error;
+    }
     if (ranges === 0 || outputs === 0 || doubles === 0) {
       wasm._free(ranges);
       wasm._free(outputs);
@@ -1538,7 +1548,7 @@ export class Context {
   }
 
   /**
-   * Computed Litz aerodynamic jump in MOA (0 if no crosswind/spin).
+   * Computed Boatright or Litz aerodynamic jump in MOA (0 if no crosswind/spin).
    * @returns {number}
    */
   get aerodynamicJumpMoa() {

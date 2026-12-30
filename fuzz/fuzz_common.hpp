@@ -193,7 +193,35 @@ inline void CheckBuiltContextAndSolve(const LobContext& ctx) noexcept {
         0U) {
       std::abort();
     }
+    std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
+    if (!std::isnan(LobContextSpeedOfSoundFps(&ctx)) ||
+        !std::isnan(LobContextAirDensityLbsPerCuFt(&ctx)) ||
+        !std::isnan(LobContextGravityFpsSq(&ctx)) ||
+        !std::isnan(LobContextZeroAngleMoa(&ctx)) ||
+        !std::isnan(LobContextZeroAzimuthMoa(&ctx)) ||
+        !std::isnan(LobContextStabilityFactor(&ctx)) ||
+        !std::isnan(LobContextAerodynamicJumpMoa(&ctx)) ||
+        LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size()) != 0U) {
+      std::abort();
+    }
     return;
+  }
+
+  std::array<float, LOB_SPLINE_SEGMENTS * 4U> coefs{};
+  const double kSos = LobContextSpeedOfSoundFps(&ctx);
+  const double kDensity = LobContextAirDensityLbsPerCuFt(&ctx);
+  const double kGravity = LobContextGravityFpsSq(&ctx);
+  const double kZeroAngle = LobContextZeroAngleMoa(&ctx);
+  const double kZeroAzimuth = LobContextZeroAzimuthMoa(&ctx);
+  const double kAeroJump = LobContextAerodynamicJumpMoa(&ctx);
+  (void)LobContextStabilityFactor(&ctx);
+  if (!std::isfinite(kSos) || !(kSos > 0.0) || !std::isfinite(kDensity) ||
+      !(kDensity > 0.0) || !std::isfinite(kGravity) || !(kGravity > 0.0) ||
+      !std::isfinite(kZeroAngle) || !std::isfinite(kZeroAzimuth) ||
+      !std::isfinite(kAeroJump) ||
+      LobContextSplineCoefficients(&ctx, coefs.data(), coefs.size()) !=
+          coefs.size()) {
+    std::abort();
   }
 
   struct SolverSpec {

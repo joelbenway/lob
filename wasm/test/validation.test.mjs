@@ -36,6 +36,7 @@ test("scalar float setters reject wrong primitive types with TypeError", () => {
     "altitudeOfThermometerFt",
     "relativeHumidityPercent",
     "windHeadingDeg",
+    "windOriginDeg",
     "windSpeedFps",
     "windSpeedMph",
     "windShearExponent",
@@ -86,6 +87,7 @@ test("scalar float setters reject non-finite numbers with RangeError", () => {
     "altitudeOfThermometerFt",
     "relativeHumidityPercent",
     "windHeadingDeg",
+    "windOriginDeg",
     "windSpeedFps",
     "windSpeedMph",
     "windShearExponent",
@@ -134,18 +136,20 @@ test("uint16 setters enforce types, finiteness, and integer bounds", () => {
   }
 });
 
-test("windHeadingClock enforces clock angle boundaries", () => {
+test("windHeadingClock and windOriginClock enforce clock angle boundaries", () => {
   const builder = new Builder();
-  assert.throws(() => builder.windHeadingClock("3"), TypeError);
-  assert.throws(() => builder.windHeadingClock(null), TypeError);
-  assert.throws(() => builder.windHeadingClock(NaN), RangeError);
-  assert.throws(() => builder.windHeadingClock(3.5), RangeError);
-  assert.throws(() => builder.windHeadingClock(0), RangeError);
-  assert.throws(() => builder.windHeadingClock(13), RangeError);
-  assert.throws(() => builder.windHeadingClock(-1), RangeError);
+  for (const setter of ["windHeadingClock", "windOriginClock"]) {
+    assert.throws(() => builder[setter]("3"), TypeError);
+    assert.throws(() => builder[setter](null), TypeError);
+    assert.throws(() => builder[setter](NaN), RangeError);
+    assert.throws(() => builder[setter](3.5), RangeError);
+    assert.throws(() => builder[setter](0), RangeError);
+    assert.throws(() => builder[setter](13), RangeError);
+    assert.throws(() => builder[setter](-1), RangeError);
 
-  assert.equal(builder.windHeadingClock(1), builder);
-  assert.equal(builder.windHeadingClock(12), builder);
+    assert.equal(builder[setter](1), builder);
+    assert.equal(builder[setter](12), builder);
+  }
   builder.dispose();
 });
 

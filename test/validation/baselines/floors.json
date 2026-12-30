@@ -2,7 +2,7 @@
   "artifact_schema": 1,
   "provenance": {
     "lob_version": "0.18.0",
-    "git_sha": "71dc742",
+    "git_sha": "6c3dd56",
     "platform": "x86_64-linux",
     "created_utc": "2026-12-29",
     "derived_from": "ValidationConvergenceC1.StepLadderDecreasesWithoutRegression",

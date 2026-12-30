@@ -901,7 +901,8 @@ final class Context {
     return _handle.stabilityFactor;
   }
 
-  /// Computed Litz aerodynamic jump in MOA (0.0 if no crosswind/spin).
+  /// Computed Boatright or Litz aerodynamic jump in MOA (0.0 if no
+  /// crosswind/spin).
   double get aerodynamicJumpMoa {
     _ensureNotDisposed();
     return _handle.aerodynamicJumpMoa;

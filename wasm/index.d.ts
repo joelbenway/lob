@@ -306,7 +306,7 @@ export class Context {
   /** Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if unset. */
   readonly stabilityFactor: number;
 
-  /** Computed Litz aerodynamic jump in MOA (0 if no crosswind/spin). */
+  /** Computed Boatright or Litz aerodynamic jump in MOA (0 if no crosswind/spin). */
   readonly aerodynamicJumpMoa: number;
 
   /** Owned copy of the 60 pre-scaled lob-native drag spline coefficients (BC/atmosphere baked in). */

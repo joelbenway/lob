@@ -323,7 +323,8 @@ abstract interface class ContextHandle {
   /// Computed gyroscopic stability factor (Sg), or NaN if unset.
   double get stabilityFactor;
 
-  /// Computed Litz aerodynamic jump in MOA (0.0 if no crosswind/spin).
+  /// Computed Boatright or Litz aerodynamic jump in MOA (0.0 if no
+  /// crosswind/spin).
   double get aerodynamicJumpMoa;
 
   /// Owned copy of the 60 pre-scaled lob-native drag spline coefficients.

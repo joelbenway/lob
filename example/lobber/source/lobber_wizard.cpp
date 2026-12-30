@@ -586,7 +586,7 @@ void WizardPhaseProjectile(nlohmann::json* j) {
                    "fps.\033[0m\n";
     }
   }
-  (*j)["InitialVelocityFps"] = static_cast<uint16_t>(mv);
+  (*j)["InitialVelocityFps"] = mv;
 
   const std::vector<std::string> kTierOptions = {
       "BC Only (minimal trajectory model)",

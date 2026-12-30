@@ -313,7 +313,7 @@ inline ManifestAssessment AssessManifest(
 #endif
 
 // 12 cell/channel entries (4 cells x 3 forward channels x 1800 ft),
-// 80 genuine-driver rows synced from live 0.17.0 SensitivityFullPareto output.
+// 79 genuine-driver rows synced from live 0.18.0 SensitivityFullPareto output.
 const int kExpectedManifestCells = 12;
 const int kExpectedIncompleteRows = 79;
 

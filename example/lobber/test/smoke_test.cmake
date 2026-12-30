@@ -410,6 +410,68 @@ foreach(ALIAS IN ITEMS "WindOrigin" "windOriginClock")
 endforeach()
 message(STATUS "PASS: WindOrigin/windOriginClock unset vs numeric precedence")
 
+# Null and "nan" WindHeading fall through to windClock:3 (left-to-right +Z).
+set(WIND_HEADING_FALLBACK_TEMP "wind_heading_fb_${FIXTURE_STEM}_temp.json")
+set(WIND_CLOCK_BASE "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2800,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"windClock\":3,\"Ranges\":[100]}")
+file(WRITE "${WIND_HEADING_FALLBACK_TEMP}" "${WIND_CLOCK_BASE}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${WIND_HEADING_FALLBACK_TEMP}"
+  RESULT_VARIABLE WH_REF_RES
+  OUTPUT_VARIABLE WH_REF_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT WH_REF_RES EQUAL 0)
+  file(REMOVE "${WIND_HEADING_FALLBACK_TEMP}")
+  message(FATAL_ERROR "windClock baseline exited ${WH_REF_RES}")
+endif()
+foreach(UNSET_VAL IN ITEMS "null" "\"nan\"")
+  string(REPLACE "\"windClock\":3" "\"WindHeading\":${UNSET_VAL},\"windClock\":3" WH_PAYLOAD "${WIND_CLOCK_BASE}")
+  file(WRITE "${WIND_HEADING_FALLBACK_TEMP}" "${WH_PAYLOAD}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${WIND_HEADING_FALLBACK_TEMP}"
+    RESULT_VARIABLE WH_RES
+    OUTPUT_VARIABLE WH_OUT
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  if(NOT WH_RES EQUAL 0 OR NOT "${WH_OUT}" STREQUAL "${WH_REF_OUT}")
+    file(REMOVE "${WIND_HEADING_FALLBACK_TEMP}")
+    message(FATAL_ERROR "WindHeading:${UNSET_VAL} did not fall through to windClock:3 (got ${WH_OUT}, expected ${WH_REF_OUT})")
+  endif()
+endforeach()
+file(REMOVE "${WIND_HEADING_FALLBACK_TEMP}")
+message(STATUS "PASS: WindHeading null/nan falls through to windClock")
+
+# WindProfile object short alias "origin" and camelCase "originDeg" match "origin_deg".
+set(WIND_OBJ_TEMP "wind_obj_${FIXTURE_STEM}_temp.json")
+set(WIND_OBJ_BASE "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2800,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range\":0,\"origin_deg\":90,\"speed\":10}],\"Ranges\":[100]}")
+file(WRITE "${WIND_OBJ_TEMP}" "${WIND_OBJ_BASE}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${WIND_OBJ_TEMP}"
+  RESULT_VARIABLE WO_REF_RES
+  OUTPUT_VARIABLE WO_REF_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT WO_REF_RES EQUAL 0)
+  file(REMOVE "${WIND_OBJ_TEMP}")
+  message(FATAL_ERROR "WindProfile origin_deg baseline exited ${WO_REF_RES}")
+endif()
+foreach(KEY IN ITEMS "origin" "originDeg")
+  string(REPLACE "\"origin_deg\":90" "\"${KEY}\":90" WO_PAYLOAD "${WIND_OBJ_BASE}")
+  file(WRITE "${WIND_OBJ_TEMP}" "${WO_PAYLOAD}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${WIND_OBJ_TEMP}"
+    RESULT_VARIABLE WO_RES
+    OUTPUT_VARIABLE WO_OUT
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  if(NOT WO_RES EQUAL 0 OR NOT "${WO_OUT}" STREQUAL "${WO_REF_OUT}")
+    file(REMOVE "${WIND_OBJ_TEMP}")
+    message(FATAL_ERROR "WindProfile ${KEY} did not match origin_deg (got ${WO_OUT}, expected ${WO_REF_OUT})")
+  endif()
+endforeach()
+file(REMOVE "${WIND_OBJ_TEMP}")
+message(STATUS "PASS: WindProfile origin and originDeg aliases")
+
 # This file is part of lob.
 #
 # lob is free software: you can redistribute it and/or modify it under the terms

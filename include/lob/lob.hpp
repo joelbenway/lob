@@ -1066,8 +1066,8 @@ inline double ContextStabilityFactor(const Context& ctx) noexcept {
       reinterpret_cast<const ::LobContext*>(&ctx));
 }
 
-/** @brief Returns Litz aerodynamic jump in MOA (0.0 if unset), or NaN if
- * invalid. */
+/** @brief Returns Boatright or Litz aerodynamic jump in MOA (0.0 if unset), or
+ * NaN if invalid. */
 inline double ContextAerodynamicJumpMoa(const Context& ctx) noexcept {
   return ::LobContextAerodynamicJumpMoa(
       // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
