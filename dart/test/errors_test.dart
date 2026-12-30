@@ -98,16 +98,16 @@ void main() {
       expect(i1.hashCode, equals(i2.hashCode));
       expect(i1.toString(), contains('InverseRow('));
 
-      const w1 = WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10);
+      const w1 = WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10);
       const w2 = WindPoint(
         rangeFt: 0,
-        headingDeg: 90,
+        originDeg: 90,
         speedMph: 10,
         heightFt: null,
       );
       const w3 = WindPoint(
         rangeFt: 0,
-        headingDeg: 90,
+        originDeg: 90,
         speedMph: 10,
         heightFt: 5.0,
       );

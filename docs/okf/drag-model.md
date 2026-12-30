@@ -3,8 +3,8 @@ type: Concept
 title: Drag Model
 description: How lob describes a bullet's drag, and how the solver uses it.
 tags: [drag, splines, performance]
-generated: {by: human:joel, at: 2026-10-09T00:00:00Z}
-verified: [{by: human:joel, at: 2026-10-09T00:00:00Z}]
+generated: { by: human:joel, at: 2026-10-09T00:00:00Z }
+verified: [{ by: human:joel, at: 2026-10-09T00:00:00Z }]
 status: stable
 ---
 
@@ -86,8 +86,9 @@ At every step of the trajectory integration, the solver evaluates the
 curve at the projectile's current Mach number and scales it by the
 local air density. Two things follow from how that works.
 
-Mach is recomputed each step from the projectile's ground speed and the
-local speed of sound. Relatedly, there are two variants of the step: one
+Mach is recomputed each step from the projectile's airspeed (`|v - w|`)
+and the local speed of sound. Relatedly, there are two variants of the
+step: one
 holds the density and speed of sound at the firing site, and the other
 recomputes both per step for shots that climb far enough to care.
 Which one the inverse solver picks is a speed-versus-fidelity

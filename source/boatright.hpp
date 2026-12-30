@@ -300,14 +300,14 @@ inline double CalculateKOmega(InchT diameter, SecT supersonic_time) {
   return -1 * (kA + kB / diameter.Value()) * supersonic_time.Value();
 }
 
-inline RadiansT CalculateYawOfRepose(FpsT initial_velocity, InchPerTwistT twist,
-                                     double inertial_ratio,
-                                     double epicyclic_ratio, double komega,
-                                     double kv) {
+inline RadiansT CalculateYawOfRepose(
+    FpsT initial_velocity, InchPerTwistT twist, double inertial_ratio,
+    double epicyclic_ratio, double komega, double kv,
+    FpsSqT gravity = FpsSqT(kStandardGravityFtPerSecSq)) {
   const double kSum = komega + kv;
   const double kFeetPerTurn = twist.Value() / 12.0;
 
-  const double kNumerator = -1 * kStandardGravityFtPerSecSq * kFeetPerTurn *
+  const double kNumerator = -1 * gravity.Value() * kFeetPerTurn *
                             inertial_ratio * (epicyclic_ratio + 1.0) *
                             (std::exp(-kSum) - 1.0);
   const double kDenominator =

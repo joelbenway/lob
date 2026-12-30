@@ -544,7 +544,10 @@ Please see end of file for extended copyright information
             >
 0,90,10,1
 500,90,12,10</textarea>
-            <small>One <code>range,heading,speed[,height]</code> row.</small>
+            <small
+              >One <code>range,origin_deg,speed[,height]</code> row (direction
+              air blows from).</small
+            >
           </div>
 
           <div class="field" data-group="wind-shear">
@@ -587,6 +590,23 @@ Please see end of file for extended copyright information
           </div>
 
           <div class="field">
+            <label for="latitudeDeg">Latitude (deg)</label>
+            <input
+              id="latitudeDeg"
+              name="latitudeDeg"
+              type="number"
+              min="-90"
+              max="90"
+              step="any"
+              placeholder="40"
+            />
+            <small
+              >Optional — enables WGS 84 local gravity; required for
+              Coriolis.</small
+            >
+          </div>
+
+          <div class="field">
             <label class="check">
               <input
                 id="coriolisEnabled"
@@ -596,31 +616,17 @@ Please see end of file for extended copyright information
               Coriolis effect
             </label>
           </div>
-          <div class="field-grid" data-group="coriolis">
-            <div class="field">
-              <label for="latitudeDeg">Latitude (deg)</label>
-              <input
-                id="latitudeDeg"
-                name="latitudeDeg"
-                type="number"
-                min="-90"
-                max="90"
-                step="any"
-                value="40"
-              />
-            </div>
-            <div class="field">
-              <label for="azimuthDeg">Azimuth (deg)</label>
-              <input
-                id="azimuthDeg"
-                name="azimuthDeg"
-                type="number"
-                min="0"
-                max="360"
-                step="any"
-                value="270"
-              />
-            </div>
+          <div class="field" data-group="coriolis">
+            <label for="azimuthDeg">Azimuth (deg)</label>
+            <input
+              id="azimuthDeg"
+              name="azimuthDeg"
+              type="number"
+              min="0"
+              max="360"
+              step="any"
+              value="270"
+            />
           </div>
         </section>
 

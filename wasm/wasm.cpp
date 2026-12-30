@@ -7,7 +7,7 @@
 #include "lob/lob.h"
 
 namespace {
-constexpr size_t kFieldsPerOutput = 7;
+constexpr size_t kFieldsPerOutput = 6;
 
 static_assert(sizeof(LobWindPoint) == 4 * sizeof(double),
               "JS wrapper writes four doubles per wind point");
@@ -20,8 +20,9 @@ size_t LobWasmWindPointSize(void) { return sizeof(LobWindPoint); }
 
 size_t LobWasmOutputSize(void) { return sizeof(LobOutput); }
 
-// Flattens seven fields per output row: range, velocity, energy, elevation,
-// deflection, time of flight, and mach.
+// Flattens six fields per output row: range, velocity, energy, elevation,
+// deflection, and time of flight. Mach is computed binding-side from velocity /
+// LobContextSpeedOfSoundFps.
 void LobWasmOutputsToDoubles(const LobOutput* pouts, size_t size,
                              double* pdst) {
   if (pouts == nullptr || pdst == nullptr) {
@@ -34,8 +35,7 @@ void LobWasmOutputsToDoubles(const LobOutput* pouts, size_t size,
     *prow++ = static_cast<double>(pouts[i].energy);
     *prow++ = pouts[i].elevation;
     *prow++ = pouts[i].deflection;
-    *prow++ = pouts[i].time_of_flight;
-    *prow = pouts[i].mach;
+    *prow = pouts[i].time_of_flight;
   }
 }
 

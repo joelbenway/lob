@@ -15,6 +15,7 @@
 #include <memory>
 #include <utility>
 
+#include "calc.hpp"
 #include "constants.hpp"
 #include "eng_units.hpp"
 #include "helpers.hpp"
@@ -1468,7 +1469,7 @@ TEST_F(BuilderTestFixture, ReadmeExampleIsValid) {
           .AirPressureInHg(30.3)
           .TemperatureDegF(63.1)
           .RelativeHumidityPercent(77.0)
-          .WindHeading(lob::ClockAngleT::kIII)
+          .WindOrigin(lob::ClockAngleT::kIX)
           .WindSpeedMph(5.0)
           .LatitudeDeg(43.04)
           .AzimuthDeg(180.0)
@@ -3173,9 +3174,9 @@ TEST(LobBuilderTest, UniformWindHeadingBoundsAndNaNDefault) {
   constexpr uint16_t kVelocityFps = 2800U;
   constexpr double kZeroAngleMoa = 5.0;
   constexpr double kWindSpeedMph = 10.0;
-  constexpr double kMaxValidNegHeadingDeg = -270.0;
-  constexpr double kJustPastPosLimitDeg = -271.0;
-  constexpr double kLargeNegHeadingDeg = -360.0;
+  constexpr double kMaxValidNegHeadingDeg = -360.0;
+  constexpr double kJustPastPosLimitDeg = -361.0;
+  constexpr double kLargeNegHeadingDeg = -720.0;
   constexpr double kLargePosHeadingDeg = 1080.0;
   constexpr double kTol = 1e-12;
   const double kInfinity = std::numeric_limits<double>::infinity();
@@ -3433,6 +3434,123 @@ TEST(LobBuilderTest, UniformWindClockAngleOutOfRangeRejected) {
             .Build();
     EXPECT_EQ(kCtx.error, lob::ErrorT::kWindHeadingOOR);
   }
+}
+
+namespace {
+
+lob::Builder MakeLocalGravityBaseBuilder() {
+  constexpr double kBc = 0.5;
+  constexpr double kInitialVelocityFps = 2800.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  return lob::Builder()
+      .BallisticCoefficientPsi(kBc)
+      .InitialVelocityFps(kInitialVelocityFps)
+      .ZeroAngleMOA(kZeroAngleMoa);
+}
+
+void VerifyLocalGravityAtLatitude(double lat_deg) {
+  constexpr double kTol = 1e-9;
+  const lob::Context kCtx =
+      MakeLocalGravityBaseBuilder().LatitudeDeg(lat_deg).Build();
+  ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+  const double kExpected =
+      lob::CalculateNormalGravityWgs84(lob::DegreesT(lat_deg)).Value();
+  EXPECT_NEAR(std::hypot(kCtx.gravity.x, kCtx.gravity.y), kExpected,
+              kExpected * kTol);
+  EXPECT_DOUBLE_EQ(kCtx.coriolis.sin_l, 0.0);
+  EXPECT_GT(kCtx.gravity_c1, 0.0);
+  EXPECT_GT(kCtx.gravity_c2, 0.0);
+}
+
+void VerifyLocalGravityLatitudeOnly() {
+  for (const double kLatDeg : {0.0, 45.0, 90.0, -90.0}) {
+    VerifyLocalGravityAtLatitude(kLatDeg);
+  }
+}
+
+void VerifyLocalGravityAltitudeOnly() {
+  constexpr double kTol = 1e-9;
+  for (const double kAltFt : {5000.0, 10000.0, -1000.0}) {
+    const lob::Context kCtx =
+        MakeLocalGravityBaseBuilder().AltitudeOfFiringSiteFt(kAltFt).Build();
+    ASSERT_EQ(kCtx.error, lob::ErrorT::kNone);
+    const double kExpected =
+        lob::CalculateGravityAtAltitudeCassinis(
+            lob::FeetT(kAltFt), lob::FpsSqT(lob::kStandardGravityFtPerSecSq),
+            lob::DegreesT(45.0))
+            .Value();
+    EXPECT_NEAR(std::hypot(kCtx.gravity.x, kCtx.gravity.y), kExpected,
+                kExpected * kTol);
+    EXPECT_GT(kCtx.gravity_c1, 0.0);
+    EXPECT_GT(kCtx.gravity_c2, 0.0);
+  }
+}
+
+void VerifyLocalGravityCombined() {
+  constexpr double kTol = 1e-9;
+  const lob::Context kBoth = MakeLocalGravityBaseBuilder()
+                                 .LatitudeDeg(30.0)
+                                 .AltitudeOfFiringSiteFt(6000.0)
+                                 .Build();
+  ASSERT_EQ(kBoth.error, lob::ErrorT::kNone);
+  const lob::FpsSqT kSea =
+      lob::CalculateNormalGravityWgs84(lob::DegreesT(30.0));
+  const double kExpectedBoth =
+      lob::CalculateGravityAtAltitudeCassinis(lob::FeetT(6000.0), kSea,
+                                              lob::DegreesT(30.0))
+          .Value();
+  EXPECT_NEAR(std::hypot(kBoth.gravity.x, kBoth.gravity.y), kExpectedBoth,
+              kExpectedBoth * kTol);
+}
+
+void VerifySlopedWindInvariance() {
+  constexpr double kSpeedMph = 15.0;
+  constexpr double kRangeAngleDeg = 30.0;
+  const double kSpeedFps = lob::FpsT(lob::MphT(kSpeedMph)).Value();
+  const double kRangeAngleRad =
+      lob::RadiansT(lob::DegreesT(kRangeAngleDeg)).Value();
+  const lob::Context kSloped = MakeLocalGravityBaseBuilder()
+                                   .LatitudeDeg(90.0)
+                                   .RangeAngleDeg(kRangeAngleDeg)
+                                   .WindHeadingDeg(0.0)
+                                   .WindSpeedMph(kSpeedMph)
+                                   .Build();
+  ASSERT_EQ(kSloped.error, lob::ErrorT::kNone);
+  const auto& n0 = kSloped.wind_nodes[0];
+  EXPECT_NEAR(n0.x_fps, kSpeedFps * std::cos(kRangeAngleRad), 1e-9);
+  EXPECT_NEAR(n0.y_fps, -kSpeedFps * std::sin(kRangeAngleRad), 1e-9);
+  EXPECT_NEAR(n0.z_fps, 0.0, 1e-9);
+}
+
+void VerifyLocalGravityCombinedAndFallback() {
+  VerifyLocalGravityCombined();
+  VerifySlopedWindInvariance();
+
+  // Trigger a failure after BuildGravity (inside BuildControls) so
+  // CleanFailureState must clear previously populated gravity_c1 / gravity_c2.
+  const lob::Context kFailed = MakeLocalGravityBaseBuilder()
+                                   .LatitudeDeg(45.0)
+                                   .AltitudeOfFiringSiteFt(5000.0)
+                                   .MaximumTime(-1.0)
+                                   .Build();
+  EXPECT_NE(kFailed.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kFailed.gravity_c1, 0.0);
+  EXPECT_DOUBLE_EQ(kFailed.gravity_c2, 0.0);
+}
+
+}  // namespace
+
+TEST(LobBuilderTest, LocalGravityFallbackAndSlopedWindInvariance) {
+  // Neither latitude nor altitude -> legacy constant g0, c1 = c2 = 0.
+  const lob::Context kDefault = MakeLocalGravityBaseBuilder().Build();
+  ASSERT_EQ(kDefault.error, lob::ErrorT::kNone);
+  EXPECT_DOUBLE_EQ(kDefault.gravity.y, -lob::kStandardGravityFtPerSecSq);
+  EXPECT_DOUBLE_EQ(kDefault.gravity_c1, 0.0);
+  EXPECT_DOUBLE_EQ(kDefault.gravity_c2, 0.0);
+
+  VerifyLocalGravityLatitudeOnly();
+  VerifyLocalGravityAltitudeOnly();
+  VerifyLocalGravityCombinedAndFallback();
 }
 
 }  // namespace tests

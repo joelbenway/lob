@@ -68,17 +68,19 @@ with (
 
 `Context` provides eight solver methods covering distance units (`_ft` in whole feet, `_yds` in yards), solver direction, and atmospheric lapse modeling:
 
-- **Forward solvers** (`solve_ft`, `solve_yds`): Return a `list[ForwardRow]` with `range_ft`, `range_yds`, `velocity_fps`, `energy_ft_lbs`, `elevation_inch`, `deflection_inch`, `time_of_flight_sec`, and `mach`.
+- **Forward solvers** (`solve_ft`, `solve_yds`): Return a `list[ForwardRow]` with `range_ft`, `range_yds`, `velocity_fps`, `energy_ft_lbs`, `elevation_inch`, `deflection_inch`, `time_of_flight_sec`, and `mach` (computed binding-side as `velocity_fps / context.speed_of_sound_fps`; core C/C++ users compute `velocity / LobContextSpeedOfSoundFps(&ctx)`).
 - **Inverse solvers** (`solve_inverse_ft`, `solve_inverse_yds`): Return a `list[InverseRow]` with `elevation_moa` and `deflection_moa` sight dial adjustments computed by a closed-form geometric correction on top of the forward solution; `velocity_fps`, `energy_ft_lbs`, `time_of_flight_sec`, and `mach` come from that unadjusted forward shot.
-- **Extended Long Range (ELR) solvers** (`solve_elr_ft`, `solve_elr_yds`, `solve_inverse_elr_ft`, `solve_inverse_elr_yds`): Continuously recalculate ambient air density, pressure, and speed of sound along the flight path as altitude changes; `solve_inverse_elr_*` solves each nonzero range with lapse-scaled atmosphere recalculation for all output fields.
+- **Extended Long Range (ELR) solvers** (`solve_elr_ft`, `solve_elr_yds`, `solve_inverse_elr_ft`, `solve_inverse_elr_yds`): Continuously recalculate ambient air density, speed of sound, and (when latitude or firing-site altitude is supplied) local gravity along the flight path as altitude changes; `solve_inverse_elr_*` solves each nonzero range with lapse-scaled atmosphere recalculation for all core output fields. Row `mach` in bindings uses firing-site `context.speed_of_sound_fps`.
 
 Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without raising an error.
 
+`Context` also exposes read-only derived values from the build: `speed_of_sound_fps`, `air_density_lbs_per_cu_ft`, `gravity_fps_sq`, `zero_angle_moa`, `zero_azimuth_moa`, `stability_factor` (`NaN` if unset), `aerodynamic_jump_moa` (`0.0` if no crosswind/spin), and `spline_coefficients()` (owned `list[float]` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.spline_coefficients(...)`).
+
 ## Wind Configuration
 
-For uniform wind, specify direction (the direction air blows *toward*) with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire: `0.0` = tailwind / `+X`, `90.0` = left-to-right / `+Z` shooter's right, `180.0` = headwind / `-X`, `270.0` = right-to-left / `-Z` shooter's left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`: `12` = tailwind, `3` = left-to-right). Positive `deflection_inch` and positive `optic_lateral_offset_inches` both correspond to `+Z` (the shooter's right).
+For uniform wind, specify direction (the direction air blows *toward*) with `Builder.wind_heading_deg(...)` (degrees clockwise from line of fire: `0.0` = tailwind / `+X`, `90.0` = left-to-right / `+Z` shooter's right, `180.0` = headwind / `-X`, `270.0` = right-to-left / `-Z` shooter's left) or `Builder.wind_heading_clock(...)` (clock hours `1..12`: `12` = tailwind, `3` = left-to-right). For the direction air blows *from* (meteorological origin), use `Builder.wind_origin_deg(...)` or `Builder.wind_origin_clock(...)` (`0.0` / `12` = headwind / `-X`, `90.0` / `3` = right-to-left / `-Z`, last setter wins; finite degrees in `[-360, 360]`). Positive `deflection_inch` and positive `optic_lateral_offset_inches` both correspond to `+Z` (the shooter's right).
 
-Model multi-point downrange wind with `Builder.wind_profile(...)` using `WindPoint` instances (or mappings with the same keys) and optional power-law boundary layer shear via `Builder.wind_shear_exponent(...)`:
+Model multi-point downrange wind with `Builder.wind_profile(...)` using `WindPoint` instances (`origin_deg` is the direction air blows *from*) and optional power-law boundary layer shear via `Builder.wind_shear_exponent(...)`:
 
 ```python
 from lob_ballistics import Builder, DragFunction, WindPoint
@@ -91,8 +93,8 @@ with (
     .zero_distance_yds(100.0)
     .wind_profile(
         [
-            WindPoint(range_ft=0.0, heading_deg=90.0, speed_mph=8.0, height_ft=5.0),
-            WindPoint(range_ft=1500.0, heading_deg=75.0, speed_mph=12.0),
+            WindPoint(range_ft=0.0, origin_deg=90.0, speed_mph=8.0, height_ft=5.0),
+            WindPoint(range_ft=1500.0, origin_deg=75.0, speed_mph=12.0),
         ]
     )
     .wind_shear_exponent(0.143)

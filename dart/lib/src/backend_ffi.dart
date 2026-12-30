@@ -6,6 +6,7 @@
 library;
 
 import 'dart:ffi';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
@@ -19,7 +20,7 @@ final class _LobWindPoint extends Struct {
   external double rangeFt;
 
   @Double()
-  external double headingDeg;
+  external double originDeg;
 
   @Double()
   external double speedMph;
@@ -46,9 +47,6 @@ final class _LobOutput extends Struct {
 
   @Double()
   external double timeOfFlight;
-
-  @Double()
-  external double mach;
 }
 
 /// Exposed for ABI layout testing without adding a `meta` dependency.
@@ -323,6 +321,22 @@ external Pointer<Uint8> _lobBuilderWindHeadingDeg(
   double value,
 );
 
+@Native<Pointer<Uint8> Function(Pointer<Uint8>, Uint8)>(
+  symbol: 'LobBuilderWindOrigin',
+)
+external Pointer<Uint8> _lobBuilderWindOrigin(
+  Pointer<Uint8> pbuilder,
+  int value,
+);
+
+@Native<Pointer<Uint8> Function(Pointer<Uint8>, Double)>(
+  symbol: 'LobBuilderWindOriginDeg',
+)
+external Pointer<Uint8> _lobBuilderWindOriginDeg(
+  Pointer<Uint8> pbuilder,
+  double value,
+);
+
 @Native<Pointer<Uint8> Function(Pointer<Uint8>, Double)>(
   symbol: 'LobBuilderWindSpeedFps',
 )
@@ -417,6 +431,38 @@ external void _lobBuilderBuild(Pointer<Uint8> pbuilder, Pointer<Uint8> presult);
 
 @Native<Uint8 Function(Pointer<Uint8>)>(symbol: 'LobContextError')
 external int _lobContextError(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextSpeedOfSoundFps')
+external double _lobContextSpeedOfSoundFps(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(
+  symbol: 'LobContextAirDensityLbsPerCuFt',
+)
+external double _lobContextAirDensityLbsPerCuFt(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextGravityFpsSq')
+external double _lobContextGravityFpsSq(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextZeroAngleMoa')
+external double _lobContextZeroAngleMoa(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextZeroAzimuthMoa')
+external double _lobContextZeroAzimuthMoa(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextStabilityFactor')
+external double _lobContextStabilityFactor(Pointer<Uint8> pctx);
+
+@Native<Double Function(Pointer<Uint8>)>(symbol: 'LobContextAerodynamicJumpMoa')
+external double _lobContextAerodynamicJumpMoa(Pointer<Uint8> pctx);
+
+@Native<Size Function(Pointer<Uint8>, Pointer<Float>, Size)>(
+  symbol: 'LobContextSplineCoefficients',
+)
+external int _lobContextSplineCoefficients(
+  Pointer<Uint8> pctx,
+  Pointer<Float> pcoefs,
+  int count,
+);
 
 // 51-54: Solvers (4)
 @Native<
@@ -1216,6 +1262,18 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
   }
 
   @override
+  void windOriginClock(int value) {
+    _ensureNotDisposed();
+    _lobBuilderWindOrigin(_state.builderPtr!, value);
+  }
+
+  @override
+  void windOriginDeg(double value) {
+    _ensureNotDisposed();
+    _lobBuilderWindOriginDeg(_state.builderPtr!, value);
+  }
+
+  @override
   void windSpeedFps(double value) {
     _ensureNotDisposed();
     _lobBuilderWindSpeedFps(_state.builderPtr!, value);
@@ -1247,7 +1305,7 @@ final class _FfiBuilderHandle implements BuilderHandle, Finalizable {
         final point = points[i];
         final slot = newBuf[i];
         slot.rangeFt = point.rangeFt;
-        slot.headingDeg = point.headingDeg;
+        slot.originDeg = point.originDeg;
         slot.speedMph = point.speedMph;
         slot.heightFt = point.heightFt ?? double.nan;
       }
@@ -1396,6 +1454,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
       final solved = elr
           ? _lobSolveElr(_ptr, rangesPtr, outsPtr, count)
           : _lobSolve(_ptr, rangesPtr, outsPtr, count);
+      final sosFps = _lobContextSpeedOfSoundFps(_ptr);
       return List<ForwardRow>.generate(solved, (i) {
         final out = outsPtr![i];
         return ForwardRow(
@@ -1406,7 +1465,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
           elevationInch: out.elevation,
           deflectionInch: out.deflection,
           timeOfFlightSec: out.timeOfFlight,
-          mach: out.mach,
+          mach: out.velocity / sosFps,
         );
       }, growable: false);
     } finally {
@@ -1434,6 +1493,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
       final solved = elr
           ? _lobSolveInverseElr(_ptr, rangesPtr, outsPtr, count)
           : _lobSolveInverse(_ptr, rangesPtr, outsPtr, count);
+      final sosFps = _lobContextSpeedOfSoundFps(_ptr);
       return List<InverseRow>.generate(solved, (i) {
         final out = outsPtr![i];
         return InverseRow(
@@ -1444,7 +1504,7 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
           elevationMoa: out.elevation,
           deflectionMoa: out.deflection,
           timeOfFlightSec: out.timeOfFlight,
-          mach: out.mach,
+          mach: out.velocity / sosFps,
         );
       }, growable: false);
     } finally {
@@ -1452,6 +1512,63 @@ final class _FfiContextHandle implements ContextHandle, Finalizable {
       if (outsPtr != null) {
         calloc.free(outsPtr);
       }
+    }
+  }
+
+  @override
+  double get speedOfSoundFps {
+    _ensureNotDisposed();
+    return _lobContextSpeedOfSoundFps(_ptr);
+  }
+
+  @override
+  double get airDensityLbsPerCuFt {
+    _ensureNotDisposed();
+    return _lobContextAirDensityLbsPerCuFt(_ptr);
+  }
+
+  @override
+  double get gravityFpsSq {
+    _ensureNotDisposed();
+    return _lobContextGravityFpsSq(_ptr);
+  }
+
+  @override
+  double get zeroAngleMoa {
+    _ensureNotDisposed();
+    return _lobContextZeroAngleMoa(_ptr);
+  }
+
+  @override
+  double get zeroAzimuthMoa {
+    _ensureNotDisposed();
+    return _lobContextZeroAzimuthMoa(_ptr);
+  }
+
+  @override
+  double get stabilityFactor {
+    _ensureNotDisposed();
+    return _lobContextStabilityFactor(_ptr);
+  }
+
+  @override
+  double get aerodynamicJumpMoa {
+    _ensureNotDisposed();
+    return _lobContextAerodynamicJumpMoa(_ptr);
+  }
+
+  @override
+  Float32List splineCoefficients() {
+    _ensureNotDisposed();
+    final ptr = calloc<Float>(splineCoefCount);
+    try {
+      final copied = _lobContextSplineCoefficients(_ptr, ptr, splineCoefCount);
+      if (copied != splineCoefCount) {
+        throw StateError('Failed to read spline coefficients from context');
+      }
+      return Float32List.fromList(ptr.asTypedList(splineCoefCount));
+    } finally {
+      calloc.free(ptr);
     }
   }
 

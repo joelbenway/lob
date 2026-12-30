@@ -586,7 +586,7 @@ void WizardPhaseProjectile(nlohmann::json* j) {
                    "fps.\033[0m\n";
     }
   }
-  (*j)["InitialVelocityFps"] = static_cast<uint16_t>(mv);
+  (*j)["InitialVelocityFps"] = mv;
 
   const std::vector<std::string> kTierOptions = {
       "BC Only (minimal trajectory model)",
@@ -742,7 +742,10 @@ void WizardPhaseAtmosphere(nlohmann::json* j) {
 // ---------------------------------------------------------------------------
 std::vector<lob::WindPoint> PromptInteractiveWindProfile() {
   std::cout << "\nEnter 1 to 8 downrange wind stations: range_ft, "
-               "heading_deg, speed_mph [, height_ft].\n"
+               "origin_deg, speed_mph [, height_ft].\n"
+            << "origin_deg is the direction air blows from (0 = headwind, "
+               "90 = from right / R-to-L, 180 = tailwind, 270 = from left / "
+               "L-to-R).\n"
             << "First station must start at range 0. Ranges must be "
                "strictly increasing. Press Enter on Station 1 for sample "
                "profile.\n";
@@ -754,14 +757,14 @@ std::vector<lob::WindPoint> PromptInteractiveWindProfile() {
     if (kLine.empty()) {
       if (profile.empty()) {
         constexpr double kSampleRange1 = 0.0;
-        constexpr double kSampleHeading = 90.0;
+        constexpr double kSampleOrigin = 90.0;
         constexpr double kSampleSpeed1 = 10.0;
         constexpr double kSampleHeight = 6.0;
         constexpr double kSampleRange2 = 1500.0;
         constexpr double kSampleSpeed2 = 12.0;
         profile = {
-            {kSampleRange1, kSampleHeading, kSampleSpeed1, kSampleHeight},
-            {kSampleRange2, kSampleHeading, kSampleSpeed2, kSampleHeight}};
+            {kSampleRange1, kSampleOrigin, kSampleSpeed1, kSampleHeight},
+            {kSampleRange2, kSampleOrigin, kSampleSpeed2, kSampleHeight}};
         std::cout << "Using sample wind profile (2 stations).\n";
         break;
       }
@@ -770,7 +773,7 @@ std::vector<lob::WindPoint> PromptInteractiveWindProfile() {
     const auto kParsed = ParseWindProfileFromString(kLine);
     if (kParsed.empty()) {
       std::cerr << "\033[31mInvalid station format. Expected: range_ft, "
-                   "heading_deg, speed_mph [, height_ft]\033[0m\n";
+                   "origin_deg, speed_mph [, height_ft]\033[0m\n";
       continue;
     }
     if (profile.empty() && std::fabs(kParsed.at(0).range_ft) > kZeroTolerance) {
@@ -831,7 +834,7 @@ void PromptMultiStationWind(nlohmann::json* j) {
   bool has_height = false;
   for (const auto& p : kProfile) {
     nlohmann::json node = {{"range_ft", p.range_ft},
-                           {"heading_deg", p.heading_deg},
+                           {"origin_deg", p.origin_deg},
                            {"speed_mph", p.speed_mph}};
     if (p.height_ft > 0.0) {
       node["height_ft"] = p.height_ft;
@@ -896,18 +899,24 @@ void WizardPhaseGeometry(nlohmann::json* j) {
     (*j)["RangeAngleDeg"] = kRangeAngle;
   }
 
-  const bool kCoriolis = PromptYesNo(
-      "Include Earth rotation / Coriolis correction?", /*default_yes=*/false);
-  if (kCoriolis) {
+  const bool kHasLatitude = PromptYesNo(
+      "Specify shooting site latitude (for local gravity and optional "
+      "Coriolis)?",
+      /*default_yes=*/false);
+  if (kHasLatitude) {
     const double kLat = PromptDouble(
         "Enter shooting site latitude in degrees (-90 to +90, + North)",
         /*required=*/true, kDefaultLatitudeDeg);
     (*j)["LatitudeDeg"] = kLat;
 
-    const double kAz = PromptDouble(
-        "Enter azimuth / firing direction in degrees (0=North, 90=East)",
-        /*required=*/true, kDefaultAzimuthDeg);
-    (*j)["AzimuthDeg"] = kAz;
+    const bool kCoriolis = PromptYesNo(
+        "Include Earth rotation / Coriolis correction?", /*default_yes=*/false);
+    if (kCoriolis) {
+      const double kAz = PromptDouble(
+          "Enter azimuth / firing direction in degrees (0=North, 90=East)",
+          /*required=*/true, kDefaultAzimuthDeg);
+      (*j)["AzimuthDeg"] = kAz;
+    }
   }
 }
 

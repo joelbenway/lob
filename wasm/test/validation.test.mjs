@@ -36,6 +36,7 @@ test("scalar float setters reject wrong primitive types with TypeError", () => {
     "altitudeOfThermometerFt",
     "relativeHumidityPercent",
     "windHeadingDeg",
+    "windOriginDeg",
     "windSpeedFps",
     "windSpeedMph",
     "windShearExponent",
@@ -86,6 +87,7 @@ test("scalar float setters reject non-finite numbers with RangeError", () => {
     "altitudeOfThermometerFt",
     "relativeHumidityPercent",
     "windHeadingDeg",
+    "windOriginDeg",
     "windSpeedFps",
     "windSpeedMph",
     "windShearExponent",
@@ -134,18 +136,20 @@ test("uint16 setters enforce types, finiteness, and integer bounds", () => {
   }
 });
 
-test("windHeadingClock enforces clock angle boundaries", () => {
+test("windHeadingClock and windOriginClock enforce clock angle boundaries", () => {
   const builder = new Builder();
-  assert.throws(() => builder.windHeadingClock("3"), TypeError);
-  assert.throws(() => builder.windHeadingClock(null), TypeError);
-  assert.throws(() => builder.windHeadingClock(NaN), RangeError);
-  assert.throws(() => builder.windHeadingClock(3.5), RangeError);
-  assert.throws(() => builder.windHeadingClock(0), RangeError);
-  assert.throws(() => builder.windHeadingClock(13), RangeError);
-  assert.throws(() => builder.windHeadingClock(-1), RangeError);
+  for (const setter of ["windHeadingClock", "windOriginClock"]) {
+    assert.throws(() => builder[setter]("3"), TypeError);
+    assert.throws(() => builder[setter](null), TypeError);
+    assert.throws(() => builder[setter](NaN), RangeError);
+    assert.throws(() => builder[setter](3.5), RangeError);
+    assert.throws(() => builder[setter](0), RangeError);
+    assert.throws(() => builder[setter](13), RangeError);
+    assert.throws(() => builder[setter](-1), RangeError);
 
-  assert.equal(builder.windHeadingClock(1), builder);
-  assert.equal(builder.windHeadingClock(12), builder);
+    assert.equal(builder[setter](1), builder);
+    assert.equal(builder[setter](12), builder);
+  }
   builder.dispose();
 });
 
@@ -242,56 +246,56 @@ test("windProfile validates array shape, point objects, and optional height", ()
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, height: 5 },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, height: 5 },
       ]),
     TypeError,
   );
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, extra: 1 },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, extra: 1 },
       ]),
     TypeError,
   );
   assert.throws(
-    () => builder.windProfile([{ rangeFt: "0", headingDeg: 90, speedMph: 10 }]),
+    () => builder.windProfile([{ rangeFt: "0", originDeg: 90, speedMph: 10 }]),
     TypeError,
   );
   assert.throws(
-    () => builder.windProfile([{ rangeFt: NaN, headingDeg: 90, speedMph: 10 }]),
+    () => builder.windProfile([{ rangeFt: NaN, originDeg: 90, speedMph: 10 }]),
     RangeError,
   );
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: "10" },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: "10" },
       ]),
     TypeError,
   );
   assert.throws(
     () =>
       builder.windProfile([
-        { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: NaN },
+        { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: NaN },
       ]),
     RangeError,
   );
 
   // Valid point with heightFt omitted
   assert.equal(
-    builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 10 }]),
+    builder.windProfile([{ rangeFt: 0, originDeg: 90, speedMph: 10 }]),
     builder,
   );
   // Valid point with explicit heightFt
   assert.equal(
     builder.windProfile([
-      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 5 },
+      { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 5 },
     ]),
     builder,
   );
   // Valid point with null heightFt
   assert.equal(
     builder.windProfile([
-      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: null },
+      { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: null },
     ]),
     builder,
   );

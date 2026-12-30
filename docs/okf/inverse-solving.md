@@ -51,7 +51,7 @@ starts from the cheap answer as a seed, then iterates every nonzero range
 with the lapse-scaled angle solver — recomputing air density and the
 speed of sound along each candidate trajectory — until it converges, and
 updates `elevation`, `velocity`, `energy`, `deflection`,
-`time_of_flight`, and `mach` from that converged ELR shot. This is the
+and `time_of_flight` from that converged ELR shot. This is the
 authoritative answer, and the one to use for anything published, compared
 against, or fired past a mile. Note that there is still no separate
 iterative wind-angle solver: `deflection` is the ELR lateral drift at the

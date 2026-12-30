@@ -25,7 +25,7 @@ import createLobModule from "./lob.mjs";
  */
 
 const EXPECTED_ABI_MAJOR = 0;
-const EXPECTED_ABI_MINOR = 17;
+const EXPECTED_ABI_MINOR = 18;
 
 function isCompatibleAbi(versionString, expectedMajor, expectedMinor) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(versionString);
@@ -61,11 +61,11 @@ const BUILDER_SIZE = wasm._LobBuilderSize();
 const CONTEXT_SIZE = wasm._LobContextSize();
 const OUTPUT_SIZE = wasm._LobWasmOutputSize();
 const WIND_POINT_SIZE = wasm._LobWasmWindPointSize();
-const OUTPUT_FIELDS = 7;
+const OUTPUT_FIELDS = 6;
 const UINT32_MAX = 0xffffffff;
 const WIND_POINT_KEYS = new Set([
   "rangeFt",
-  "headingDeg",
+  "originDeg",
   "speedMph",
   "heightFt",
 ]);
@@ -113,7 +113,7 @@ const ERROR_NAMES = [
 ];
 
 const registry = new FinalizationRegistry(
-  ({ kind, ptr, dragBuffers, windBuffer }) => {
+  ({ kind, ptr, dragBuffers, windBuffer, scratch }) => {
     if (kind === "builder") {
       if (ptr !== 0) {
         wasm._LobBuilderDestroy(ptr);
@@ -124,6 +124,10 @@ const registry = new FinalizationRegistry(
       if (windBuffer !== 0) {
         wasm._free(windBuffer);
       }
+    } else if (scratch) {
+      wasm._free(scratch.ranges);
+      wasm._free(scratch.outputs);
+      wasm._free(scratch.doubles);
     }
     wasm._free(ptr);
   },
@@ -274,7 +278,7 @@ function rangesToFeet(values, yards) {
   return feet;
 }
 
-function readRows(count, pointer, inverse) {
+function readRows(count, pointer, inverse, speedOfSoundFps) {
   const values = new Float64Array(
     wasm.HEAPF64.buffer,
     pointer,
@@ -285,15 +289,16 @@ function readRows(count, pointer, inverse) {
   const rows = [];
   for (let i = 0; i < count; i++) {
     const base = i * OUTPUT_FIELDS;
+    const velocityFps = values[base + 1];
     rows.push({
       rangeFt: values[base],
       rangeYds: wasm._LobFtToYd(values[base]),
-      velocityFps: values[base + 1],
+      velocityFps,
       energyFtLbs: values[base + 2],
       [elevation]: values[base + 3],
       [deflection]: values[base + 4],
       timeOfFlightSec: values[base + 5],
-      mach: values[base + 6],
+      mach: velocityFps / speedOfSoundFps,
     });
   }
   return rows;
@@ -932,13 +937,13 @@ export class Builder {
   }
 
   /**
-   * Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°).
+   * Set wind direction (direction air blows toward) in degrees clockwise from line of fire (-360..360°).
    *
    * 0° is a direct tailwind (+X), 90° is a direct left-to-right crosswind
    * (blowing toward the shooter's right, +Z), 180° is a headwind (-X), and
    * 270° is a right-to-left crosswind (blowing toward the shooter's left, -Z).
    *
-   * @param {number} value Direction in degrees (0..360).
+   * @param {number} value Direction in degrees (-360..360).
    * @returns {this}
    * @throws {TypeError} If `value` is not a number.
    * @throws {RangeError} If `value` is non-finite.
@@ -947,6 +952,32 @@ export class Builder {
     return this.#call(
       "_LobBuilderWindHeadingDeg",
       finiteNumber(value, "windHeadingDeg"),
+    );
+  }
+
+  /**
+   * Set wind origin (direction air blows from) by clock angle (1..12).
+   * 12 is headwind (-X), 3 is right-to-left (-Z), 6 is tailwind (+X), 9 is left-to-right (+Z).
+   * @param {number} value Clock angle 1..12.
+   * @returns {this}
+   */
+  windOriginClock(value) {
+    return this.#call(
+      "_LobBuilderWindOrigin",
+      clockAngle(value, "windOriginClock"),
+    );
+  }
+
+  /**
+   * Set wind origin (direction air blows from) in degrees (-360..360).
+   * 0 is headwind (-X), 90 is right-to-left (-Z), 180 is tailwind (+X), 270 is left-to-right (+Z).
+   * @param {number} value Origin angle in degrees.
+   * @returns {this}
+   */
+  windOriginDeg(value) {
+    return this.#call(
+      "_LobBuilderWindOriginDeg",
+      finiteNumber(value, "windOriginDeg"),
     );
   }
 
@@ -981,12 +1012,14 @@ export class Builder {
   }
 
   /**
-   * Configure a downrange piecewise wind profile.
+   * Configure a downrange piecewise wind profile (origin-based).
    *
    * Wind points define localized wind vectors at discrete distances from the
-   * firing site. Range points must be strictly ascending.
+   * firing site. Range points must be strictly ascending. Each point's
+   * `originDeg` is the direction air blows *from* (0 = headwind -X,
+   * 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
    *
-   * @param {Array<{rangeFt: number, headingDeg: number, speedMph: number, heightFt?: number | null}>} points
+   * @param {Array<{rangeFt: number, originDeg: number, speedMph: number, heightFt?: number | null}>} points
    *   Array of wind point objects.
    * @returns {this}
    * @throws {TypeError} If `points` is not an array or elements are not valid objects.
@@ -1011,9 +1044,9 @@ export class Builder {
         }
       }
       const rangeFt = finiteNumber(point.rangeFt, `points[${index}].rangeFt`);
-      const headingDeg = finiteNumber(
-        point.headingDeg,
-        `points[${index}].headingDeg`,
+      const originDeg = finiteNumber(
+        point.originDeg,
+        `points[${index}].originDeg`,
       );
       const speedMph = finiteNumber(
         point.speedMph,
@@ -1023,7 +1056,7 @@ export class Builder {
       if (point.heightFt !== undefined && point.heightFt !== null) {
         height = finiteNumber(point.heightFt, `points[${index}].heightFt`);
       }
-      rows.push([rangeFt, headingDeg, speedMph, height]);
+      rows.push([rangeFt, originDeg, speedMph, height]);
     }
     const pointer = this.#replaceWindBuffer(rows);
     return this.#call("_LobBuilderWindProfile", pointer, rows.length);
@@ -1229,6 +1262,7 @@ const CONTEXT_TOKEN = Symbol("Context");
  */
 export class Context {
   #ptr;
+  #scratch = { ranges: 0, outputs: 0, doubles: 0, capacity: 0 };
 
   /**
    * @private
@@ -1241,7 +1275,11 @@ export class Context {
       throw new Error("lob: invalid Context pointer");
     }
     this.#ptr = pointer;
-    registry.register(this, { kind: "context", ptr: pointer }, this);
+    registry.register(
+      this,
+      { kind: "context", ptr: pointer, scratch: this.#scratch },
+      this,
+    );
   }
 
   #assert() {
@@ -1250,63 +1288,87 @@ export class Context {
     }
   }
 
+  #ensureScratch(count) {
+    const scratch = this.#scratch;
+    if (count <= scratch.capacity) {
+      return scratch;
+    }
+    let ranges = 0;
+    let outputs = 0;
+    let doubles = 0;
+    try {
+      ranges = wasm._malloc(count * Uint32Array.BYTES_PER_ELEMENT);
+      outputs = wasm._malloc(count * OUTPUT_SIZE);
+      doubles = wasm._malloc(
+        count * OUTPUT_FIELDS * Float64Array.BYTES_PER_ELEMENT,
+      );
+    } catch (error) {
+      wasm._free(ranges);
+      wasm._free(outputs);
+      wasm._free(doubles);
+      throw error;
+    }
+    if (ranges === 0 || outputs === 0 || doubles === 0) {
+      wasm._free(ranges);
+      wasm._free(outputs);
+      wasm._free(doubles);
+      throw new Error("lob: out of wasm memory");
+    }
+    wasm._free(scratch.ranges);
+    wasm._free(scratch.outputs);
+    wasm._free(scratch.doubles);
+    scratch.ranges = ranges;
+    scratch.outputs = outputs;
+    scratch.doubles = doubles;
+    scratch.capacity = count;
+    return scratch;
+  }
+
   #run(feet, mode) {
     this.#assert();
     const count = feet.length;
     if (count === 0) {
       return [];
     }
-    const rangesPointer = wasm._malloc(count * Uint32Array.BYTES_PER_ELEMENT);
-    const outputsPointer = wasm._malloc(count * OUTPUT_SIZE);
-    const doublesPointer = wasm._malloc(
-      count * OUTPUT_FIELDS * Float64Array.BYTES_PER_ELEMENT,
+    const {
+      ranges: rangesPointer,
+      outputs: outputsPointer,
+      doubles: doublesPointer,
+    } = this.#ensureScratch(count);
+    new Uint32Array(wasm.HEAPU32.buffer, rangesPointer, count).set(feet);
+    let solved;
+    if (mode === "solve") {
+      solved = wasm._LobSolve(this.#ptr, rangesPointer, outputsPointer, count);
+    } else if (mode === "solve-elr") {
+      solved = wasm._LobSolveELR(
+        this.#ptr,
+        rangesPointer,
+        outputsPointer,
+        count,
+      );
+    } else if (mode === "inverse") {
+      solved = wasm._LobSolveInverse(
+        this.#ptr,
+        rangesPointer,
+        outputsPointer,
+        count,
+      );
+    } else {
+      solved = wasm._LobSolveInverseELR(
+        this.#ptr,
+        rangesPointer,
+        outputsPointer,
+        count,
+      );
+    }
+    wasm._LobWasmOutputsToDoubles(outputsPointer, solved, doublesPointer);
+    const isInverse = mode === "inverse" || mode === "inverse-elr";
+    return readRows(
+      solved,
+      doublesPointer,
+      isInverse,
+      wasm._LobContextSpeedOfSoundFps(this.#ptr),
     );
-    if (rangesPointer === 0 || outputsPointer === 0 || doublesPointer === 0) {
-      wasm._free(rangesPointer);
-      wasm._free(outputsPointer);
-      wasm._free(doublesPointer);
-      throw new Error("lob: out of wasm memory");
-    }
-    try {
-      new Uint32Array(wasm.HEAPU32.buffer, rangesPointer, count).set(feet);
-      let solved;
-      if (mode === "solve") {
-        solved = wasm._LobSolve(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      } else if (mode === "solve-elr") {
-        solved = wasm._LobSolveELR(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      } else if (mode === "inverse") {
-        solved = wasm._LobSolveInverse(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      } else {
-        solved = wasm._LobSolveInverseELR(
-          this.#ptr,
-          rangesPointer,
-          outputsPointer,
-          count,
-        );
-      }
-      wasm._LobWasmOutputsToDoubles(outputsPointer, solved, doublesPointer);
-      const isInverse = mode === "inverse" || mode === "inverse-elr";
-      return readRows(solved, doublesPointer, isInverse);
-    } finally {
-      wasm._free(rangesPointer);
-      wasm._free(outputsPointer);
-      wasm._free(doublesPointer);
-    }
   }
 
   /**
@@ -1432,6 +1494,96 @@ export class Context {
   }
 
   /**
+   * Firing-site speed of sound in fps stored in this context.
+   * @returns {number}
+   */
+  get speedOfSoundFps() {
+    this.#assert();
+    return wasm._LobContextSpeedOfSoundFps(this.#ptr);
+  }
+
+  /**
+   * Firing-site air density in lb/ft^3 derived from this context.
+   * @returns {number}
+   */
+  get airDensityLbsPerCuFt() {
+    this.#assert();
+    return wasm._LobContextAirDensityLbsPerCuFt(this.#ptr);
+  }
+
+  /**
+   * Firing-site gravity magnitude in ft/s^2 stored in this context.
+   * @returns {number}
+   */
+  get gravityFpsSq() {
+    this.#assert();
+    return wasm._LobContextGravityFpsSq(this.#ptr);
+  }
+
+  /**
+   * Computed bore elevation zero angle in MOA.
+   * @returns {number}
+   */
+  get zeroAngleMoa() {
+    this.#assert();
+    return wasm._LobContextZeroAngleMoa(this.#ptr);
+  }
+
+  /**
+   * Computed bore azimuth zero angle in MOA.
+   * @returns {number}
+   */
+  get zeroAzimuthMoa() {
+    this.#assert();
+    return wasm._LobContextZeroAzimuthMoa(this.#ptr);
+  }
+
+  /**
+   * Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if unset.
+   * @returns {number}
+   */
+  get stabilityFactor() {
+    this.#assert();
+    return wasm._LobContextStabilityFactor(this.#ptr);
+  }
+
+  /**
+   * Computed Boatright or Litz aerodynamic jump in MOA (0 if no crosswind/spin).
+   * @returns {number}
+   */
+  get aerodynamicJumpMoa() {
+    this.#assert();
+    return wasm._LobContextAerodynamicJumpMoa(this.#ptr);
+  }
+
+  /**
+   * Returns an owned copy of the 60 pre-scaled lob-native drag spline coefficients.
+   * BC and atmosphere reference are already baked in.
+   * @returns {Float32Array}
+   */
+  splineCoefficients() {
+    this.#assert();
+    const count = 60;
+    const pointer = wasm._malloc(count * Float32Array.BYTES_PER_ELEMENT);
+    if (pointer === 0) {
+      throw new Error("lob: out of wasm memory");
+    }
+    try {
+      const copied = wasm._LobContextSplineCoefficients(
+        this.#ptr,
+        pointer,
+        count,
+      );
+      if (copied !== count) {
+        throw new Error("lob: failed to read spline coefficients");
+      }
+      return new Float32Array(wasm.HEAPF32.buffer, pointer, count).slice();
+    } finally {
+      wasm._free(pointer);
+    }
+  }
+
+  /**
    * Releases allocated WebAssembly context memory.
    *
    * Idempotent; subsequent calls have no effect. Calling solver methods
@@ -1442,6 +1594,13 @@ export class Context {
       return;
     }
     registry.unregister(this);
+    wasm._free(this.#scratch.ranges);
+    wasm._free(this.#scratch.outputs);
+    wasm._free(this.#scratch.doubles);
+    this.#scratch.ranges = 0;
+    this.#scratch.outputs = 0;
+    this.#scratch.doubles = 0;
+    this.#scratch.capacity = 0;
     wasm._free(this.#ptr);
     this.#ptr = 0;
   }

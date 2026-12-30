@@ -68,15 +68,17 @@ Future<void> main() async {
 
 `Context` provides eight solver methods covering distance units (`Ft` in whole feet, `Yds` in yards), solver direction, and atmospheric lapse modeling:
 
-- **Forward solvers** (`solveFt`, `solveYds`): Return a `List<ForwardRow>` with `rangeFt`, `rangeYds`, `velocityFps`, `energyFtLbs`, `elevationInch`, `deflectionInch`, `timeOfFlightSec`, and `mach`.
+- **Forward solvers** (`solveFt`, `solveYds`): Return a `List<ForwardRow>` with `rangeFt`, `rangeYds`, `velocityFps`, `energyFtLbs`, `elevationInch`, `deflectionInch`, `timeOfFlightSec`, and `mach` (computed binding-side as `velocityFps / context.speedOfSoundFps`; core C/C++ users compute `velocity / LobContextSpeedOfSoundFps(&ctx)`).
 - **Inverse solvers** (`solveInverseFt`, `solveInverseYds`): Return a `List<InverseRow>` with `elevationMoa` and `deflectionMoa` sight dial adjustments (alongside arrival `velocityFps`, `energyFtLbs`, `timeOfFlightSec`, and `mach`) using a closed-form geometric correction on top of the forward solution.
-- **Extended Long Range (ELR) solvers** (`solveElrFt`, `solveElrYds`, `solveInverseElrFt`, `solveInverseElrYds`): Continuously recalculate ambient air density, pressure, and speed of sound along the flight path as altitude changes; `solveInverseElr*` solves each nonzero range with lapse-scaled atmosphere recalculation for all output fields.
+- **Extended Long Range (ELR) solvers** (`solveElrFt`, `solveElrYds`, `solveInverseElrFt`, `solveInverseElrYds`): Continuously recalculate ambient air density, speed of sound, and (when latitude or firing-site altitude is supplied) local gravity along the flight path as altitude changes; `solveInverseElr*` solves each nonzero range with lapse-scaled atmosphere recalculation for all core output fields. Row `mach` in bindings uses firing-site `context.speedOfSoundFps`.
 
 Requested ranges must be non-negative and strictly ascending. If a projectile falls short or hits a configured minimum speed, minimum energy, or maximum time limit, the solvers return only the reached rows without throwing.
 
+`Context` also exposes read-only derived values from the build: `speedOfSoundFps`, `airDensityLbsPerCuFt`, `gravityFpsSq`, `zeroAngleMoa`, `zeroAzimuthMoa`, `stabilityFactor` (`NaN` if unset), `aerodynamicJumpMoa` (`0.0` if no crosswind/spin), and `splineCoefficients()` (owned `Float32List` of 60 pre-scaled spline floats with BC and atmosphere reference baked in, matching `Builder.splineCoefficients(...)`).
+
 ## Wind Profiles
 
-Model multi-point downrange wind with `Builder.windProfile(...)` using `WindPoint` instances and optional power-law boundary layer shear via `Builder.windShearExponent(...)`. Wind heading is the direction air blows *toward* (`0.0°` / `12` o'clock = tailwind / `+X`, `90.0°` / `3` o'clock = left-to-right / `+Z` shooter's right, `180.0°` / `6` o'clock = headwind / `-X`, `270.0°` / `9` o'clock = right-to-left / `-Z` shooter's left); positive `deflectionInch` and positive `opticLateralOffsetInches` both correspond to `+Z` (the shooter's right):
+Model multi-point downrange wind with `Builder.windProfile(...)` using `WindPoint` instances (`originDeg` is the direction air blows *from*) and optional power-law boundary layer shear via `Builder.windShearExponent(...)`. For uniform wind, `Builder.windHeadingDeg(...)` / `Builder.windHeadingClock(...)` specify the direction air blows *toward* (`0.0°` / `12` o'clock = tailwind / `+X`, `90.0°` / `3` o'clock = left-to-right / `+Z` shooter's right, `180.0°` / `6` o'clock = headwind / `-X`, `270.0°` / `9` o'clock = right-to-left / `-Z` shooter's left), while `Builder.windOriginDeg(...)` / `Builder.windOriginClock(...)` specify the direction air blows *from* (`0.0°` / `12` = headwind / `-X`, `90.0°` / `3` = right-to-left / `-Z`, last setter wins; finite degrees in `[-360, 360]`). Positive `deflectionInch` and positive `opticLateralOffsetInches` both correspond to `+Z` (the shooter's right):
 
 ```dart
 import 'package:lob/lob.dart';
@@ -95,11 +97,11 @@ Future<void> main() async {
       ..windProfile([
         const WindPoint(
           rangeFt: 0.0,
-          headingDeg: 90.0,
+          originDeg: 90.0,
           speedMph: 8.0,
           heightFt: 5.0,
         ),
-        const WindPoint(rangeFt: 1500.0, headingDeg: 75.0, speedMph: 12.0),
+        const WindPoint(rangeFt: 1500.0, originDeg: 75.0, speedMph: 12.0),
       ])
       ..windShearExponent(0.143);
 

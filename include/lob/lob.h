@@ -121,15 +121,15 @@ typedef struct {
 
 /** @brief Downrange wind profile point (horizontal-plane wind). */
 typedef struct {
-  double range_ft;     ///< @brief Downrange position in feet.
-  double heading_deg;  ///< @brief Direction wind blows toward in degrees (0
-                       ///< tailwind, 90 left-to-right toward shooter's right,
-                       ///< 180 headwind, 270 right-to-left toward shooter's
-                       ///< left); wraps mod 360.
-  double speed_mph;    ///< @brief Wind speed in miles per hour (effective
-                       ///< height-normalized magnitude <= 1e5 fps).
-  double height_ft;    ///< @brief Measurement height above ground in feet
-                       ///< (>= 1e-3 ft, or NaN for 1-ft reference).
+  double range_ft;    ///< @brief Downrange position in feet.
+  double origin_deg;  ///< @brief Direction wind blows from in degrees (0
+                      ///< headwind, 90 right-to-left from shooter's right,
+                      ///< 180 tailwind, 270 left-to-right from shooter's
+                      ///< left); wraps mod 360.
+  double speed_mph;   ///< @brief Wind speed in miles per hour (effective
+                      ///< height-normalized magnitude <= 1e5 fps).
+  double height_ft;   ///< @brief Measurement height above ground in feet
+                      ///< (>= 1e-3 ft, or NaN for 1-ft reference).
 } LobWindPoint;
 
 /** @brief Solver-ready wind profile node with frame-resolved components. */
@@ -167,7 +167,9 @@ typedef struct {
   double aerodynamic_jump;  ///< @brief Aerodynamic jump effect in Moa.
   double spindrift_factor;  ///< @brief Spin drift factor.
   double k_lapse;           ///< @brief Projected linear density lapse coeff.
-  double max_time;          ///< @brief Max time of flight for solver.
+  double gravity_c1;        ///< @brief Linear Cassinis scale coeff per (p · g).
+  double gravity_c2;  ///< @brief Quadratic Cassinis scale coeff per (p · g)^2.
+  double max_time;    ///< @brief Max time of flight for solver.
   float drags[LOB_SPLINE_SEGMENTS * 4];     ///< @brief Drag curve coefficients.
   LobWindNode wind_nodes[LOB_WIND_POINTS];  ///< @brief Frame-resolved profile
                                             ///< nodes; [0] is the muzzle.
@@ -192,7 +194,6 @@ typedef struct {
                    ///< + = bullet right of sight line) or MOA adjustment
                    ///< (inverse-solution, + = dial right).
   double time_of_flight;  ///< @brief Time of flight in seconds.
-  double mach;  ///< @brief Arrival Mach number (speed / local speed of sound).
 } LobOutput;
 
 /** @brief Opaque builder type for constructing LobContext objects. */
@@ -580,12 +581,35 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindHeading(LobBuilder* pbuilder,
  * shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind
  * blowing toward shooter's left (-Z).
  * @param pbuilder Pointer to the builder.
- * @param value The wind heading in degrees, finite with wrapped heading in
- * [-360, 360] deg (i.e. [-270, 810] deg).
+ * @param value The wind heading in degrees, finite in [-360, 360] deg.
  * @return Pointer to the builder, or nullptr if pbuilder is null.
  */
 LOB_EXPORT extern LobBuilder* LobBuilderWindHeadingDeg(LobBuilder* pbuilder,
                                                        double value);
+
+/**
+ * @brief Sets the wind origin (direction air blows from) using a clock angle.
+ * @note 12 = headwind (-X), 3 = right-to-left crosswind from shooter's right
+ * (-Z), 6 = tailwind (+X), 9 = left-to-right crosswind from shooter's left
+ * (+Z). Last setter wins against LobBuilderWindHeading*.
+ * @param pbuilder Pointer to the builder.
+ * @param value The wind origin as a clock angle in [1, 12].
+ * @return Pointer to the builder, or nullptr if pbuilder is null.
+ */
+LOB_EXPORT extern LobBuilder* LobBuilderWindOrigin(LobBuilder* pbuilder,
+                                                   LobClockAngleT value);
+
+/**
+ * @brief Sets the wind origin (direction air blows from) in degrees.
+ * @note 0 = headwind (-X), 90 = right-to-left crosswind from shooter's right
+ * (-Z), 180 = tailwind (+X), 270 = left-to-right crosswind from shooter's left
+ * (+Z). Last setter wins against LobBuilderWindHeading*.
+ * @param pbuilder Pointer to the builder.
+ * @param value The wind origin in degrees, finite in [-360, 360] deg.
+ * @return Pointer to the builder, or nullptr if pbuilder is null.
+ */
+LOB_EXPORT extern LobBuilder* LobBuilderWindOriginDeg(LobBuilder* pbuilder,
+                                                      double value);
 
 /**
  * @brief Sets the wind speed in feet per second.
@@ -606,10 +630,12 @@ LOB_EXPORT extern LobBuilder* LobBuilderWindSpeedMph(LobBuilder* pbuilder,
                                                      double value);
 
 /**
- * @brief Sets the downrange wind profile points.
- * @note Each point's wind is normalized to the fixed 1-ft reference at
- * Build via the power law using its measurement height (>= 1e-3 ft, or NaN
- * for the 1-ft reference); normalized speed magnitude must not exceed 1e5 fps.
+ * @brief Sets the downrange wind profile points (origin-based).
+ * @note Each point's origin_deg is the direction air blows from (0 = headwind
+ * -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
+ * Each point's wind is normalized to the fixed 1-ft reference at Build via the
+ * power law using its measurement height (>= 1e-3 ft, or NaN for the 1-ft
+ * reference); normalized speed magnitude must not exceed 1e5 fps.
  * @param pbuilder Pointer to the builder.
  * @param ppoints Pointer to an array of wind profile points.
  * @param count The number of wind profile points.
@@ -720,6 +746,78 @@ LOB_EXPORT extern void LobBuilderBuild(LobBuilder* pbuilder,
 LOB_EXPORT extern LobErrorT LobContextError(const LobContext* pctx);
 
 /**
+ * @brief Returns firing-site speed of sound in fps stored in a LobContext.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Speed of sound in fps, or NaN if pctx is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextSpeedOfSoundFps(const LobContext* pctx);
+
+/**
+ * @brief Returns firing-site air density in lb/ft^3 derived from the context.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Air density in lb/ft^3, or NaN if pctx is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextAirDensityLbsPerCuFt(const LobContext* pctx);
+
+/**
+ * @brief Returns firing-site gravity magnitude in ft/s^2 stored in a
+ * LobContext.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Gravity magnitude in ft/s^2, or NaN if pctx is null or failed to
+ * build.
+ */
+LOB_EXPORT extern double LobContextGravityFpsSq(const LobContext* pctx);
+
+/**
+ * @brief Returns computed bore elevation zero angle in MOA.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Zero elevation angle in MOA, or NaN if pctx is null or failed to
+ * build.
+ */
+LOB_EXPORT extern double LobContextZeroAngleMoa(const LobContext* pctx);
+
+/**
+ * @brief Returns computed bore azimuth zero angle in MOA.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Zero azimuth angle in MOA, or NaN if pctx is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextZeroAzimuthMoa(const LobContext* pctx);
+
+/**
+ * @brief Returns computed Miller/Boatright gyroscopic stability factor (Sg).
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Stability factor, or NaN if pctx is null, failed to build, or unset.
+ */
+LOB_EXPORT extern double LobContextStabilityFactor(const LobContext* pctx);
+
+/**
+ * @brief Returns computed Boatright or Litz aerodynamic jump in MOA.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @return Aerodynamic jump in MOA (0.0 when no crosswind/spin), or NaN if pctx
+ * is null or failed to build.
+ */
+LOB_EXPORT extern double LobContextAerodynamicJumpMoa(const LobContext* pctx);
+
+/**
+ * @brief Copies the lob-native pre-scaled drag spline coefficients into pcoefs.
+ * @details Copies LOB_SPLINE_SEGMENTS * 4 (60) floats representing the exact
+ * spline stored in pctx->drags with BC and atmosphere reference already baked
+ * in. Pairs 1-to-1 with LobBuilderSplineCoefficients for caching fitted curves
+ * across rebuilds. Because BC, atmosphere reference, and (for FPS-based BC
+ * velocity bands) build-time speed of sound are baked in, exported coefficients
+ * are not interchangeable across different BCs—or across speed-of-sound
+ * changes for BC velocity bands—without refitting from the original inputs.
+ * @param pctx Pointer to the LobContext to inspect.
+ * @param pcoefs Destination buffer for at least count floats.
+ * @param count Capacity of pcoefs in floats.
+ * @return LOB_SPLINE_SEGMENTS * 4 on success, or 0 if pctx or pcoefs is null,
+ * count < LOB_SPLINE_SEGMENTS * 4, or the context failed to build.
+ */
+LOB_EXPORT extern size_t LobContextSplineCoefficients(const LobContext* pctx,
+                                                      float* pcoefs,
+                                                      size_t count);
+
+/**
  * @brief Solves the exterior ballistics problem for a given set of ranges.
  * Results contain a forward-solution.
  * @note A forward-solution solves for the expected change in elevation and
@@ -775,7 +873,7 @@ LOB_EXPORT extern size_t LobSolveInverse(const LobContext* pctx,
  * @note Starts from the cheap LobSolveInverse answer as a seed, then solves
  * every nonzero reached range with the lapse-scaled angle solver (no drop
  * threshold). Both elevation and the lapse-scaled arrival fields (velocity,
- * energy, deflection, time_of_flight, mach) reflect the converged ELR shot.
+ * energy, deflection, time_of_flight) reflect the converged ELR shot.
  * Entries with zero range are counted and their adjustments
  * are zeroed; solving stops at the first unreachable or non-converging entry.
  * @param pctx Pointer to context parameters for the calculation.

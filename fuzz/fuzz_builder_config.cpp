@@ -87,7 +87,7 @@ constexpr ScalarSetterEntry U8Setter(LobBuilder* (*fn)(LobBuilder*,
   return {SetterKind::kU8, nullptr, nullptr, fn};
 }
 
-const std::array<ScalarSetterEntry, 37U> kScalarSetters = {{
+const std::array<ScalarSetterEntry, 39U> kScalarSetters = {{
     DoubleSetter(&LobBuilderBallisticCoefficientPsi),   // 0
     U8Setter(&LobBuilderBCAtmosphere),                  // 1
     U8Setter(&LobBuilderBCDragFunction),                // 2
@@ -125,6 +125,8 @@ const std::array<ScalarSetterEntry, 37U> kScalarSetters = {{
     U16Setter(&LobBuilderMinimumEnergy),                // 34
     DoubleSetter(&LobBuilderMaximumTime),               // 35
     U16Setter(&LobBuilderStepSize),                     // 36
+    U8Setter(&LobBuilderWindOrigin),                    // 37
+    DoubleSetter(&LobBuilderWindOriginDeg),             // 38
 }};
 
 }  // namespace

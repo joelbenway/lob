@@ -228,8 +228,8 @@ test("BC velocity bands build and solve", () => {
 test("wind profile build and solve", () => {
   const context = makeBuilder()
     .windProfile([
-      { rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 1 },
-      { rangeFt: 1000, headingDeg: 90, speedMph: 10, heightFt: 10 },
+      { rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 1 },
+      { rangeFt: 1000, originDeg: 90, speedMph: 10, heightFt: 10 },
     ])
     .build();
   assert.equal(context.solveYds([100, 200]).length, 2);
@@ -322,14 +322,14 @@ test("builder switching drag table modes keeps only the latest curve", () => {
 test("failed drag or wind replacement leaves prior valid configuration intact", () => {
   const builder = makeBuilder()
     .bcVelocityBands([2000, 3000], [0.24, 0.24])
-    .windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 10 }]);
+    .windProfile([{ rangeFt: 0, originDeg: 90, speedMph: 10 }]);
   const baselineCtx = builder.build();
   const baseline = baselineCtx.solveYds([300])[0];
   baselineCtx.dispose();
 
   assert.throws(() => builder.machVsDragTable([1.5, 2.0], [0.2]), RangeError);
   assert.throws(
-    () => builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: NaN }]),
+    () => builder.windProfile([{ rangeFt: 0, originDeg: 90, speedMph: NaN }]),
     RangeError,
   );
 
@@ -338,7 +338,7 @@ test("failed drag or wind replacement leaves prior valid configuration intact", 
   afterErrorCtx.dispose();
   assert.deepEqual(afterError, baseline);
 
-  builder.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 20 }]);
+  builder.windProfile([{ rangeFt: 0, originDeg: 90, speedMph: 20 }]);
   const updatedCtx = builder.build();
   const updated = updatedCtx.solveYds([300])[0];
   updatedCtx.dispose();
@@ -381,6 +381,118 @@ test("Builder and Context support Symbol.dispose when available", (t) => {
   builder[Symbol.dispose]();
   builder[Symbol.dispose]();
   assert.throws(() => builder.build(), /disposed/);
+});
+
+test("Context exposes derived accessors and owned splineCoefficients round-trip", () => {
+  const ctx = makeBuilder()
+    .lengthInch(1.38)
+    .twistInchesPerTurn(8)
+    .windHeadingClock(3)
+    .windSpeedMph(10)
+    .altitudeOfFiringSiteFt(5000)
+    .temperatureDegF(20)
+    .relativeHumidityPercent(80)
+    .build();
+
+  assert.ok(Number.isFinite(ctx.speedOfSoundFps));
+  assert.notEqual(ctx.speedOfSoundFps, 1116.45);
+  assert.ok(ctx.airDensityLbsPerCuFt > 0);
+  assert.ok(Number.isFinite(ctx.gravityFpsSq));
+  assert.ok(Number.isFinite(ctx.zeroAngleMoa));
+  assert.ok(Number.isFinite(ctx.zeroAzimuthMoa));
+  assert.ok(Number.isFinite(ctx.stabilityFactor));
+  assert.ok(Number.isFinite(ctx.aerodynamicJumpMoa));
+
+  const coefs = ctx.splineCoefficients();
+  assert.ok(coefs instanceof Float32Array);
+  assert.equal(coefs.length, 60);
+  const expectedRows = ctx.solveYds([0, 300, 600]);
+  assert.equal(
+    expectedRows[2].mach,
+    expectedRows[2].velocityFps / ctx.speedOfSoundFps,
+  );
+  const zeroAngle = ctx.zeroAngleMoa;
+  const zeroAz = ctx.zeroAzimuthMoa;
+  const saved = Float32Array.from(coefs);
+  ctx.dispose();
+
+  // Retained copy stays valid after dispose, and disposed accessors throw.
+  assert.deepEqual(coefs, saved);
+  assert.throws(() => ctx.speedOfSoundFps, /disposed/);
+  assert.throws(() => ctx.airDensityLbsPerCuFt, /disposed/);
+  assert.throws(() => ctx.gravityFpsSq, /disposed/);
+  assert.throws(() => ctx.zeroAngleMoa, /disposed/);
+  assert.throws(() => ctx.zeroAzimuthMoa, /disposed/);
+  assert.throws(() => ctx.stabilityFactor, /disposed/);
+  assert.throws(() => ctx.aerodynamicJumpMoa, /disposed/);
+  assert.throws(() => ctx.splineCoefficients(), /disposed/);
+
+  const rebuilt = new Builder()
+    .splineCoefficients(Array.from(coefs))
+    .diameterInch(0.308)
+    .massGrains(168)
+    .lengthInch(1.38)
+    .twistInchesPerTurn(8)
+    .initialVelocityFps(2700)
+    .zeroAngleMoa(zeroAngle)
+    .zeroAzimuthMoa(zeroAz)
+    .windHeadingClock(3)
+    .windSpeedMph(10)
+    .altitudeOfFiringSiteFt(5000)
+    .temperatureDegF(20)
+    .relativeHumidityPercent(80)
+    .build();
+  const rebuiltRows = rebuilt.solveYds([0, 300, 600]);
+  rebuilt.dispose();
+  assert.equal(rebuiltRows[2].velocityFps, expectedRows[2].velocityFps);
+  assert.equal(rebuiltRows[2].timeOfFlightSec, expectedRows[2].timeOfFlightSec);
+
+  const plain = new Builder()
+    .ballisticCoefficientPsi(0.243)
+    .initialVelocityFps(2700)
+    .zeroAngleMoa(5)
+    .build();
+  assert.ok(Number.isNaN(plain.stabilityFactor));
+  assert.equal(plain.aerodynamicJumpMoa, 0);
+  plain.dispose();
+});
+
+test("windOriginClock, windOriginDeg, and windProfileOrigin match opposite heading", () => {
+  const c1 = makeBuilder().windOriginClock(12).windSpeedMph(10).build();
+  const c2 = makeBuilder().windHeadingClock(6).windSpeedMph(10).build();
+  assert.deepEqual(c1.solveYds([300]), c2.solveYds([300]));
+  c1.dispose();
+  c2.dispose();
+
+  const d1 = makeBuilder().windOriginDeg(90).windSpeedMph(10).build();
+  const d2 = makeBuilder().windHeadingDeg(270).windSpeedMph(10).build();
+  assert.deepEqual(d1.solveYds([300]), d2.solveYds([300]));
+  d1.dispose();
+  d2.dispose();
+
+  const p1 = makeBuilder()
+    .windProfile([{ rangeFt: 0, originDeg: 90, speedMph: 10 }])
+    .build();
+  const p2 = makeBuilder().windOriginDeg(90).windSpeedMph(10).build();
+  assert.deepEqual(p1.solveYds([0, 300]), p2.solveYds([0, 300]));
+  assert.ok(p1.solveYds([300])[0].deflectionInch < 0);
+  p1.dispose();
+  p2.dispose();
+
+  for (const badDeg of [360.1, -360.1, 450]) {
+    const bo = makeBuilder().windOriginDeg(badDeg).windSpeedMph(10);
+    const bh = makeBuilder().windHeadingDeg(badDeg).windSpeedMph(10);
+    assert.throws(() => bo.build(), /wind/i);
+    assert.throws(() => bh.build(), /wind/i);
+    bo.dispose();
+    bh.dispose();
+  }
+  const legacy = makeBuilder();
+  assert.throws(
+    () => legacy.windProfile([{ rangeFt: 0, headingDeg: 90, speedMph: 10 }]),
+    /headingDeg|unknown/i,
+  );
+  legacy.dispose();
 });
 
 // This file is part of lob.

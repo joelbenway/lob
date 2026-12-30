@@ -415,7 +415,7 @@ TEST(TrajectoryStepperTests, MonotoneTimeOfFlightGuardsHandleEdgeCases) {
 
 TEST(TrajectoryStepperTests, RK4CombinedUpdateStallClampsWithoutStageStall) {
   constexpr double kLowBC = 0.05;
-  constexpr double kBoundaryVxFps = 12.0;
+  constexpr double kBoundaryVxFps = 11.5;
   constexpr double kFullStepFt = 3.0;
   const LobContext kCtx = BuildHeadwindContext(kLowBC);
 
@@ -486,6 +486,89 @@ TEST(TrajectoryStepperTests, InterpolateAtZeroSpanReturnsCurrState) {
   EXPECT_DOUBLE_EQ(kZeroSpan.P().Y().Value(), s.P().Y().Value());
   EXPECT_DOUBLE_EQ(kZeroSpan.V().X().Value(), s.V().X().Value());
   EXPECT_DOUBLE_EQ(kZeroSpan.TOF().Value(), s.TOF().Value());
+}
+
+TEST(TrajectoryStepperTests, InFlightCassinisAppliesToElrOnlyAndClamps) {
+  constexpr double kBc = 0.5;
+  constexpr double kInitialVelocityFps = 2800.0;
+  constexpr double kZeroAngleMoa = 5.0;
+  constexpr double kLatDeg = 45.0;
+  constexpr double kAltFt = 5000.0;
+  constexpr double kDeltaHeightFt = 1000.0;
+  constexpr double kProbeSpeedFps = 2000.0;
+  constexpr double kMinGravityScale = 0.5;
+
+  LobBuilder builder{};
+  LobBuilderInit(&builder);
+  LobBuilderBallisticCoefficientPsi(&builder, kBc);
+  LobBuilderBCDragFunction(&builder, kLobDragFunctionG7);
+  LobBuilderInitialVelocityFps(&builder, kInitialVelocityFps);
+  LobBuilderZeroAngleMOA(&builder, kZeroAngleMoa);
+  LobBuilderLatitudeDeg(&builder, kLatDeg);
+  LobBuilderAltitudeOfFiringSiteFt(&builder, kAltFt);
+  LobContext ctx{};
+  LobBuilderBuild(&builder, &ctx);
+  LobBuilderDestroy(&builder);
+  ASSERT_EQ(ctx.error, kLobErrorNone);
+  ASSERT_GT(ctx.gravity_c1, 0.0);
+
+  LobContext const_ctx = ctx;
+  const_ctx.gravity_c1 = 0.0;
+  const_ctx.gravity_c2 = 0.0;
+
+  // Fixed-density solver ignores c1/c2 bit-for-bit.
+  const std::array<uint32_t, 2> kRanges = {0U, 3000U};
+  std::array<LobOutput, 2> flat_var{};
+  std::array<LobOutput, 2> flat_const{};
+  ASSERT_EQ(LobSolve(&ctx, kRanges.data(), flat_var.data(), 2U), 2U);
+  ASSERT_EQ(LobSolve(&const_ctx, kRanges.data(), flat_const.data(), 2U), 2U);
+  EXPECT_DOUBLE_EQ(flat_var[1].elevation, flat_const[1].elevation);
+  EXPECT_DOUBLE_EQ(flat_var[1].velocity, flat_const[1].velocity);
+
+  // ELR step reflects weaker gravity at +1000 ft and stronger at -1000 ft.
+  lob::spline::CurveView curve(lob::spline::kKnots.data(), &ctx.drags[0]);
+  lob::TrajectoryStateT up_var(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(kDeltaHeightFt),
+                                  lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStateT up_const = up_var;
+  lob::SolveStepELR(ctx, &up_var, &curve);
+  lob::SolveStepELR(const_ctx, &up_const, &curve);
+  EXPECT_GT(up_var.V().Y().Value(), up_const.V().Y().Value());
+
+  lob::TrajectoryStateT down_var(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(-kDeltaHeightFt),
+                                  lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
+                                 lob::FpsT(0.0)));
+  lob::TrajectoryStateT down_const = down_var;
+  lob::SolveStepELR(ctx, &down_var, &curve);
+  lob::SolveStepELR(const_ctx, &down_const, &curve);
+  EXPECT_LT(down_var.V().Y().Value(), down_const.V().Y().Value());
+
+  // Extreme scale clamps to kMinGravityScale (0.5).
+  LobContext clamped_ctx = ctx;
+  clamped_ctx.gravity_c1 = 1.0;
+  clamped_ctx.gravity_c2 = 0.0;
+  lob::TrajectoryStateT huge(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(100.0),
+                                  lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
+                                 lob::FpsT(0.0)));
+  lob::SolveStepELR(clamped_ctx, &huge, &curve);
+  EXPECT_TRUE(std::isfinite(huge.V().Y().Value()));
+  EXPECT_LT(huge.V().Y().Value(), 0.0);
+  LobContext half_ctx = const_ctx;
+  half_ctx.gravity.x *= kMinGravityScale;
+  half_ctx.gravity.y *= kMinGravityScale;
+  lob::TrajectoryStateT ref_half(
+      lob::CartesianT<lob::FeetT>(lob::FeetT(0.0), lob::FeetT(100.0),
+                                  lob::FeetT(0.0)),
+      lob::CartesianT<lob::FpsT>(lob::FpsT(kProbeSpeedFps), lob::FpsT(0.0),
+                                 lob::FpsT(0.0)));
+  lob::SolveStepELR(half_ctx, &ref_half, &curve);
+  EXPECT_NEAR(huge.V().Y().Value(), ref_half.V().Y().Value(), 1e-6);
 }
 
 }  // namespace tests

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import 'dart:typed_data';
+
 import 'package:lob/lob.dart';
 import 'package:test/test.dart';
 
@@ -70,7 +72,7 @@ void main() {
         expect(builder.windSpeedMph(10.0), same(builder));
         expect(
           builder.windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
           ]),
           same(builder),
         );
@@ -359,13 +361,8 @@ void main() {
         final bNull = _make308Builder()
           ..windShearExponent(0.2)
           ..windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
-            WindPoint(
-              rangeFt: 1000,
-              headingDeg: 90,
-              speedMph: 10,
-              heightFt: 10,
-            ),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
+            WindPoint(rangeFt: 1000, originDeg: 90, speedMph: 10, heightFt: 10),
           ]);
         final cNull = bNull.build();
         final rowsNull = cNull.solveYds(const [100, 200, 300]);
@@ -375,13 +372,8 @@ void main() {
         final bOneFt = _make308Builder()
           ..windShearExponent(0.2)
           ..windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 1.0),
-            WindPoint(
-              rangeFt: 1000,
-              headingDeg: 90,
-              speedMph: 10,
-              heightFt: 10,
-            ),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 1.0),
+            WindPoint(rangeFt: 1000, originDeg: 90, speedMph: 10, heightFt: 10),
           ]);
         final cOneFt = bOneFt.build();
         final rowsOneFt = cOneFt.solveYds(const [100, 200, 300]);
@@ -398,7 +390,7 @@ void main() {
       () {
         final builder = _make308Builder()
           ..windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10),
           ]);
         final validCtx = builder.build();
         expect(validCtx.solveYds(const [100]), hasLength(1));
@@ -468,10 +460,10 @@ void main() {
             const [0.14, 0.14, 0.38, 0.36, 0.32, 0.27, 0.22],
           )
           ..windProfile(const [
-            WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 10, heightFt: 5.0),
+            WindPoint(rangeFt: 0, originDeg: 90, speedMph: 10, heightFt: 5.0),
             WindPoint(
               rangeFt: 900,
-              headingDeg: 90,
+              originDeg: 90,
               speedMph: 12,
               heightFt: 10.0,
             ),
@@ -489,7 +481,7 @@ void main() {
           () => builder.windProfile(const [
             WindPoint(
               rangeFt: 0,
-              headingDeg: 90,
+              originDeg: 90,
               speedMph: 10,
               heightFt: double.nan,
             ),
@@ -571,6 +563,163 @@ void main() {
       expect(ftLbsToJ(jToFtLbs(3500.0)), closeTo(3500.0, 1e-9));
       expect(sToMs(msToS(250.0)), closeTo(250.0, 1e-9));
       expect(sToUs(usToS(12500.0)), closeTo(12500.0, 1e-9));
+    });
+  });
+
+  group('Context derived accessors', () {
+    test('exposes exact values, owned spline copy, and guards disposed', () {
+      final b = _make308Builder()
+        ..lengthInch(1.38)
+        ..twistInchesPerTurn(8.0)
+        ..windHeadingClock(ClockAngle.iii)
+        ..windSpeedMph(10.0)
+        ..altitudeOfFiringSiteFt(5000.0)
+        ..temperatureDegF(20.0)
+        ..relativeHumidityPercent(80.0);
+      final ctx = b.build();
+      b.dispose();
+
+      final sos = ctx.speedOfSoundFps;
+      expect(sos.isFinite, isTrue);
+      expect(sos, isNot(equals(1116.45)));
+      expect(ctx.airDensityLbsPerCuFt, greaterThan(0.0));
+      expect(ctx.gravityFpsSq.isFinite, isTrue);
+      final za = ctx.zeroAngleMoa;
+      final zaz = ctx.zeroAzimuthMoa;
+      expect(za.isFinite, isTrue);
+      expect(zaz.isFinite, isTrue);
+      expect(ctx.stabilityFactor.isFinite, isTrue);
+      expect(ctx.aerodynamicJumpMoa.isFinite, isTrue);
+      final coefs = ctx.splineCoefficients();
+      expect(coefs, isA<Float32List>());
+      expect(coefs.length, equals(60));
+      final saved = Float32List.fromList(coefs);
+      final expected = ctx.solveYds([0, 300, 600]);
+      expect(expected[2].mach, equals(expected[2].velocityFps / sos));
+      ctx.dispose();
+
+      expect(coefs, equals(saved));
+      expect(() => ctx.speedOfSoundFps, throwsStateError);
+      expect(() => ctx.airDensityLbsPerCuFt, throwsStateError);
+      expect(() => ctx.gravityFpsSq, throwsStateError);
+      expect(() => ctx.zeroAngleMoa, throwsStateError);
+      expect(() => ctx.zeroAzimuthMoa, throwsStateError);
+      expect(() => ctx.stabilityFactor, throwsStateError);
+      expect(() => ctx.aerodynamicJumpMoa, throwsStateError);
+      expect(ctx.splineCoefficients, throwsStateError);
+
+      final rebuilt = Builder()
+        ..splineCoefficients(coefs)
+        ..diameterInch(0.308)
+        ..massGrains(168)
+        ..lengthInch(1.38)
+        ..twistInchesPerTurn(8.0)
+        ..initialVelocityFps(2700)
+        ..zeroAngleMoa(za)
+        ..zeroAzimuthMoa(zaz)
+        ..windHeadingClock(ClockAngle.iii)
+        ..windSpeedMph(10.0)
+        ..altitudeOfFiringSiteFt(5000.0)
+        ..temperatureDegF(20.0)
+        ..relativeHumidityPercent(80.0);
+      final ctx2 = rebuilt.build();
+      rebuilt.dispose();
+      final got = ctx2.solveYds([0, 300, 600]);
+      ctx2.dispose();
+      expect(got[2].velocityFps, equals(expected[2].velocityFps));
+      expect(got[2].timeOfFlightSec, equals(expected[2].timeOfFlightSec));
+
+      final plain = Builder()
+        ..ballisticCoefficientPsi(0.243)
+        ..initialVelocityFps(2700)
+        ..zeroAngleMoa(5.0);
+      final ctxPlain = plain.build();
+      plain.dispose();
+      expect(ctxPlain.stabilityFactor.isNaN, isTrue);
+      expect(ctxPlain.aerodynamicJumpMoa, equals(0.0));
+      ctxPlain.dispose();
+    });
+  });
+
+  group('Wind origin API', () {
+    test('clock, degree, and profile origin match opposite heading', () {
+      final b1 = _make308Builder()
+        ..windOriginClock(ClockAngle.xii)
+        ..windSpeedMph(10.0);
+      final b2 = _make308Builder()
+        ..windHeadingClock(ClockAngle.vi)
+        ..windSpeedMph(10.0);
+      final c1 = b1.build();
+      final c2 = b2.build();
+      b1.dispose();
+      b2.dispose();
+      expect(c1.solveYds([300]), equals(c2.solveYds([300])));
+      c1.dispose();
+      c2.dispose();
+
+      final d1 = _make308Builder()
+        ..windOriginDeg(90.0)
+        ..windSpeedMph(10.0);
+      final d2 = _make308Builder()
+        ..windHeadingDeg(270.0)
+        ..windSpeedMph(10.0);
+      final cd1 = d1.build();
+      final cd2 = d2.build();
+      d1.dispose();
+      d2.dispose();
+      expect(cd1.solveYds([300]), equals(cd2.solveYds([300])));
+      cd1.dispose();
+      cd2.dispose();
+
+      final p1 = _make308Builder()
+        ..windProfile([
+          const WindPoint(rangeFt: 0.0, originDeg: 90.0, speedMph: 10.0),
+        ]);
+      final p2 = _make308Builder()
+        ..windOriginDeg(90.0)
+        ..windSpeedMph(10.0);
+      final cp1 = p1.build();
+      final cp2 = p2.build();
+      p1.dispose();
+      p2.dispose();
+      expect(cp1.solveYds([0, 300]), equals(cp2.solveYds([0, 300])));
+      expect(cp1.solveYds([300])[0].deflectionInch, lessThan(0.0));
+      cp1.dispose();
+      cp2.dispose();
+
+      for (final badDeg in const [360.1, -360.1, 450.0]) {
+        final bo = _make308Builder()
+          ..windOriginDeg(badDeg)
+          ..windSpeedMph(10.0);
+        final bh = _make308Builder()
+          ..windHeadingDeg(badDeg)
+          ..windSpeedMph(10.0);
+        try {
+          expect(
+            bo.build,
+            throwsA(
+              isA<LobError>().having(
+                (e) => e.errorCode,
+                'errorCode',
+                equals(LobErrorCode.windHeadingOor),
+              ),
+            ),
+          );
+          expect(
+            bh.build,
+            throwsA(
+              isA<LobError>().having(
+                (e) => e.errorCode,
+                'errorCode',
+                equals(LobErrorCode.windHeadingOor),
+              ),
+            ),
+          );
+        } finally {
+          bo.dispose();
+          bh.dispose();
+        }
+      }
     });
   });
 }

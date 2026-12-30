@@ -140,7 +140,9 @@ struct Context {
   double aerodynamic_jump;  ///< @brief Aerodynamic jump effect in Moa.
   double spindrift_factor;  ///< @brief Spin drift factor.
   double k_lapse;           ///< @brief Projected linear density lapse coeff.
-  double max_time;          ///< @brief Max time of flight for solver.
+  double gravity_c1;        ///< @brief Linear Cassinis scale coeff per (p · g).
+  double gravity_c2;  ///< @brief Quadratic Cassinis scale coeff per (p · g)^2.
+  double max_time;    ///< @brief Max time of flight for solver.
   std::array<float, kLobCoeffsSize> drags;  ///< @brief Drag curve coefficients.
   std::array<WindNode, LOB_WIND_POINTS>
       wind_nodes;              ///< @brief Frame-resolved nodes; [0] is muzzle.
@@ -192,6 +194,12 @@ static_assert(offsetof(Context, spindrift_factor) ==
               "spindrift_factor offset drift");
 static_assert(offsetof(Context, k_lapse) == offsetof(::LobContext, k_lapse),
               "k_lapse offset drift");
+static_assert(offsetof(Context, gravity_c1) ==
+                  offsetof(::LobContext, gravity_c1),
+              "gravity_c1 offset drift");
+static_assert(offsetof(Context, gravity_c2) ==
+                  offsetof(::LobContext, gravity_c2),
+              "gravity_c2 offset drift");
 static_assert(offsetof(Context, max_time) == offsetof(::LobContext, max_time),
               "max_time offset drift");
 static_assert(offsetof(Context, drags) == offsetof(::LobContext, drags),
@@ -777,12 +785,39 @@ class Builder {
    * @note 0 = tailwind (+X), 90 = left-to-right crosswind blowing toward
    * shooter's right (+Z), 180 = headwind (-X), 270 = right-to-left crosswind
    * blowing toward shooter's left (-Z).
-   * @param value The wind heading in degrees, finite with wrapped heading in
-   * [-360, 360] deg (i.e. [-270, 810] deg).
+   * @param value The wind heading in degrees, finite in [-360, 360] deg.
    * @return A reference to the Builder object.
    */
   Builder& WindHeadingDeg(double value) {
     ::LobBuilderWindHeadingDeg(&builder_, value);
+    return *this;
+  }
+
+  /**
+   * @brief Sets the wind origin (direction air blows from) using a clock angle.
+   * @note 12 = headwind (-X), 3 = right-to-left (-Z), 6 = tailwind (+X),
+   * 9 = left-to-right (+Z). Last setter wins against WindHeading*.
+   */
+  Builder& WindOrigin(ClockAngleT value) {
+    ::LobBuilderWindOrigin(&builder_, static_cast<::LobClockAngleT>(value));
+    return *this;
+  }
+
+  /**
+   * @brief Sets the wind origin (direction air blows from) using a clock angle.
+   */
+  Builder& WindOrigin(LobClockAngleT value) {
+    ::LobBuilderWindOrigin(&builder_, value);
+    return *this;
+  }
+
+  /**
+   * @brief Sets the wind origin (direction air blows from) in degrees.
+   * @note 0 = headwind (-X), 90 = right-to-left (-Z), 180 = tailwind (+X),
+   * 270 = left-to-right (+Z). Finite in [-360, 360] deg.
+   */
+  Builder& WindOriginDeg(double value) {
+    ::LobBuilderWindOriginDeg(&builder_, value);
     return *this;
   }
 
@@ -818,9 +853,9 @@ class Builder {
    * @warning The caller must keep ppoints valid until Build is called. The
    * builder copies no data; the pointer is referenced during Build().
    * @param ppoints Pointer to an array of wind profile points. First range
-   * must be 0 with strictly increasing whole-foot ranges; headings finite
-   * degrees, speeds finite mph (normalized magnitude <= 1e5 fps), heights
-   * >= 1e-3 ft or NaN.
+   * must be 0 with strictly increasing whole-foot ranges; origins finite
+   * degrees (direction air blows from), speeds finite mph (normalized
+   * magnitude <= 1e5 fps), heights >= 1e-3 ft or NaN.
    * @param count The number of points. Must be 1..LOB_WIND_POINTS.
    * @return A reference to the Builder object.
    */
@@ -842,9 +877,9 @@ class Builder {
    * at compile time.
    * @tparam N The number of wind profile points. Must be 1..LOB_WIND_POINTS.
    * @param points Reference to an array of wind profile points. First range
-   * must be 0 with strictly increasing whole-foot ranges; headings finite
-   * degrees, speeds finite mph (normalized magnitude <= 1e5 fps), heights
-   * >= 1e-3 ft or NaN.
+   * must be 0 with strictly increasing whole-foot ranges; origins finite
+   * degrees (direction air blows from), speeds finite mph (normalized
+   * magnitude <= 1e5 fps), heights >= 1e-3 ft or NaN.
    * @return A reference to the Builder object.
    */
   template <size_t N>
@@ -986,6 +1021,80 @@ inline size_t Solve(const Context& ctx, const uint32_t* pranges, Output* pouts,
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return ::LobSolve(reinterpret_cast<const ::LobContext*>(&ctx), pranges, pouts,
                     size);
+}
+
+/** @brief Returns firing-site speed of sound in fps, or NaN if invalid. */
+inline double ContextSpeedOfSoundFps(const Context& ctx) noexcept {
+  return ::LobContextSpeedOfSoundFps(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns firing-site air density in lb/ft^3, or NaN if invalid. */
+inline double ContextAirDensityLbsPerCuFt(const Context& ctx) noexcept {
+  return ::LobContextAirDensityLbsPerCuFt(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns firing-site gravity magnitude in ft/s^2, or NaN if invalid.
+ */
+inline double ContextGravityFpsSq(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextGravityFpsSq(reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns computed bore elevation zero angle in MOA, or NaN if invalid.
+ */
+inline double ContextZeroAngleMoa(const Context& ctx) noexcept {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+  return ::LobContextZeroAngleMoa(reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns computed bore azimuth zero angle in MOA, or NaN if invalid.
+ */
+inline double ContextZeroAzimuthMoa(const Context& ctx) noexcept {
+  return ::LobContextZeroAzimuthMoa(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns gyroscopic stability factor (Sg), or NaN if invalid/unset. */
+inline double ContextStabilityFactor(const Context& ctx) noexcept {
+  return ::LobContextStabilityFactor(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/** @brief Returns Boatright or Litz aerodynamic jump in MOA (0.0 if unset), or
+ * NaN if invalid. */
+inline double ContextAerodynamicJumpMoa(const Context& ctx) noexcept {
+  return ::LobContextAerodynamicJumpMoa(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+      reinterpret_cast<const ::LobContext*>(&ctx));
+}
+
+/**
+ * @brief Copies pre-scaled lob-native drag spline coefficients into pcoefs.
+ * @return kLobCoeffsSize on success, or 0 if invalid or count too small.
+ */
+inline size_t ContextSplineCoefficients(const Context& ctx, float* pcoefs,
+                                        size_t count) noexcept {
+  return ::LobContextSplineCoefficients(
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+      reinterpret_cast<const ::LobContext*>(&ctx), pcoefs, count);
+}
+
+/**
+ * @brief Copies pre-scaled lob-native drag spline coefficients into pcoefs.
+ * @return kLobCoeffsSize on success, or 0 if invalid or pcoefs is null.
+ */
+inline size_t ContextSplineCoefficients(
+    const Context& ctx, std::array<float, kLobCoeffsSize>* pcoefs) noexcept {
+  if (pcoefs == nullptr) {
+    return 0U;
+  }
+  return ContextSplineCoefficients(ctx, pcoefs->data(), pcoefs->size());
 }
 
 /**
@@ -1130,7 +1239,7 @@ inline size_t SolveInverse(const Context& ctx, uint32_t range, Output* pout) {
  * @note Starts from the cheap SolveInverse answer as a seed, then solves
  * every nonzero reached range with the lapse-scaled angle solver (no drop
  * threshold). Both elevation and the lapse-scaled arrival fields (velocity,
- * energy, deflection, time_of_flight, mach) reflect the converged ELR shot.
+ * energy, deflection, time_of_flight) reflect the converged ELR shot.
  * Entries with zero range are counted and their adjustments are zeroed;
  * solving stops at the first unreachable or non-converging entry.
  * @param ctx Context parameters for the calculation.

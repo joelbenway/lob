@@ -188,6 +188,64 @@ if(DEC_RES EQUAL 0)
 endif()
 message(STATUS "PASS: lobber JSON bridge fixes")
 
+# --json wind origin vs legacy heading sign semantics
+function(assert_lobber_wind_sign json_payload expected_sign context_label)
+  set(wind_temp "wind_sign_${FIXTURE_STEM}_temp.json")
+  file(WRITE "${wind_temp}" "${json_payload}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${wind_temp}"
+    RESULT_VARIABLE wind_res
+    OUTPUT_VARIABLE wind_out
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  file(REMOVE "${wind_temp}")
+  if(NOT wind_res EQUAL 0)
+    message(FATAL_ERROR "${context_label} exited ${wind_res}")
+  endif()
+  if("${expected_sign}" STREQUAL "neg")
+    string(REGEX MATCH "\"deflection\":[ ]*-[0-9]" found_sign "${wind_out}")
+  else()
+    string(REGEX MATCH "\"deflection\":[ ]*[1-9][0-9]*\\.|\"deflection\":[ ]*0\\.[0-9]*[1-9]" found_sign "${wind_out}")
+  endif()
+  if(NOT found_sign)
+    message(FATAL_ERROR "${context_label} expected ${expected_sign} deflection, got: ${wind_out}")
+  endif()
+endfunction()
+
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"origin_deg\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "neg"
+  "profile origin_deg=90 (from right, -Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"heading_deg\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "pos"
+  "profile legacy heading_deg=90 (toward right, +Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range_ft\":0,\"heading\":90,\"speed_mph\":10}],\"Ranges\":[500]}"
+  "pos"
+  "profile legacy heading=90 (toward right, +Z)")
+assert_lobber_wind_sign(
+  "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindOriginDeg\":90,\"Ranges\":[500]}"
+  "neg"
+  "uniform WindOriginDeg=90 (from right, -Z)")
+message(STATUS "PASS: wind origin vs legacy heading signs")
+
+# --json latitude-only input reaches local gravity independently of azimuth
+set(LAT_EQ_TEMP "lat_eq_${FIXTURE_STEM}_temp.json")
+set(LAT_POLE_TEMP "lat_pole_${FIXTURE_STEM}_temp.json")
+file(WRITE "${LAT_EQ_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"LatitudeDeg\":0,\"Ranges\":[1000]}")
+file(WRITE "${LAT_POLE_TEMP}" "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2700,\"ZeroDistanceYds\":100,\"LatitudeDeg\":90,\"Ranges\":[1000]}")
+execute_process(COMMAND "${LOBBER}" --json INPUT_FILE "${LAT_EQ_TEMP}" RESULT_VARIABLE EQ_RES OUTPUT_VARIABLE EQ_OUT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND "${LOBBER}" --json INPUT_FILE "${LAT_POLE_TEMP}" RESULT_VARIABLE POLE_RES OUTPUT_VARIABLE POLE_OUT ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(REMOVE "${LAT_EQ_TEMP}" "${LAT_POLE_TEMP}")
+if(NOT EQ_RES EQUAL 0 OR NOT POLE_RES EQUAL 0)
+  message(FATAL_ERROR "latitude-only solve failed (eq=${EQ_RES}, pole=${POLE_RES})")
+endif()
+if("${EQ_OUT}" STREQUAL "${POLE_OUT}")
+  message(FATAL_ERROR "latitude-only input had no effect on trajectory output")
+endif()
+message(STATUS "PASS: latitude-only local gravity")
+
 # forward table mode
 execute_process(
   COMMAND "${LOBBER}"
@@ -306,6 +364,113 @@ if(NOT FOUND_SUB)
   message(FATAL_ERROR "expected text output to preserve 0.25 fps velocity, got:\n${SUB_OUT}")
 endif()
 message(STATUS "PASS: sub-1 fps text output")
+
+# Null and "nan" WindOrigin/windOriginClock aliases fall through to WindHeadingDeg;
+# explicit numeric values still take precedence over WindHeadingDeg.
+set(WIND_ALIAS_TEMP "wind_alias_${FIXTURE_STEM}_temp.json")
+set(WIND_BASE "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2800,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindHeadingDeg\":90,\"Ranges\":[100]}")
+
+function(run_wind_alias_json extra_field out_var label)
+  if("${extra_field}" STREQUAL "")
+    set(payload "${WIND_BASE}")
+  else()
+    string(REPLACE "\"WindHeadingDeg\":90" "${extra_field},\"WindHeadingDeg\":90" payload "${WIND_BASE}")
+  endif()
+  file(WRITE "${WIND_ALIAS_TEMP}" "${payload}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${WIND_ALIAS_TEMP}"
+    RESULT_VARIABLE alias_res
+    OUTPUT_VARIABLE alias_out
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  file(REMOVE "${WIND_ALIAS_TEMP}")
+  if(NOT alias_res EQUAL 0)
+    message(FATAL_ERROR "${label} exited ${alias_res}")
+  endif()
+  set(${out_var} "${alias_out}" PARENT_SCOPE)
+endfunction()
+
+run_wind_alias_json("" WIND_HEADING_REF "wind alias baseline (absent)")
+string(REGEX MATCH "\"deflection\":[ ]*([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)" FOUND_POS_DEFL "${WIND_HEADING_REF}")
+if(NOT FOUND_POS_DEFL)
+  message(FATAL_ERROR "WindHeadingDeg:90 expected positive deflection, got ${WIND_HEADING_REF}")
+endif()
+
+foreach(ALIAS IN ITEMS "WindOrigin" "windOriginClock")
+  foreach(UNSET_VAL IN ITEMS "null" "\"nan\"")
+    run_wind_alias_json("\"${ALIAS}\":${UNSET_VAL}" ALIAS_UNSET_OUT "${ALIAS}:${UNSET_VAL}")
+    if(NOT "${ALIAS_UNSET_OUT}" STREQUAL "${WIND_HEADING_REF}")
+      message(FATAL_ERROR "${ALIAS}:${UNSET_VAL} did not fall through to WindHeadingDeg:90 (got ${ALIAS_UNSET_OUT}, expected ${WIND_HEADING_REF})")
+    endif()
+  endforeach()
+  run_wind_alias_json("\"${ALIAS}\":12" ALIAS_NUM_OUT "${ALIAS}:12")
+  if("${ALIAS_NUM_OUT}" STREQUAL "${WIND_HEADING_REF}")
+    message(FATAL_ERROR "${ALIAS}:12 did not override WindHeadingDeg:90")
+  endif()
+endforeach()
+message(STATUS "PASS: WindOrigin/windOriginClock unset vs numeric precedence")
+
+# Null and "nan" WindHeading fall through to windClock:3 (left-to-right +Z).
+set(WIND_HEADING_FALLBACK_TEMP "wind_heading_fb_${FIXTURE_STEM}_temp.json")
+set(WIND_CLOCK_BASE "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2800,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"windClock\":3,\"Ranges\":[100]}")
+file(WRITE "${WIND_HEADING_FALLBACK_TEMP}" "${WIND_CLOCK_BASE}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${WIND_HEADING_FALLBACK_TEMP}"
+  RESULT_VARIABLE WH_REF_RES
+  OUTPUT_VARIABLE WH_REF_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT WH_REF_RES EQUAL 0)
+  file(REMOVE "${WIND_HEADING_FALLBACK_TEMP}")
+  message(FATAL_ERROR "windClock baseline exited ${WH_REF_RES}")
+endif()
+foreach(UNSET_VAL IN ITEMS "null" "\"nan\"")
+  string(REPLACE "\"windClock\":3" "\"WindHeading\":${UNSET_VAL},\"windClock\":3" WH_PAYLOAD "${WIND_CLOCK_BASE}")
+  file(WRITE "${WIND_HEADING_FALLBACK_TEMP}" "${WH_PAYLOAD}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${WIND_HEADING_FALLBACK_TEMP}"
+    RESULT_VARIABLE WH_RES
+    OUTPUT_VARIABLE WH_OUT
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  if(NOT WH_RES EQUAL 0 OR NOT "${WH_OUT}" STREQUAL "${WH_REF_OUT}")
+    file(REMOVE "${WIND_HEADING_FALLBACK_TEMP}")
+    message(FATAL_ERROR "WindHeading:${UNSET_VAL} did not fall through to windClock:3 (got ${WH_OUT}, expected ${WH_REF_OUT})")
+  endif()
+endforeach()
+file(REMOVE "${WIND_HEADING_FALLBACK_TEMP}")
+message(STATUS "PASS: WindHeading null/nan falls through to windClock")
+
+# WindProfile object short alias "origin" and camelCase "originDeg" match "origin_deg".
+set(WIND_OBJ_TEMP "wind_obj_${FIXTURE_STEM}_temp.json")
+set(WIND_OBJ_BASE "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2800,\"ZeroDistanceYds\":100,\"WindProfile\":[{\"range\":0,\"origin_deg\":90,\"speed\":10}],\"Ranges\":[100]}")
+file(WRITE "${WIND_OBJ_TEMP}" "${WIND_OBJ_BASE}")
+execute_process(
+  COMMAND "${LOBBER}" --json
+  INPUT_FILE "${WIND_OBJ_TEMP}"
+  RESULT_VARIABLE WO_REF_RES
+  OUTPUT_VARIABLE WO_REF_OUT
+  ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT WO_REF_RES EQUAL 0)
+  file(REMOVE "${WIND_OBJ_TEMP}")
+  message(FATAL_ERROR "WindProfile origin_deg baseline exited ${WO_REF_RES}")
+endif()
+foreach(KEY IN ITEMS "origin" "originDeg")
+  string(REPLACE "\"origin_deg\":90" "\"${KEY}\":90" WO_PAYLOAD "${WIND_OBJ_BASE}")
+  file(WRITE "${WIND_OBJ_TEMP}" "${WO_PAYLOAD}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${WIND_OBJ_TEMP}"
+    RESULT_VARIABLE WO_RES
+    OUTPUT_VARIABLE WO_OUT
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  if(NOT WO_RES EQUAL 0 OR NOT "${WO_OUT}" STREQUAL "${WO_REF_OUT}")
+    file(REMOVE "${WIND_OBJ_TEMP}")
+    message(FATAL_ERROR "WindProfile ${KEY} did not match origin_deg (got ${WO_OUT}, expected ${WO_REF_OUT})")
+  endif()
+endforeach()
+file(REMOVE "${WIND_OBJ_TEMP}")
+message(STATUS "PASS: WindProfile origin and originDeg aliases")
 
 # This file is part of lob.
 #

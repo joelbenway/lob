@@ -290,10 +290,10 @@ class PublicApiTest(unittest.TestCase):
             b2.wind_shear_exponent(0.2)
             b2.wind_profile(
                 [
-                    {"range_ft": 0.0, "heading_deg": 90.0, "speed_mph": 10.0},
+                    {"range_ft": 0.0, "origin_deg": 90.0, "speed_mph": 10.0},
                     {
                         "range_ft": 1000.0,
-                        "heading_deg": 90.0,
+                        "origin_deg": 90.0,
                         "speed_mph": 10.0,
                         "height_ft": 10.0,
                     },
@@ -377,10 +377,9 @@ class PublicApiTest(unittest.TestCase):
         ) as elr_ctx:
             [elr_row] = elr_ctx.solve_elr_yds([1000])
             [flat_row] = elr_ctx.solve_yds([1000])
-            self.assertGreater(
-                elr_row.mach / elr_row.velocity_fps,
-                flat_row.mach / flat_row.velocity_fps,
-            )
+            sos = elr_ctx.speed_of_sound_fps
+            self.assertEqual(elr_row.mach, elr_row.velocity_fps / sos)
+            self.assertEqual(flat_row.mach, flat_row.velocity_fps / sos)
 
     def test_builder_reuse_and_context_snapshot_independence(self) -> None:
         from lob_ballistics import WindPoint
@@ -418,6 +417,116 @@ class PublicApiTest(unittest.TestCase):
                 rows_deg = ctx_deg.solve_yds([300])
 
         self.assertEqual(rows_clock, rows_deg)
+
+    def test_context_accessors_and_spline_round_trip(self) -> None:
+        import math
+        from lob_ballistics import Builder
+
+        with _make_308_builder() as b:
+            b.length_inch(1.38).twist_inches_per_turn(8.0)
+            b.wind_heading_clock(3).wind_speed_mph(10.0)
+            b.altitude_of_firing_site_ft(5000.0).temperature_deg_f(20.0)
+            b.relative_humidity_percent(80.0)
+            with b.build() as ctx:
+                sos = ctx.speed_of_sound_fps
+                self.assertTrue(math.isfinite(sos))
+                self.assertNotEqual(sos, 1116.45)
+                self.assertGreater(ctx.air_density_lbs_per_cu_ft, 0.0)
+                self.assertTrue(math.isfinite(ctx.gravity_fps_sq))
+                za = ctx.zero_angle_moa
+                zaz = ctx.zero_azimuth_moa
+                self.assertTrue(math.isfinite(za))
+                self.assertTrue(math.isfinite(zaz))
+                self.assertTrue(math.isfinite(ctx.stability_factor))
+                self.assertTrue(math.isfinite(ctx.aerodynamic_jump_moa))
+                coefs = ctx.spline_coefficients()
+                self.assertIsInstance(coefs, list)
+                self.assertEqual(len(coefs), 60)
+                expected = ctx.solve_yds([0, 300, 600])
+                saved = list(coefs)
+
+            self.assertEqual(coefs, saved)
+            with self.assertRaises(RuntimeError):
+                _ = ctx.speed_of_sound_fps
+            with self.assertRaises(RuntimeError):
+                _ = ctx.air_density_lbs_per_cu_ft
+            with self.assertRaises(RuntimeError):
+                _ = ctx.gravity_fps_sq
+            with self.assertRaises(RuntimeError):
+                _ = ctx.zero_angle_moa
+            with self.assertRaises(RuntimeError):
+                _ = ctx.zero_azimuth_moa
+            with self.assertRaises(RuntimeError):
+                _ = ctx.stability_factor
+            with self.assertRaises(RuntimeError):
+                _ = ctx.aerodynamic_jump_moa
+            with self.assertRaises(RuntimeError):
+                ctx.spline_coefficients()
+
+        with Builder() as rebuilt:
+            rebuilt.spline_coefficients(coefs)
+            rebuilt.diameter_inch(0.308).mass_grains(168.0)
+            rebuilt.length_inch(1.38).twist_inches_per_turn(8.0)
+            rebuilt.initial_velocity_fps(2700.0)
+            rebuilt.zero_angle_moa(za).zero_azimuth_moa(zaz)
+            rebuilt.wind_heading_clock(3).wind_speed_mph(10.0)
+            rebuilt.altitude_of_firing_site_ft(5000.0).temperature_deg_f(20.0)
+            rebuilt.relative_humidity_percent(80.0)
+            with rebuilt.build() as ctx2:
+                got = ctx2.solve_yds([0, 300, 600])
+        self.assertEqual(got[2].velocity_fps, expected[2].velocity_fps)
+        self.assertEqual(got[2].time_of_flight_sec, expected[2].time_of_flight_sec)
+
+        with Builder() as plain:
+            plain.ballistic_coefficient_psi(0.243).initial_velocity_fps(2700.0)
+            plain.zero_angle_moa(5.0)
+            with plain.build() as ctx_plain:
+                self.assertTrue(math.isnan(ctx_plain.stability_factor))
+                self.assertEqual(ctx_plain.aerodynamic_jump_moa, 0.0)
+
+    def test_wind_origin_equivalences(self) -> None:
+        from lob_ballistics import WindPoint
+
+        with _make_308_builder() as b_orig, _make_308_builder() as b_head:
+            b_orig.wind_origin_clock(12).wind_speed_mph(10.0)
+            b_head.wind_heading_clock(6).wind_speed_mph(10.0)
+            with b_orig.build() as c1, b_head.build() as c2:
+                self.assertEqual(c1.solve_yds([300]), c2.solve_yds([300]))
+
+        with _make_308_builder() as b_orig, _make_308_builder() as b_head:
+            b_orig.wind_origin_deg(90.0).wind_speed_mph(10.0)
+            b_head.wind_heading_deg(270.0).wind_speed_mph(10.0)
+            with b_orig.build() as c1, b_head.build() as c2:
+                self.assertEqual(c1.solve_yds([300]), c2.solve_yds([300]))
+
+        with _make_308_builder() as b_orig, _make_308_builder() as b_unif:
+            b_orig.wind_profile([WindPoint(0.0, 90.0, 10.0, 5.0)])
+            b_unif.wind_origin_deg(90.0).wind_speed_mph(10.0)
+            with b_orig.build() as c1, b_unif.build() as c2:
+                self.assertEqual(c1.solve_yds([0, 300]), c2.solve_yds([0, 300]))
+                self.assertLess(c1.solve_yds([300])[0].deflection_inch, 0.0)
+
+        from lob_ballistics import LobError
+
+        with _make_308_builder() as b_bad:
+            b_bad.wind_origin_deg(360.1).wind_speed_mph(10.0)
+            with self.assertRaises(LobError):
+                b_bad.build()
+        with _make_308_builder() as b_bad_h:
+            b_bad_h.wind_heading_deg(-360.1).wind_speed_mph(10.0)
+            with self.assertRaises(LobError):
+                b_bad_h.build()
+        with _make_308_builder() as b_legacy:
+            with self.assertRaises((TypeError, ValueError)):
+                b_legacy.wind_profile(
+                    [
+                        {  # type: ignore[list-item]
+                            "range_ft": 0.0,
+                            "heading_deg": 90.0,
+                            "speed_mph": 10.0,
+                        }
+                    ]
+                )
 
 
 if __name__ == "__main__":

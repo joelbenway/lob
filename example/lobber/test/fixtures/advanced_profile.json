@@ -26,9 +26,9 @@
     "TemperatureDegF": 45,
     "RelativeHumidityPercent": 25,
     "WindProfile": [
-        {"range_ft": 0, "heading_deg": 90, "speed_mph": 8, "height_ft": 6},
-        {"range_ft": 900, "heading_deg": 110, "speed_mph": 12, "height_ft": 6},
-        {"range_ft": 1800, "heading_deg": 135, "speed_mph": 15, "height_ft": 6}
+        {"range_ft": 0, "origin_deg": 90, "speed_mph": 8, "height_ft": 6},
+        {"range_ft": 900, "origin_deg": 110, "speed_mph": 12, "height_ft": 6},
+        {"range_ft": 1800, "origin_deg": 135, "speed_mph": 15, "height_ft": 6}
     ],
     "WindShearExponent": 0.143,
     "RangeAngleDeg": 5.0,

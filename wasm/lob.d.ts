@@ -14,6 +14,18 @@ export interface LobRawModule {
   _LobWasmWindPointSize(): number;
   _LobWasmOutputSize(): number;
   _LobContextError(ptr: number): number;
+  _LobContextSpeedOfSoundFps(ptr: number): number;
+  _LobContextAirDensityLbsPerCuFt(ptr: number): number;
+  _LobContextGravityFpsSq(ptr: number): number;
+  _LobContextZeroAngleMoa(ptr: number): number;
+  _LobContextZeroAzimuthMoa(ptr: number): number;
+  _LobContextStabilityFactor(ptr: number): number;
+  _LobContextAerodynamicJumpMoa(ptr: number): number;
+  _LobContextSplineCoefficients(
+    ptr: number,
+    coefs: number,
+    count: number,
+  ): number;
   _LobWasmOutputsToDoubles(
     outputs: number,
     count: number,

@@ -37,6 +37,7 @@ _FLOAT_SETTERS = (
     "altitude_of_thermometer_ft",
     "relative_humidity_percent",
     "wind_heading_deg",
+    "wind_origin_deg",
     "wind_speed_fps",
     "wind_speed_mph",
     "wind_shear_exponent",
@@ -183,15 +184,15 @@ class DataclassAndVersionTest(unittest.TestCase):
     def test_wind_point_frozen_slotted_and_default(self) -> None:
         from lob_ballistics._api import WindPoint
 
-        pt = WindPoint(range_ft=0.0, heading_deg=90.0, speed_mph=10.0)
+        pt = WindPoint(range_ft=0.0, origin_deg=90.0, speed_mph=10.0)
         self.assertEqual(pt.range_ft, 0.0)
-        self.assertEqual(pt.heading_deg, 90.0)
+        self.assertEqual(pt.origin_deg, 90.0)
         self.assertEqual(pt.speed_mph, 10.0)
         self.assertIsNone(pt.height_ft)
         self.assertFalse(hasattr(pt, "__dict__"))
 
         pt_with_h = WindPoint(
-            range_ft=500.0, heading_deg=270.0, speed_mph=5.0, height_ft=15.0
+            range_ft=500.0, origin_deg=270.0, speed_mph=5.0, height_ft=15.0
         )
         self.assertEqual(pt_with_h.height_ft, 15.0)
         with self.assertRaises(FrozenInstanceError):
@@ -330,16 +331,16 @@ class ApiValidatorTest(unittest.TestCase):
             [
                 WindPoint(0, 90, 10),
                 WindPoint(300.0, 180.0, 5.5, 12.0),
-                {"range_ft": 600, "heading_deg": 270, "speed_mph": 8},
+                {"range_ft": 600, "origin_deg": 270, "speed_mph": 8},
                 {
                     "range_ft": 900.0,
-                    "heading_deg": 0.0,
+                    "origin_deg": 0.0,
                     "speed_mph": 15.0,
                     "height_ft": None,
                 },
                 {
                     "range_ft": 1200.0,
-                    "heading_deg": 45.0,
+                    "origin_deg": 45.0,
                     "speed_mph": 7.5,
                     "height_ft": 20.0,
                 },
@@ -370,9 +371,9 @@ class ApiValidatorTest(unittest.TestCase):
 
         # Missing required keys in Mapping
         for missing in (
-            {"heading_deg": 90.0, "speed_mph": 10.0},
+            {"origin_deg": 90.0, "speed_mph": 10.0},
             {"range_ft": 0.0, "speed_mph": 10.0},
-            {"range_ft": 0.0, "heading_deg": 90.0},
+            {"range_ft": 0.0, "origin_deg": 90.0},
         ):
             with self.subTest(missing=missing):
                 with self.assertRaises(ValueError):
@@ -384,7 +385,7 @@ class ApiValidatorTest(unittest.TestCase):
                 [
                     {
                         "range_ft": 0.0,
-                        "heading_deg": 90.0,
+                        "origin_deg": 90.0,
                         "speed_mph": 10.0,
                         "extra": 1.0,
                     }
@@ -405,12 +406,12 @@ class ApiValidatorTest(unittest.TestCase):
 
         # Non-finite values in Mapping (including explicit height_ft=nan)
         for bad_map in (
-            {"range_ft": math.nan, "heading_deg": 90.0, "speed_mph": 10.0},
-            {"range_ft": 0.0, "heading_deg": math.inf, "speed_mph": 10.0},
-            {"range_ft": 0.0, "heading_deg": 90.0, "speed_mph": -math.inf},
+            {"range_ft": math.nan, "origin_deg": 90.0, "speed_mph": 10.0},
+            {"range_ft": 0.0, "origin_deg": math.inf, "speed_mph": 10.0},
+            {"range_ft": 0.0, "origin_deg": 90.0, "speed_mph": -math.inf},
             {
                 "range_ft": 0.0,
-                "heading_deg": 90.0,
+                "origin_deg": 90.0,
                 "speed_mph": 10.0,
                 "height_ft": math.nan,
             },
@@ -430,11 +431,11 @@ class ApiValidatorTest(unittest.TestCase):
                     _wind_points([bad_type_wp])
 
         for bad_type_map in (
-            {"range_ft": True, "heading_deg": 90.0, "speed_mph": 10.0},
-            {"range_ft": 0.0, "heading_deg": 90.0, "speed_mph": "10"},
+            {"range_ft": True, "origin_deg": 90.0, "speed_mph": 10.0},
+            {"range_ft": 0.0, "origin_deg": 90.0, "speed_mph": "10"},
             {
                 "range_ft": 0.0,
-                "heading_deg": 90.0,
+                "origin_deg": 90.0,
                 "speed_mph": 10.0,
                 "height_ft": "5",
             },
@@ -498,10 +499,10 @@ class ApiValidatorTest(unittest.TestCase):
 
 
 class BuilderAndContextValidationTest(unittest.TestCase):
-    def test_all_31_float_setters_validate_types_and_finiteness(self) -> None:
+    def test_all_32_float_setters_validate_types_and_finiteness(self) -> None:
         from lob_ballistics import Builder
 
-        self.assertEqual(len(_FLOAT_SETTERS), 31)
+        self.assertEqual(len(_FLOAT_SETTERS), 32)
         with Builder() as builder:
             for setter_name in _FLOAT_SETTERS:
                 setter = getattr(builder, setter_name)
@@ -540,17 +541,17 @@ class BuilderAndContextValidationTest(unittest.TestCase):
         from lob_ballistics import Builder
 
         with Builder() as builder:
-            setter = builder.wind_heading_clock
-            for bad_type in ("3", None, True, 3.5):
-                with self.subTest(bad_type=bad_type):
-                    with self.assertRaises(TypeError):
-                        setter(bad_type)  # type: ignore[arg-type]
-            for bad_val in (0, 13, -1):
-                with self.subTest(bad_val=bad_val):
-                    with self.assertRaises(ValueError):
-                        setter(bad_val)
-            for clock_angle in range(1, 13):
-                self.assertIs(setter(clock_angle), builder)
+            for setter in (builder.wind_heading_clock, builder.wind_origin_clock):
+                for bad_type in ("3", None, True, 3.5):
+                    with self.subTest(setter=setter.__name__, bad_type=bad_type):
+                        with self.assertRaises(TypeError):
+                            setter(bad_type)  # type: ignore[arg-type]
+                for bad_val in (0, 13, -1):
+                    with self.subTest(setter=setter.__name__, bad_val=bad_val):
+                        with self.assertRaises(ValueError):
+                            setter(bad_val)
+                for clock_angle in range(1, 13):
+                    self.assertIs(setter(clock_angle), builder)
 
     def test_enum_setters_validate_types_aliases_and_values(self) -> None:
         from lob_ballistics import Atmosphere, Builder, DragFunction
@@ -679,7 +680,7 @@ class BuilderAndContextValidationTest(unittest.TestCase):
                     [
                         {
                             "range_ft": 0.0,
-                            "heading_deg": 90.0,
+                            "origin_deg": 90.0,
                             "speed_mph": 10.0,
                             "height_ft": math.nan,
                         }
@@ -690,14 +691,14 @@ class BuilderAndContextValidationTest(unittest.TestCase):
                     [
                         {
                             "range_ft": 0.0,
-                            "heading_deg": 90.0,
+                            "origin_deg": 90.0,
                             "speed_mph": 10.0,
                             "extra": 1.0,
                         }
                     ]
                 )
             with self.assertRaises(ValueError):
-                builder.wind_profile([{"range_ft": 0.0, "heading_deg": 90.0}])
+                builder.wind_profile([{"range_ft": 0.0, "origin_deg": 90.0}])
 
             self.assertIs(
                 builder.wind_profile(
@@ -711,10 +712,10 @@ class BuilderAndContextValidationTest(unittest.TestCase):
             self.assertIs(
                 builder.wind_profile(
                     [
-                        {"range_ft": 0.0, "heading_deg": 90.0, "speed_mph": 10.0},
+                        {"range_ft": 0.0, "origin_deg": 90.0, "speed_mph": 10.0},
                         {
                             "range_ft": 300.0,
-                            "heading_deg": 90.0,
+                            "origin_deg": 90.0,
                             "speed_mph": 10.0,
                             "height_ft": None,
                         },

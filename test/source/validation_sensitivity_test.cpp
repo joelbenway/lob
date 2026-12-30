@@ -886,9 +886,9 @@ TEST(SensitivityFullPareto, C1) {
 
 TEST(SensitivityFullPareto, C5) {
   // Floors mirror floors.json cell "C5-uniform" floors_18_9.
-  const ParetoFloors kFloors = {3.230757102e-07, 3.428586837e-08,
-                                1.951123707e-09, 8.51233608e-07,
-                                1.392834736e-10, 0.0};
+  const ParetoFloors kFloors = {5.901327427e-08, 9.705728665e-09,
+                                4.232338924e-09, 8.926267583e-07,
+                                4.531934827e-10, 0.0};
   const std::vector<uint32_t> kRanges = {900U, 1800U, 2700U};
   constexpr double kSurveyWindMph = 5.0;
   lob::Builder base = ParetoWindBaseBuilder();
@@ -919,9 +919,9 @@ TEST(SensitivityFullPareto, C5) {
 
 TEST(SensitivityFullPareto, C8) {
   // Floors mirror floors.json cell "C8-Litz" floors_18_9.
-  const ParetoFloors kFloors = {1.723604726e-07, 1.829146612e-08,
-                                3.111070512e-09, 2.808710633e-07,
-                                1.391737836e-10, 0.0};
+  const ParetoFloors kFloors = {7.686713843e-08, 8.157392983e-09,
+                                2.959474443e-09, 5.123802111e-07,
+                                1.492828083e-10, 0.0};
   const std::vector<uint32_t> kRanges = {900U, 1800U, 2700U};
   const std::vector<ParetoInput> kInputs = {
       {"velocity_fps", kParetoVelocity, 3100.0, 10.0, 1.0, false},
@@ -954,13 +954,13 @@ TEST(SensitivityFullPareto, C6Shear) {
   // two-point 90-degree profile + shear 0.25). Heights pruned everywhere
   // else per the section 9.1 inert-at-alpha-0 rule; only station-2 height
   // is perturbed here. Floors mirror floors.json cell "C6-scaled".
-  const ParetoFloors kFloors = {1.016636588e-07, 1.297055618e-08,
-                                8.833348453e-08, 6.352311175e-07,
-                                4.321838443e-10, 0.0};
+  const ParetoFloors kFloors = {1.115889603e-07, 1.776328773e-08,
+                                8.877691737e-08, 5.708259323e-07,
+                                4.522657804e-10, 0.0};
   const std::vector<uint32_t> kRanges = {900U, 1800U, 2700U};
   const std::array<lob::WindPoint, 2> kTwoPoint = {{
-      {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
-      {1500.0, 90.0, 10.0, 6.0},
+      {0.0, 270.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
+      {1500.0, 270.0, 10.0, 6.0},
   }};
   lob::Builder base = ParetoWindBaseBuilder();
   constexpr double kShearExponent = 0.25;

@@ -107,7 +107,7 @@ void EmitResults(const example::CliConfig& config, example::SolverMode mode,
                  size_t total_ranges) {
   if (config.json_mode) {
     const auto kJout =
-        example::OutputsToJson(outputs.data(), count, mode, unit);
+        example::OutputsToJson(ctx, outputs.data(), count, mode, unit);
     std::cout << kJout.dump(kIndent) << "\n";
   } else {
     example::PrintTable(ctx, outputs.data(), count, total_ranges, mode, unit);

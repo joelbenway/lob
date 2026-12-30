@@ -38,7 +38,7 @@
 //             4. Post-op BCDragFunction U8 (if lifecycle_mask & 0x10)
 //             5. WindProfile arguments (if table_ops & 0x10):
 //                  count = ReadCount(64), followed by `count` quads of
-//                  {range_ft, heading_deg, speed_mph, height_ft} via
+//                  {range_ft, origin_deg, speed_mph, height_ft} via
 //                  ReadDouble() when non-null
 
 #include <array>
@@ -219,7 +219,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
       wind_pts.resize(wind_count);
       for (size_t i = 0U; i < wind_count; ++i) {
         wind_pts[i].range_ft = reader.ReadDouble();
-        wind_pts[i].heading_deg = reader.ReadDouble();
+        wind_pts[i].origin_deg = reader.ReadDouble();
         wind_pts[i].speed_mph = reader.ReadDouble();
         wind_pts[i].height_ft = reader.ReadDouble();
       }

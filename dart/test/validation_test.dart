@@ -134,6 +134,7 @@ void main() {
           'altitudeOfThermometerFt': builder.altitudeOfThermometerFt,
           'relativeHumidityPercent': builder.relativeHumidityPercent,
           'windHeadingDeg': builder.windHeadingDeg,
+          'windOriginDeg': builder.windOriginDeg,
           'windSpeedFps': builder.windSpeedFps,
           'windSpeedMph': builder.windSpeedMph,
           'windShearExponent': builder.windShearExponent,
@@ -142,7 +143,7 @@ void main() {
           'rangeAngleDeg': builder.rangeAngleDeg,
           'maximumTime': builder.maximumTime,
         };
-        expect(setters, hasLength(31));
+        expect(setters, hasLength(32));
 
         const nonFinite = [
           double.nan,
@@ -265,13 +266,13 @@ void main() {
         try {
           expect(
             () => builder.windProfile(const [
-              WindPoint(rangeFt: double.nan, headingDeg: 90, speedMph: 10),
+              WindPoint(rangeFt: double.nan, originDeg: 90, speedMph: 10),
             ]),
             throwsArgumentError,
           );
           expect(
             () => builder.windProfile(const [
-              WindPoint(rangeFt: 0, headingDeg: double.infinity, speedMph: 10),
+              WindPoint(rangeFt: 0, originDeg: double.infinity, speedMph: 10),
             ]),
             throwsArgumentError,
           );
@@ -279,7 +280,7 @@ void main() {
             () => builder.windProfile(const [
               WindPoint(
                 rangeFt: 0,
-                headingDeg: 90,
+                originDeg: 90,
                 speedMph: double.negativeInfinity,
               ),
             ]),
@@ -289,7 +290,7 @@ void main() {
             () => builder.windProfile(const [
               WindPoint(
                 rangeFt: 0,
-                headingDeg: 90,
+                originDeg: 90,
                 speedMph: 10,
                 heightFt: double.nan,
               ),
@@ -300,7 +301,7 @@ void main() {
             () => builder.windProfile(const [
               WindPoint(
                 rangeFt: 0,
-                headingDeg: 90,
+                originDeg: 90,
                 speedMph: 10,
                 heightFt: double.infinity,
               ),
@@ -311,7 +312,7 @@ void main() {
             () => builder.windProfile(const [
               WindPoint(
                 rangeFt: 0,
-                headingDeg: 90,
+                originDeg: 90,
                 speedMph: 10,
                 heightFt: double.negativeInfinity,
               ),
@@ -323,13 +324,13 @@ void main() {
             builder.windProfile(const [
               WindPoint(
                 rangeFt: 0,
-                headingDeg: 90,
+                originDeg: 90,
                 speedMph: 10,
                 heightFt: null,
               ),
               WindPoint(
                 rangeFt: 300,
-                headingDeg: 90,
+                originDeg: 90,
                 speedMph: 10,
                 heightFt: 10,
               ),

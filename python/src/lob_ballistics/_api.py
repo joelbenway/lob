@@ -148,10 +148,14 @@ class InverseRow:
 
 @dataclass(frozen=True, slots=True)
 class WindPoint:
-    """Downrange wind profile measurement point."""
+    """Downrange wind profile measurement point.
+
+    `origin_deg` is the direction air blows *from* in degrees (0 = headwind
+    -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).
+    """
 
     range_ft: float
-    heading_deg: float
+    origin_deg: float
     speed_mph: float
     height_ft: float | None = None
 
@@ -231,7 +235,7 @@ def _float_sequence(values: object, name: str) -> list[float]:
     ]
 
 
-_WIND_POINT_REQUIRED_KEYS = frozenset({"range_ft", "heading_deg", "speed_mph"})
+_WIND_POINT_REQUIRED_KEYS = frozenset({"range_ft", "origin_deg", "speed_mph"})
 _WIND_POINT_KEYS = _WIND_POINT_REQUIRED_KEYS | {"height_ft"}
 
 
@@ -240,7 +244,7 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
     for index, item in enumerate(_iter_items(points, "points")):
         if isinstance(item, WindPoint):
             raw_range: object = item.range_ft
-            raw_heading: object = item.heading_deg
+            raw_heading: object = item.origin_deg
             raw_speed: object = item.speed_mph
             raw_height: object = item.height_ft
         elif isinstance(item, Mapping):
@@ -258,7 +262,7 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
                     f"lob: points[{index}] missing required keys: {missing_keys}"
                 )
             raw_range = item["range_ft"]
-            raw_heading = item["heading_deg"]
+            raw_heading = item["origin_deg"]
             raw_speed = item["speed_mph"]
             raw_height = item.get("height_ft")
         else:
@@ -267,14 +271,14 @@ def _wind_points(points: object) -> list[tuple[float, float, float, float]]:
             )
 
         range_ft = finite_float(raw_range, f"points[{index}].range_ft")
-        heading_deg = finite_float(raw_heading, f"points[{index}].heading_deg")
+        origin_deg = finite_float(raw_heading, f"points[{index}].origin_deg")
         speed_mph = finite_float(raw_speed, f"points[{index}].speed_mph")
         height_ft = (
             math.nan
             if raw_height is None
             else finite_float(raw_height, f"points[{index}].height_ft")
         )
-        result.append((range_ft, heading_deg, speed_mph, height_ft))
+        result.append((range_ft, origin_deg, speed_mph, height_ft))
     return result
 
 
@@ -609,6 +613,27 @@ class Builder:
             _ffi.lib.LobBuilderWindHeadingDeg, value, "wind_heading_deg"
         )
 
+    def wind_origin_clock(self, value: int) -> Builder:
+        """Set wind origin (direction air blows from) as clock hour 1..12.
+
+        12 is headwind (-X), 3 is right-to-left (-Z), 6 is tailwind (+X), and
+        9 is left-to-right (+Z). Last setter wins against wind_heading_*.
+        """
+        buf = self._require_buf()
+        angle = _clock_angle(value, "wind_origin_clock")
+        _ffi.lib.LobBuilderWindOrigin(buf, angle)
+        return self
+
+    def wind_origin_deg(self, value: float) -> Builder:
+        """Set wind origin (direction air blows from) clockwise in degrees.
+
+        0 is headwind (-X), 90 is right-to-left (-Z), 180 is tailwind (+X), and
+        270 is left-to-right (+Z). Last setter wins against wind_heading_*.
+        """
+        return self._set_float(
+            _ffi.lib.LobBuilderWindOriginDeg, value, "wind_origin_deg"
+        )
+
     def wind_speed_fps(self, value: float) -> Builder:
         """Set wind speed in feet per second."""
         return self._set_float(
@@ -624,7 +649,7 @@ class Builder:
     def wind_profile(
         self, points: Iterable[WindPoint | Mapping[str, float | None]]
     ) -> Builder:
-        """Configure a downrange piecewise wind profile."""
+        """Configure a downrange piecewise wind profile (origin_deg = from)."""
         buf = self._require_buf()
         rows = _wind_points(points)
         count = len(rows)
@@ -774,19 +799,21 @@ class Context:
         c_outs = (_ffi.LobOutputStruct * count)()
         solved = int(solver_fn(buf, c_ranges, c_outs, count))
         ft_to_yd = _ffi.lib.LobFtToYd
+        sos_fps = float(_ffi.lib.LobContextSpeedOfSoundFps(buf))
         rows: list[_RowT] = []
         for idx in range(solved):
             out = c_outs[idx]
+            velocity_fps = float(out.velocity)
             rows.append(
                 row_factory(
                     int(out.range),
                     float(ft_to_yd(float(out.range))),
-                    float(out.velocity),
+                    velocity_fps,
                     int(out.energy),
                     float(out.elevation),
                     float(out.deflection),
                     float(out.time_of_flight),
-                    float(out.mach),
+                    velocity_fps / sos_fps,
                 )
             )
         return rows
@@ -867,6 +894,60 @@ class Context:
             solver_fn=_ffi.lib.LobSolveInverseELR,
             row_factory=InverseRow,
         )
+
+    @property
+    def speed_of_sound_fps(self) -> float:
+        """Return firing-site speed of sound in fps stored in this context."""
+        return float(_ffi.lib.LobContextSpeedOfSoundFps(self._require_buf()))
+
+    @property
+    def air_density_lbs_per_cu_ft(self) -> float:
+        """Return firing-site air density in lb/ft^3 derived from this context."""
+        return float(
+            _ffi.lib.LobContextAirDensityLbsPerCuFt(self._require_buf())
+        )
+
+    @property
+    def gravity_fps_sq(self) -> float:
+        """Return firing-site gravity magnitude in ft/s^2 stored in this context."""
+        return float(_ffi.lib.LobContextGravityFpsSq(self._require_buf()))
+
+    @property
+    def zero_angle_moa(self) -> float:
+        """Return computed bore elevation zero angle in MOA."""
+        return float(_ffi.lib.LobContextZeroAngleMoa(self._require_buf()))
+
+    @property
+    def zero_azimuth_moa(self) -> float:
+        """Return computed bore azimuth zero angle in MOA."""
+        return float(_ffi.lib.LobContextZeroAzimuthMoa(self._require_buf()))
+
+    @property
+    def stability_factor(self) -> float:
+        """Return Miller/Boatright stability factor (Sg), or NaN if unset."""
+        return float(_ffi.lib.LobContextStabilityFactor(self._require_buf()))
+
+    @property
+    def aerodynamic_jump_moa(self) -> float:
+        """Return Boatright or Litz aerodynamic jump in MOA (0.0 if unset)."""
+        return float(_ffi.lib.LobContextAerodynamicJumpMoa(self._require_buf()))
+
+    def spline_coefficients(self) -> list[float]:
+        """Return an owned copy of the 60 pre-scaled drag spline coefficients.
+
+        BC and atmosphere reference are baked in; pair with
+        ``Builder.spline_coefficients`` to cache curves across rebuilds. For
+        FPS-based BC velocity bands, firing-site speed of sound is also baked
+        into the FPS-to-Mach mapping, so cached coefficients are only valid at
+        the same speed of sound (otherwise refit the original FPS bands).
+        """
+        buf = self._require_buf()
+        count = 60
+        out = (ctypes.c_float * count)()
+        copied = int(_ffi.lib.LobContextSplineCoefficients(buf, out, count))
+        if copied != count:
+            raise RuntimeError("lob: failed to read spline coefficients")
+        return [float(v) for v in out]
 
     def close(self) -> None:
         """Release the underlying context buffer."""

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Please see end of file for extended copyright information
 
+import 'dart:typed_data';
+
 import 'backend.dart';
 import 'validation.dart';
 
@@ -67,7 +69,10 @@ enum Atmosphere {
 
 /// Clock-face wind direction positions (`1` = 1 o'clock .. `12` = 12 o'clock).
 ///
-/// `xii` (12 o'clock) is a pure tailwind; `vi` (6 o'clock) is a pure headwind.
+/// For heading setters (`windHeadingClock`), `xii` (12 o'clock) is a pure
+/// tailwind and `vi` (6 o'clock) is a pure headwind. For origin setters
+/// (`windOriginClock`), the mapping is reversed (`xii` = headwind,
+/// `vi` = tailwind).
 enum ClockAngle {
   /// 1 o'clock.
   i(1),
@@ -84,7 +89,7 @@ enum ClockAngle {
   /// 5 o'clock.
   v(5),
 
-  /// 6 o'clock (pure headwind).
+  /// 6 o'clock (pure headwind for heading setters; tailwind for origin).
   vi(6),
 
   /// 7 o'clock.
@@ -102,7 +107,7 @@ enum ClockAngle {
   /// 11 o'clock.
   xi(11),
 
-  /// 12 o'clock (pure tailwind).
+  /// 12 o'clock (pure tailwind for heading setters; headwind for origin).
   xii(12);
 
   const ClockAngle(this.value);
@@ -319,7 +324,7 @@ final class ForwardRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
-  /// Arrival Mach number (speed divided by local speed of sound).
+  /// Mach number computed binding-side as velocity / firing-site speedOfSoundFps.
   final double mach;
 
   @override
@@ -396,7 +401,7 @@ final class InverseRow {
   /// Time of flight in seconds.
   final double timeOfFlightSec;
 
-  /// Arrival Mach number (speed divided by local speed of sound).
+  /// Mach number computed binding-side as velocity / firing-site speedOfSoundFps.
   final double mach;
 
   @override
@@ -446,7 +451,7 @@ final class WindPoint {
   /// fixed 1-ft reference height.
   const WindPoint({
     required this.rangeFt,
-    required this.headingDeg,
+    required this.originDeg,
     required this.speedMph,
     this.heightFt,
   });
@@ -454,8 +459,8 @@ final class WindPoint {
   /// Downrange position in feet.
   final double rangeFt;
 
-  /// Wind heading in degrees (`0` = tailwind, `180` = headwind).
-  final double headingDeg;
+  /// Wind origin (direction air blows from) in degrees (`0` = headwind, `90` = right-to-left, `180` = tailwind, `270` = left-to-right).
+  final double originDeg;
 
   /// Wind speed in miles per hour.
   final double speedMph;
@@ -468,18 +473,18 @@ final class WindPoint {
       identical(this, other) ||
       other is WindPoint &&
           rangeFt == other.rangeFt &&
-          headingDeg == other.headingDeg &&
+          originDeg == other.originDeg &&
           speedMph == other.speedMph &&
           heightFt == other.heightFt;
 
   @override
-  int get hashCode => Object.hash(rangeFt, headingDeg, speedMph, heightFt);
+  int get hashCode => Object.hash(rangeFt, originDeg, speedMph, heightFt);
 
   @override
   String toString() =>
       'WindPoint('
       'rangeFt: $rangeFt, '
-      'headingDeg: $headingDeg, '
+      'originDeg: $originDeg, '
       'speedMph: $speedMph, '
       'heightFt: $heightFt'
       ')';
@@ -670,15 +675,23 @@ final class Builder {
   Builder windHeadingDeg(double value) =>
       _setFloat(value, _handle.windHeadingDeg);
 
+  /// Sets the wind origin (direction air blows from) as a clock-face position
+  /// (`xii` = headwind, `vi` = tailwind, `iii` = right-to-left crosswind,
+  /// `ix` = left-to-right crosswind).
+  Builder windOriginClock(ClockAngle value) =>
+      _setEnum(value.value, _handle.windOriginClock);
+
+  /// Sets the wind origin (direction air blows from) in degrees (-360..360).
+  Builder windOriginDeg(double value) =>
+      _setFloat(value, _handle.windOriginDeg);
+
   /// Sets the uniform wind speed in feet per second.
   Builder windSpeedFps(double value) => _setFloat(value, _handle.windSpeedFps);
 
   /// Sets the uniform wind speed in miles per hour.
   Builder windSpeedMph(double value) => _setFloat(value, _handle.windSpeedMph);
 
-  /// Configures a downrange piecewise wind profile.
-  Builder windProfile(Iterable<WindPoint> points) {
-    _ensureNotDisposed();
+  List<WindPoint> _validateWindProfile(Iterable<WindPoint> points) {
     final validated = <WindPoint>[];
     var index = 0;
     for (final point in points) {
@@ -686,9 +699,9 @@ final class Builder {
         point.rangeFt,
         'points[$index].rangeFt',
       );
-      final headingDeg = requireFiniteDouble(
-        point.headingDeg,
-        'points[$index].headingDeg',
+      final originDeg = requireFiniteDouble(
+        point.originDeg,
+        'points[$index].originDeg',
       );
       final speedMph = requireFiniteDouble(
         point.speedMph,
@@ -701,14 +714,20 @@ final class Builder {
       validated.add(
         WindPoint(
           rangeFt: rangeFt,
-          headingDeg: headingDeg,
+          originDeg: originDeg,
           speedMph: speedMph,
           heightFt: heightFt,
         ),
       );
       index++;
     }
-    _handle.windProfile(validated);
+    return validated;
+  }
+
+  /// Configures a downrange piecewise wind profile (originDeg = from).
+  Builder windProfile(Iterable<WindPoint> points) {
+    _ensureNotDisposed();
+    _handle.windProfile(_validateWindProfile(points));
     return this;
   }
 
@@ -844,6 +863,57 @@ final class Context {
   /// Solves ELR inverse sight-adjustment rows at [rangesYds] yards.
   List<InverseRow> solveInverseElrYds(Iterable<num> rangesYds) =>
       _solveInverse(rangesYds, yards: true, elr: true);
+
+  /// Firing-site speed of sound in fps stored in this context.
+  double get speedOfSoundFps {
+    _ensureNotDisposed();
+    return _handle.speedOfSoundFps;
+  }
+
+  /// Firing-site air density in lb/ft^3 derived from this context.
+  double get airDensityLbsPerCuFt {
+    _ensureNotDisposed();
+    return _handle.airDensityLbsPerCuFt;
+  }
+
+  /// Firing-site gravity magnitude in ft/s^2 stored in this context.
+  double get gravityFpsSq {
+    _ensureNotDisposed();
+    return _handle.gravityFpsSq;
+  }
+
+  /// Computed bore elevation zero angle in MOA.
+  double get zeroAngleMoa {
+    _ensureNotDisposed();
+    return _handle.zeroAngleMoa;
+  }
+
+  /// Computed bore azimuth zero angle in MOA.
+  double get zeroAzimuthMoa {
+    _ensureNotDisposed();
+    return _handle.zeroAzimuthMoa;
+  }
+
+  /// Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if
+  /// unset.
+  double get stabilityFactor {
+    _ensureNotDisposed();
+    return _handle.stabilityFactor;
+  }
+
+  /// Computed Boatright or Litz aerodynamic jump in MOA (0.0 if no
+  /// crosswind/spin).
+  double get aerodynamicJumpMoa {
+    _ensureNotDisposed();
+    return _handle.aerodynamicJumpMoa;
+  }
+
+  /// Returns an owned copy of the 60 pre-scaled lob-native drag spline
+  /// coefficients (BC and atmosphere reference are baked in).
+  Float32List splineCoefficients() {
+    _ensureNotDisposed();
+    return _handle.splineCoefficients();
+  }
 
   /// Releases the underlying solver context memory.
   ///

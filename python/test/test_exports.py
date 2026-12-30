@@ -63,6 +63,8 @@ _EXPECTED_EXPORTS = (
     "LobBuilderRelativeHumidityPercent",
     "LobBuilderWindHeading",
     "LobBuilderWindHeadingDeg",
+    "LobBuilderWindOrigin",
+    "LobBuilderWindOriginDeg",
     "LobBuilderWindSpeedFps",
     "LobBuilderWindSpeedMph",
     "LobBuilderWindProfile",
@@ -76,6 +78,14 @@ _EXPECTED_EXPORTS = (
     "LobBuilderStepSize",
     "LobBuilderBuild",
     "LobContextError",
+    "LobContextSpeedOfSoundFps",
+    "LobContextAirDensityLbsPerCuFt",
+    "LobContextGravityFpsSq",
+    "LobContextZeroAngleMoa",
+    "LobContextZeroAzimuthMoa",
+    "LobContextStabilityFactor",
+    "LobContextAerodynamicJumpMoa",
+    "LobContextSplineCoefficients",
     "LobSolve",
     "LobSolveELR",
     "LobSolveInverse",
@@ -135,7 +145,7 @@ class FfiExportsTest(unittest.TestCase):
     def test_all_exports_bound_with_signatures(self) -> None:
         from lob_ballistics import _ffi
 
-        self.assertEqual(len(_EXPECTED_EXPORTS), 97)
+        self.assertEqual(len(_EXPECTED_EXPORTS), 107)
 
         header = Path(__file__).resolve().parents[2] / "include" / "lob" / "lob.h"
         if header.is_file():
@@ -160,7 +170,7 @@ class FfiExportsTest(unittest.TestCase):
 
         self.assertEqual(ctypes.sizeof(_ffi.LobWindPointStruct), 32)
         self.assertEqual(_ffi.LobWindPointStruct.range_ft.offset, 0)
-        self.assertEqual(_ffi.LobWindPointStruct.heading_deg.offset, 8)
+        self.assertEqual(_ffi.LobWindPointStruct.origin_deg.offset, 8)
         self.assertEqual(_ffi.LobWindPointStruct.speed_mph.offset, 16)
         self.assertEqual(_ffi.LobWindPointStruct.height_ft.offset, 24)
 
@@ -170,17 +180,16 @@ class FfiExportsTest(unittest.TestCase):
         self.assertEqual(_ffi.LobOutputStruct.elevation.offset, 16)
         self.assertEqual(_ffi.LobOutputStruct.deflection.offset, 24)
         self.assertEqual(_ffi.LobOutputStruct.time_of_flight.offset, 32)
-        self.assertEqual(_ffi.LobOutputStruct.mach.offset, 40)
-        self.assertEqual(ctypes.sizeof(_ffi.LobOutputStruct), 48)
+        self.assertEqual(ctypes.sizeof(_ffi.LobOutputStruct), 40)
 
     def test_abi_semver_compatibility_rules(self) -> None:
         from lob_ballistics import _ffi
 
-        self.assertTrue(_ffi._is_compatible_abi((0, 17, 0), (0, 17)))
-        self.assertTrue(_ffi._is_compatible_abi((0, 17, 9), (0, 17)))
-        self.assertFalse(_ffi._is_compatible_abi((0, 16, 0), (0, 17)))
-        self.assertFalse(_ffi._is_compatible_abi((0, 18, 0), (0, 17)))
-        self.assertFalse(_ffi._is_compatible_abi((1, 0, 0), (0, 17)))
+        self.assertTrue(_ffi._is_compatible_abi((0, 18, 0), (0, 18)))
+        self.assertTrue(_ffi._is_compatible_abi((0, 18, 9), (0, 18)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 17, 0), (0, 18)))
+        self.assertFalse(_ffi._is_compatible_abi((0, 19, 0), (0, 18)))
+        self.assertFalse(_ffi._is_compatible_abi((1, 0, 0), (0, 18)))
 
         self.assertTrue(_ffi._is_compatible_abi((1, 0, 0), (1, 0)))
         self.assertTrue(_ffi._is_compatible_abi((1, 2, 3), (1, 0)))
@@ -188,13 +197,13 @@ class FfiExportsTest(unittest.TestCase):
         self.assertFalse(_ffi._is_compatible_abi((2, 0, 0), (1, 0)))
 
         ok_lib = mock.MagicMock()
-        ok_lib.LobVersion.return_value = b"0.17.0"
-        _ffi._verify_abi(ok_lib, (0, 17))
+        ok_lib.LobVersion.return_value = b"0.18.0"
+        _ffi._verify_abi(ok_lib, (0, 18))
 
         mismatch_lib = mock.MagicMock()
-        mismatch_lib.LobVersion.return_value = b"0.18.0"
+        mismatch_lib.LobVersion.return_value = b"0.19.0"
         with self.assertRaisesRegex(ImportError, "incompatible native library"):
-            _ffi._verify_abi(mismatch_lib, (0, 17))
+            _ffi._verify_abi(mismatch_lib, (0, 18))
 
         post_1_mismatch = mock.MagicMock()
         post_1_mismatch.LobVersion.return_value = b"2.0.0"

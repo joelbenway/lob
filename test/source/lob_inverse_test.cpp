@@ -631,7 +631,9 @@ void ExpectElrArrivalMatchesForwardShot(const lob::Context& ctx,
       << "range=" << range_ft;
   EXPECT_NEAR(inv_out.velocity, fwd.velocity, kVelTolFps)
       << "range=" << range_ft;
-  EXPECT_NEAR(inv_out.mach, fwd.mach, kMachTol) << "range=" << range_ft;
+  EXPECT_NEAR(inv_out.velocity / lob::ContextSpeedOfSoundFps(ctx),
+              fwd.velocity / lob::ContextSpeedOfSoundFps(fired), kMachTol)
+      << "range=" << range_ft;
   EXPECT_NEAR(inv_out.time_of_flight, fwd.time_of_flight, kTofTolSec)
       << "range=" << range_ft;
   EXPECT_LE(std::abs(static_cast<int64_t>(inv_out.energy) -

@@ -12,7 +12,7 @@ import re
 import sys
 from typing import Any
 
-EXPECTED_ABI_VERSION: tuple[int, int] = (0, 17)
+EXPECTED_ABI_VERSION: tuple[int, int] = (0, 18)
 _SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$", re.ASCII)
 
 
@@ -21,7 +21,7 @@ class LobWindPointStruct(ctypes.Structure):
 
     _fields_ = [
         ("range_ft", ctypes.c_double),
-        ("heading_deg", ctypes.c_double),
+        ("origin_deg", ctypes.c_double),
         ("speed_mph", ctypes.c_double),
         ("height_ft", ctypes.c_double),
     ]
@@ -37,7 +37,6 @@ class LobOutputStruct(ctypes.Structure):
         ("elevation", ctypes.c_double),
         ("deflection", ctypes.c_double),
         ("time_of_flight", ctypes.c_double),
-        ("mach", ctypes.c_double),
     ]
 
 
@@ -144,6 +143,22 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
     _bind(library, "LobBuilderSize", [], ctypes.c_size_t)
     _bind(library, "LobContextSize", [], ctypes.c_size_t)
     _bind(library, "LobContextError", [ctypes.c_void_p], ctypes.c_uint8)
+    for name in (
+        "LobContextSpeedOfSoundFps",
+        "LobContextAirDensityLbsPerCuFt",
+        "LobContextGravityFpsSq",
+        "LobContextZeroAngleMoa",
+        "LobContextZeroAzimuthMoa",
+        "LobContextStabilityFactor",
+        "LobContextAerodynamicJumpMoa",
+    ):
+        _bind(library, name, [ctypes.c_void_p], ctypes.c_double)
+    _bind(
+        library,
+        "LobContextSplineCoefficients",
+        [ctypes.c_void_p, c_float_p, ctypes.c_size_t],
+        ctypes.c_size_t,
+    )
 
     _bind(library, "LobBuilderInit", [ctypes.c_void_p], None)
     _bind(library, "LobBuilderDestroy", [ctypes.c_void_p], None)
@@ -159,6 +174,7 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         "LobBuilderBCAtmosphere",
         "LobBuilderBCDragFunction",
         "LobBuilderWindHeading",
+        "LobBuilderWindOrigin",
     ):
         _bind(
             library, name, [ctypes.c_void_p, ctypes.c_uint8], ctypes.c_void_p
@@ -222,6 +238,7 @@ def _configure_prototypes(library: ctypes.CDLL) -> None:
         "LobBuilderAltitudeOfThermometerFt",
         "LobBuilderRelativeHumidityPercent",
         "LobBuilderWindHeadingDeg",
+        "LobBuilderWindOriginDeg",
         "LobBuilderWindSpeedFps",
         "LobBuilderWindSpeedMph",
         "LobBuilderWindShearExponent",

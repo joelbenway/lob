@@ -24,8 +24,8 @@ constexpr uint16_t kTestVelocityFps = 2720;
 constexpr double kTestZeroAngleMoa = 4.78;
 constexpr double kTestOpticHeightIn = 2.5;
 constexpr double kMuzzleWindMph = 5.0;
-constexpr double kCrosswindHeadingDeg = 90.0;
-constexpr double kTailwindHeadingDeg = 0.0;
+constexpr double kCrosswindHeadingDeg = 270.0;  // origin 270° = L-to-R (+Z)
+constexpr double kTailwindHeadingDeg = 180.0;   // origin 180° = tailwind (+X)
 constexpr double kWindSpeedMph = 10.0;
 constexpr double kLightWindSpeedMph = 5.0;
 constexpr double kTestShearExponent = 0.25;
@@ -103,7 +103,7 @@ TEST_F(WindProfileBuildFixture, SinglePointEqualsUniform) {
   }};
   const lob::Context kProfile = builder.WindProfile(kOne).Build();
   lob::Builder plain = ConfiguredBuilder();
-  plain.WindHeadingDeg(kCrosswindHeadingDeg).WindSpeedMph(kMuzzleWindMph);
+  plain.WindOriginDeg(kCrosswindHeadingDeg).WindSpeedMph(kMuzzleWindMph);
   const lob::Context kUniform = plain.Build();
   EXPECT_DOUBLE_EQ(kProfile.wind_nodes.at(0).x_fps,
                    kUniform.wind_nodes.at(0).x_fps);
@@ -259,7 +259,7 @@ TEST_F(WindProfileBuildFixture, MissingHeightsStoreVerbatim) {
   EXPECT_DOUBLE_EQ(kProfileCtx.wind_nodes.at(0).z_fps,
                    lob::FpsT(lob::MphT(kMuzzleWindMph)).Value());
   lob::Builder uniform = ConfiguredBuilder();
-  uniform.WindHeadingDeg(kCrosswindHeadingDeg).WindSpeedMph(kMuzzleWindMph);
+  uniform.WindOriginDeg(kCrosswindHeadingDeg).WindSpeedMph(kMuzzleWindMph);
   const lob::Context kUniformCtx = uniform.Build();
   ASSERT_EQ(kUniformCtx.error, lob::ErrorT::kNone);
   EXPECT_DOUBLE_EQ(kProfileCtx.wind_nodes.at(0).x_fps,
@@ -368,9 +368,9 @@ TEST_F(WindProfileBuildFixture, ClampedTailMatchesExplicitExtension) {
 
 TEST_F(WindProfileBuildFixture, PiecewiseWindForwardSolution) {
   const std::array<lob::WindPoint, 3> kPts = {{
-      {0.0, 90.0, 10.0, std::numeric_limits<double>::quiet_NaN()},
-      {1500.0, 45.0, 15.0, std::numeric_limits<double>::quiet_NaN()},
-      {3000.0, 135.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
+      {0.0, 270.0, 10.0, std::numeric_limits<double>::quiet_NaN()},
+      {1500.0, 225.0, 15.0, std::numeric_limits<double>::quiet_NaN()},
+      {3000.0, 315.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
   }};
   constexpr lob::FpsT kVelocityError{1};
   constexpr lob::FtLbsT kEnergyError{5};
@@ -382,18 +382,18 @@ TEST_F(WindProfileBuildFixture, PiecewiseWindForwardSolution) {
   const std::array<uint32_t, kSolutionLength> kRanges = {
       0, 150, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000};
   const std::vector<lob::Output> kExpected = {
-      {0, 1265, 2720, -2.50, 0.00, 0.000, 0.0},
-      {150, 1151, 2595, -0.60, 0.23, 0.056, 0.0},
-      {300, 1046, 2473, 0.00, 0.95, 0.116, 0.0},
-      {600, 858, 2241, -3.20, 4.00, 0.243, 0.0},
-      {900, 699, 2022, -13.34, 9.49, 0.384, 0.0},
-      {1200, 564, 1816, -32.02, 17.85, 0.541, 0.0},
-      {1500, 453, 1627, -61.26, 29.54, 0.715, 0.0},
-      {1800, 362, 1456, -103.64, 44.97, 0.910, 0.0},
-      {2100, 291, 1305, -162.44, 64.10, 1.128, 0.0},
-      {2400, 238, 1180, -241.66, 86.56, 1.370, 0.0},
-      {2700, 201, 1085, -345.82, 111.67, 1.636, 0.0},
-      {3000, 176, 1014, -479.52, 138.62, 1.923, 0.0}};
+      {0, 1265, 2720.00, -2.50, 0.00, 0.000},
+      {150, 1151, 2594.93, -0.60, 0.23, 0.056},
+      {300, 1046, 2473.43, 0.00, 0.95, 0.116},
+      {600, 858, 2240.57, -3.20, 4.00, 0.243},
+      {900, 698, 2020.95, -13.34, 9.50, 0.384},
+      {1200, 563, 1815.46, -32.03, 17.87, 0.541},
+      {1500, 452, 1625.97, -61.28, 29.58, 0.715},
+      {1800, 362, 1454.82, -103.71, 45.04, 0.911},
+      {2100, 291, 1304.81, -162.57, 64.19, 1.129},
+      {2400, 238, 1180.53, -241.85, 86.65, 1.371},
+      {2700, 201, 1085.03, -346.07, 111.76, 1.636},
+      {3000, 176, 1013.73, -479.83, 138.71, 1.923}};
 
   std::array<lob::Output, kSolutionLength> solutions = {};
   const size_t kSize = lob::Solve(kContext, kRanges, &solutions);
@@ -405,9 +405,9 @@ TEST_F(WindProfileBuildFixture, PiecewiseWindForwardSolution) {
 
 TEST_F(WindProfileBuildFixture, PiecewiseWindScaledForwardSolution) {
   const std::array<lob::WindPoint, 3> kPts = {{
-      {0.0, 90.0, 10.0, 5.0},
-      {1500.0, 45.0, 15.0, 50.0},
-      {3000.0, 135.0, 5.0, 20.0},
+      {0.0, 270.0, 10.0, 5.0},
+      {1500.0, 225.0, 15.0, 50.0},
+      {3000.0, 315.0, 5.0, 20.0},
   }};
   constexpr lob::FpsT kVelocityError{1};
   constexpr lob::FtLbsT kEnergyError{5};
@@ -420,18 +420,18 @@ TEST_F(WindProfileBuildFixture, PiecewiseWindScaledForwardSolution) {
   const std::array<uint32_t, kSolutionLength> kRanges = {
       0, 150, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000};
   const std::vector<lob::Output> kExpected = {
-      {0, 1265, 2720, -2.50, 0.00, 0.000, 0.0},
-      {150, 1151, 2595, -0.60, 0.15, 0.056, 0.0},
-      {300, 1046, 2473, 0.00, 0.63, 0.116, 0.0},
-      {600, 858, 2240, -3.20, 2.59, 0.243, 0.0},
-      {900, 697, 2020, -13.35, 5.89, 0.384, 0.0},
-      {1200, 562, 1813, -32.05, 10.60, 0.541, 0.0},
-      {1500, 450, 1623, -61.37, 16.75, 0.716, 0.0},
-      {1800, 359, 1450, -103.92, 24.37, 0.912, 0.0},
-      {2100, 288, 1299, -163.06, 33.42, 1.130, 0.0},
-      {2400, 236, 1175, -242.82, 43.78, 1.374, 0.0},
-      {2700, 200, 1080, -347.78, 55.23, 1.641, 0.0},
-      {3000, 175, 1011, -482.50, 67.46, 1.928, 0.0}};
+      {0, 1265, 2720.00, -2.50, 0.00, 0.000},
+      {150, 1151, 2594.89, -0.60, 0.15, 0.056},
+      {300, 1046, 2473.29, 0.00, 0.63, 0.116},
+      {600, 858, 2240.00, -3.20, 2.59, 0.243},
+      {900, 697, 2019.65, -13.35, 5.89, 0.384},
+      {1200, 562, 1813.08, -32.06, 10.60, 0.541},
+      {1500, 450, 1622.12, -61.38, 16.76, 0.716},
+      {1800, 359, 1449.58, -103.95, 24.38, 0.912},
+      {2100, 288, 1298.87, -163.11, 33.43, 1.131},
+      {2400, 236, 1174.83, -242.90, 43.80, 1.374},
+      {2700, 200, 1080.54, -347.88, 55.25, 1.641},
+      {3000, 175, 1010.83, -482.63, 67.49, 1.928}};
 
   std::array<lob::Output, kSolutionLength> solutions = {};
   const size_t kSize = lob::Solve(kContext, kRanges, &solutions);
@@ -519,7 +519,7 @@ TEST_F(WindProfileBuildFixture, TwoPointFlatProfileMatchesUniformSolve) {
   const size_t kNProfile =
       lob::Solve(builder.WindProfile(kFlat).Build(), kRanges, &profile_outs);
   lob::Builder ub = ConfiguredBuilder();
-  ub.WindHeadingDeg(kCrosswindHeadingDeg).WindSpeedMph(kWindSpeedMph);
+  ub.WindOriginDeg(kCrosswindHeadingDeg).WindSpeedMph(kWindSpeedMph);
   const size_t kNUniform = lob::Solve(ub.Build(), kRanges, &uniform_outs);
   EXPECT_EQ(kNProfile, kNUniform);
   for (size_t i = 0; i < kNProfile; ++i) {
@@ -720,8 +720,8 @@ TEST_F(WindProfileBuildFixture, RejectsNegativeFirstRange) {
 TEST_F(WindProfileBuildFixture, ZeroAndNegativeProfileWindSpeeds) {
   constexpr double kStationRangeFt = 1500.0;
   constexpr double kNegativeSpeedMph = -10.0;
-  constexpr double kOppositeHeadingDeg = 270.0;
-  constexpr double kReversedTailHeadingDeg = 180.0;
+  constexpr double kOppositeHeadingDeg = 90.0;
+  constexpr double kReversedTailHeadingDeg = 0.0;
   constexpr double kTol = 1e-12;
   const double kNaN = std::numeric_limits<double>::quiet_NaN();
 

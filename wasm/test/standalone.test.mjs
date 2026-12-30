@@ -86,7 +86,7 @@ test("lob_standalone.wasm exports unminified C API and minimal imports", async (
     .filter((line) => line.startsWith("LOB_EXPORT"))
     .map((line) => /\b(Lob\w+)\(/.exec(line)?.[1])
     .filter(Boolean);
-  assert.equal(names.length, 97);
+  assert.equal(names.length, 107);
   for (const name of names) {
     assert.equal(
       exportMap.get(name),
@@ -124,7 +124,7 @@ test("lob_standalone.wasm builds and solves without JS glue", async () => {
   const ctx = e.malloc(e.LobContextSize());
   const rangesPtr = e.malloc(2 * 4);
   const outsPtr = e.malloc(2 * e.LobWasmOutputSize());
-  const doublesPtr = e.malloc(2 * 7 * 8);
+  const doublesPtr = e.malloc(2 * 6 * 8);
 
   assert.ok(builder && ctx && rangesPtr && outsPtr && doublesPtr);
 
@@ -145,13 +145,14 @@ test("lob_standalone.wasm builds and solves without JS glue", async () => {
     assert.equal(solved, 2);
 
     e.LobWasmOutputsToDoubles(outsPtr, solved, doublesPtr);
-    const out = new Float64Array(e.memory.buffer, doublesPtr, 14);
+    const out = new Float64Array(e.memory.buffer, doublesPtr, 12);
     assert.equal(out[0], 0);
     assert.equal(out[1], 2700.5);
-    assert.ok(out[6] > 2);
-    assert.equal(out[7], 300);
-    assert.ok(out[8] > 2000 && out[8] < 2700.5);
-    assert.ok(out[13] > 0 && out[13] < out[6]);
+    assert.ok(out[1] / e.LobContextSpeedOfSoundFps(ctx) > 2);
+    assert.equal(out[6], 300);
+    assert.ok(out[7] > 2000 && out[7] < 2700.5);
+    const sos = e.LobContextSpeedOfSoundFps(ctx);
+    assert.ok(out[7] / sos > 0 && out[7] / sos < out[1] / sos);
   } finally {
     e.LobBuilderDestroy(builder);
     e.free(doublesPtr);

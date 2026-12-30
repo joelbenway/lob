@@ -267,11 +267,11 @@ def encode_float_pairs(pairs: list[tuple[float, float]]) -> bytes:
 
 
 def encode_wind_points(points: list[tuple[float, float, float, float]]) -> bytes:
-    """Encode count (u8) followed by {range_ft, heading_deg, speed_mph, height_ft}."""
+    """Encode count (u8) followed by {range_ft, origin_deg, speed_mph, height_ft}."""
     out = bytearray(encode_u8(len(points)))
-    for range_ft, heading_deg, speed_mph, height_ft in points:
+    for range_ft, origin_deg, speed_mph, height_ft in points:
         out.extend(encode_double(range_ft))
-        out.extend(encode_double(heading_deg))
+        out.extend(encode_double(origin_deg))
         out.extend(encode_double(speed_mph))
         out.extend(encode_double(height_ft))
     return bytes(out)

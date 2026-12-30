@@ -98,6 +98,37 @@ reference. What is worth knowing here is the shape of the model: errors
 are values rather than exceptions, one error at a time, and
 configuration faults are separated from call faults.
 
+## Reading derived values via Tier-1 accessors
+
+Dynamic bindings treat `LobContext` as an opaque buffer sized via
+`LobContextSize()`. Eight Tier-1 free-function accessors expose derived
+build values without exposing internal layout (`LobContext*` in C,
+`lob::Context*` in C++, matching read-only properties/methods on
+`Context` in Python, Dart, and JS/WASM):
+
+- `LobContextSpeedOfSoundFps` — firing-site speed of sound (fps)
+- `LobContextAirDensityLbsPerCuFt` — humidity-corrected air density (lb/ft^3)
+- `LobContextGravityFpsSq` — firing-site gravity magnitude (ft/s^2)
+- `LobContextZeroAngleMoa` — computed bore elevation zero (MOA)
+- `LobContextZeroAzimuthMoa` — computed bore azimuth zero (MOA)
+- `LobContextStabilityFactor` — Miller/Boatright `Sg` (`NaN` when unset)
+- `LobContextAerodynamicJumpMoa` — Boatright or Litz aerodynamic jump (MOA; `0.0` when no crosswind or spin)
+- `LobContextSplineCoefficients` — copies the 60 pre-scaled `lob`-native drag spline floats (`LOB_SPLINE_SEGMENTS * 4`)
+
+Every scalar accessor returns `NaN` when `pctx` is null,
+`pctx->error != kLobErrorNone`, or core context invariants fail (for example,
+a zero-initialized `LobContext{}`), and `LobContextSplineCoefficients`
+returns `0` without writing when null, too small, or invalid. Because
+ballistic coefficient and atmosphere reference are baked into the 60
+exported spline floats, they round-trip 1-to-1 with
+`LobBuilderSplineCoefficients` for caching fitted curves across
+environment/range rebuilds, but are not reusable across different BCs
+without refitting. For FPS-based BC velocity bands, build-time firing-site
+speed of sound is also baked into the FPS-to-Mach mapping, so reusing
+exported coefficients requires an unchanged firing-site speed of sound;
+otherwise retain and refit the original FPS bands.
+
+
 ## What is worth knowing about the contents
 
 A context holds more than inputs. Along with the projectile and the

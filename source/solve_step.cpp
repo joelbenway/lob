@@ -19,11 +19,16 @@
 
 namespace lob {
 namespace {
-inline double GetDimensionlessAltitude(const LobContext& ctx,
-                                       const TrajectoryStateT& s) noexcept {
-  const double kGDotR =
-      (s.P().X().Value() * ctx.gravity.x) + (s.P().Y().Value() * ctx.gravity.y);
-  return -ctx.k_lapse * kGDotR;
+inline double DotGravity(const LobContext& ctx,
+                         const TrajectoryStateT& s) noexcept {
+  return (s.P().X().Value() * ctx.gravity.x) +
+         (s.P().Y().Value() * ctx.gravity.y);
+}
+
+inline double GetGravityScale(const LobContext& ctx, double g_dot_r) noexcept {
+  const double kScale =
+      1.0 + (g_dot_r * (ctx.gravity_c1 + (ctx.gravity_c2 * g_dot_r)));
+  return std::max(gravity::kMinGravityScale, kScale);
 }
 
 inline double GetScaledDragCoeff(const LobContext& ctx, double u) noexcept {
@@ -47,7 +52,7 @@ inline double GetCd(spline::CurveView* pcurve, MachT mach,
 inline CartesianT<FpsT> GetDvDt(const LobContext& ctx,
                                 const TrajectoryStateT& s,
                                 const CartesianT<FpsT>& air_vel, FpsT air_speed,
-                                double cd) noexcept {
+                                double cd, double gravity_scale) noexcept {
   const double kScale = -cd * air_speed.Value();
   CartesianT<FpsT> dv_dt = air_vel * kScale;
   dv_dt.X(dv_dt.X() - s.V().Y() * ctx.coriolis.cos_l_sin_a -
@@ -56,8 +61,8 @@ inline CartesianT<FpsT> GetDvDt(const LobContext& ctx,
           s.V().Z() * ctx.coriolis.cos_l_cos_a);
   dv_dt.Z(dv_dt.Z() + s.V().X() * ctx.coriolis.sin_l -
           s.V().Y() * ctx.coriolis.cos_l_cos_a);
-  dv_dt.X(dv_dt.X() + ctx.gravity.x);
-  dv_dt.Y(dv_dt.Y() + ctx.gravity.y);
+  dv_dt.X(dv_dt.X() + (ctx.gravity.x * gravity_scale));
+  dv_dt.Y(dv_dt.Y() + (ctx.gravity.y * gravity_scale));
   return dv_dt;
 }
 
@@ -72,43 +77,42 @@ inline detail::Deriv6 DsDxCore6(const LobContext& ctx,
                                 const TrajectoryStateT& s,
                                 spline::CurveView* pcurve, WindSampler* pwind,
                                 double drag_coeff, double inv_speed_of_sound,
-                                bool has_wind) noexcept {
+                                double gravity_scale, bool has_wind) noexcept {
   const FpsT kVx = s.V().X();
   if (kVx <= FpsT(0)) {
     return {};
   }
   const double kDtDx = 1.0 / kVx.Value();
-  const FpsT kGroundSpeed = s.V().Magnitude();
-  const MachT kMach(kGroundSpeed.Value() * inv_speed_of_sound);
+  const CartesianT<FpsT> kAirVel =
+      has_wind ? (s.V() - pwind->Sample(s)) : s.V();
+  const FpsT kAirSpeed = kAirVel.Magnitude();
+  const MachT kMach(kAirSpeed.Value() * inv_speed_of_sound);
   const double kCd = GetCd(pcurve, kMach, drag_coeff);
-  CartesianT<FpsT> dv_dt;
-  if (has_wind) {
-    const CartesianT<FpsT> kAirVel = s.V() - pwind->Sample(s);
-    dv_dt = GetDvDt(ctx, s, kAirVel, kAirVel.Magnitude(), kCd);
-  } else {
-    dv_dt = GetDvDt(ctx, s, s.V(), kGroundSpeed, kCd);
-  }
+  const CartesianT<FpsT> kDvDt =
+      GetDvDt(ctx, s, kAirVel, kAirSpeed, kCd, gravity_scale);
   return {s.V().Y().Value() * kDtDx, s.V().Z().Value() * kDtDx,
-          dv_dt.X().Value() * kDtDx, dv_dt.Y().Value() * kDtDx,
-          dv_dt.Z().Value() * kDtDx, kDtDx};
+          kDvDt.X().Value() * kDtDx, kDvDt.Y().Value() * kDtDx,
+          kDvDt.Z().Value() * kDtDx, kDtDx};
 }
 
 inline detail::Deriv6 DsDx6(const LobContext& ctx, const TrajectoryStateT& s,
                             spline::CurveView* pcurve, WindSampler* pwind,
                             double inv_speed_of_sound, bool has_wind) noexcept {
   return DsDxCore6(ctx, s, pcurve, pwind, ctx.drag_coeff, inv_speed_of_sound,
-                   has_wind);
+                   1.0, has_wind);
 }
 
 inline detail::Deriv6 DsDxELR6(const LobContext& ctx, const TrajectoryStateT& s,
                                spline::CurveView* pcurve, WindSampler* pwind,
                                double inv_speed_of_sound,
                                bool has_wind) noexcept {
-  const double kU = GetDimensionlessAltitude(ctx, s);
+  const double kGDotR = DotGravity(ctx, s);
+  const double kU = -ctx.k_lapse * kGDotR;
   const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);
   const double kScaledInvSos = GetScaledInvSpeedOfSound(inv_speed_of_sound, kU);
+  const double kGravityScale = GetGravityScale(ctx, kGDotR);
   return DsDxCore6(ctx, s, pcurve, pwind, kScaledDragCoeff, kScaledInvSos,
-                   has_wind);
+                   kGravityScale, has_wind);
 }
 
 inline TrajectoryStateT DerivToState(const detail::Deriv6& d) noexcept {
@@ -120,28 +124,33 @@ inline TrajectoryStateT DerivToState(const detail::Deriv6& d) noexcept {
 inline TrajectoryStateT DsDxCore(const LobContext& ctx,
                                  const TrajectoryStateT& s,
                                  spline::CurveView* pcurve, WindSampler* pwind,
-                                 double drag_coeff,
-                                 double inv_speed_of_sound) noexcept {
+                                 double drag_coeff, double inv_speed_of_sound,
+                                 double gravity_scale) noexcept {
   if (s.V().X() <= FpsT(0)) {
     return {CartesianT<FeetT>(FeetT(0)), CartesianT<FpsT>(FpsT(0))};
   }
   return DerivToState(DsDxCore6(ctx, s, pcurve, pwind, drag_coeff,
-                                inv_speed_of_sound, HasAnyWind(ctx)));
+                                inv_speed_of_sound, gravity_scale,
+                                HasAnyWind(ctx)));
 }
 
 TrajectoryStateT DsDx(const LobContext& ctx, const TrajectoryStateT& s,
                       spline::CurveView* pcurve, WindSampler* pwind,
                       double inv_speed_of_sound) noexcept {
-  return DsDxCore(ctx, s, pcurve, pwind, ctx.drag_coeff, inv_speed_of_sound);
+  return DsDxCore(ctx, s, pcurve, pwind, ctx.drag_coeff, inv_speed_of_sound,
+                  1.0);
 }
 
 TrajectoryStateT DsDxELR(const LobContext& ctx, const TrajectoryStateT& s,
                          spline::CurveView* pcurve, WindSampler* pwind,
                          double inv_speed_of_sound) noexcept {
-  const double kU = GetDimensionlessAltitude(ctx, s);
+  const double kGDotR = DotGravity(ctx, s);
+  const double kU = -ctx.k_lapse * kGDotR;
   const double kScaledDragCoeff = GetScaledDragCoeff(ctx, kU);
   const double kScaledInvSos = GetScaledInvSpeedOfSound(inv_speed_of_sound, kU);
-  return DsDxCore(ctx, s, pcurve, pwind, kScaledDragCoeff, kScaledInvSos);
+  const double kGravityScale = GetGravityScale(ctx, kGDotR);
+  return DsDxCore(ctx, s, pcurve, pwind, kScaledDragCoeff, kScaledInvSos,
+                  kGravityScale);
 }
 
 inline FeetT ResolveStepSize(const LobContext& ctx) noexcept {
@@ -389,16 +398,6 @@ TrajectoryStateT TrajectoryStepper::InterpolateAt(
                      d1.dvz, kH00, kH10, kH01, kH11),
        MonotoneHermiteTof(s_prev.TOF().Value(), d0.dtof, s_curr.TOF().Value(),
                           d1.dtof, kSpan, kH00, kH10, kH01, kH11)});
-}
-
-double LocalInvSpeedOfSound(const LobContext& ctx, const TrajectoryStateT& s,
-                            DensityMode mode) noexcept {
-  assert(ctx.speed_of_sound > 0.0);
-  const double kInvSos = 1.0 / ctx.speed_of_sound;
-  if (mode == DensityMode::kLapse) {
-    return GetScaledInvSpeedOfSound(kInvSos, GetDimensionlessAltitude(ctx, s));
-  }
-  return kInvSos;
 }
 
 void SolveStep(const LobContext& ctx, TrajectoryStateT* ps,

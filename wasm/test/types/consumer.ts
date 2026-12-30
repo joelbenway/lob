@@ -48,6 +48,8 @@ const builder: Builder = new Builder()
   .relativeHumidityPercent(50)
   .windHeadingClock(3)
   .windHeadingDeg(90)
+  .windOriginClock(9)
+  .windOriginDeg(270)
   .windSpeedFps(14.67)
   .windSpeedMph(10)
   .windShearExponent(0.14)
@@ -70,9 +72,9 @@ builder.splineCoefficients(new Float32Array(60).fill(0.1));
 
 // Wind profile
 const points: readonly WindPoint[] = [
-  { rangeFt: 0, headingDeg: 90, speedMph: 10 },
-  { rangeFt: 1000, headingDeg: 90, speedMph: 10, heightFt: 10 },
-  { rangeFt: 1500, headingDeg: 90, speedMph: 10, heightFt: null },
+  { rangeFt: 0, originDeg: 90, speedMph: 10 },
+  { rangeFt: 1000, originDeg: 90, speedMph: 10, heightFt: 10 },
+  { rangeFt: 1500, originDeg: 90, speedMph: 10, heightFt: null },
 ];
 builder.windProfile(points);
 
@@ -111,6 +113,16 @@ const iRow: InverseTrajectoryRow = inverseYds[0];
 const elMoa: number = iRow.elevationMoa;
 const defMoa: number = iRow.deflectionMoa;
 const iMach: number = iRow.mach;
+
+// 3b. Context derived accessors
+const sosFps: number = context.speedOfSoundFps;
+const density: number = context.airDensityLbsPerCuFt;
+const grav: number = context.gravityFpsSq;
+const zAngle: number = context.zeroAngleMoa;
+const zAz: number = context.zeroAzimuthMoa;
+const sg: number = context.stabilityFactor;
+const aeroJump: number = context.aerodynamicJumpMoa;
+const splineCoefs: Float32Array = context.splineCoefficients();
 
 // 4. Unit conversions and version
 const ver: string = version();
@@ -174,7 +186,7 @@ builder.diameterInch("0.308");
 // @ts-expect-error - Context constructor is private
 const directContext = new Context();
 
-// @ts-expect-error - windProfile requires objects with rangeFt, headingDeg, speedMph
+// @ts-expect-error - windProfile requires objects with rangeFt, originDeg, speedMph
 builder.windProfile([{ rangeFt: 0 }]);
 
 export {

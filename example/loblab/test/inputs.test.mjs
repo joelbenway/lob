@@ -307,6 +307,22 @@ test("readConfig handles geometry, Coriolis, and advanced limits", () => {
       }),
     /energy/i,
   );
+  assert.throws(
+    () =>
+      readConfig({
+        ...valid,
+        coriolisEnabled: "on",
+        latitudeDeg: "",
+        azimuthDeg: "270",
+      }),
+    /latitude/i,
+  );
+  const latOnly = recordingBuilder();
+  applyConfig(latOnly.builder, readConfig({ ...valid, latitudeDeg: "45" }));
+  assert.ok(
+    latOnly.calls.some(([name, arg]) => name === "latitudeDeg" && arg === 45),
+  );
+  assert.ok(!latOnly.calls.some(([name]) => name === "azimuthDeg"));
 });
 
 function recordingBuilder() {

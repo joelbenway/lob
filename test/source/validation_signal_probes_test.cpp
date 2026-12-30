@@ -154,8 +154,8 @@ inline LobContext BuildProbeC6(double incline_deg) {
   constexpr double kOpticHeightIn = 2.5;
   constexpr double kShearExponent = 0.25;
   const std::array<LobWindPoint, 2> kTwoPoint = {{
-      {0.0, 90.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
-      {1500.0, 90.0, 10.0, 6.0},
+      {0.0, 270.0, 5.0, std::numeric_limits<double>::quiet_NaN()},
+      {1500.0, 270.0, 10.0, 6.0},
   }};
   LobBuilder builder{};
   LobBuilderInit(&builder);

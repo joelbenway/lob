@@ -27,9 +27,9 @@ void main() {
     final validMachs = const <double>[0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
     final validDrags = const <double>[0.14, 0.14, 0.38, 0.36, 0.32, 0.27, 0.22];
     final windPoints = const <WindPoint>[
-      WindPoint(rangeFt: 0, headingDeg: 90, speedMph: 8, heightFt: 10),
-      WindPoint(rangeFt: 1500, headingDeg: 110, speedMph: 12, heightFt: 15),
-      WindPoint(rangeFt: 3000, headingDeg: 75, speedMph: 10),
+      WindPoint(rangeFt: 0, originDeg: 90, speedMph: 8, heightFt: 10),
+      WindPoint(rangeFt: 1500, originDeg: 110, speedMph: 12, heightFt: 15),
+      WindPoint(rangeFt: 3000, originDeg: 75, speedMph: 10),
     ];
     final rangesFt = List<int>.generate(5000, (i) => i, growable: false);
 
@@ -54,7 +54,7 @@ void main() {
       final preRows = preGrowthCtx.solveFt(rangesFt);
       expect(preRows.length, greaterThan(1000));
       expect(preRows.first.rangeFt, equals(0));
-      expect(preRows.first.velocityFps, equals(2700));
+      expect(preRows.first.velocityFps, closeTo(2700, 1e-12));
       expect(preRows.last.elevationInch.isFinite, isTrue);
 
       // Build and solve across newly grown linear memory with custom drag
@@ -78,7 +78,7 @@ void main() {
           final rows = ctx.solveFt(rangesFt);
           expect(rows.length, greaterThan(1000));
           expect(rows.first.rangeFt, equals(0));
-          expect(rows.first.velocityFps, equals(2700));
+          expect(rows.first.velocityFps, closeTo(2700, 1e-12));
           for (final row in rows) {
             expect(row.rangeYds.isFinite, isTrue);
             expect(row.elevationInch.isFinite, isTrue);

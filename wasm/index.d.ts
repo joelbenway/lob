@@ -23,7 +23,7 @@ export interface ForwardTrajectoryRow {
   readonly deflectionInch: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
-  /** Arrival Mach number (speed divided by local speed of sound). */
+  /** Mach number computed binding-side as velocityFps / speedOfSoundFps (firing-site SOS). */
   readonly mach: number;
 }
 
@@ -46,7 +46,7 @@ export interface InverseTrajectoryRow {
   readonly deflectionMoa: number;
   /** Elapsed time of flight from launch to range, in seconds. */
   readonly timeOfFlightSec: number;
-  /** Arrival Mach number (speed divided by local speed of sound). */
+  /** Mach number computed binding-side as velocityFps / speedOfSoundFps (firing-site SOS). */
   readonly mach: number;
 }
 
@@ -56,8 +56,8 @@ export interface InverseTrajectoryRow {
 export interface WindPoint {
   /** Distance downrange from firing site, in feet. */
   readonly rangeFt: number;
-  /** Wind direction angle, in degrees clockwise from line of fire (0..360). */
-  readonly headingDeg: number;
+  /** Wind origin (direction air blows from), in degrees clockwise from line of fire (0 = headwind, 90 = right-to-left, 180 = tailwind, 270 = left-to-right). */
+  readonly originDeg: number;
   /** Wind velocity, in miles per hour. */
   readonly speedMph: number;
   /** Optional altitude of measurement above ground, in feet. */
@@ -206,13 +206,19 @@ export class Builder {
   /** Set wind direction (direction air blows toward), in degrees clockwise from line of fire (0 = tailwind, 90 = left-to-right toward shooter's right, 180 = headwind, 270 = right-to-left toward shooter's left). */
   windHeadingDeg(value: number): this;
 
+  /** Set wind origin (direction air blows from) by clock angle (1..12). 12 = headwind (-X), 3 = right-to-left (-Z), 6 = tailwind (+X), 9 = left-to-right (+Z). */
+  windOriginClock(value: number): this;
+
+  /** Set wind origin (direction air blows from) in degrees (-360..360). 0 = headwind (-X), 90 = right-to-left (-Z), 180 = tailwind (+X), 270 = left-to-right (+Z). */
+  windOriginDeg(value: number): this;
+
   /** Set wind speed, in feet per second. */
   windSpeedFps(value: number): this;
 
   /** Set wind speed, in miles per hour. */
   windSpeedMph(value: number): this;
 
-  /** Set multi-point downrange wind profile. */
+  /** Set multi-point downrange wind profile (originDeg = direction air blows from). */
   windProfile(points: readonly WindPoint[]): this;
 
   /** Set atmospheric wind shear power law exponent. */
@@ -281,6 +287,30 @@ export class Context {
 
   /** Extended Long Range (ELR) inverse solve in yards returning MOA adjustments. */
   solveInverseELRYds(rangesYd: NumberSequence): InverseTrajectoryRow[];
+
+  /** Firing-site speed of sound in fps stored in this context. */
+  readonly speedOfSoundFps: number;
+
+  /** Firing-site air density in lb/ft^3 derived from this context. */
+  readonly airDensityLbsPerCuFt: number;
+
+  /** Firing-site gravity magnitude in ft/s^2 stored in this context. */
+  readonly gravityFpsSq: number;
+
+  /** Computed bore elevation zero angle in MOA. */
+  readonly zeroAngleMoa: number;
+
+  /** Computed bore azimuth zero angle in MOA. */
+  readonly zeroAzimuthMoa: number;
+
+  /** Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if unset. */
+  readonly stabilityFactor: number;
+
+  /** Computed Boatright or Litz aerodynamic jump in MOA (0 if no crosswind/spin). */
+  readonly aerodynamicJumpMoa: number;
+
+  /** Owned copy of the 60 pre-scaled lob-native drag spline coefficients (BC/atmosphere baked in). */
+  splineCoefficients(): Float32Array;
 
   /** Explicitly release WebAssembly resources. Idempotent. */
   dispose(): void;

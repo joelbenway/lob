@@ -133,15 +133,30 @@ bool TryParseDragObject(const nlohmann::json& item, DragTablePoint* out) {
   return false;
 }
 
+double HeadingDegToOriginDeg(double heading_deg) {
+  if (!std::isfinite(heading_deg)) {
+    return heading_deg;
+  }
+  constexpr double kFullTurnDeg = 360.0;
+  constexpr double kHalfTurnDeg = 180.0;
+  double origin_deg = std::fmod(heading_deg, kFullTurnDeg) + kHalfTurnDeg;
+  if (origin_deg >= kFullTurnDeg) {
+    origin_deg -= kFullTurnDeg;
+  } else if (origin_deg < 0.0) {
+    origin_deg += kFullTurnDeg;
+  }
+  return origin_deg;
+}
+
 bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
   if (item.is_array() && item.size() >= 3) {
     const double kRange = item.at(0).get<double>();
-    const double kHeading = item.at(1).get<double>();
+    const double kOrigin = item.at(1).get<double>();
     const double kSpeed = item.at(2).get<double>();
     const double kHeight = (item.size() >= 4)
                                ? item.at(3).get<double>()
                                : std::numeric_limits<double>::quiet_NaN();
-    *out = {kRange, kHeading, kSpeed, kHeight};
+    *out = {kRange, kOrigin, kSpeed, kHeight};
     return true;
   }
   if (item.is_object()) {
@@ -151,11 +166,17 @@ bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
     } else if (item.contains("range")) {
       range = item["range"].get<double>();
     }
-    double heading = 0.0;
-    if (item.contains("heading_deg")) {
-      heading = item["heading_deg"].get<double>();
+    double origin_deg = 0.0;
+    if (item.contains("origin_deg")) {
+      origin_deg = item["origin_deg"].get<double>();
+    } else if (item.contains("originDeg")) {
+      origin_deg = item["originDeg"].get<double>();
+    } else if (item.contains("origin")) {
+      origin_deg = item["origin"].get<double>();
+    } else if (item.contains("heading_deg")) {
+      origin_deg = HeadingDegToOriginDeg(item["heading_deg"].get<double>());
     } else if (item.contains("heading")) {
-      heading = item["heading"].get<double>();
+      origin_deg = HeadingDegToOriginDeg(item["heading"].get<double>());
     }
     double speed = 0.0;
     if (item.contains("speed_mph")) {
@@ -169,7 +190,7 @@ bool TryParseWindObject(const nlohmann::json& item, lob::WindPoint* out) {
     } else if (item.contains("height")) {
       height = item["height"].get<double>();
     }
-    *out = {range, heading, speed, height};
+    *out = {range, origin_deg, speed, height};
     return true;
   }
   return false;
@@ -559,6 +580,45 @@ void ApplyAtmosphere(lob::Builder* builder, const nlohmann::json& j) {
   }
 }
 
+bool HasClockAngleValue(const nlohmann::json& j, const std::string& key) {
+  return j.contains(key) && !j[key].is_null() &&
+         !std::isnan(JsonToDouble(j, key));
+}
+
+void ApplyUniformWindDirection(lob::Builder* builder, const nlohmann::json& j) {
+  double odeg = JsonToDouble(j, "WindOriginDeg");
+  if (std::isnan(odeg)) {
+    odeg = JsonToDouble(j, "windOriginDeg");
+  }
+  if (!std::isnan(odeg)) {
+    builder->WindOriginDeg(odeg);
+    return;
+  }
+  if (HasClockAngleValue(j, "WindOrigin")) {
+    builder->WindOrigin(JsonToClockAngle(j, "WindOrigin"));
+    return;
+  }
+  if (HasClockAngleValue(j, "windOriginClock")) {
+    builder->WindOrigin(JsonToClockAngle(j, "windOriginClock"));
+    return;
+  }
+  double wdeg = JsonToDouble(j, "WindHeadingDeg");
+  if (std::isnan(wdeg)) {
+    wdeg = JsonToDouble(j, "windHeadingDeg");
+  }
+  if (!std::isnan(wdeg)) {
+    builder->WindHeadingDeg(wdeg);
+    return;
+  }
+  if (HasClockAngleValue(j, "WindHeading")) {
+    builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
+    return;
+  }
+  if (HasClockAngleValue(j, "windClock")) {
+    builder->WindHeading(JsonToClockAngle(j, "windClock"));
+  }
+}
+
 void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
                std::vector<lob::WindPoint>* wind_buffer) {
   *wind_buffer = ParseWindProfile(j);
@@ -571,25 +631,16 @@ void ApplyWind(lob::Builder* builder, const nlohmann::json& j,
     if (!std::isnan(shear) && shear >= 0.0) {
       builder->WindShearExponent(shear);
     }
-  } else {
-    double wspd = JsonToDouble(j, "WindSpeedMph");
-    if (std::isnan(wspd)) {
-      wspd = JsonToDouble(j, "windSpeedMph");
-    }
-    if (!std::isnan(wspd) && wspd > 0.0) {
-      builder->WindSpeedMph(wspd);
-      double wdeg = JsonToDouble(j, "WindHeadingDeg");
-      if (std::isnan(wdeg)) {
-        wdeg = JsonToDouble(j, "windHeadingDeg");
-      }
-      if (!std::isnan(wdeg)) {
-        builder->WindHeadingDeg(wdeg);
-      } else if (j.contains("WindHeading")) {
-        builder->WindHeading(JsonToClockAngle(j, "WindHeading"));
-      } else if (j.contains("windClock")) {
-        builder->WindHeading(JsonToClockAngle(j, "windClock"));
-      }
-    }
+    return;
+  }
+
+  double wspd = JsonToDouble(j, "WindSpeedMph");
+  if (std::isnan(wspd)) {
+    wspd = JsonToDouble(j, "windSpeedMph");
+  }
+  if (!std::isnan(wspd) && wspd > 0.0) {
+    builder->WindSpeedMph(wspd);
+    ApplyUniformWindDirection(builder, j);
   }
 }
 
@@ -610,8 +661,11 @@ void ApplyGeometry(lob::Builder* builder, const nlohmann::json& j) {
   if (std::isnan(az)) {
     az = JsonToDouble(j, "azimuthDeg");
   }
-  if (!std::isnan(lat) && !std::isnan(az)) {
-    builder->LatitudeDeg(lat).AzimuthDeg(az);
+  if (!std::isnan(lat)) {
+    builder->LatitudeDeg(lat);
+  }
+  if (!std::isnan(az)) {
+    builder->AzimuthDeg(az);
   }
 }
 
@@ -711,7 +765,8 @@ void PrintForwardRow(const lob::Output& out, int width) {
             << "\n";
 }
 
-nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode) {
+nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode,
+                           double speed_of_sound_fps) {
   double elev_moa = 0.0;
   double elev_mil = 0.0;
   double elev_inch = 0.0;
@@ -740,7 +795,7 @@ nlohmann::json MakeRowJson(const lob::Output& out, SolverMode mode) {
   return {
       {"range", out.range},
       {"velocity", out.velocity},
-      {"mach", out.mach},
+      {"mach", out.velocity / speed_of_sound_fps},
       {"energy", out.energy},
       {"elevation", out.elevation},
       {"deflection", out.deflection},
@@ -1155,7 +1210,7 @@ std::vector<lob::WindPoint> ParseWindProfileFromString(
       char* end2 = nullptr;
       char* end3 = nullptr;
       const double kRange = std::strtod(kTokens.at(0).c_str(), &end1);
-      const double kHeading = std::strtod(kTokens.at(1).c_str(), &end2);
+      const double kOrigin = std::strtod(kTokens.at(1).c_str(), &end2);
       const double kSpeed = std::strtod(kTokens.at(2).c_str(), &end3);
       double height = std::numeric_limits<double>::quiet_NaN();
       bool valid = (end1 != kTokens.at(0).c_str() && *end1 == '\0' &&
@@ -1169,7 +1224,7 @@ std::vector<lob::WindPoint> ParseWindProfileFromString(
         }
       }
       if (valid) {
-        result.push_back({kRange, kHeading, kSpeed, height});
+        result.push_back({kRange, kOrigin, kSpeed, height});
       }
     }
   }
@@ -1269,9 +1324,10 @@ void PrintTable(const lob::Context& ctx, const lob::Output* outputs,
             << std::setw(extra_width(kSF)) << kSF << std::setw(extra_width(kSS))
             << kSS << "\033[0m\n";
   std::cout << std::left << std::setw(extra_width(kZA)) << std::fixed
-            << std::setprecision(2) << ctx.zero_angle
-            << std::setw(extra_width(kSF)) << ctx.stability_factor
-            << std::setw(extra_width(kSS)) << ctx.speed_of_sound << "\n\n";
+            << std::setprecision(2) << lob::ContextZeroAngleMoa(ctx)
+            << std::setw(extra_width(kSF)) << lob::ContextStabilityFactor(ctx)
+            << std::setw(extra_width(kSS)) << lob::ContextSpeedOfSoundFps(ctx)
+            << "\n\n";
 
   if (mode == SolverMode::kInverse) {
     std::cout
@@ -1326,12 +1382,14 @@ void PrintTable(const lob::Context& ctx, const lob::Output* outputs,
   std::cout << "\n";
 }
 
-nlohmann::json OutputsToJson(const lob::Output* outputs, size_t count,
+nlohmann::json OutputsToJson(const lob::Context& ctx,
+                             const lob::Output* outputs, size_t count,
                              SolverMode mode, AngularUnit unit) {
   (void)unit;
+  const double kSosFps = lob::ContextSpeedOfSoundFps(ctx);
   nlohmann::json j = nlohmann::json::array();
   for (size_t i = 0; i < count; ++i) {
-    j.push_back(MakeRowJson(outputs[i], mode));
+    j.push_back(MakeRowJson(outputs[i], mode, kSosFps));
   }
   return j;
 }

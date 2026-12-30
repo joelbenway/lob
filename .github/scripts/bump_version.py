@@ -2,7 +2,7 @@
 # Copyright (c) 2026  Joel Benway
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Please see end of file for extended copyright information
-"""Bump the lob version across CMake and Dart package metadata in one command."""
+"""Bump the lob version across CMake, Dart, Python, and WASM metadata."""
 
 from __future__ import annotations
 
@@ -24,6 +24,16 @@ ABI_MAJOR_RE = re.compile(
 )
 ABI_MINOR_RE = re.compile(
     r"(?m)^(const[ \t]+int[ \t]+expectedAbiMinor[ \t]*=[ \t]*)([0-9]+)([ \t]*;)$"
+)
+PY_ABI_RE = re.compile(
+    r"(?m)^(EXPECTED_ABI_VERSION:[ \t]*tuple\[int,[ \t]*int\][ \t]*=[ \t]*\()"
+    r"([0-9]+),[ \t]*([0-9]+)(\))$"
+)
+WASM_ABI_MAJOR_RE = re.compile(
+    r"(?m)^(const[ \t]+EXPECTED_ABI_MAJOR[ \t]*=[ \t]*)([0-9]+)([ \t]*;)$"
+)
+WASM_ABI_MINOR_RE = re.compile(
+    r"(?m)^(const[ \t]+EXPECTED_ABI_MINOR[ \t]*=[ \t]*)([0-9]+)([ \t]*;)$"
 )
 CHANGELOG_HEADING_RE = re.compile(r"(?m)^##[ \t]+(.+?)[ \t]*$")
 
@@ -78,6 +88,32 @@ def update_abi_version(text: str, major: int, minor: int) -> str:
         rf"\g<1>{minor}\g<3>",
         updated,
         "expectedAbiMinor",
+    )
+
+
+def update_python_abi_version(text: str, major: int, minor: int) -> str:
+    """Update EXPECTED_ABI_VERSION tuple in python/src/lob_ballistics/_ffi.py."""
+    return _replace_exactly_once(
+        PY_ABI_RE,
+        rf"\g<1>{major}, {minor}\g<4>",
+        text,
+        "EXPECTED_ABI_VERSION",
+    )
+
+
+def update_wasm_abi_version(text: str, major: int, minor: int) -> str:
+    """Update EXPECTED_ABI_MAJOR and EXPECTED_ABI_MINOR in wasm/index.mjs."""
+    updated = _replace_exactly_once(
+        WASM_ABI_MAJOR_RE,
+        rf"\g<1>{major}\g<3>",
+        text,
+        "EXPECTED_ABI_MAJOR",
+    )
+    return _replace_exactly_once(
+        WASM_ABI_MINOR_RE,
+        rf"\g<1>{minor}\g<3>",
+        updated,
+        "EXPECTED_ABI_MINOR",
     )
 
 
@@ -151,6 +187,20 @@ def bump_version(
     if abi_new != abi_old:
         targets.append((abi_path, abi_new))
 
+    py_abi_path = repo_root / "python" / "src" / "lob_ballistics" / "_ffi.py"
+    if py_abi_path.exists():
+        py_abi_old = py_abi_path.read_text(encoding="utf-8")
+        py_abi_new = update_python_abi_version(py_abi_old, major, minor)
+        if py_abi_new != py_abi_old:
+            targets.append((py_abi_path, py_abi_new))
+
+    wasm_abi_path = repo_root / "wasm" / "index.mjs"
+    if wasm_abi_path.exists():
+        wasm_abi_old = wasm_abi_path.read_text(encoding="utf-8")
+        wasm_abi_new = update_wasm_abi_version(wasm_abi_old, major, minor)
+        if wasm_abi_new != wasm_abi_old:
+            targets.append((wasm_abi_path, wasm_abi_new))
+
     changelog_path = repo_root / "dart" / "CHANGELOG.md"
     changelog_old = changelog_path.read_text(encoding="utf-8")
     changelog_new = update_changelog(changelog_old, version, note=note)
@@ -169,7 +219,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Bump lob version in CMakeLists.txt, dart/pubspec.yaml, "
-            "dart/lib/src/abi_version.dart, and dart/CHANGELOG.md."
+            "dart/lib/src/abi_version.dart, python/src/lob_ballistics/_ffi.py, "
+            "wasm/index.mjs, and dart/CHANGELOG.md."
         )
     )
     parser.add_argument("version", help="New SemVer version (X.Y.Z, no leading 'v').")
