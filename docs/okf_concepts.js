@@ -97,39 +97,40 @@ var okf_concepts =
         [ "It is self-contained after build", "okf_solver_context.html#autotoc_md109", null ],
         [ "Safe to share, because it never changes", "okf_solver_context.html#autotoc_md110", null ],
         [ "Failures arrive two different ways", "okf_solver_context.html#autotoc_md111", null ],
-        [ "What is worth knowing about the contents", "okf_solver_context.html#autotoc_md112", null ],
-        [ "Related", "okf_solver_context.html#autotoc_md113", null ]
+        [ "Reading derived values via Tier-1 accessors", "okf_solver_context.html#autotoc_md112", null ],
+        [ "What is worth knowing about the contents", "okf_solver_context.html#autotoc_md113", null ],
+        [ "Related", "okf_solver_context.html#autotoc_md114", null ]
       ] ]
     ] ],
     [ "Spin Drift and Aerodynamic Jump", "okf_spin_drift_and_aerodynamic_jump.html", [
-      [ "Spin Drift and Aerodynamic Jump", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md128", [
-        [ "The two effects", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md129", null ],
-        [ "Two fidelity levels", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md130", null ],
-        [ "Selection is automatic", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md131", null ],
-        [ "Where each one applies", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md132", null ],
-        [ "Limitations", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md133", null ],
-        [ "Related", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md134", null ]
+      [ "Spin Drift and Aerodynamic Jump", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md129", [
+        [ "The two effects", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md130", null ],
+        [ "Two fidelity levels", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md131", null ],
+        [ "Selection is automatic", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md132", null ],
+        [ "Where each one applies", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md133", null ],
+        [ "Limitations", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md134", null ],
+        [ "Related", "okf_spin_drift_and_aerodynamic_jump.html#autotoc_md135", null ]
       ] ]
     ] ],
     [ "Validation", "okf_validation.html", [
-      [ "Validation", "okf_validation.html#autotoc_md136", [
-        [ "The rule everything else follows from", "okf_validation.html#autotoc_md137", null ],
-        [ "Reference data", "okf_validation.html#autotoc_md138", null ],
-        [ "Convergence and error floors", "okf_validation.html#autotoc_md139", null ],
-        [ "Sensitivity", "okf_validation.html#autotoc_md140", null ],
-        [ "Monte Carlo", "okf_validation.html#autotoc_md141", null ],
-        [ "Signal versus noise", "okf_validation.html#autotoc_md142", null ],
-        [ "Coverage and gating", "okf_validation.html#autotoc_md143", null ],
-        [ "What is still unproven", "okf_validation.html#autotoc_md144", null ]
+      [ "Validation", "okf_validation.html#autotoc_md137", [
+        [ "The rule everything else follows from", "okf_validation.html#autotoc_md138", null ],
+        [ "Reference data", "okf_validation.html#autotoc_md139", null ],
+        [ "Convergence and error floors", "okf_validation.html#autotoc_md140", null ],
+        [ "Sensitivity", "okf_validation.html#autotoc_md141", null ],
+        [ "Monte Carlo", "okf_validation.html#autotoc_md142", null ],
+        [ "Signal versus noise", "okf_validation.html#autotoc_md143", null ],
+        [ "Coverage and gating", "okf_validation.html#autotoc_md144", null ],
+        [ "What is still unproven", "okf_validation.html#autotoc_md145", null ]
       ] ]
     ] ],
     [ "Wind and Coriolis", "okf_wind_and_coriolis.html", [
-      [ "Wind and Coriolis", "okf_wind_and_coriolis.html#autotoc_md145", [
-        [ "Wind", "okf_wind_and_coriolis.html#autotoc_md146", null ],
-        [ "Wind profiles", "okf_wind_and_coriolis.html#autotoc_md147", null ],
-        [ "Coriolis", "okf_wind_and_coriolis.html#autotoc_md148", null ],
-        [ "Limitations", "okf_wind_and_coriolis.html#autotoc_md149", null ],
-        [ "Related", "okf_wind_and_coriolis.html#autotoc_md150", null ]
+      [ "Wind and Coriolis", "okf_wind_and_coriolis.html#autotoc_md146", [
+        [ "Wind", "okf_wind_and_coriolis.html#autotoc_md147", null ],
+        [ "Wind profiles", "okf_wind_and_coriolis.html#autotoc_md148", null ],
+        [ "Coriolis", "okf_wind_and_coriolis.html#autotoc_md149", null ],
+        [ "Limitations", "okf_wind_and_coriolis.html#autotoc_md150", null ],
+        [ "Related", "okf_wind_and_coriolis.html#autotoc_md151", null ]
       ] ]
     ] ]
 ];

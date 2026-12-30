@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -170,31 +170,41 @@ The equations</h2>
 <div class="fragment"><div class="line">dp/dt = v</div>
 <div class="line">dv/dt = -k * |v - w| * (v - w)  -  Coriolis(v)  +  g</div>
 <div class="line">d(TOF)/dt = 1</div>
-</div><!-- fragment --><p>where <code>w</code> is the wind vector, <code>g</code> is gravity, and <code>k</code> collects the Mach-dependent drag coefficient with the local air density. Drag acceleration acts on the velocity <em>relative to the air</em>, not relative to the ground, which is how wind enters the drag term rather than as a separate nudge. (The drag-curve Mach lookup itself currently uses projectile ground speed divided by the local speed of sound.)</p>
+</div><!-- fragment --><p>where <code>w</code> is the wind vector, <code>g</code> is gravity, and <code>k</code> collects the Mach-dependent drag coefficient with the local air density. Drag acts on the velocity <em>relative to the air</em>, not relative to the ground, which is the entire reason wind enters the drag term and not as a separate nudge. (The drag-curve Mach lookup uses airspeed <code>|v - w|</code> divided by the local speed of sound.)</p>
 <p>Because lob steps by down-range distance, everything divides through by the down-range velocity component:</p>
 <div class="fragment"><div class="line">dp/dx = v / vx</div>
 <div class="line">dv/dx = dv/dt / vx</div>
 </div><!-- fragment --><p>and the time of flight, which accumulates in the time domain, becomes the reciprocal of down-range speed per unit distance. One expression covers all three state components, evaluated at whatever the current down-range position is.</p>
-<p>Gravity and the rotation of the Earth are handled as adjustments to that frame rather than as separate physics. Gravity is rotated into the trajectory's own axes by the range inclination, so a shot downhill and the same shot uphill fall in the direction the shooter is actually facing. The Coriolis term is the standard coupling of the three axes for a rotating observer:</p>
+<p>Gravity and the rotation of the Earth are handled as adjustments to that frame rather than as separate physics. Gravity is rotated into the trajectory's own axes by the range inclination, so a shot downhill and the same shot uphill fall in the direction the shooter is actually facing. When latitude and/or firing-site altitude are supplied, <code>g</code> is computed from WGS 84 Somigliana normal gravity and Cassinis height dependence (<code>source/calc.hpp</code>) rather than the constant standard value <code>32.17405 ft/s^2</code>; fixed-density solvers hold that firing-site <code>g</code> constant, while ELR (<code>DensityMode::kLapse</code>) solvers also evaluate the exact quadratic Cassinis height scaling continuously in flight via precomputed <code>gravity_c1</code> and <code>gravity_c2</code> multipliers on <code>p · g</code>. When neither latitude nor altitude is supplied, <code>g</code> stays exactly <code>32.17405 ft/s^2</code> with <code>gravity_c1 = gravity_c2 = 0.0</code>. The Coriolis term is the standard coupling of the three axes for a rotating observer:</p>
 <div class="fragment"><div class="line">dvx/dt -= vy * 2w cos(lat) sin(az) + vz * 2w sin(lat)</div>
 <div class="line">dvy/dt += vx * 2w cos(lat) sin(az) + vz * 2w cos(lat) cos(az)</div>
 <div class="line">dvz/dt += vx * 2w sin(lat)         - vy * 2w cos(lat) cos(az)</div>
 </div><!-- fragment --><p>Only the latitude and azimuth of the shot are involved, and the coefficients collapse to three scalars that get computed once when the context is built rather than on every step.</p>
 <h2><a class="anchor" id="autotoc_md101"></a>
 Frame and signs</h2>
-<p><code>lob</code> coordinates are right-handed in the firing-site frame:</p><ul>
+<p><code>lob</code> coordinates are right-handed in the firing-site frame:</p>
+<ul>
 <li><b>$+X$</b>: down-range along the horizontal bore azimuth</li>
 <li><b>$+Y$</b>: vertical, positive up</li>
 <li><b>$+Z$</b>: lateral horizontal, <b>positive to the shooter's right</b></li>
 </ul>
-<p>Wind heading is the <b>direction the wind blows toward</b> (not meteorological origin):</p><ul>
+<p>Wind heading is the <b>direction the wind blows toward</b> (not meteorological origin):</p>
+<ul>
 <li>$0^\circ$ / 12 o'clock: tailwind (blowing toward $+X$, downrange)</li>
 <li>$90^\circ$ / 3 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)</li>
 <li>$180^\circ$ / 6 o'clock: headwind (blowing toward $-X$, uprange)</li>
 <li>$270^\circ$ / 9 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)</li>
 </ul>
-<p>A $90^\circ$ / 3 o'clock crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).</p>
-<p>Caller-facing conventions share this same frame:</p><ul>
+<p>Wind origin (<code>WindOrigin</code>, <code>WindOriginDeg</code>, and the default for <code>WindProfile</code> via <code><a class="el" href="structLobWindPoint.html#a9c3bb9611887504c2506fc2640b8d146" title="Direction wind blows from in degrees (0 headwind, 90 right-to-left from shooter&#39;s right,...">LobWindPoint::origin_deg</a></code>) is the <b>direction the wind blows from</b>:</p>
+<ul>
+<li>$0^\circ$ / 12 o'clock: headwind (blowing toward $-X$, uprange)</li>
+<li>$90^\circ$ / 3 o'clock: right-to-left crosswind (blowing toward $-Z$, shooter's left)</li>
+<li>$180^\circ$ / 6 o'clock: tailwind (blowing toward $+X$, downrange)</li>
+<li>$270^\circ$ / 9 o'clock: left-to-right crosswind (blowing toward $+Z$, shooter's right)</li>
+</ul>
+<p>A $90^\circ$ / 3 o'clock heading ($270^\circ$ / 9 o'clock origin) crosswind pushes air toward $+Z$ (right), producing a positive aerodynamic drag acceleration $+a_z$ that displaces the bullet to the right ($+Z$). Right-hand spin drift and northern-hemisphere north-shot Coriolis likewise deflect toward $+Z$ (right).</p>
+<p>Caller-facing conventions share this same frame:</p>
+<ul>
 <li><code>OpticLateralOffsetInches</code>: positive places the optic to the <b>shooter's right</b> (<code>+Z</code>, stored as <code>+value / 12 ft</code> in <code><a class="el" href="structLobContext.html#a4f839831e6214570001b56bd1f37b40b" title="Lateral offset of the optic in feet (+Z = shooter&#39;s right).">LobContext.optic_offset</a></code>).</li>
 <li><code>ZeroAzimuthMOA</code>: positive aims the bore to the <b>shooter's right</b> (toward <code>+Z</code>, e.g., toward a right-offset optic).</li>
 <li><code>deflection</code>: forward output is bullet position minus line-of-sight plane ($Z_{\text{bullet}} - Z_{\text{sight}}$), so positive deflection means the bullet is to the <b>shooter's right</b> of the reticle. Inverse output negates the miss, so positive MOA means <b>dial right</b>.</li>
@@ -216,7 +226,7 @@ Assumptions</h2>
 <p>Stated plainly, because they bound what the solutions mean:</p>
 <ul>
 <li><b>Point mass.</b> No lift. The spin-related effects that a point mass cannot represent are applied afterward as corrections: the aerodynamic jump enters the launch angle, and spin drift enters the lateral deflection.</li>
-<li><b>Flat Earth</b> over the horizon a trajectory actually covers. Altitude-dependent air density comes from the lapse variant, not from a curved gravity field.</li>
+<li><b>Flat Earth</b> over the horizon a trajectory actually covers. Earth curvature is not modeled; when latitude or altitude is supplied, <code>g</code> uses WGS 84 Somigliana normal gravity and Cassinis height dependence (held constant in fixed-density solvers, scaled in flight in ELR solvers).</li>
 <li><b>Stationary, horizontally planar wind field.</b> Wind can vary piecewise linearly along down-range stations (<code>WindProfile</code>) and scale vertically with height via a Hellmann power-law exponent (<code>WindShearExponent</code>, with <code>height above shot plane + 1 ft</code> reference offset clamped to <code>[1, 300]</code> ft — so e.g. 1 ft above the shot plane uses a 2-ft shear height), or be supplied as a uniform vector, rather than modeling unsteady turbulence.</li>
 </ul>
 <h2><a class="anchor" id="autotoc_md105"></a>

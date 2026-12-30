@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['“inverse”_20means_0',['What “inverse” means',['../api_inverse.html#api-inverse-semantics',1,'']]]
+  ['_7ebuilder_0',['~Builder',['../classlob_1_1Builder.html#a5f822bda60ba2531ea644e0648866222',1,'lob::Builder']]]
 ];

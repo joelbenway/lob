@@ -37,11 +37,11 @@ var group__api__dart =
       [ "hashCode", "classlob__dart_1_1InverseRow.html#abdb01dc7d75aabd8c22fc61557fe8dfe", null ]
     ] ],
     [ "lob_dart.WindPoint", "classlob__dart_1_1WindPoint.html", [
-      [ "WindPoint", "classlob__dart_1_1WindPoint.html#a33345a0c52ee37472df5e81e282cdfc6", null ],
+      [ "WindPoint", "classlob__dart_1_1WindPoint.html#afdf5bdec142ef9196d9fafc0cf651f7f", null ],
       [ "operator==", "classlob__dart_1_1WindPoint.html#a92edf7a80a723b269133b58ce31493d2", null ],
       [ "toString", "classlob__dart_1_1WindPoint.html#a9d34423dfb028302174db74e15a08240", null ],
-      [ "headingDeg", "classlob__dart_1_1WindPoint.html#a9a1d2fc8d57b1caeea9eb5c2af641ad6", null ],
       [ "heightFt", "classlob__dart_1_1WindPoint.html#a622a6139b59c8854e957746a353fde6a", null ],
+      [ "originDeg", "classlob__dart_1_1WindPoint.html#ada47071818481d407243102547aa4b93", null ],
       [ "rangeFt", "classlob__dart_1_1WindPoint.html#a795a470e51111170430bb91e04255cb0", null ],
       [ "speedMph", "classlob__dart_1_1WindPoint.html#a8d8146cbe8b88915058f1c6fe299bb67", null ],
       [ "hashCode", "classlob__dart_1_1WindPoint.html#a356dd0663ac1bb0d2c6c89c0261c62ef", null ]
@@ -84,6 +84,8 @@ var group__api__dart =
       [ "twistInchesPerTurn", "classlob__dart_1_1Builder.html#adc7b2800e69e91961d900c6b640b85b2", null ],
       [ "windHeadingClock", "classlob__dart_1_1Builder.html#a783d9d573b8faece63482f90926dbcf7", null ],
       [ "windHeadingDeg", "classlob__dart_1_1Builder.html#ae9163b44177addbb80e9ad230085d449", null ],
+      [ "windOriginClock", "classlob__dart_1_1Builder.html#a53d0b7e424a303265b5b8418acd260f4", null ],
+      [ "windOriginDeg", "classlob__dart_1_1Builder.html#acc3189ba9fe56a6bac0cc064d1fac301", null ],
       [ "windProfile", "classlob__dart_1_1Builder.html#a2ff9854085f635f0dfc8562558db8cd2", null ],
       [ "windShearExponent", "classlob__dart_1_1Builder.html#a7c2d9b7f3e5423de8f178800f1c98537", null ],
       [ "windSpeedFps", "classlob__dart_1_1Builder.html#ab361656666512e0af5cd724bfc2814c4", null ],
@@ -102,7 +104,15 @@ var group__api__dart =
       [ "solveInverseElrYds", "classlob__dart_1_1Context.html#a98e248b413b07caf205d3e09ba0272c1", null ],
       [ "solveInverseFt", "classlob__dart_1_1Context.html#ab911b07b2ae9f3f98bff6cb16d75b5d6", null ],
       [ "solveInverseYds", "classlob__dart_1_1Context.html#ac755cd110432a5eaf60f7854eafc7c8f", null ],
-      [ "solveYds", "classlob__dart_1_1Context.html#a1b8e73a5ad2ae81275cb49e1effc4008", null ]
+      [ "solveYds", "classlob__dart_1_1Context.html#a1b8e73a5ad2ae81275cb49e1effc4008", null ],
+      [ "splineCoefficients", "classlob__dart_1_1Context.html#a0a811eb14d3bcf14102f5b229c786ed1", null ],
+      [ "aerodynamicJumpMoa", "classlob__dart_1_1Context.html#a3c9baa7de98dfbffb9a7770cccbb657d", null ],
+      [ "airDensityLbsPerCuFt", "classlob__dart_1_1Context.html#a0b111f7efae639f01513c8f25c88c1e0", null ],
+      [ "gravityFpsSq", "classlob__dart_1_1Context.html#a3dc6360acc9d6791eb3c454474916ab7", null ],
+      [ "speedOfSoundFps", "classlob__dart_1_1Context.html#a25749d2d3426d1b0007e47785a7ae048", null ],
+      [ "stabilityFactor", "classlob__dart_1_1Context.html#ad3c0cdfdb3bc55caa2a2b5ec0933a1ec", null ],
+      [ "zeroAngleMoa", "classlob__dart_1_1Context.html#a7701f24e777750408e6ea304dce89c18", null ],
+      [ "zeroAzimuthMoa", "classlob__dart_1_1Context.html#a685dd3d1a7fee0e3b46f8543128bd40f", null ]
     ] ],
     [ "lob_dart.Atmosphere", "group__api__dart.html#ga38fac621b50213b3970387cd0b9207f8", [
       [ "lob_dart.Atmosphere.armyStandardMetro", "group__api__dart.html#gga38fac621b50213b3970387cd0b9207f8a315b8affeafafb8949eef9fc7bf54292", null ],

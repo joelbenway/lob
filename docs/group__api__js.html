@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -188,8 +188,8 @@ Functions</h2></td></tr>
 <tr class="separator:ga67fb1bbf59b7525582909c3c6a7f231f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gad32764ae5fa904d44e802a8ecdd4d324" id="r_gad32764ae5fa904d44e802a8ecdd4d324"><td class="memItemLeft" align="right" valign="top">function&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad32764ae5fa904d44e802a8ecdd4d324">rangesToFeet</a> (values, yards)</td></tr>
 <tr class="separator:gad32764ae5fa904d44e802a8ecdd4d324"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaefe8cb8e3d0fa5a024f2da92f8262435" id="r_gaefe8cb8e3d0fa5a024f2da92f8262435"><td class="memItemLeft" align="right" valign="top">function&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaefe8cb8e3d0fa5a024f2da92f8262435">readRows</a> (count, pointer, inverse)</td></tr>
-<tr class="separator:gaefe8cb8e3d0fa5a024f2da92f8262435"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gacc21b69f535e935aa7d0c3b3db0ca7c3" id="r_gacc21b69f535e935aa7d0c3b3db0ca7c3"><td class="memItemLeft" align="right" valign="top">function&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacc21b69f535e935aa7d0c3b3db0ca7c3">readRows</a> (count, pointer, inverse, speedOfSoundFps)</td></tr>
+<tr class="separator:gacc21b69f535e935aa7d0c3b3db0ca7c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gae7b8ae1aaa1c36ae5833c8097bc48053" id="r_gae7b8ae1aaa1c36ae5833c8097bc48053"><td class="memItemLeft" align="right" valign="top">function export&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae7b8ae1aaa1c36ae5833c8097bc48053">version</a> ()</td></tr>
 <tr class="memdesc:gae7b8ae1aaa1c36ae5833c8097bc48053"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the library semantic version string.  <br /></td></tr>
 <tr class="separator:gae7b8ae1aaa1c36ae5833c8097bc48053"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -327,7 +327,7 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:ga038111423c633b17cb583cdad68b06a1" id="r_ga038111423c633b17cb583cdad68b06a1"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga038111423c633b17cb583cdad68b06a1">EXPECTED_ABI_MAJOR</a> = 0</td></tr>
 <tr class="separator:ga038111423c633b17cb583cdad68b06a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga8216e1149af8885963d2dc1beba5173f" id="r_ga8216e1149af8885963d2dc1beba5173f"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8216e1149af8885963d2dc1beba5173f">EXPECTED_ABI_MINOR</a> = 17</td></tr>
+<tr class="memitem:ga8216e1149af8885963d2dc1beba5173f" id="r_ga8216e1149af8885963d2dc1beba5173f"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8216e1149af8885963d2dc1beba5173f">EXPECTED_ABI_MINOR</a> = 18</td></tr>
 <tr class="separator:ga8216e1149af8885963d2dc1beba5173f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga467b8772d91be4c6bf75a83f4ab4985a" id="r_ga467b8772d91be4c6bf75a83f4ab4985a"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a> = await createLobModule()</td></tr>
 <tr class="separator:ga467b8772d91be4c6bf75a83f4ab4985a"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -343,7 +343,7 @@ Variables</h2></td></tr>
 <tr class="separator:gac6b0621a8bb45af9d16163a1249f72ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga9c6bb98f745de50cc206ed596f96bda4" id="r_ga9c6bb98f745de50cc206ed596f96bda4"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9c6bb98f745de50cc206ed596f96bda4">WIND_POINT_SIZE</a> = wasm._LobWasmWindPointSize()</td></tr>
 <tr class="separator:ga9c6bb98f745de50cc206ed596f96bda4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga5055a796c9b81c119a8d335e6df25259" id="r_ga5055a796c9b81c119a8d335e6df25259"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5055a796c9b81c119a8d335e6df25259">OUTPUT_FIELDS</a> = 7</td></tr>
+<tr class="memitem:ga5055a796c9b81c119a8d335e6df25259" id="r_ga5055a796c9b81c119a8d335e6df25259"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5055a796c9b81c119a8d335e6df25259">OUTPUT_FIELDS</a> = 6</td></tr>
 <tr class="separator:ga5055a796c9b81c119a8d335e6df25259"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gacf2c9e5a596f9fd2731ab7f40caf7e8f" id="r_gacf2c9e5a596f9fd2731ab7f40caf7e8f"><td class="memItemLeft" align="right" valign="top">const&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacf2c9e5a596f9fd2731ab7f40caf7e8f">UINT32_MAX</a> = 0xffffffff</td></tr>
 <tr class="separator:gacf2c9e5a596f9fd2731ab7f40caf7e8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1548,8 +1548,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="gaefe8cb8e3d0fa5a024f2da92f8262435" name="gaefe8cb8e3d0fa5a024f2da92f8262435"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaefe8cb8e3d0fa5a024f2da92f8262435">&#9670;&#160;</a></span>readRows()</h2>
+<a id="gacc21b69f535e935aa7d0c3b3db0ca7c3" name="gacc21b69f535e935aa7d0c3b3db0ca7c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacc21b69f535e935aa7d0c3b3db0ca7c3">&#9670;&#160;</a></span>readRows()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1567,7 +1567,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>inverse</em></span>&#160;)</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>inverse</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>speedOfSoundFps</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1871,7 +1876,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const EXPECTED_ABI_MINOR = 17</td>
+          <td class="memname">const EXPECTED_ABI_MINOR = 18</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1885,7 +1890,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const OUTPUT_FIELDS = 7</td>
+          <td class="memname">const OUTPUT_FIELDS = 6</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1932,7 +1937,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= <span class="keyword">new</span> FinalizationRegistry(</div>
-<div class="line">  ({ kind, ptr, dragBuffers, windBuffer }) =&gt; {</div>
+<div class="line">  ({ kind, ptr, dragBuffers, windBuffer, scratch }) =&gt; {</div>
 <div class="line">    <span class="keywordflow">if</span> (kind === <span class="stringliteral">&quot;builder&quot;</span>) {</div>
 <div class="line">      <span class="keywordflow">if</span> (ptr !== 0) {</div>
 <div class="line">        <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._LobBuilderDestroy(ptr);</div>
@@ -1943,6 +1948,10 @@ Variables</h2></td></tr>
 <div class="line">      <span class="keywordflow">if</span> (windBuffer !== 0) {</div>
 <div class="line">        <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(windBuffer);</div>
 <div class="line">      }</div>
+<div class="line">    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (scratch) {</div>
+<div class="line">      <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(scratch.ranges);</div>
+<div class="line">      <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(scratch.outputs);</div>
+<div class="line">      <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(scratch.doubles);</div>
 <div class="line">    }</div>
 <div class="line">    <a class="code hl_variable" href="#ga467b8772d91be4c6bf75a83f4ab4985a">wasm</a>._free(ptr);</div>
 <div class="line">  },</div>
@@ -2006,7 +2015,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= <span class="keyword">new</span> Set([</div>
 <div class="line">  <span class="stringliteral">&quot;rangeFt&quot;</span>,</div>
-<div class="line">  <span class="stringliteral">&quot;headingDeg&quot;</span>,</div>
+<div class="line">  <span class="stringliteral">&quot;originDeg&quot;</span>,</div>
 <div class="line">  <span class="stringliteral">&quot;speedMph&quot;</span>,</div>
 <div class="line">  <span class="stringliteral">&quot;heightFt&quot;</span>,</div>
 <div class="line">])</div>

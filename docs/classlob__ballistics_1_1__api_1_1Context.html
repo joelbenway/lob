@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -182,6 +182,30 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a12c341c78b1d4df4de1ea671648e20df" id="r_a12c341c78b1d4df4de1ea671648e20df"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classlob__ballistics_1_1__api_1_1InverseRow.html">InverseRow</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12c341c78b1d4df4de1ea671648e20df">solve_inverse_elr_yds</a> (self, Iterable[float] ranges_yd)</td></tr>
 <tr class="memdesc:a12c341c78b1d4df4de1ea671648e20df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve ELR inverse trajectory (MOA adjustments) in yards.  <br /></td></tr>
 <tr class="separator:a12c341c78b1d4df4de1ea671648e20df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad82783ce675e4373c318874a0d1aa885" id="r_ad82783ce675e4373c318874a0d1aa885"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad82783ce675e4373c318874a0d1aa885">speed_of_sound_fps</a> (self)</td></tr>
+<tr class="memdesc:ad82783ce675e4373c318874a0d1aa885"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return firing-site speed of sound in fps stored in this context.  <br /></td></tr>
+<tr class="separator:ad82783ce675e4373c318874a0d1aa885"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a52f90d33233ecba51637206d0014438e" id="r_a52f90d33233ecba51637206d0014438e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52f90d33233ecba51637206d0014438e">air_density_lbs_per_cu_ft</a> (self)</td></tr>
+<tr class="memdesc:a52f90d33233ecba51637206d0014438e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return firing-site air density in lb/ft^3 derived from this context.  <br /></td></tr>
+<tr class="separator:a52f90d33233ecba51637206d0014438e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a77e87dc0ff472b93e624ef7cf3a814a1" id="r_a77e87dc0ff472b93e624ef7cf3a814a1"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77e87dc0ff472b93e624ef7cf3a814a1">gravity_fps_sq</a> (self)</td></tr>
+<tr class="memdesc:a77e87dc0ff472b93e624ef7cf3a814a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return firing-site gravity magnitude in ft/s^2 stored in this context.  <br /></td></tr>
+<tr class="separator:a77e87dc0ff472b93e624ef7cf3a814a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab680ca891441aabd5814b3a80866bb41" id="r_ab680ca891441aabd5814b3a80866bb41"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab680ca891441aabd5814b3a80866bb41">zero_angle_moa</a> (self)</td></tr>
+<tr class="memdesc:ab680ca891441aabd5814b3a80866bb41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return computed bore elevation zero angle in MOA.  <br /></td></tr>
+<tr class="separator:ab680ca891441aabd5814b3a80866bb41"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a945e1b4c78bb66a3c7433ae21a644f50" id="r_a945e1b4c78bb66a3c7433ae21a644f50"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a945e1b4c78bb66a3c7433ae21a644f50">zero_azimuth_moa</a> (self)</td></tr>
+<tr class="memdesc:a945e1b4c78bb66a3c7433ae21a644f50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return computed bore azimuth zero angle in MOA.  <br /></td></tr>
+<tr class="separator:a945e1b4c78bb66a3c7433ae21a644f50"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a047804d2e0fe2e53b7e587d2cc40d879" id="r_a047804d2e0fe2e53b7e587d2cc40d879"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a047804d2e0fe2e53b7e587d2cc40d879">stability_factor</a> (self)</td></tr>
+<tr class="memdesc:a047804d2e0fe2e53b7e587d2cc40d879"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return Miller/Boatright stability factor (Sg), or NaN if unset.  <br /></td></tr>
+<tr class="separator:a047804d2e0fe2e53b7e587d2cc40d879"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac58e074f46f91d3afa136b35d218b053" id="r_ac58e074f46f91d3afa136b35d218b053"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac58e074f46f91d3afa136b35d218b053">aerodynamic_jump_moa</a> (self)</td></tr>
+<tr class="memdesc:ac58e074f46f91d3afa136b35d218b053"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return Boatright or Litz aerodynamic jump in MOA (0.0 if unset).  <br /></td></tr>
+<tr class="separator:ac58e074f46f91d3afa136b35d218b053"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a099ba1def7fb0f7cd7da422f30863768" id="r_a099ba1def7fb0f7cd7da422f30863768"><td class="memItemLeft" align="right" valign="top">list[float]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a099ba1def7fb0f7cd7da422f30863768">spline_coefficients</a> (self)</td></tr>
+<tr class="memdesc:a099ba1def7fb0f7cd7da422f30863768"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return an owned copy of the 60 pre-scaled drag spline coefficients.  <br /></td></tr>
+<tr class="separator:a099ba1def7fb0f7cd7da422f30863768"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa3b7c71432c19657a4e3adc7f903b4d8" id="r_aa3b7c71432c19657a4e3adc7f903b4d8"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3b7c71432c19657a4e3adc7f903b4d8">close</a> (self)</td></tr>
 <tr class="memdesc:aa3b7c71432c19657a4e3adc7f903b4d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release the underlying context buffer.  <br /></td></tr>
 <tr class="separator:aa3b7c71432c19657a4e3adc7f903b4d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -257,6 +281,44 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac58e074f46f91d3afa136b35d218b053" name="ac58e074f46f91d3afa136b35d218b053"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac58e074f46f91d3afa136b35d218b053">&#9670;&#160;</a></span>aerodynamic_jump_moa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> float lob_ballistics._api.Context.aerodynamic_jump_moa </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return Boatright or Litz aerodynamic jump in MOA (0.0 if unset). </p>
+
+</div>
+</div>
+<a id="a52f90d33233ecba51637206d0014438e" name="a52f90d33233ecba51637206d0014438e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52f90d33233ecba51637206d0014438e">&#9670;&#160;</a></span>air_density_lbs_per_cu_ft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> float lob_ballistics._api.Context.air_density_lbs_per_cu_ft </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return firing-site air density in lb/ft^3 derived from this context. </p>
+
+</div>
+</div>
 <a id="aa3b7c71432c19657a4e3adc7f903b4d8" name="aa3b7c71432c19657a4e3adc7f903b4d8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa3b7c71432c19657a4e3adc7f903b4d8">&#9670;&#160;</a></span>close()</h2>
 
@@ -292,6 +354,25 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Alias for <code><a class="el" href="#aa3b7c71432c19657a4e3adc7f903b4d8" title="Release the underlying context buffer.">close()</a></code>. </p>
+
+</div>
+</div>
+<a id="a77e87dc0ff472b93e624ef7cf3a814a1" name="a77e87dc0ff472b93e624ef7cf3a814a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77e87dc0ff472b93e624ef7cf3a814a1">&#9670;&#160;</a></span>gravity_fps_sq()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> float lob_ballistics._api.Context.gravity_fps_sq </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return firing-site gravity magnitude in ft/s^2 stored in this context. </p>
 
 </div>
 </div>
@@ -478,6 +559,102 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Solve forward trajectory at downrange distances in yards. </p>
+
+</div>
+</div>
+<a id="ad82783ce675e4373c318874a0d1aa885" name="ad82783ce675e4373c318874a0d1aa885"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad82783ce675e4373c318874a0d1aa885">&#9670;&#160;</a></span>speed_of_sound_fps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> float lob_ballistics._api.Context.speed_of_sound_fps </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return firing-site speed of sound in fps stored in this context. </p>
+
+</div>
+</div>
+<a id="a099ba1def7fb0f7cd7da422f30863768" name="a099ba1def7fb0f7cd7da422f30863768"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a099ba1def7fb0f7cd7da422f30863768">&#9670;&#160;</a></span>spline_coefficients()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[float] lob_ballistics._api.Context.spline_coefficients </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return an owned copy of the 60 pre-scaled drag spline coefficients. </p>
+<p>BC and atmosphere reference are baked in; pair with <code><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html#ac416526acda6a34f0ca284205101875d" title="Load 60 precomputed cubic Hermite spline drag coefficients.">Builder.spline_coefficients</a></code> to cache curves across rebuilds. For FPS-based BC velocity bands, firing-site speed of sound is also baked into the FPS-to-Mach mapping, so cached coefficients are only valid at the same speed of sound (otherwise refit the original FPS bands). </p>
+
+</div>
+</div>
+<a id="a047804d2e0fe2e53b7e587d2cc40d879" name="a047804d2e0fe2e53b7e587d2cc40d879"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a047804d2e0fe2e53b7e587d2cc40d879">&#9670;&#160;</a></span>stability_factor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> float lob_ballistics._api.Context.stability_factor </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return Miller/Boatright stability factor (Sg), or NaN if unset. </p>
+
+</div>
+</div>
+<a id="ab680ca891441aabd5814b3a80866bb41" name="ab680ca891441aabd5814b3a80866bb41"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab680ca891441aabd5814b3a80866bb41">&#9670;&#160;</a></span>zero_angle_moa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> float lob_ballistics._api.Context.zero_angle_moa </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return computed bore elevation zero angle in MOA. </p>
+
+</div>
+</div>
+<a id="a945e1b4c78bb66a3c7433ae21a644f50" name="a945e1b4c78bb66a3c7433ae21a644f50"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a945e1b4c78bb66a3c7433ae21a644f50">&#9670;&#160;</a></span>zero_azimuth_moa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> float lob_ballistics._api.Context.zero_azimuth_moa </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return computed bore azimuth zero angle in MOA. </p>
 
 </div>
 </div>

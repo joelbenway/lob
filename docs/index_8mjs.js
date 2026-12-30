@@ -46,7 +46,7 @@ var index_8mjs =
     [ "paToInHg", "group__api__js.html#gad8e763951ec45868b6660a39e4c6ebb3", null ],
     [ "psiToInHg", "group__api__js.html#gab2a991452409f39109fa7296405159cb", null ],
     [ "rangesToFeet", "group__api__js.html#gad32764ae5fa904d44e802a8ecdd4d324", null ],
-    [ "readRows", "group__api__js.html#gaefe8cb8e3d0fa5a024f2da92f8262435", null ],
+    [ "readRows", "group__api__js.html#gacc21b69f535e935aa7d0c3b3db0ca7c3", null ],
     [ "sToMs", "group__api__js.html#ga88439da011e46192228cea0643844183", null ],
     [ "sToUs", "group__api__js.html#ga9cab6519fdf8823714a1759c28789ddc", null ],
     [ "uint16", "group__api__js.html#ga08d64902ebaf13526024919b32b6fe11", null ],

@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -160,6 +160,8 @@ $(function(){initNavTree('classContext.html',''); initResizable(true); });
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1e7b34a3642aafcebec268108b66c7fe" id="r_a1e7b34a3642aafcebec268108b66c7fe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e7b34a3642aafcebec268108b66c7fe">_assert</a> ()</td></tr>
 <tr class="separator:a1e7b34a3642aafcebec268108b66c7fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a93b2580cc2e5256954ed9933f6cf13fa" id="r_a93b2580cc2e5256954ed9933f6cf13fa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93b2580cc2e5256954ed9933f6cf13fa">_ensureScratch</a> (count)</td></tr>
+<tr class="separator:a93b2580cc2e5256954ed9933f6cf13fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afedcfbaebfd29f726d8c5de27011db89" id="r_afedcfbaebfd29f726d8c5de27011db89"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afedcfbaebfd29f726d8c5de27011db89">_run</a> (feet, mode)</td></tr>
 <tr class="separator:afedcfbaebfd29f726d8c5de27011db89"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a245190957ac35bcc974e25961cee3a8b" id="r_a245190957ac35bcc974e25961cee3a8b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a245190957ac35bcc974e25961cee3a8b">solveFt</a> (rangesFt)</td></tr>
@@ -186,6 +188,30 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a30629e05f0c20bf2b50dbb1d13667352" id="r_a30629e05f0c20bf2b50dbb1d13667352"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30629e05f0c20bf2b50dbb1d13667352">solveInverseELRYds</a> (rangesYd)</td></tr>
 <tr class="memdesc:a30629e05f0c20bf2b50dbb1d13667352"><td class="mdescLeft">&#160;</td><td class="mdescRight">Extended Long Range (ELR) inverse trajectory solution taking ranges in yards.  <br /></td></tr>
 <tr class="separator:a30629e05f0c20bf2b50dbb1d13667352"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1e76ab46c4b450cfa27e7c8c2819fd43" id="r_a1e76ab46c4b450cfa27e7c8c2819fd43"><td class="memItemLeft" align="right" valign="top">get&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e76ab46c4b450cfa27e7c8c2819fd43">speedOfSoundFps</a> ()</td></tr>
+<tr class="memdesc:a1e76ab46c4b450cfa27e7c8c2819fd43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Firing-site speed of sound in fps stored in this context.  <br /></td></tr>
+<tr class="separator:a1e76ab46c4b450cfa27e7c8c2819fd43"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae86b8dabb1bab483eb8ec0ce6a440905" id="r_ae86b8dabb1bab483eb8ec0ce6a440905"><td class="memItemLeft" align="right" valign="top">get&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae86b8dabb1bab483eb8ec0ce6a440905">airDensityLbsPerCuFt</a> ()</td></tr>
+<tr class="memdesc:ae86b8dabb1bab483eb8ec0ce6a440905"><td class="mdescLeft">&#160;</td><td class="mdescRight">Firing-site air density in lb/ft^3 derived from this context.  <br /></td></tr>
+<tr class="separator:ae86b8dabb1bab483eb8ec0ce6a440905"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac1d961ac5bbe7020a52c39661321f60f" id="r_ac1d961ac5bbe7020a52c39661321f60f"><td class="memItemLeft" align="right" valign="top">get&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1d961ac5bbe7020a52c39661321f60f">gravityFpsSq</a> ()</td></tr>
+<tr class="memdesc:ac1d961ac5bbe7020a52c39661321f60f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Firing-site gravity magnitude in ft/s^2 stored in this context.  <br /></td></tr>
+<tr class="separator:ac1d961ac5bbe7020a52c39661321f60f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af5e67b8d78ab9519956cfc4662c85900" id="r_af5e67b8d78ab9519956cfc4662c85900"><td class="memItemLeft" align="right" valign="top">get&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5e67b8d78ab9519956cfc4662c85900">zeroAngleMoa</a> ()</td></tr>
+<tr class="memdesc:af5e67b8d78ab9519956cfc4662c85900"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computed bore elevation zero angle in MOA.  <br /></td></tr>
+<tr class="separator:af5e67b8d78ab9519956cfc4662c85900"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4d5252b97061801c55f5509e71381e49" id="r_a4d5252b97061801c55f5509e71381e49"><td class="memItemLeft" align="right" valign="top">get&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d5252b97061801c55f5509e71381e49">zeroAzimuthMoa</a> ()</td></tr>
+<tr class="memdesc:a4d5252b97061801c55f5509e71381e49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computed bore azimuth zero angle in MOA.  <br /></td></tr>
+<tr class="separator:a4d5252b97061801c55f5509e71381e49"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a40b004d768af5c3f3d14b57dbc7733d9" id="r_a40b004d768af5c3f3d14b57dbc7733d9"><td class="memItemLeft" align="right" valign="top">get&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40b004d768af5c3f3d14b57dbc7733d9">stabilityFactor</a> ()</td></tr>
+<tr class="memdesc:a40b004d768af5c3f3d14b57dbc7733d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if unset.  <br /></td></tr>
+<tr class="separator:a40b004d768af5c3f3d14b57dbc7733d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac4ee7102caed72a3ff1283eb3202796b" id="r_ac4ee7102caed72a3ff1283eb3202796b"><td class="memItemLeft" align="right" valign="top">get&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4ee7102caed72a3ff1283eb3202796b">aerodynamicJumpMoa</a> ()</td></tr>
+<tr class="memdesc:ac4ee7102caed72a3ff1283eb3202796b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computed Boatright or Litz aerodynamic jump in MOA (0 if no crosswind/spin).  <br /></td></tr>
+<tr class="separator:ac4ee7102caed72a3ff1283eb3202796b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6c12c05c4fab7bf016d3c8ad1f55d3a2" id="r_a6c12c05c4fab7bf016d3c8ad1f55d3a2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c12c05c4fab7bf016d3c8ad1f55d3a2">splineCoefficients</a> ()</td></tr>
+<tr class="memdesc:a6c12c05c4fab7bf016d3c8ad1f55d3a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an owned copy of the 60 pre-scaled lob-native drag spline coefficients.  <br /></td></tr>
+<tr class="separator:a6c12c05c4fab7bf016d3c8ad1f55d3a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a650dfc2b35f5ab535798398a877727af" id="r_a650dfc2b35f5ab535798398a877727af"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a650dfc2b35f5ab535798398a877727af">dispose</a> ()</td></tr>
 <tr class="memdesc:a650dfc2b35f5ab535798398a877727af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases allocated WebAssembly context memory.  <br /></td></tr>
 <tr class="separator:a650dfc2b35f5ab535798398a877727af"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -194,6 +220,8 @@ Public Member Functions</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a87770a6f752c87523e7fbe59985a1333" id="r_a87770a6f752c87523e7fbe59985a1333"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87770a6f752c87523e7fbe59985a1333">_ptr</a></td></tr>
 <tr class="separator:a87770a6f752c87523e7fbe59985a1333"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af03f91d6631f3dc0ad7ab6f5f7a92974" id="r_af03f91d6631f3dc0ad7ab6f5f7a92974"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af03f91d6631f3dc0ad7ab6f5f7a92974">_scratch</a> = { ranges: 0, outputs: 0, doubles: 0, capacity: 0 }</td></tr>
+<tr class="separator:af03f91d6631f3dc0ad7ab6f5f7a92974"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Compiled ballistic solver context produced by <code><a class="el" href="classBuilder.html#a09937eaf0c152f9ab68ab73c4294dbc6">Builder.build</a></code>. </p>
@@ -213,6 +241,31 @@ Public Attributes</h2></td></tr>
           <td class="memname">Context::_assert </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a93b2580cc2e5256954ed9933f6cf13fa" name="a93b2580cc2e5256954ed9933f6cf13fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93b2580cc2e5256954ed9933f6cf13fa">&#9670;&#160;</a></span>_ensureScratch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Context::_ensureScratch </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>count</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -254,6 +307,62 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac4ee7102caed72a3ff1283eb3202796b" name="ac4ee7102caed72a3ff1283eb3202796b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4ee7102caed72a3ff1283eb3202796b">&#9670;&#160;</a></span>aerodynamicJumpMoa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">get Context::aerodynamicJumpMoa </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computed Boatright or Litz aerodynamic jump in MOA (0 if no crosswind/spin). </p>
+<dl class="section return"><dt>Returns</dt><dd>{number} </dd></dl>
+
+</div>
+</div>
+<a id="ae86b8dabb1bab483eb8ec0ce6a440905" name="ae86b8dabb1bab483eb8ec0ce6a440905"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae86b8dabb1bab483eb8ec0ce6a440905">&#9670;&#160;</a></span>airDensityLbsPerCuFt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">get Context::airDensityLbsPerCuFt </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Firing-site air density in lb/ft^3 derived from this context. </p>
+<dl class="section return"><dt>Returns</dt><dd>{number} </dd></dl>
+
+</div>
+</div>
 <a id="a650dfc2b35f5ab535798398a877727af" name="a650dfc2b35f5ab535798398a877727af"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a650dfc2b35f5ab535798398a877727af">&#9670;&#160;</a></span>dispose()</h2>
 
@@ -279,6 +388,34 @@ Public Attributes</h2></td></tr>
 
 <p>Releases allocated WebAssembly context memory. </p>
 <p>Idempotent; subsequent calls have no effect. Calling solver methods after disposal throws an Error. </p>
+
+</div>
+</div>
+<a id="ac1d961ac5bbe7020a52c39661321f60f" name="ac1d961ac5bbe7020a52c39661321f60f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1d961ac5bbe7020a52c39661321f60f">&#9670;&#160;</a></span>gravityFpsSq()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">get Context::gravityFpsSq </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Firing-site gravity magnitude in ft/s^2 stored in this context. </p>
+<dl class="section return"><dt>Returns</dt><dd>{number} </dd></dl>
 
 </div>
 </div>
@@ -620,6 +757,146 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a1e76ab46c4b450cfa27e7c8c2819fd43" name="a1e76ab46c4b450cfa27e7c8c2819fd43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e76ab46c4b450cfa27e7c8c2819fd43">&#9670;&#160;</a></span>speedOfSoundFps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">get Context::speedOfSoundFps </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Firing-site speed of sound in fps stored in this context. </p>
+<dl class="section return"><dt>Returns</dt><dd>{number} </dd></dl>
+
+</div>
+</div>
+<a id="a6c12c05c4fab7bf016d3c8ad1f55d3a2" name="a6c12c05c4fab7bf016d3c8ad1f55d3a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c12c05c4fab7bf016d3c8ad1f55d3a2">&#9670;&#160;</a></span>splineCoefficients()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Context::splineCoefficients </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns an owned copy of the 60 pre-scaled lob-native drag spline coefficients. </p>
+<p>BC and atmosphere reference are already baked in. </p><dl class="section return"><dt>Returns</dt><dd>{Float32Array} </dd></dl>
+
+</div>
+</div>
+<a id="a40b004d768af5c3f3d14b57dbc7733d9" name="a40b004d768af5c3f3d14b57dbc7733d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40b004d768af5c3f3d14b57dbc7733d9">&#9670;&#160;</a></span>stabilityFactor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">get Context::stabilityFactor </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computed Miller/Boatright gyroscopic stability factor (Sg), or NaN if unset. </p>
+<dl class="section return"><dt>Returns</dt><dd>{number} </dd></dl>
+
+</div>
+</div>
+<a id="af5e67b8d78ab9519956cfc4662c85900" name="af5e67b8d78ab9519956cfc4662c85900"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5e67b8d78ab9519956cfc4662c85900">&#9670;&#160;</a></span>zeroAngleMoa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">get Context::zeroAngleMoa </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computed bore elevation zero angle in MOA. </p>
+<dl class="section return"><dt>Returns</dt><dd>{number} </dd></dl>
+
+</div>
+</div>
+<a id="a4d5252b97061801c55f5509e71381e49" name="a4d5252b97061801c55f5509e71381e49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d5252b97061801c55f5509e71381e49">&#9670;&#160;</a></span>zeroAzimuthMoa()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">get Context::zeroAzimuthMoa </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Computed bore azimuth zero angle in MOA. </p>
+<dl class="section return"><dt>Returns</dt><dd>{number} </dd></dl>
+
+</div>
+</div>
 <h2 class="groupheader">Member Data Documentation</h2>
 <a id="a87770a6f752c87523e7fbe59985a1333" name="a87770a6f752c87523e7fbe59985a1333"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a87770a6f752c87523e7fbe59985a1333">&#9670;&#160;</a></span>_ptr</h2>
@@ -629,6 +906,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">Context::_ptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af03f91d6631f3dc0ad7ab6f5f7a92974" name="af03f91d6631f3dc0ad7ab6f5f7a92974"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af03f91d6631f3dc0ad7ab6f5f7a92974">&#9670;&#160;</a></span>_scratch</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Context::_scratch = { ranges: 0, outputs: 0, doubles: 0, capacity: 0 }</td>
         </tr>
       </table>
 </div><div class="memdoc">

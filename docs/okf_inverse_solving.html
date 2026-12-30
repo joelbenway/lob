@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -168,7 +168,7 @@ Why it takes work</h2>
 Four ways to ask</h2>
 <p>lob offers four entry points: a cheap and an ELR variant for each of the forward and inverse questions. They differ in how much they trust the geometry — and in how much air they recompute.</p>
 <p><b>The cheap inverse</b> (<code>SolveInverse</code>) does the honest cheap thing. It runs one forward solve, then applies the closed-form geometric correction — the same correction the angle solver uses to take one step — and reports that. No iteration happens. It is substantially cheaper than iterating, and it is only valid where the forward solve actually reached the range you are asking about, because a shot that fell short has no residual to correct.</p>
-<p><b>The ELR inverse</b> (<code>SolveInverseELR</code>) does the expensive thing. It starts from the cheap answer as a seed, then iterates every nonzero range with the lapse-scaled angle solver — recomputing air density and the speed of sound along each candidate trajectory — until it converges, and updates <code>elevation</code>, <code>velocity</code>, <code>energy</code>, <code>deflection</code>, <code>time_of_flight</code>, and <code>mach</code> from that converged ELR shot. This is the authoritative answer, and the one to use for anything published, compared against, or fired past a mile. Note that there is still no separate iterative wind-angle solver: <code>deflection</code> is the ELR lateral drift at the solved launch elevation converted into an angular hold-off.</p>
+<p><b>The ELR inverse</b> (<code>SolveInverseELR</code>) does the expensive thing. It starts from the cheap answer as a seed, then iterates every nonzero range with the lapse-scaled angle solver — recomputing air density and the speed of sound along each candidate trajectory — until it converges, and updates <code>elevation</code>, <code>velocity</code>, <code>energy</code>, <code>deflection</code>, and <code>time_of_flight</code> from that converged ELR shot. This is the authoritative answer, and the one to use for anything published, compared against, or fired past a mile. Note that there is still no separate iterative wind-angle solver: <code>deflection</code> is the ELR lateral drift at the solved launch elevation converted into an angular hold-off.</p>
 <p>The same split applies to the forward question: <code>Solve</code> integrates with firing-site air throughout, while <code>SolveELR</code> recomputes the air along the flight. There is no automatic switching between them. Long shots do not upgrade themselves to the expensive path; short shots do not downgrade. The caller picks by calling.</p>
 <h2><a class="anchor" id="autotoc_md83"></a>
 How the work is avoided</h2>

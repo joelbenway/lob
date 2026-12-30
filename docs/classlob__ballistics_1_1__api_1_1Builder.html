@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -251,6 +251,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2401ca22eaea83253e2b12b671e5d07a" id="r_a2401ca22eaea83253e2b12b671e5d07a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2401ca22eaea83253e2b12b671e5d07a">wind_heading_deg</a> (self, float value)</td></tr>
 <tr class="memdesc:a2401ca22eaea83253e2b12b671e5d07a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind heading (direction air blows toward) clockwise in degrees.  <br /></td></tr>
 <tr class="separator:a2401ca22eaea83253e2b12b671e5d07a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a660eb173d596988f68e9c652ea884cd9" id="r_a660eb173d596988f68e9c652ea884cd9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a660eb173d596988f68e9c652ea884cd9">wind_origin_clock</a> (self, int value)</td></tr>
+<tr class="memdesc:a660eb173d596988f68e9c652ea884cd9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind origin (direction air blows from) as clock hour 1..12.  <br /></td></tr>
+<tr class="separator:a660eb173d596988f68e9c652ea884cd9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd7c10d99c2e1e58437e55fcd49c82d7" id="r_afd7c10d99c2e1e58437e55fcd49c82d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd7c10d99c2e1e58437e55fcd49c82d7">wind_origin_deg</a> (self, float value)</td></tr>
+<tr class="memdesc:afd7c10d99c2e1e58437e55fcd49c82d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind origin (direction air blows from) clockwise in degrees.  <br /></td></tr>
+<tr class="separator:afd7c10d99c2e1e58437e55fcd49c82d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5acf07e993add834bedd0853d2816860" id="r_a5acf07e993add834bedd0853d2816860"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5acf07e993add834bedd0853d2816860">wind_speed_fps</a> (self, float value)</td></tr>
 <tr class="memdesc:a5acf07e993add834bedd0853d2816860"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind speed in feet per second.  <br /></td></tr>
 <tr class="separator:a5acf07e993add834bedd0853d2816860"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -258,7 +264,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a3a29cbda675c825a802a072dcf5bf7d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind speed in miles per hour.  <br /></td></tr>
 <tr class="separator:a3a29cbda675c825a802a072dcf5bf7d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a39917fc1861fbf07316acaf0a7ec5f57" id="r_a39917fc1861fbf07316acaf0a7ec5f57"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39917fc1861fbf07316acaf0a7ec5f57">wind_profile</a> (self, Iterable[<a class="el" href="classlob__ballistics_1_1__api_1_1WindPoint.html">WindPoint</a>|Mapping[str, float|None]] points)</td></tr>
-<tr class="memdesc:a39917fc1861fbf07316acaf0a7ec5f57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure a downrange piecewise wind profile.  <br /></td></tr>
+<tr class="memdesc:a39917fc1861fbf07316acaf0a7ec5f57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure a downrange piecewise wind profile (origin_deg = from).  <br /></td></tr>
 <tr class="separator:a39917fc1861fbf07316acaf0a7ec5f57"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4eb094f5742b198eaa64b333297eb5dc" id="r_a4eb094f5742b198eaa64b333297eb5dc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4eb094f5742b198eaa64b333297eb5dc">wind_shear_exponent</a> (self, float value)</td></tr>
 <tr class="memdesc:a4eb094f5742b198eaa64b333297eb5dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set Hellmann wind shear power-law exponent.  <br /></td></tr>
@@ -1243,6 +1249,54 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a660eb173d596988f68e9c652ea884cd9" name="a660eb173d596988f68e9c652ea884cd9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a660eb173d596988f68e9c652ea884cd9">&#9670;&#160;</a></span>wind_origin_clock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_origin_clock </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set wind origin (direction air blows from) as clock hour 1..12. </p>
+<p>12 is headwind (-X), 3 is right-to-left (-Z), 6 is tailwind (+X), and 9 is left-to-right (+Z). Last setter wins against wind_heading_*. </p>
+
+</div>
+</div>
+<a id="afd7c10d99c2e1e58437e55fcd49c82d7" name="afd7c10d99c2e1e58437e55fcd49c82d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afd7c10d99c2e1e58437e55fcd49c82d7">&#9670;&#160;</a></span>wind_origin_deg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classlob__ballistics_1_1__api_1_1Builder.html">Builder</a> lob_ballistics._api.Builder.wind_origin_deg </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set wind origin (direction air blows from) clockwise in degrees. </p>
+<p>0 is headwind (-X), 90 is right-to-left (-Z), 180 is tailwind (+X), and 270 is left-to-right (+Z). Last setter wins against wind_heading_*. </p>
+
+</div>
+</div>
 <a id="a39917fc1861fbf07316acaf0a7ec5f57" name="a39917fc1861fbf07316acaf0a7ec5f57"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a39917fc1861fbf07316acaf0a7ec5f57">&#9670;&#160;</a></span>wind_profile()</h2>
 
@@ -1263,7 +1317,7 @@ Protected Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Configure a downrange piecewise wind profile. </p>
+<p>Configure a downrange piecewise wind profile (origin_deg = from). </p>
 
 </div>
 </div>

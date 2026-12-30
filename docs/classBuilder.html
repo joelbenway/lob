@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -267,8 +267,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a13582f0e97afe85eec7fc2868f1c6e1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) using clock angle convention (1..12).  <br /></td></tr>
 <tr class="separator:a13582f0e97afe85eec7fc2868f1c6e1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a5e32c85dd9a104f3ba8f41658c11a4" id="r_a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a5e32c85dd9a104f3ba8f41658c11a4">windHeadingDeg</a> (value)</td></tr>
-<tr class="memdesc:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°).  <br /></td></tr>
+<tr class="memdesc:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind direction (direction air blows toward) in degrees clockwise from line of fire (-360..360°).  <br /></td></tr>
 <tr class="separator:a2a5e32c85dd9a104f3ba8f41658c11a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a305eeb99c057c0d5f0635637996991bf" id="r_a305eeb99c057c0d5f0635637996991bf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a305eeb99c057c0d5f0635637996991bf">windOriginClock</a> (value)</td></tr>
+<tr class="memdesc:a305eeb99c057c0d5f0635637996991bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind origin (direction air blows from) by clock angle (1..12).  <br /></td></tr>
+<tr class="separator:a305eeb99c057c0d5f0635637996991bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1cc29ae6f8ef8376c272e97516974d7c" id="r_a1cc29ae6f8ef8376c272e97516974d7c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cc29ae6f8ef8376c272e97516974d7c">windOriginDeg</a> (value)</td></tr>
+<tr class="memdesc:a1cc29ae6f8ef8376c272e97516974d7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind origin (direction air blows from) in degrees (-360..360).  <br /></td></tr>
+<tr class="separator:a1cc29ae6f8ef8376c272e97516974d7c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a16b5a5d6e35d5930ac6e4d79bfdba8a2" id="r_a16b5a5d6e35d5930ac6e4d79bfdba8a2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16b5a5d6e35d5930ac6e4d79bfdba8a2">windSpeedFps</a> (value)</td></tr>
 <tr class="memdesc:a16b5a5d6e35d5930ac6e4d79bfdba8a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind velocity, in feet per second.  <br /></td></tr>
 <tr class="separator:a16b5a5d6e35d5930ac6e4d79bfdba8a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -276,7 +282,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a5db511a21f6bcbdc491bb17375faeedc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set wind velocity, in miles per hour.  <br /></td></tr>
 <tr class="separator:a5db511a21f6bcbdc491bb17375faeedc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0aec238940cf09e57ff16d7e0087c697" id="r_a0aec238940cf09e57ff16d7e0087c697"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0aec238940cf09e57ff16d7e0087c697">windProfile</a> (points)</td></tr>
-<tr class="memdesc:a0aec238940cf09e57ff16d7e0087c697"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure a downrange piecewise wind profile.  <br /></td></tr>
+<tr class="memdesc:a0aec238940cf09e57ff16d7e0087c697"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure a downrange piecewise wind profile (origin-based).  <br /></td></tr>
 <tr class="separator:a0aec238940cf09e57ff16d7e0087c697"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab2273948b3c15c5d2681337e2d2888fe" id="r_ab2273948b3c15c5d2681337e2d2888fe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2273948b3c15c5d2681337e2d2888fe">windShearExponent</a> (value)</td></tr>
 <tr class="memdesc:ab2273948b3c15c5d2681337e2d2888fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set atmospheric wind shear power law exponent.  <br /></td></tr>
@@ -2008,11 +2014,11 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Set wind direction (direction air blows toward) in degrees clockwise from line of fire (0..360°). </p>
+<p>Set wind direction (direction air blows toward) in degrees clockwise from line of fire (-360..360°). </p>
 <p>0° is a direct tailwind (+X), 90° is a direct left-to-right crosswind (blowing toward the shooter's right, +Z), 180° is a headwind (-X), and 270° is a right-to-left crosswind (blowing toward the shooter's left, -Z).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">{number}</td><td>value Direction in degrees (0..360). </td></tr>
+    <tr><td class="paramname">{number}</td><td>value Direction in degrees (-360..360). </td></tr>
   </table>
   </dd>
 </dl>
@@ -2024,6 +2030,74 @@ Public Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a305eeb99c057c0d5f0635637996991bf" name="a305eeb99c057c0d5f0635637996991bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a305eeb99c057c0d5f0635637996991bf">&#9670;&#160;</a></span>windOriginClock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Builder::windOriginClock </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set wind origin (direction air blows from) by clock angle (1..12). </p>
+<p>12 is headwind (-X), 3 is right-to-left (-Z), 6 is tailwind (+X), 9 is left-to-right (+Z). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">{number}</td><td>value Clock angle 1..12. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>{this} </dd></dl>
+
+</div>
+</div>
+<a id="a1cc29ae6f8ef8376c272e97516974d7c" name="a1cc29ae6f8ef8376c272e97516974d7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1cc29ae6f8ef8376c272e97516974d7c">&#9670;&#160;</a></span>windOriginDeg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Builder::windOriginDeg </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set wind origin (direction air blows from) in degrees (-360..360). </p>
+<p>0 is headwind (-X), 90 is right-to-left (-Z), 180 is tailwind (+X), 270 is left-to-right (+Z). </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">{number}</td><td>value Origin angle in degrees. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>{this} </dd></dl>
 
 </div>
 </div>
@@ -2050,11 +2124,11 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Configure a downrange piecewise wind profile. </p>
-<p>Wind points define localized wind vectors at discrete distances from the firing site. Range points must be strictly ascending.</p>
+<p>Configure a downrange piecewise wind profile (origin-based). </p>
+<p>Wind points define localized wind vectors at discrete distances from the firing site. Range points must be strictly ascending. Each point's <code>originDeg</code> is the direction air blows <em>from</em> (0 = headwind -X, 90 = right-to-left -Z, 180 = tailwind +X, 270 = left-to-right +Z).</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">{Array&lt;{rangeFt</td><td>number, headingDeg: number, speedMph: number, heightFt?: number | null}&gt;} points Array of wind point objects. </td></tr>
+    <tr><td class="paramname">{Array&lt;{rangeFt</td><td>number, originDeg: number, speedMph: number, heightFt?: number | null}&gt;} points Array of wind point objects. </td></tr>
   </table>
   </dd>
 </dl>

@@ -50,6 +50,6 @@ var okf_decisions =
       [ "Shared Angle Solver", "okf_shared_angle_solver.html#autotoc_md106", null ]
     ] ],
     [ "Strong Unit Types", "okf_strong_unit_types.html", [
-      [ "Strong Unit Types", "okf_strong_unit_types.html#autotoc_md135", null ]
+      [ "Strong Unit Types", "okf_strong_unit_types.html#autotoc_md136", null ]
     ] ]
 ];

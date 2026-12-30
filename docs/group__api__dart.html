@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -450,7 +450,7 @@ Functions</h2></td></tr>
 
 <p>Clock-face wind direction positions (<code>1</code> = 1 o'clock . </p>
 <p>. <code>12</code> = 12 o'clock).</p>
-<p><code>xii</code> (12 o'clock) is a pure tailwind; <code>vi</code> (6 o'clock) is a pure headwind. </p>
+<p>For heading setters (<code>windHeadingClock</code>), <code>xii</code> (12 o'clock) is a pure tailwind and <code>vi</code> (6 o'clock) is a pure headwind. For origin setters (<code>windOriginClock</code>), the mapping is reversed (<code>xii</code> = headwind, <code>vi</code> = tailwind). </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770a865c0c0b4ab0e063e5caa3387c1a8741" name="gga45e4d2ecb5d16b083ca41f3befd2e770a865c0c0b4ab0e063e5caa3387c1a8741"></a>i&#160;</td><td class="fielddoc"><p>1 o'clock. </p>
 </td></tr>
@@ -462,7 +462,7 @@ Functions</h2></td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770a9e3669d19b675bd57058fd4664205d2a" name="gga45e4d2ecb5d16b083ca41f3befd2e770a9e3669d19b675bd57058fd4664205d2a"></a>v&#160;</td><td class="fielddoc"><p>5 o'clock. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770a35b36b28916d38b34abddf832e286126" name="gga45e4d2ecb5d16b083ca41f3befd2e770a35b36b28916d38b34abddf832e286126"></a>vi&#160;</td><td class="fielddoc"><p>6 o'clock (pure headwind). </p>
+<tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770a35b36b28916d38b34abddf832e286126" name="gga45e4d2ecb5d16b083ca41f3befd2e770a35b36b28916d38b34abddf832e286126"></a>vi&#160;</td><td class="fielddoc"><p>6 o'clock (pure headwind for heading setters; tailwind for origin). </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770a44b7ed6c8297b6f269c8b872b0fd6266" name="gga45e4d2ecb5d16b083ca41f3befd2e770a44b7ed6c8297b6f269c8b872b0fd6266"></a>vii&#160;</td><td class="fielddoc"><p>7 o'clock. </p>
 </td></tr>
@@ -474,7 +474,7 @@ Functions</h2></td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770ad88468fb83a6d5675fcd2bdcb8fa57bf" name="gga45e4d2ecb5d16b083ca41f3befd2e770ad88468fb83a6d5675fcd2bdcb8fa57bf"></a>xi&#160;</td><td class="fielddoc"><p>11 o'clock. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770a68725afb52c6e8074890a94de7b0c2a0" name="gga45e4d2ecb5d16b083ca41f3befd2e770a68725afb52c6e8074890a94de7b0c2a0"></a>xii&#160;</td><td class="fielddoc"><p>12 o'clock (pure tailwind). </p>
+<tr><td class="fieldname"><a id="gga45e4d2ecb5d16b083ca41f3befd2e770a68725afb52c6e8074890a94de7b0c2a0" name="gga45e4d2ecb5d16b083ca41f3befd2e770a68725afb52c6e8074890a94de7b0c2a0"></a>xii&#160;</td><td class="fielddoc"><p>12 o'clock (pure tailwind for heading setters; headwind for origin). </p>
 </td></tr>
 </table>
 

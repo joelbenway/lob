@@ -64,7 +64,7 @@ lob. If not, see <https://www.gnu.org/licenses/>.
     <div class="lob-header-brand">
       <div id="projectalign">
         <div id="projectname">
-          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.17.0</span>
+          <a href="index.html"><span class="logo-lob">lob</span><span class="logo-docs">docs</span></a><span id="projectnumber">&#160;0.18.0</span>
         </div>
         <div id="projectbrief">Exterior ballistics library — API + technical reference</div>
       </div>
@@ -250,6 +250,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae9163b44177addbb80e9ad230085d449" id="r_ae9163b44177addbb80e9ad230085d449"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9163b44177addbb80e9ad230085d449">windHeadingDeg</a> (double value)</td></tr>
 <tr class="memdesc:ae9163b44177addbb80e9ad230085d449"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind direction in degrees clockwise from line of fire.  <br /></td></tr>
 <tr class="separator:ae9163b44177addbb80e9ad230085d449"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a53d0b7e424a303265b5b8418acd260f4" id="r_a53d0b7e424a303265b5b8418acd260f4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53d0b7e424a303265b5b8418acd260f4">windOriginClock</a> (<a class="el" href="group__api__dart.html#ga45e4d2ecb5d16b083ca41f3befd2e770">ClockAngle</a> value)</td></tr>
+<tr class="memdesc:a53d0b7e424a303265b5b8418acd260f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind origin (direction air blows from) as a clock-face position (<code>xii</code> = headwind, <code>vi</code> = tailwind, <code>iii</code> = right-to-left crosswind, <code>ix</code> = left-to-right crosswind).  <br /></td></tr>
+<tr class="separator:a53d0b7e424a303265b5b8418acd260f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acc3189ba9fe56a6bac0cc064d1fac301" id="r_acc3189ba9fe56a6bac0cc064d1fac301"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc3189ba9fe56a6bac0cc064d1fac301">windOriginDeg</a> (double value)</td></tr>
+<tr class="memdesc:acc3189ba9fe56a6bac0cc064d1fac301"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the wind origin (direction air blows from) in degrees (-360..360).  <br /></td></tr>
+<tr class="separator:acc3189ba9fe56a6bac0cc064d1fac301"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab361656666512e0af5cd724bfc2814c4" id="r_ab361656666512e0af5cd724bfc2814c4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab361656666512e0af5cd724bfc2814c4">windSpeedFps</a> (double value)</td></tr>
 <tr class="memdesc:ab361656666512e0af5cd724bfc2814c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the uniform wind speed in feet per second.  <br /></td></tr>
 <tr class="separator:ab361656666512e0af5cd724bfc2814c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -257,7 +263,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1d11ba1a65cf13106aaab4be1f6ebbfe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the uniform wind speed in miles per hour.  <br /></td></tr>
 <tr class="separator:a1d11ba1a65cf13106aaab4be1f6ebbfe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2ff9854085f635f0dfc8562558db8cd2" id="r_a2ff9854085f635f0dfc8562558db8cd2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ff9854085f635f0dfc8562558db8cd2">windProfile</a> (Iterable&lt; <a class="el" href="classlob__dart_1_1WindPoint.html">WindPoint</a> &gt; points)</td></tr>
-<tr class="memdesc:a2ff9854085f635f0dfc8562558db8cd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures a downrange piecewise wind profile.  <br /></td></tr>
+<tr class="memdesc:a2ff9854085f635f0dfc8562558db8cd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures a downrange piecewise wind profile (originDeg = from).  <br /></td></tr>
 <tr class="separator:a2ff9854085f635f0dfc8562558db8cd2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7c2d9b7f3e5423de8f178800f1c98537" id="r_a7c2d9b7f3e5423de8f178800f1c98537"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c2d9b7f3e5423de8f178800f1c98537">windShearExponent</a> (double value)</td></tr>
 <tr class="memdesc:a7c2d9b7f3e5423de8f178800f1c98537"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the Hellmann wind shear power-law exponent.  <br /></td></tr>
@@ -1043,6 +1049,44 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a53d0b7e424a303265b5b8418acd260f4" name="a53d0b7e424a303265b5b8418acd260f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53d0b7e424a303265b5b8418acd260f4">&#9670;&#160;</a></span>windOriginClock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windOriginClock </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__api__dart.html#ga45e4d2ecb5d16b083ca41f3befd2e770">ClockAngle</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the wind origin (direction air blows from) as a clock-face position (<code>xii</code> = headwind, <code>vi</code> = tailwind, <code>iii</code> = right-to-left crosswind, <code>ix</code> = left-to-right crosswind). </p>
+
+</div>
+</div>
+<a id="acc3189ba9fe56a6bac0cc064d1fac301" name="acc3189ba9fe56a6bac0cc064d1fac301"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc3189ba9fe56a6bac0cc064d1fac301">&#9670;&#160;</a></span>windOriginDeg()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classlob__dart_1_1Builder.html">Builder</a> lob_dart.Builder.windOriginDeg </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the wind origin (direction air blows from) in degrees (-360..360). </p>
+
+</div>
+</div>
 <a id="a2ff9854085f635f0dfc8562558db8cd2" name="a2ff9854085f635f0dfc8562558db8cd2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2ff9854085f635f0dfc8562558db8cd2">&#9670;&#160;</a></span>windProfile()</h2>
 
@@ -1066,7 +1110,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Configures a downrange piecewise wind profile. </p>
+<p>Configures a downrange piecewise wind profile (originDeg = from). </p>
 
 </div>
 </div>
