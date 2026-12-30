@@ -69,7 +69,10 @@ enum Atmosphere {
 
 /// Clock-face wind direction positions (`1` = 1 o'clock .. `12` = 12 o'clock).
 ///
-/// `xii` (12 o'clock) is a pure tailwind; `vi` (6 o'clock) is a pure headwind.
+/// For heading setters (`windHeadingClock`), `xii` (12 o'clock) is a pure
+/// tailwind and `vi` (6 o'clock) is a pure headwind. For origin setters
+/// (`windOriginClock`), the mapping is reversed (`xii` = headwind,
+/// `vi` = tailwind).
 enum ClockAngle {
   /// 1 o'clock.
   i(1),

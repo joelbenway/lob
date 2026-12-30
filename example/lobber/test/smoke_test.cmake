@@ -365,6 +365,51 @@ if(NOT FOUND_SUB)
 endif()
 message(STATUS "PASS: sub-1 fps text output")
 
+# Null and "nan" WindOrigin/windOriginClock aliases fall through to WindHeadingDeg;
+# explicit numeric values still take precedence over WindHeadingDeg.
+set(WIND_ALIAS_TEMP "wind_alias_${FIXTURE_STEM}_temp.json")
+set(WIND_BASE "{\"DragSource\":\"bc\",\"BCDragFunction\":5,\"BallisticCoefficientPsi\":0.243,\"InitialVelocityFps\":2800,\"ZeroDistanceYds\":100,\"WindSpeedMph\":10,\"WindHeadingDeg\":90,\"Ranges\":[100]}")
+
+function(run_wind_alias_json extra_field out_var label)
+  if("${extra_field}" STREQUAL "")
+    set(payload "${WIND_BASE}")
+  else()
+    string(REPLACE "\"WindHeadingDeg\":90" "${extra_field},\"WindHeadingDeg\":90" payload "${WIND_BASE}")
+  endif()
+  file(WRITE "${WIND_ALIAS_TEMP}" "${payload}")
+  execute_process(
+    COMMAND "${LOBBER}" --json
+    INPUT_FILE "${WIND_ALIAS_TEMP}"
+    RESULT_VARIABLE alias_res
+    OUTPUT_VARIABLE alias_out
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+  file(REMOVE "${WIND_ALIAS_TEMP}")
+  if(NOT alias_res EQUAL 0)
+    message(FATAL_ERROR "${label} exited ${alias_res}")
+  endif()
+  set(${out_var} "${alias_out}" PARENT_SCOPE)
+endfunction()
+
+run_wind_alias_json("" WIND_HEADING_REF "wind alias baseline (absent)")
+string(REGEX MATCH "\"deflection\":[ ]*([1-9][0-9]*(\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)" FOUND_POS_DEFL "${WIND_HEADING_REF}")
+if(NOT FOUND_POS_DEFL)
+  message(FATAL_ERROR "WindHeadingDeg:90 expected positive deflection, got ${WIND_HEADING_REF}")
+endif()
+
+foreach(ALIAS IN ITEMS "WindOrigin" "windOriginClock")
+  foreach(UNSET_VAL IN ITEMS "null" "\"nan\"")
+    run_wind_alias_json("\"${ALIAS}\":${UNSET_VAL}" ALIAS_UNSET_OUT "${ALIAS}:${UNSET_VAL}")
+    if(NOT "${ALIAS_UNSET_OUT}" STREQUAL "${WIND_HEADING_REF}")
+      message(FATAL_ERROR "${ALIAS}:${UNSET_VAL} did not fall through to WindHeadingDeg:90 (got ${ALIAS_UNSET_OUT}, expected ${WIND_HEADING_REF})")
+    endif()
+  endforeach()
+  run_wind_alias_json("\"${ALIAS}\":12" ALIAS_NUM_OUT "${ALIAS}:12")
+  if("${ALIAS_NUM_OUT}" STREQUAL "${WIND_HEADING_REF}")
+    message(FATAL_ERROR "${ALIAS}:12 did not override WindHeadingDeg:90")
+  endif()
+endforeach()
+message(STATUS "PASS: WindOrigin/windOriginClock unset vs numeric precedence")
+
 # This file is part of lob.
 #
 # lob is free software: you can redistribute it and/or modify it under the terms

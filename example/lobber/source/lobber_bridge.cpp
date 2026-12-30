@@ -576,6 +576,11 @@ void ApplyAtmosphere(lob::Builder* builder, const nlohmann::json& j) {
   }
 }
 
+bool HasClockAngleValue(const nlohmann::json& j, const std::string& key) {
+  return j.contains(key) && !j[key].is_null() &&
+         !std::isnan(JsonToDouble(j, key));
+}
+
 void ApplyUniformWindDirection(lob::Builder* builder, const nlohmann::json& j) {
   double odeg = JsonToDouble(j, "WindOriginDeg");
   if (std::isnan(odeg)) {
@@ -585,11 +590,11 @@ void ApplyUniformWindDirection(lob::Builder* builder, const nlohmann::json& j) {
     builder->WindOriginDeg(odeg);
     return;
   }
-  if (j.contains("WindOrigin")) {
+  if (HasClockAngleValue(j, "WindOrigin")) {
     builder->WindOrigin(JsonToClockAngle(j, "WindOrigin"));
     return;
   }
-  if (j.contains("windOriginClock")) {
+  if (HasClockAngleValue(j, "windOriginClock")) {
     builder->WindOrigin(JsonToClockAngle(j, "windOriginClock"));
     return;
   }
